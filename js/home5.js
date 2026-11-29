@@ -474,6 +474,21 @@
 
   /* Ilova banneri: poster devori + telefon va planshet */
   /* «Har qanday ekranda» bloki — foydalanuvchi namunasi (2026-11-19): yashil ramka, qurilmalar — tayyor rasmlar (images/devices/) */
+  /* Android ilova reklamasi (2026-11-29): butun banner bosiladi → to'g'ridan-to'g'ri Google Play; ilovaning o'zida ko'rinmaydi */
+  const PLAY_URL = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
+  function playHTML() {
+    if (typeof IS_APP !== 'undefined' && IS_APP) return '';
+    return `<section class="h5-sec h5-wrap"><a class="h5-gplay" href="${PLAY_URL}" target="_blank" rel="noopener" aria-label="${L('DezoMax ilovasini Google Play’dan yuklab olish', 'Скачать приложение DezoMax в Google Play')}">
+      <img class="h5-gplay-ic" src="images/logo/icon-512.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+      <span class="h5-gplay-copy">
+        <span class="h5-gplay-eye">${L('Android uchun ilova', 'Приложение для Android')}</span>
+        <strong>${L('DezoMax endi <em>telefoningizda</em>', 'DezoMax теперь <em>в телефоне</em>')}</strong>
+        <span class="h5-gplay-txt">${L('Kinolarni yuklab olib internetsiz ko‘ring, yangi kinolar haqida birinchi bo‘lib xabar oling', 'Скачивайте фильмы и смотрите без интернета, узнавайте о новинках первыми')}</span>
+      </span>
+      <span class="h5-gplay-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00D7FE" d="M3.6 2.3 13.8 12 3.6 21.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#FFCE00" d="m17.2 8.6-3.4 3.4 3.4 3.4 3.9-2.2c1.1-.6 1.1-1.8 0-2.4z"/><path fill="#00F076" d="M3.6 2.3c.3-.2.8-.2 1.3.1l12.3 6.2-3.4 3.4z"/><path fill="#FF3A44" d="m13.8 12 3.4 3.4-12.3 6.2c-.5.3-1 .3-1.3.1z"/></svg><span><small>${L('Yuklab olish', 'Скачать в')}</small>Google Play</span></span>
+    </a></section>`;
+  }
+
   function appHTML() {
     const dev = (k, w, h) => `<img class="h5-ae-${k}" src="images/devices/${k}.webp" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`;
     return `<section class="h5-sec h5-wrap"><div class="h5-ae">
@@ -813,6 +828,7 @@
     out.push(continueHTML());
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
     out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
+    out.push(playHTML());   // Android ilova → Google Play (foydalanuvchi so'rovi, 2026-11-29)
     const trending = take('trending'), uzbek = take('uzbek'), popular = take('popular') || take('top'), fresh = take('new');
     const series = take('series'), cartoons = take('cartoons'), tahlil = take('tahlil'), studios = take('studios');
     take('top');
