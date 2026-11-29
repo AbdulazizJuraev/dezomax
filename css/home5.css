@@ -755,3 +755,17 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
 /* «Cheksiz tomosha» (2026-11-23): barcha matnlar chapda */
 .h5-fan h2, .h5-fan p, .h5-fan h2 em.h5-fan-more { text-align: left; }
 .h5-fan .h5-sq { align-self: flex-start; }
+
+/* Telefon/ilova: tepadagi menyu — shaffof «shisha» (2026-11-29, foydalanuvchi so'rovi).
+   Yengil rejim (dzx-lite) barcha blur'ni o'chiradi — faqat shu bitta kichik panelga ruxsat beriladi.
+   Sahifa tepasida — juda shaffof; aylantirilganda (is-solid) — biroz quyuqroq, ostidan o'tayotgan rasmlar matnni bosib ketmasin. */
+@media (max-width: 860px) {
+  html body .h5-nav .h5-nav-in {
+    background: rgba(8, 12, 9, .28) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.4) !important; backdrop-filter: blur(16px) saturate(1.4) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 8px 24px rgba(0, 0, 0, .25) !important;
+    transition: background-color .25s ease;
+  }
+  html body .h5-nav.is-solid .h5-nav-in { background: rgba(8, 12, 9, .55) !important; }
+  html body .h5-nav .h5-ib { background: rgba(255, 255, 255, .12); }
+}
