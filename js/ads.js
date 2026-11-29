@@ -25,7 +25,11 @@ const ADS_CONFIG = {
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
   prerollEveryMin: 10,    // ikki video reklama orasida kamida shuncha daqiqa
   // Android ilova (AdMob): kino oldidan interstitial blok ID ('ca-app-pub-.../...')
-  admob: { interstitial: '' }
+  admob: { interstitial: '' },
+  // Android ilova (Yandex Mobile Ads, ilova ID 20536005): AdMob'dan oldin ishlatiladi.
+  // Ilova 1.11.0 dan boshlab ishlaydi (eski versiyalarda shunchaki chiqmaydi)
+  yandexApp: { interstitial: 'R-M-20536005-1', appOpen: 'R-M-20536005-2' },
+  appOpenEveryMin: 30     // ilova ochilganda reklama — kamida shuncha daqiqada bir marta
 };
 
 const Ads = (() => {
@@ -125,7 +129,7 @@ const Ads = (() => {
   /* Hozir kino oldidan reklama ko'rsatiladimi (tashqi pleyerlar muqova chizish uchun so'raydi) */
   function wantsPreroll() {
     if (adFree() || !prerollDue()) return false;
-    return native() ? !!(C.admob.interstitial && window.Capacitor?.Plugins?.DezoAds) : !!C.vastUrl;
+    return native() ? !!((C.yandexApp.interstitial || C.admob.interstitial) && window.Capacitor?.Plugins?.DezoAds) : !!C.vastUrl;
   }
 
   /* box — pleyer (.player-wrap). Reklama (bo'lsa), keyin DezoMax intro'si; tugagach / o'tkazilganda / xato bo'lsa resolve bo'ladi */
@@ -138,7 +142,8 @@ const Ads = (() => {
     if (!wantsPreroll()) return;
     if (native()) {
       const plugin = window.Capacitor.Plugins.DezoAds;
-      try { await withTimeout(plugin.interstitial({ adUnitId: C.admob.interstitial }), 20000); markShown(); } catch {}
+      // yandexUnitId — yangi ilova (Yandex SDK); eski ilova uni bilmaydi va adUnitId (AdMob) ni ishlatadi
+      try { await withTimeout(plugin.interstitial({ yandexUnitId: C.yandexApp.interstitial, adUnitId: C.admob.interstitial }), 20000); markShown(); } catch {}
       return;
     }
     let ad;
@@ -280,8 +285,27 @@ const Ads = (() => {
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => fill());
-  if (document.readyState !== 'loading') fill();
+  /* Ilova ochilganda reklama (Yandex App Open): ilova sessiyasida bir marta, appOpenEveryMin dan tez emas,
+     obunachilar va bolalar rejimiga — yo'q. Kino oldidan reklama yaqinda chiqqan bo'lsa ham — yo'q */
+  const OPEN_KEY = 'dezomax_ad_open';
+  function appOpen() {
+    if (!native() || !C.yandexApp.appOpen || !window.Capacitor?.Plugins?.DezoAds) return;
+    try {
+      if (sessionStorage.getItem(OPEN_KEY)) return;
+      sessionStorage.setItem(OPEN_KEY, '1');
+      const last = Math.max(+localStorage.getItem(OPEN_KEY) || 0, +localStorage.getItem(LAST_KEY) || 0);
+      if (Date.now() - last < C.appOpenEveryMin * 60000) return;
+    } catch { return; }
+    setTimeout(() => {
+      if (adFree()) return;
+      window.Capacitor.Plugins.DezoAds.appOpen({ yandexUnitId: C.yandexApp.appOpen })
+        .then(() => { try { localStorage.setItem(OPEN_KEY, String(Date.now())); } catch {} })
+        .catch(() => {});
+    }, 1200);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); });
+  if (document.readyState !== 'loading') { fill(); appOpen(); }
   // obuna olinganda — sahifadagi reklamalar darhol yo'qoladi
   document.addEventListener('profilechange', () => { if (adFree()) document.querySelectorAll('.ad-slot').forEach(s => s.remove()); });
 
