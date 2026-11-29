@@ -123,7 +123,8 @@ function ytPageJson(html, name) {
   return null;
 }
 // hl — sarlavhalar tili: ruscha kanallar (Кинохиты) inglizcha tarjima sarlavha ham beradi — admin «ru» so'raydi (2026-11-19)
-async function ytPlaylist(listId, hl = 'en') {
+// all — kanalning hamma yuklamalari (tools/yt-channel-all.js, masalan Marvel ~10 ming video): 150 sahifagacha; oddiy so'rov — 10 sahifa (~1100)
+async function ytPlaylist(listId, hl = 'en', all = false) {
   if (!/^(PL|UU|OL)[\w-]{10,60}$/.test(String(listId || ''))) return { error: 'list noto‘g‘ri', status: 400 };
   if (!['en', 'ru', 'uz'].includes(hl)) hl = 'en';
   // sarlavha tilini hl emas, Accept-Language belgilaydi
@@ -152,7 +153,7 @@ async function ytPlaylist(listId, hl = 'en') {
   if (!data) return { error: 'Playlist topilmadi', status: 404 };
   const items = take(data);
   let tok = JSON.stringify(data).match(/"continuationCommand":\{"token":"([^"]+)"/)?.[1], n = 0;
-  while (tok && cfg.key && n++ < 10) {
+  while (tok && cfg.key && n++ < (all ? 150 : 10)) {
     const r = await fetch(`https://www.youtube.com/youtubei/v1/browse?key=${cfg.key}`, {
       method: 'POST', headers: { ...head, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
       body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion: cfg.ver, hl } }, continuation: tok }),
@@ -719,8 +720,10 @@ function createApp(cfg, deps = {}) {
       // Yahoo brauzerga to'g'ridan-to'g'ri bermaydi (CORS) — shu yerdan o'tadi. Faqat ochiq narx o'qiladi.
       if ((path === '/api/yt/playlist' || path === '/api/yt/meta' || path === '/api/yt/shorts') && req.method === 'GET') {
         if (limited(req, 'ytmeta', 90)) return send(res, 429, { error: 'Ko‘p so‘rov' });
+        const all = path.endsWith('playlist') && url.searchParams.get('all') === '1';
+        if (all && limited(req, 'ytall', 2)) return send(res, 429, { error: 'Ko‘p so‘rov' });   // 150 sahifa — og'ir so'rov
         const r = path.endsWith('playlist')
-          ? await ytCached('pl:' + url.searchParams.get('list') + ':' + (url.searchParams.get('hl') || 'en'), () => ytPlaylist(url.searchParams.get('list'), url.searchParams.get('hl') || 'en'))
+          ? await ytCached('pl:' + url.searchParams.get('list') + ':' + (url.searchParams.get('hl') || 'en') + (all ? ':all' : ''), () => ytPlaylist(url.searchParams.get('list'), url.searchParams.get('hl') || 'en', all))
           : path.endsWith('shorts')
           ? await ytCached('sh:' + url.searchParams.get('ch'), () => ytShorts(url.searchParams.get('ch')))
           : await ytCached('v:' + url.searchParams.get('v'), () => ytMeta(url.searchParams.get('v')));

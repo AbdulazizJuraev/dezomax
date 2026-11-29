@@ -26,6 +26,7 @@ const DRY = process.argv.includes('--dry');
 // kanal → qanday yozuv bo'ladi
 const PLAN = {
   universalpictures: { type: 'film', franchise: 'universal', audio: 'en', asTrailer: true, shorts: true, country: { uz: 'AQSh', ru: 'США' } },
+  marvel: { type: 'film', franchise: 'marvel', audio: 'en', asTrailer: true, shorts: true, country: { uz: 'AQSh', ru: 'США' } },
   mrmomentinc: { type: 'tahlil', franchise: 'tahlil', audio: 'ru' },
   ptactionofficial: { type: 'film', audio: 'ru' },
   kinomurashki: { type: 'film', audio: 'ru' },
@@ -84,11 +85,14 @@ if (typeof MOVIES !== 'undefined') for (var i = 0; i < CHANNEL_MOVIES.length; i+
     const ch = channels.find(c => c.key === key), plan = PLAN[key];
     if (!ch || !plan) { console.log(`✗ ${key}: kanal yoki reja yo‘q`); continue; }
     const playlist = 'UU' + ch.id.slice(2), prefix = ch.prefix || key.slice(0, 6);
-    const list = (await (await fetch(LIST_API + playlist, { signal: AbortSignal.timeout(120000) })).json()).items || [];
+    // all=1 — server hamma yuklamalarni beradi (150 sahifagacha, bir necha daqiqa)
+    const list = (await (await fetch(LIST_API + playlist + '&all=1', { signal: AbortSignal.timeout(900000) })).json()).items || [];
     const isShort = v => secs(v.len) <= 60 || /#shorts?\b/i.test(v.title);
     const vids = list.filter(v => v.id && v.len && !isShort(v) && !/^\[(private|deleted)/i.test(v.title));
     const shs = list.filter(v => v.id && v.len && isShort(v));
-    const fresh = vids.map((v, k) => ({ v, k, id: ytStableId(`${prefix}:${v.id}`) })).filter(x => !haveIds.has(x.id));
+    // saytda shu YouTube video boshqa ID bilan bo'lsa (masalan DezoCloud treyler sinxronlashi) — qayta qo'shilmaydi
+    const haveVid = new Set(items.flatMap(m => [m.trailer, m.video]).map(u => (String(u || '').match(/[?&]v=([\w-]{11})/) || [])[1]).filter(Boolean));
+    const fresh = vids.map((v, k) => ({ v, k, id: ytStableId(`${prefix}:${v.id}`) })).filter(x => !haveIds.has(x.id) && !haveVid.has(x.v.id));
     const ok = new Map();
     let done = 0;
     await pool(fresh, 6, async x => { ok.set(x.v.id, await embeddable(x.v.id)); if (++done % 50 === 0) process.stdout.write(`\r  ${key}: ${done}/${fresh.length} tekshirildi`); });
