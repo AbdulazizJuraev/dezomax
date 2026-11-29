@@ -643,9 +643,11 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
   .h5-logo { padding-left: 16px; } .h5-tools { padding-right: 10px; } .h5-links { padding-left: 12px; }
   .h5-hero-art { inset: calc(var(--h5nav, 112px) + 10px) 10px auto 10px; width: auto; border-radius: 28px 28px 0 0; overflow: hidden; }
 }
-/* Telefon: soat va zaryad (status bar) ostida qora fon — sahifa aylantirilganda rasm/kartalar u yerda ko'rinmasin (2026-11-19) */
+/* Telefon: soat va zaryad (status bar) ostida — sahifa tepasida turganda fon YO'Q (ekran 100% to'liq, 2026-11-29);
+   pastga aylantirilganda (is-solid) to'q yarim shaffof fon chiqadi — rasm/kartalar soat ostida aralashib ko'rinmasin */
 @media (max-width: 860px) {
-  .h5-nav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--sat, 0px); background: #000; pointer-events: none; }
+  .h5-nav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--sat, 0px); background: transparent; pointer-events: none; transition: background-color .25s ease; }
+  .h5-nav.is-solid::before { background: rgba(3, 6, 4, .95); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 }
 
 /* Telekanallar va sport (2026-11-20): logolar bir xil — oq kartochka 16:9, markazda, matn va soyaga tegmaydi */
