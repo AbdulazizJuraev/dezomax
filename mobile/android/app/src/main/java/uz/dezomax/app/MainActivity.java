@@ -26,7 +26,7 @@ import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
 
-    private int lastTopDp = -1;
+    private int lastTopDp = -1, lastBotDp = -1;
     private ScriptHandler topInsetScript;
 
     /* ---- Xatolar jurnali: ilova yiqilsa yoki sahifa jarayoni o'chsa — sababi saqlanadi,
@@ -149,11 +149,14 @@ public class MainActivity extends BridgeActivity {
             // video kamera qirqimi joyini ham to'ldiradi (avval gorizontal holatda kamera tomonida qora chiziq qolardi)
             boolean full = !insets.isVisible(WindowInsetsCompat.Type.statusBars()) && !keyboard;
 
+            // Pastki tizim paneli (ishora chizig'i / tugmalar) ham sahifa ustida — pastda qora chiziq qolmaydi.
+            // Uning balandligi sahifaga --app-sab bo'lib beriladi (pastki menyu va tugmalar uning ustida turadi).
+            // Klaviatura ochiq bo'lsa — sahifa klaviatura ustida tugaydi (yozish maydoni yopilib qolmasin).
             if (full) v.setPadding(0, 0, 0, 0);
-            else v.setPadding(bars.left, 0, bars.right, keyboard ? ime.bottom : bars.bottom);
+            else v.setPadding(bars.left, 0, bars.right, keyboard ? ime.bottom : 0);
 
             float density = getResources().getDisplayMetrics().density;
-            applyTopInset(full ? 0 : Math.round(bars.top / density));
+            applyTopInset(full ? 0 : Math.round(bars.top / density), full || keyboard ? 0 : Math.round(bars.bottom / density));
 
             // WebView o'zi yana chekinish qo'shmasin (sahifadagi env() qiymatlari 0 bo'ladi)
             return new WindowInsetsCompat.Builder(insets).setInsets(types, Insets.NONE).build();
@@ -229,16 +232,16 @@ public class MainActivity extends BridgeActivity {
     /* Tepadagi chekinish (soat qatori / kamera qirqimi) balandligini sahifaga beramiz:
        - hozir ochiq sahifaga darhol;
        - keyingi har bir sahifaga — u chizilishidan oldin (document start skripti), header sakramasin. */
-    private void applyTopInset(int topDp) {
-        if (topDp == lastTopDp || getBridge() == null) return;
-        lastTopDp = topDp;
+    private void applyTopInset(int topDp, int botDp) {
+        if ((topDp == lastTopDp && botDp == lastBotDp) || getBridge() == null) return;
+        lastTopDp = topDp; lastBotDp = botDp;
         WebView webView = getBridge().getWebView();
         if (webView == null) return;
 
         String script = String.format(Locale.US,
-            "(function(){var v='%dpx';function s(){var d=document.documentElement;if(d){d.style.setProperty('--app-sat',v);return true}return false}" +
+            "(function(){var v='%dpx',b='%dpx';function s(){var d=document.documentElement;if(d){d.style.setProperty('--app-sat',v);d.style.setProperty('--app-sab',b);return true}return false}" +
             "if(!s()){new MutationObserver(function(m,o){if(s())o.disconnect()}).observe(document,{childList:true})}})();",
-            topDp);
+            topDp, botDp);
 
         webView.post(() -> {
             webView.evaluateJavascript(script, null);
