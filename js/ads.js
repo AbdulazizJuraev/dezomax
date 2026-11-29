@@ -34,6 +34,9 @@ const ADS_CONFIG = {
 
 const Ads = (() => {
   const C = ADS_CONFIG;
+  // ?adtest=1 — ilovada reklamani sinash: Yandex demo bloklari, chastota cheklovisiz (faqat shu manzil bilan ochilganda)
+  const AD_TEST = /[?&]adtest=1/.test(location.search);
+  if (AD_TEST) C.yandexApp = { interstitial: 'demo-interstitial-yandex', appOpen: 'demo-appopenad-yandex' };
   const LAST_KEY = 'dezomax_ad_last';
   const native = () => !!(window.Capacitor?.isNativePlatform?.());
   const L = (uz, ru) => (typeof LANG !== 'undefined' && LANG === 'ru' ? ru : uz);
@@ -128,7 +131,7 @@ const Ads = (() => {
 
   /* Hozir kino oldidan reklama ko'rsatiladimi (tashqi pleyerlar muqova chizish uchun so'raydi) */
   function wantsPreroll() {
-    if (adFree() || !prerollDue()) return false;
+    if (!AD_TEST && (adFree() || !prerollDue())) return false;
     return native() ? !!((C.yandexApp.interstitial || C.admob.interstitial) && window.Capacitor?.Plugins?.DezoAds) : !!C.vastUrl;
   }
 
@@ -291,13 +294,14 @@ const Ads = (() => {
   function appOpen() {
     if (!native() || !C.yandexApp.appOpen || !window.Capacitor?.Plugins?.DezoAds) return;
     try {
+      if (AD_TEST) throw 0;
       if (sessionStorage.getItem(OPEN_KEY)) return;
       sessionStorage.setItem(OPEN_KEY, '1');
       const last = Math.max(+localStorage.getItem(OPEN_KEY) || 0, +localStorage.getItem(LAST_KEY) || 0);
       if (Date.now() - last < C.appOpenEveryMin * 60000) return;
-    } catch { return; }
+    } catch (e) { if (e !== 0) return; }
     setTimeout(() => {
-      if (adFree()) return;
+      if (adFree() && !AD_TEST) return;
       window.Capacitor.Plugins.DezoAds.appOpen({ yandexUnitId: C.yandexApp.appOpen })
         .then(() => { try { localStorage.setItem(OPEN_KEY, String(Date.now())); } catch {} })
         .catch(() => {});
