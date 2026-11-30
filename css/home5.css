@@ -793,3 +793,67 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
   .h5-gplay-txt { font-size: .84rem; }
   .h5-gplay-btn { width: 100%; justify-content: center; }
 }
+
+/* ---------- Kino paneli (Kinopoisk uslubida, TEST ?kp=1, 2026-11-30) — js/home5.js kpOpen ---------- */
+.h5-poster.is-kp { outline: 2px solid #fff; outline-offset: -2px; }
+.h5-poster.is-kp::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 0; height: 0; border: 7px solid transparent; border-bottom-color: #fff; transform: translateX(-50%); }
+.kp-x { position: relative; overflow: hidden; margin-top: 14px; border-radius: 16px; background: #050806; isolation: isolate;
+  min-height: clamp(380px, 34vw, 560px); display: flex; align-items: flex-end;
+  max-height: 0; min-height: 0; opacity: 0; transition: max-height .32s ease, min-height .32s ease, opacity .25s ease; }
+.kp-x.is-in { max-height: 900px; min-height: clamp(380px, 34vw, 560px); opacity: 1; }
+.kp-x.no-anim { transition: none; }
+.kp-art { position: absolute; inset: 0 0 0 auto; width: 72%; height: 100%; object-fit: cover; object-position: 50% 25%; z-index: -2; }
+.kp-fade { position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #050806 28%, rgba(5,8,6,.85) 42%, rgba(5,8,6,.25) 62%, transparent 80%),
+              linear-gradient(0deg, #050806 0%, transparent 35%),
+              radial-gradient(60% 80% at 0% 100%, color-mix(in srgb, var(--c1) 35%, transparent), transparent 70%); }
+.kp-tabs { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(0,0,0,.45); }
+.kp-tabs button { border: 0; background: none; color: rgba(255,255,255,.6); font: 600 .82rem var(--body); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.kp-tabs button.is-on { background: rgba(255,255,255,.14); color: #fff; }
+.kp-close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0,0,0,.45); cursor: pointer; display: grid; place-items: center; }
+.kp-close svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.kp-close:hover { background: rgba(255,255,255,.16); }
+.kp-body { width: min(560px, 50%); padding: 70px clamp(20px, 3vw, 44px) clamp(24px, 3vw, 40px); }
+.kp-t { margin: 0 0 12px; font: 800 clamp(2rem, 3.6vw, 3.4rem)/1 var(--display); letter-spacing: -.02em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.5); }
+.kp-t.is-long { font-size: clamp(1.5rem, 2.4vw, 2.3rem); }
+.kp-meta { font-size: .86rem; color: rgba(255,255,255,.7); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kp-rt { color: var(--green-t); font-weight: 800; }
+.kp-chips { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; font-size: .8rem; color: rgba(255,255,255,.65); }
+.kp-chips:empty { display: none; }
+.kp-chip { padding: 1px 6px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; }
+.kp-snd { display: inline-flex; gap: 5px; align-items: center; }
+.kp-snd svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.kp-desc { margin: 14px 0 0; font-size: 1.02rem; line-height: 1.5; color: #fff; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.kp-desc:empty { display: none; }
+.kp-det { margin: 14px 0 0; display: grid; gap: 8px; font-size: .9rem; }
+.kp-det div { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+.kp-det dt { color: rgba(255,255,255,.5); }
+.kp-det dd { margin: 0; color: #fff; }
+.kp-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.kp-btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font: 700 .92rem var(--body); text-decoration: none; cursor: pointer; transition: background .2s, transform .2s; }
+.kp-btn:hover { background: rgba(255,255,255,.24); }
+.kp-btn.is-go { background: var(--grad); color: #04160B; }
+.kp-btn.is-go:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.kp-btn.is-go svg { width: 14px; height: 14px; }
+.kp-btn.is-ic { width: 46px; padding: 0; justify-content: center; }
+.kp-btn.is-ic svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kp-btn.is-ic.is-on svg { fill: var(--green-t); stroke: var(--green-t); }
+@media (max-width: 860px) {
+  .kp-x, .kp-x.is-in { min-height: 0; flex-direction: column; align-items: stretch; }
+  .kp-x.is-in { max-height: 1200px; }
+  .kp-art { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 16/9; z-index: 0; }
+  .kp-fade { inset: 0 0 auto 0; width: 100%; aspect-ratio: 16/9; background: linear-gradient(180deg, rgba(5,8,6,.35) 0%, transparent 30%, transparent 55%, #050806 100%); z-index: 1; }
+  .kp-btn { white-space: nowrap; }
+  .kp-tabs, .kp-close { z-index: 2; top: 10px; }
+  .kp-tabs { left: 12px; transform: none; }
+  .kp-close { right: 10px; }
+  .kp-body { position: relative; z-index: 2; width: auto; padding: 0 16px 18px; margin-top: -48px; }
+  .kp-t { font-size: 1.9rem; }
+  .kp-t.is-long { font-size: 1.4rem; }
+  .kp-desc { font-size: .92rem; }
+  .kp-btn { height: 42px; padding: 0 16px; }
+  .kp-btn.is-ic { width: 42px; }
+  .kp-acts { flex-wrap: nowrap; gap: 8px; }
+  .kp-btn { padding: 0 14px; }
+  .kp-btn.is-go { flex: 1 1 auto; min-width: 0; justify-content: center; }
+}

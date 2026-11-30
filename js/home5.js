@@ -92,7 +92,7 @@
     const img = land ? (wideOf(m, matchMedia('(max-width: 860px)').matches ? 'w500' : 'w780') || cardImg(m)) : cardImg(m);   // telefonda keng karta ~300 px — w500 yetadi
     const [c1, c2] = colorsOf(m);
     const st = watchStatus(m);
-    return `<a class="h5-poster${land ? ' is-land' : ''}" href="${movieHref(m)}" style="--c1:${esc(c1)};--c2:${esc(c2)}" aria-label="${esc(title(m))}">
+    return `<a class="h5-poster${land ? ' is-land' : ''}" data-id="${m.id}" href="${movieHref(m)}" style="--c1:${esc(c1)};--c2:${esc(c2)}" aria-label="${esc(title(m))}">
       ${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onload="h5Fit(this)" onerror="this.remove()">` : ''}
       ${m.rating ? `<span class="h5-badge">★ ${(+m.rating).toFixed(1)}</span>` : ''}
       ${st === 'uz' ? `<span class="h5-badge is-uz">UZ</span>` : ''}
@@ -1077,6 +1077,94 @@
       }
     }
   })();
+
+  /* ---------- Kino paneli (Kinopoisk uslubida, TEST, 2026-11-30) ----------
+     Qatordagi kartochka bosilsa — sahifaga o'tmasdan qator tagida katta ma'lumot paneli ochiladi.
+     Hozircha faqat test rejimida: ?kp=1 yoqadi (eslab qoladi), ?kp=0 o'chiradi. */
+  const KP_KEY = 'dzx_kp';
+  { const q = (location.search.match(/[?&]kp=([01])/) || [])[1];
+    try { if (q === '1') localStorage.setItem(KP_KEY, '1'); else if (q === '0') localStorage.removeItem(KP_KEY); } catch {} }
+  const kpOn = () => { try { return localStorage.getItem(KP_KEY) === '1'; } catch { return false; } };
+  const CLOSE_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const SND_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+  const kpDesc = m => {
+    if (descOk(m)) return Promise.resolve(descOk(m));
+    const D = window.dzxData;
+    if (!D || !D.S || !D.S.desc) return Promise.resolve('');
+    const k = D.keyOf(m.id), h = D.S.desc[k];
+    if (!h) return Promise.resolve('');
+    return fetch(`js/data-desc-${k}.json?h=${h}`).then(r => r.json()).then(map => { if (map[m.id]) m.desc = map[m.id]; return descOk(m); }).catch(() => '');
+  };
+  function kpHTML(m) {
+    const parts = partsOf(m).length, st = watchStatus(m);
+    const art = wideOf(m, PHONE.matches ? 'w780' : 'w1280') || tallOf(m, 'w780');
+    const [c1] = colorsOf(m);
+    const country = m.country && (m.country[LANG] || m.country.uz);
+    const genres = (m.genres || []).slice(0, 2).map(genreName).filter(Boolean).join(', ');
+    const info = [m.year, genres || typeName(m.type), country && country !== '—' ? country : '', lenText(m, parts), m.age ? m.age + '+' : ''].filter(Boolean);
+    const lang = st === 'uz' ? L('O‘zbek tilida', 'На узбекском') : m.lang === 'ru' ? L('Rus tilida', 'На русском') : m.lang === 'en' ? L('Ingliz tilida', 'На английском') : '';
+    const play = st === 'none' ? null
+      : st === 'trailer' ? { href: `movie.html?id=${m.id}&play=1`, text: L('Treylerni ko‘rish', 'Смотреть трейлер') }
+      : { href: `movie.html?id=${m.id}${parts > 1 ? `&part=${parts}` : ''}&play=1`, text: L('Kinoni ko‘rish', 'Смотреть фильм') };
+    const trailer = st !== 'trailer' && st !== 'none' && m.trailer ? `<a class="kp-btn" href="${movieHref(m)}">${L('Treyler', 'Трейлер')}</a>` : '';
+    const cast = (m.cast || []).slice(0, 8).join(', ');
+    const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+    return `<div class="kp-x" style="--c1:${esc(c1)}" role="region" aria-label="${esc(title(m))}">
+      ${art ? `<img class="kp-art" src="${esc(art)}" alt="" decoding="async" onerror="this.remove()">` : ''}<span class="kp-fade"></span>
+      <div class="kp-tabs" role="tablist"><button type="button" class="is-on" data-kp-tab="a">${L('Kino haqida', 'О фильме')}</button><button type="button" data-kp-tab="d">${L('Tafsilotlar', 'Детали')}</button></div>
+      <button type="button" class="kp-close" data-kp-close aria-label="${L('Yopish', 'Закрыть')}">${CLOSE_SVG}</button>
+      <div class="kp-body">
+        <h3 class="kp-t${title(m).length > 22 ? ' is-long' : ''}">${esc(title(m))}</h3>
+        <div class="kp-meta">${m.rating ? `<b class="kp-rt">★ ${(+m.rating).toFixed(1)}</b>` : ''}${esc(info.join(', '))}</div>
+        <div class="kp-chips">${st !== 'none' && st !== 'trailer' ? '<span class="kp-chip">HD</span>' : ''}${parts > 1 ? `<span class="kp-chip">${parts} ${L('qism', 'серий')}</span>` : ''}${lang ? `<span class="kp-snd">${SND_SVG}${esc(lang)}</span>` : ''}</div>
+        <div class="kp-pane" data-kp-pane="a"><p class="kp-desc">${esc(descOk(m))}</p></div>
+        <dl class="kp-pane kp-det" data-kp-pane="d" hidden>${row(L('Rejissyor', 'Режиссёр'), m.director)}${row(L('Rollarda', 'В ролях'), cast)}${row(L('Janr', 'Жанр'), (m.genres || []).map(genreName).filter(Boolean).join(', '))}${row(L('Davlat', 'Страна'), country !== '—' ? country : '')}${row(L('Yil', 'Год'), m.year)}</dl>
+        <div class="kp-acts">${play ? `<a class="kp-btn is-go" href="${play.href}">${PLAY_SVG}${esc(play.text)}</a>` : ''}${trailer}
+          <button class="kp-btn is-ic${isFav(m.id) ? ' is-on' : ''}" type="button" data-fav="${m.id}" aria-label="${L('Ro‘yxatga', 'В список')}">${MARK_SVG}</button>
+          <a class="kp-btn is-ic" href="${movieHref(m)}" aria-label="${L('Batafsil', 'Подробнее')}">${INFO_SVG}</a></div>
+      </div></div>`;
+  }
+  function kpClose() {
+    const x = document.querySelector('.kp-x');
+    document.querySelectorAll('.h5-poster.is-kp').forEach(c => c.classList.remove('is-kp'));
+    if (!x) return;
+    x.classList.remove('is-in');
+    setTimeout(() => x.remove(), 260);
+  }
+  function kpOpen(card, m) {
+    const row = card.closest('.h5-row');
+    const old = document.querySelector('.kp-x');
+    const same = old && old.previousElementSibling === row;
+    if (old) old.remove();
+    document.querySelectorAll('.h5-poster.is-kp').forEach(c => c.classList.remove('is-kp'));
+    card.classList.add('is-kp');
+    row.insertAdjacentHTML('afterend', kpHTML(m));
+    const x = row.nextElementSibling;
+    if (same) x.classList.add('is-in', 'no-anim'); else { void x.offsetHeight; x.classList.add('is-in'); }
+    if (!descOk(m)) kpDesc(m).then(d => { const p = x.querySelector('.kp-desc'); if (p && d) p.textContent = d; });
+    setTimeout(() => {
+      const r = x.getBoundingClientRect(), top = row.getBoundingClientRect().top;
+      if (r.bottom > innerHeight || top < 60) scrollBy({ top: Math.min(top - 80, r.bottom - innerHeight + 16), behavior: 'smooth' });
+    }, same ? 0 : 300);
+  }
+  document.addEventListener('click', e => {
+    if (!kpOn()) return;
+    const tab = e.target.closest('[data-kp-tab]');
+    if (tab) {
+      const x = tab.closest('.kp-x');
+      x.querySelectorAll('[data-kp-tab]').forEach(b => b.classList.toggle('is-on', b === tab));
+      x.querySelectorAll('[data-kp-pane]').forEach(p => { p.hidden = p.dataset.kpPane !== tab.dataset.kpTab; });
+      return;
+    }
+    if (e.target.closest('[data-kp-close]')) { kpClose(); return; }
+    const card = e.target.closest('#h5Rows .h5-row > .h5-poster[data-id]');
+    if (!card || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    const m = MOVIES.find(x => x.id === +card.dataset.id);
+    if (!m) return;
+    e.preventDefault();
+    if (card.classList.contains('is-kp')) kpClose(); else kpOpen(card, m);
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.kp-x')) kpClose(); });
 })();
 
 
