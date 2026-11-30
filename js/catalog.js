@@ -15,7 +15,9 @@ const state = {
   watch:     params.get('watch') || 'all',        // all | uz | trailer
   sort:      params.get('sort') || 'new',
   lang:      LANG_ROWS[params.get('lang')] ? params.get('lang') : '',   // ru | en — shu tildagi to'liq kinolar
-  studio:    params.get('studio') || ''            // kinostudiya — faqat rasmiy kanaldan kelgan treylerlar (js/common.js STUDIOS)
+  studio:    params.get('studio') || '',           // kinostudiya — faqat rasmiy kanaldan kelgan treylerlar (js/common.js STUDIOS)
+  year:      params.get('year') || '',             // filtr: '2020-' | '2010-2019' | '-1989'
+  rating:    +params.get('rating') || 0            // filtr: 6 | 7 | 8 (va yuqori)
 };
 
 const WATCH = [['uz', 'watch.filterUz'], ['trailer', 'watch.filterTrailer']];
@@ -25,9 +27,57 @@ const SORTS = ['new', 'old', 'rating', 'name'];
 
 /* ---------- Filtrlar ---------- */
 
-/* Filtr chiplari sahifadan olib tashlangan — faqat qidiruv qatori qoldi.
-   Turi/janr/olam filtrlari URL orqali ishlayveradi (bosh sahifadagi «Hammasi» havolalari). */
-function renderFilters() {}
+/* Filtr paneli (2026-11-30, foydalanuvchi so'rovi): qidiruv yonida «Filtr» tugmasi — tur, janr, yil, reyting, til, saralash.
+   Tanlov darhol qo'llanadi va URL'da saqlanadi (?type=&genre=&year=&rating=&watch=&lang=&sort=) */
+const RU = () => LANG === 'ru';
+const FL = (uz, ru) => RU() ? ru : uz;
+const YEARS = [['2020-', '2020+'], ['2010-2019', '2010–2019'], ['2000-2009', '2000–2009'], ['1990-1999', '1990–1999'], ['-1989', FL('1990 gacha', 'до 1990')]];
+const inYear = (m, y) => { if (!y) return true; const [a, b] = y.split('-'); const v = +m.year || 0; return !!v && (!a || v >= +a) && (!b || v <= +b); };
+function langKey() { return state.watch === 'uz' ? 'uz' : state.lang || ''; }
+function activeFilters() {
+  return [state.type !== 'all', state.genre !== 'all', !!state.year, !!state.rating, !!langKey(), state.sort !== 'new'].filter(Boolean).length;
+}
+function renderFilters() {
+  const box = document.querySelector('.cat-search');
+  if (!box) return;
+  let btn = document.getElementById('fltBtn'), pan = document.getElementById('fltPanel');
+  if (!btn) {
+    const row = document.createElement('div');
+    row.className = 'cat-srow';
+    box.querySelector('.search').before(row);
+    row.append(box.querySelector('.search'));
+    row.insertAdjacentHTML('beforeend', '<button type="button" class="flt-btn" id="fltBtn" aria-expanded="false" aria-controls="fltPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span></span><b class="flt-n"></b></button>');
+    row.insertAdjacentHTML('afterend', '<div class="flt-panel" id="fltPanel" hidden></div>');
+    btn = document.getElementById('fltBtn'); pan = document.getElementById('fltPanel');
+    btn.addEventListener('click', () => { const open = pan.hidden; pan.hidden = !open; btn.setAttribute('aria-expanded', open); btn.classList.toggle('is-open', open); });
+    pan.addEventListener('click', e => {
+      const c = e.target.closest('[data-f]');
+      if (!c) return;
+      const k = c.dataset.f, v = c.dataset.v;
+      if (k === 'reset') { Object.assign(state, { type: 'all', genre: 'all', year: '', rating: 0, watch: 'all', lang: '', sort: 'new' }); }
+      else if (k === 'lang') { state.watch = v === 'uz' ? 'uz' : 'all'; state.lang = v === 'ru' || v === 'en' ? v : ''; }
+      else if (k === 'rating') state.rating = +v || 0;
+      else state[k] = v;
+      renderFilters(); renderTabs(); update();
+    });
+  }
+  btn.querySelector('span').textContent = FL('Filtr', 'Фильтры');
+  const n = activeFilters();
+  btn.querySelector('.flt-n').textContent = n || '';
+  btn.classList.toggle('has-n', n > 0);
+  const chip = (k, v, label, on) => `<button type="button" class="flt-c${on ? ' is-on' : ''}" data-f="${k}" data-v="${v}" aria-pressed="${on}">${esc(label)}</button>`;
+  const group = (name, chips) => `<div class="flt-g"><b class="flt-h">${name}</b><div class="flt-cs">${chips}</div></div>`;
+  const all = FL('Hammasi', 'Все');
+  const lk = langKey();
+  pan.innerHTML =
+    group(FL('Turi', 'Тип'), chip('type', 'all', all, state.type === 'all') + TYPES.map(x => chip('type', x, typeName(x), state.type === x)).join('')) +
+    group(FL('Janr', 'Жанр'), chip('genre', 'all', all, state.genre === 'all') + GENRES.map(g => chip('genre', g.id, RU() ? g.ru : g.uz, state.genre === g.id)).join('')) +
+    group(FL('Yil', 'Год'), chip('year', '', all, !state.year) + YEARS.map(([v, l]) => chip('year', v, l, state.year === v)).join('')) +
+    group(FL('Reyting', 'Рейтинг'), chip('rating', '0', all, !state.rating) + [6, 7, 8].map(r => chip('rating', r, '★ ' + r + '+', state.rating === r)).join('')) +
+    group(FL('Til', 'Язык'), chip('lang', '', all, !lk) + [['uz', FL('O‘zbek tilida', 'На узбекском')], ['ru', FL('Rus tilida', 'На русском')], ['en', FL('Ingliz tilida', 'На английском')]].map(([v, l]) => chip('lang', v, l, lk === v)).join('')) +
+    group(FL('Saralash', 'Сортировка'), [['new', FL('Avval yangilari', 'Сначала новые')], ['old', FL('Avval eskilari', 'Сначала старые')], ['rating', FL('Reyting bo‘yicha', 'По рейтингу')], ['name', FL('Nomi bo‘yicha', 'По названию')]].map(([v, l]) => chip('sort', v, l, state.sort === v)).join('')) +
+    (n ? `<div class="flt-foot"><button type="button" class="flt-reset" data-f="reset">${FL('Filtrlarni tozalash', 'Сбросить фильтры')}</button></div>` : '');
+}
 
 /* ---------- Filtrlash + saralash ---------- */
 
@@ -71,6 +121,8 @@ function filtered() {
     if (state.watch !== 'trailer' && !state.studio && isTrailerOnly(m)) return false;
     if (state.lang && (audioLang(m) !== state.lang || !m.video || m.type === 'serial')) return false;
     if (state.watch !== 'all' && watchStatus(m) !== state.watch) return false;
+    if (state.year && !inYear(m, state.year)) return false;
+    if (state.rating && !((+m.rating || 0) >= state.rating)) return false;
     return !hit || hit(hayOf(m));
   });
 
@@ -144,7 +196,7 @@ const GENRE_DESC = {
   history: ['Tarixning muhim voqealari va buyuk shaxslar haqida filmlar.', 'Фильмы о важных событиях истории и великих личностях.'],
   animation: ['Bolalar va kattalar uchun eng yaxshi multfilmlar.', 'Лучшие мультфильмы для детей и взрослых.']
 };
-const isGenrePage = () => state.genre !== 'all' && !state.q && state.type === 'all' && state.franchise === 'all' && !state.studio && !state.lang && state.watch === 'all';
+const isGenrePage = () => state.genre !== 'all' && !state.q && state.type === 'all' && state.franchise === 'all' && !state.studio && !state.lang && state.watch === 'all' && !state.year && !state.rating;
 const ghPoster = m => { const p = String(m.vposter || m.poster || ''); return /image\.tmdb\.org/.test(p) ? p.replace(/\/w\d+\//, '/w342/') : /^images\//.test(p) ? p : ''; };
 
 function renderGenreHero(list) {
@@ -237,6 +289,8 @@ function update(pushUrl = true, keep = 0) {
     if (state.lang) p.set('lang', state.lang);
     if (state.watch !== 'all') p.set('watch', state.watch);
     if (state.sort !== 'new') p.set('sort', state.sort);
+    if (state.year) p.set('year', state.year);
+    if (state.rating) p.set('rating', state.rating);
     const url = p.toString() ? '?' + p : location.pathname;
     history.replaceState(null, '', url);
   }
@@ -270,3 +324,82 @@ document.addEventListener('langchange', () => {
   update(false);
   applyI18n();
 });
+
+/* ---------- Telefon: kartochka bosilsa — qator tagida kino paneli (bosh sahifadagidek, 2026-11-30) ----------
+   Kartochka ostida yozuv yo'q (css); bosilganda nom, ma'lumot, tavsif va «Ko'rish» shu yerda ochiladi. */
+(function () {
+  const PH = matchMedia('(max-width: 900px)');
+  const FL = (uz, r) => LANG === 'ru' ? r : uz;
+  const ic = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#04160B"/></svg>';
+  const MARK = ic('<path d="M6 3.5h12v17l-6-4-6 4z"/>'), INFO = ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'), X = ic('<path d="M6 6l12 12M18 6L6 18"/>');
+  const descOf = m => String((m.desc && (m.desc[LANG] || m.desc.uz)) || '').replace(/\s+/g, ' ').trim();
+  const okDesc = m => { const d = descOf(m); return d.length > 50 && !/obuna|kanal|t\.me|@\w|http|720p|1080p/i.test(d) ? d : ''; };
+  function loadDesc(m) {
+    if (okDesc(m)) return Promise.resolve(okDesc(m));
+    const D = window.dzxData;
+    if (!D || !D.S || !D.S.desc || !D.keyOf) return Promise.resolve('');
+    const k = D.keyOf(m.id), h = D.S.desc[k];
+    if (!h) return Promise.resolve('');
+    return fetch(`js/data-desc-${k}.json?h=${h}`).then(r => r.json()).then(map => { if (map[m.id]) m.desc = map[m.id]; return okDesc(m); }).catch(() => '');
+  }
+  function wideArt(m) {
+    const hp = m.hposter && !/dezocloud\.uz/.test(m.hposter) ? m.hposter : null;
+    const u = hp || m.cover || (typeof dzxTwinWide === 'function' && dzxTwinWide(m)) || (landPoster(m) ? m.poster : null);
+    return u ? String(u).replace(/(image\.tmdb\.org\/t\/p\/)(w\d+|original)\//, '$1w780/') : null;
+  }
+  function lenText(m) {
+    const n = typeof partsOf === 'function' ? partsOf(m).length : 0;
+    if (n > 1) return `${n} ${FL('qism', 'серий')}`;
+    const d = Math.round(+m.duration || 0);
+    return !d ? '' : d >= 60 ? `${Math.floor(d / 60)} ${FL('soat', 'ч')}${d % 60 ? ' ' + (d % 60) + FL(' daq', ' мин') : ''}` : `${d} ${FL('daq', 'мин')}`;
+  }
+  function panelHTML(m) {
+    const st = watchStatus(m), art = wideArt(m) || m.poster;
+    const country = m.country && (m.country[LANG] || m.country.uz);
+    const info = [m.year, (m.genres || []).slice(0, 2).map(genreName).filter(Boolean).join(', ') || typeName(m.type), country && country !== '—' ? country : '', lenText(m)].filter(Boolean);
+    const play = st === 'none' ? null : { href: `movie.html?id=${m.id}&play=1`, text: st === 'trailer' ? FL('Treylerni ko‘rish', 'Смотреть трейлер') : FL('Ko‘rish', 'Смотреть') };
+    return `<div class="kp-x cp-grid" style="--c1:${esc((m.colors || ['#17402B'])[0])}" role="region" aria-label="${esc(title(m))}">
+      ${art ? `<img class="kp-art" src="${esc(art)}" alt="" decoding="async" onerror="this.remove()">` : ''}<span class="kp-fade"></span>
+      <button type="button" class="kp-close" data-cp-close aria-label="${FL('Yopish', 'Закрыть')}">${X}</button>
+      <div class="kp-body">
+        <h3 class="kp-t${title(m).length > 22 ? ' is-long' : ''}">${esc(title(m))}</h3>
+        <div class="kp-meta">${m.rating ? `<b class="kp-rt">★ ${(+m.rating).toFixed(1)}</b>` : ''}${esc(info.join(', '))}</div>
+        <div class="kp-chips">${st === 'uz' ? `<span class="kp-chip">UZ</span><span class="kp-snd">${FL('O‘zbek tilida', 'На узбекском')}</span>` : ''}</div>
+        <p class="kp-desc">${esc(okDesc(m))}</p>
+        <div class="kp-acts">${play ? `<a class="kp-btn is-go" href="${play.href}">${PLAY}${esc(play.text)}</a>` : ''}
+          <button class="kp-btn is-ic${isFav(m.id) ? ' is-on' : ''}" type="button" data-cp-fav="${m.id}" aria-label="${FL('Ro‘yxatga', 'В список')}">${MARK}</button>
+          <a class="kp-btn is-ic" href="${movieHref(m)}" aria-label="${FL('Batafsil', 'Подробнее')}">${INFO}</a></div>
+      </div></div>`;
+  }
+  function close() {
+    document.querySelectorAll('#grid .card.is-cp').forEach(c => c.classList.remove('is-cp'));
+    document.querySelector('#grid .cp-grid')?.remove();
+  }
+  function open(card, m) {
+    close();
+    card.classList.add('is-cp');
+    // qatordagi oxirgi kartochka — panel undan keyin (butun qator kengligida)
+    let last = card;
+    for (let n = card.nextElementSibling; n && n.classList.contains('card') && Math.abs(n.offsetTop - card.offsetTop) < 4; n = n.nextElementSibling) last = n;
+    last.insertAdjacentHTML('afterend', panelHTML(m));
+    const x = last.nextElementSibling;
+    void x.offsetHeight; x.classList.add('is-in');
+    if (!okDesc(m)) loadDesc(m).then(d => { const p = x.querySelector('.kp-desc'); if (p && d) p.textContent = d; });
+    setTimeout(() => {
+      const top = card.getBoundingClientRect().top, r = x.getBoundingClientRect();
+      if (r.bottom > innerHeight || top < 70) scrollBy({ top: Math.min(top - 80, r.bottom - innerHeight + 16), behavior: 'smooth' });
+    }, 320);
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-cp-close]')) { close(); return; }
+    const f = e.target.closest('[data-cp-fav]');
+    if (f) { f.classList.toggle('is-on', toggleFav(f.dataset.cpFav)); return; }
+    const card = e.target.closest('#grid > .card[data-id]');
+    if (!card || !PH.matches || e.ctrlKey || e.metaKey) return;
+    const m = MOVIES.find(x => x.id === +card.dataset.id);
+    if (!m) return;
+    e.preventDefault();
+    if (card.classList.contains('is-cp')) close(); else open(card, m);
+  }, true);
+})();

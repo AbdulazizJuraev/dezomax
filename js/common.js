@@ -3,6 +3,9 @@
    Barcha sahifalarda ishlatiladi.
    ============================================================ */
 
+/* Kinopoisk uslubi — TEST (bosh sahifada ?kp=1 yoqadi, ?kp=0 o'chiradi; js/home5.js): kartochkalar nomsiz */
+try { if (localStorage.getItem('dzx_kp') === '1' && !/[?&]kp=0/.test(location.search)) document.documentElement.classList.add('dzx-kp'); } catch (e) {}
+
 /* ---------- Yengil rejim (ilova va telefon/planshet) — 2026-11-18, «ilovada qotmoqda» ----------
    html.dzx-lite: blur (backdrop-filter) yo'q, doimiy aylanuvchi bloklar to'xtaydi (qo'l bilan suriladi),
    treyler kadrlari almashmaydi. Kompyuterda (sichqoncha) — to'liq ko'rinish. */
@@ -450,6 +453,24 @@ function ytThumbError(img) {
   img && img.remove();
 }
 
+/* Keng (16:9) rasmi yo'q kino — saytdagi shu kinoning boshqa nusxasidan (yil + ruscha/o'zbekcha nom bir xil) TMDB keng kadri.
+   Faqat TMDB rasmi (YouTube muqovalarida yozuvlar bo'ladi — haqiqiy kadr emas). 2026-11-30 */
+let dzxTwinN = -1, dzxTwins = null;
+const dzxTwinKey = (y, t) => y + '|' + String(t || '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim();
+function dzxTwinWide(m) {
+  if (!m || !m.year || !m.title || typeof MOVIES === 'undefined') return null;
+  if (dzxTwinN !== MOVIES.length) {
+    dzxTwins = new Map(); dzxTwinN = MOVIES.length;
+    for (const x of MOVIES) {
+      const w = [x.hposter, x.cover].find(u => /image\.tmdb\.org/.test(u || ''));
+      if (!w || !x.year || !x.title) continue;
+      for (const t of [x.title.ru, x.title.uz]) { const k = dzxTwinKey(x.year, t); if (t && !dzxTwins.has(k)) dzxTwins.set(k, w); }
+    }
+  }
+  for (const t of [m.title.ru, m.title.uz]) { const w = t && dzxTwins.get(dzxTwinKey(m.year, t)); if (w) return w; }
+  return null;
+}
+
 function posterHTML(m) {
   const [c1, c2] = m.colors || ['#2a3142', '#0d1018'];
 
@@ -473,7 +494,7 @@ function posterHTML(m) {
   const yt = !m.wide && (String(m.video || '').match(/(?:[?&]v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
   // 16:9 rasm: admin/TMDB gorizontal posteri birinchi (kino nomi yozilgan), keyin muqova, keyin kinoning o'z YouTube rasmi
   const hp = m.hposter && !/dezocloud\.uz/.test(m.hposter) ? m.hposter : null;
-  const land = m.wide ? null : hp || (m.cover ? imgBig(m.cover) : yt ? imgBig(`https://i.ytimg.com/vi/${yt}/hq720.jpg`) : null);
+  const land = m.wide ? null : hp || (m.cover ? imgBig(m.cover) : yt ? imgBig(`https://i.ytimg.com/vi/${yt}/hq720.jpg`) : dzxTwinWide(m));
   // TMDB posteri — ekranga mos o'lcham (kompyuter/retina'da w342 xira ko'rinardi): brauzer o'zi tanlaydi
   const tm = String(m.poster).match(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+(\/.+)$/);
   const srcset = tm ? ` srcset="${tm[1]}w342${tm[2]} 342w, ${tm[1]}w500${tm[2]} 500w, ${tm[1]}w780${tm[2]} 780w" sizes="(min-width: 901px) 280px, 46vw"` : '';
@@ -587,8 +608,19 @@ function gridCols(container) {
   const n = getComputedStyle(container).gridTemplateColumns.split(' ').filter(x => x && x !== 'none').length;
   return n > 0 ? n : 2;
 }
+/* Kompyuter katalogi (2026-11-30, foydalanuvchi maketi): bir qatorda balandligi bir xil kartochkalar —
+   keng rasmi borlari 16:9, faqat tik posteri borlari 9:16 (aralash, tartib saqlanadi; css: .grid.is-mix) */
+const DZX_MIX = typeof matchMedia === 'function' && matchMedia('(min-width: 901px)').matches;
+function hasWideArt(m) {
+  if (m.wide || landPoster(m)) return true;
+  if (m.hposter && !/dezocloud\.uz/.test(m.hposter)) return true;
+  if (m.cover) return true;
+  if (/(?:[?&]v=|youtu\.be\/|embed\/)[\w-]{11}/.test(String(m.video || ''))) return true;
+  return !!dzxTwinWide(m);
+}
 function shapeRows(container, items, final) {
   if (!container.classList.contains('grid')) return items.map(cardHTML).join('');
+  if (DZX_MIX) { container.classList.add('is-mix'); return items.map(cardHTML).join(''); }
   const cols = gridCols(container), span = cols >= 4 ? 2 : 1, per = Math.max(1, Math.floor(cols / span));
   container.style.setProperty('--ws', span);
   const b = container._sb || (container._sb = { t: [], w: [] });
@@ -612,9 +644,9 @@ function cardHTML(m) {
     .filter(Boolean).join('<i class="dot"></i>');
   // Katalogda (window.CARD_TAGS_BELOW, js/catalog.js) «Film/Serial», «O'zbekcha» va vaqt — poster ostida, poster toza (2026-11-20)
   if (window.CARD_TAGS_BELOW) return `
-  <a class="card reveal is-tags-below${landPoster(m) ? ' is-wide' : ''}" href="${movieHref(m)}">
+  <a class="card reveal is-tags-below${landPoster(m) ? ' is-wide' : ''}${DZX_MIX && !hasWideArt(m) ? ' is-v' : ''}" data-id="${m.id}" href="${movieHref(m)}">
     <div class="card-poster">
-      ${posterHTML(m)}
+      ${posterHTML(m)}<span class="card-ht">${esc(title(m))}</span>
       <div class="card-overlay"><div class="card-play">${ICONS.play}</div></div>
       ${m.rating ? `<div class="badge-rating${m.rating >= 7 ? ' is-hi' : m.rating < 5 ? ' is-lo' : ''}">${ICONS.star}${m.rating.toFixed(1)}</div>` : ''}
     </div>
@@ -626,9 +658,9 @@ function cardHTML(m) {
   </a>`;
 
   return `
-  <a class="card reveal${landPoster(m) ? ' is-wide' : ''}" href="${movieHref(m)}">
+  <a class="card reveal${landPoster(m) ? ' is-wide' : ''}${DZX_MIX && !hasWideArt(m) ? ' is-v' : ''}" href="${movieHref(m)}">
     <div class="card-poster">
-      ${posterHTML(m)}
+      ${posterHTML(m)}<span class="card-ht">${esc(title(m))}</span>
       <div class="card-overlay"><div class="card-play">${ICONS.play}</div></div>
       ${m.rating ? `<div class="badge-rating${m.rating >= 7 ? ' is-hi' : m.rating < 5 ? ' is-lo' : ''}">${ICONS.star}${m.rating.toFixed(1)}</div>` : ''}
       <div class="badge-type">${typeName(m.type)}</div>
@@ -787,7 +819,8 @@ const NAV5_IC = {
   live: '<circle class="lv-c" cx="12" cy="12" r="2"/><path class="lv-w1" d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4"/><path class="lv-w2" d="M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/>',
   sport: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   fun: '<path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/>',
-  trailer: '<path d="M4 6h16v12H4zM4 9h16M4 15h16M8 6v3M12 6v3M16 6v3M8 15v3M12 15v3M16 15v3"/>'
+  trailer: '<path d="M4 6h16v12H4zM4 9h16M4 15h16M8 6v3M12 6v3M16 6v3M8 15v3M12 15v3M16 15v3"/>',
+  apps: '<rect x="2.5" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h7M9.5 14v4"/><rect x="16.5" y="8" width="5" height="11" rx="1.2"/>'
 };
 /* Telefon: logo chapida ☰ — ichida Seriallar, Multfilmlar, Sport (yuqoridagi bo'limlar qatori telefonda yashirin;
    asosiy bo'limlar pastki panelda). Bosh sahifadagi tayyor menyuga ham qo'shiladi. 2026-11-19 */
@@ -895,7 +928,7 @@ function mountNav5() {
   const type = new URLSearchParams(location.search).get('type');
   let mv = null;   // kino sahifasida — kinoning turi bo'yicha bo'lim belgilanadi
   try { mv = (file === 'kino' || file === 'movie.html') && typeof movie !== 'undefined' ? movie : null; } catch (e) {}
-  const cur = file === 'catalog.html' ? (new URLSearchParams(location.search).get('watch') === 'trailer' ? 'trailer' : type === 'serial' ? 'film' : type) : file === 'tv.html' ? 'tvset' : file === 'live.html' ? 'live' : file === 'sport.html' ? 'sport' : file === 'qiziqarli.html' ? 'fun' : mv && mv.type ? mv.type : '';
+  const cur = file === 'catalog.html' ? (new URLSearchParams(location.search).get('watch') === 'trailer' ? 'trailer' : type === 'serial' ? 'film' : type) : file === 'tv.html' ? 'tvset' : file === 'live.html' ? 'live' : file === 'sport.html' ? 'sport' : file === 'qiziqarli.html' ? 'fun' : file === 'ilovalar.html' ? 'apps' : mv && mv.type ? mv.type : '';
   const links = [
     ['index.html', 'home', L('Bosh sahifa', 'Главная')],
     ['catalog.html?type=film', 'film', L('Filmlar', 'Фильмы')],
@@ -904,6 +937,7 @@ function mountNav5() {
     ['live.html', 'live', L('Jonli efir', 'Прямой эфир')],
     ['tv.html', 'tvset', L('Telekanallar', 'Телеканалы')],
     ['sport.html', 'sport', L('Sport', 'Спорт')],
+    ['ilovalar.html', 'apps', L('Ilovalar', 'Приложения')],
   ];
   const hd = document.createElement('header');
   hd.className = 'h5 h5-nav';

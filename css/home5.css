@@ -857,3 +857,46 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
   .kp-btn { padding: 0 14px; }
   .kp-btn.is-go { flex: 1 1 auto; min-width: 0; justify-content: center; }
 }
+/* TEST ?kp=1: qatorlarda hamma kartochka 16:9, nom/yil yo'q (Kinopoisk uslubi) */
+.dzx-kp #h5Rows .h5-row .h5-poster.is-land, .dzx-kp #h5Rows .h5-row .h5-poster.is-land.is-fit { width: clamp(250px, 23vw, 380px); aspect-ratio: 16/9; }
+.dzx-kp #h5Rows .h5-row.is-sm .h5-poster.is-land { width: clamp(230px, 20vw, 320px); }
+.dzx-kp #h5Rows .h5-row .h5-poster .h5-info, .dzx-kp #h5Rows .h5-row .h5-poster .h5-shade { display: none; }
+.dzx-kp #h5Rows .h5-row .h5-poster img { object-fit: cover; object-position: 50% 30%; }
+.dzx-kp #h5Rows .h5-row .h5-poster.is-kp::after { bottom: -1px; }
+@media (max-width: 860px) {
+  .dzx-kp #h5Rows .h5-row .h5-poster.is-land, .dzx-kp #h5Rows .h5-row .h5-poster.is-land.is-fit { width: 72vw; max-width: 300px; }
+}
+/* TEST ?kp=1: tanlangan kartochka ramkasi — burchaklari yumaloq (outline o'rniga ustki qatlam) */
+.dzx-kp #h5Rows .h5-row .h5-poster.is-kp { outline: none; }
+.dzx-kp #h5Rows .h5-row .h5-poster.is-kp::before { content: ''; position: absolute; inset: 0; z-index: 3; border: 2px solid #fff; border-radius: inherit; pointer-events: none; aspect-ratio: auto; }
+/* faqat tik poster bor kino: kesilmaydi, o'z nisbatida o'ngda, orqasida xira fon */
+.dzx-kp .h5-poster.is-tfill { background: #0b0f0c; }
+.dzx-kp .h5-poster.is-tfill .h5-tbg { object-fit: cover; filter: blur(18px) brightness(.55) saturate(1.2); transform: scale(1.2); }
+.dzx-kp #h5Rows .h5-row .h5-poster.is-tfill img:not(.h5-tbg) { object-fit: contain; object-position: 50% 50%; }
+.dzx-kp .h5-poster.is-tfill:hover img { transform: none; }
+.dzx-kp .h5-poster.is-tfill:hover .h5-tbg { transform: scale(1.2); }
+/* TEST ?kp=1: Kino studiyalar — 16:9, nomsiz */
+.dzx-kp .h5-ks-c { width: clamp(250px, 23vw, 380px); aspect-ratio: 16/9; border-radius: 14px; }
+.dzx-kp .h5-ks-c .h5-sc, .dzx-kp .h5-ks-c .h5-shade { display: none; }
+@media (max-width: 860px) { .dzx-kp .h5-ks-c { width: 72vw; max-width: 300px; } }
+.dzx-kp .h5-ks-c.is-tfill img:not(.h5-tbg) { object-fit: contain; }
+.dzx-kp #h5Rows .h5-row .h5-poster.is-tfill { overflow: hidden; border-radius: 12px; }
+.dzx-kp #h5Rows .h5-row .h5-poster.is-tfill .h5-tbg { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; outline: none; z-index: 0; }
+.dzx-kp #h5Rows .h5-row .h5-poster.is-tfill img:not(.h5-tbg) { z-index: 1; background: transparent; }
+.dzx-kp #h5Rows .h5-row .h5-poster.is-tfill .h5-badge { z-index: 2; }
+/* Navbar animatsiyasi o'chirildi (2026-11-30) */
+.h5-links a svg, .h5-links a:hover svg, .h5-links svg .lv-c, .h5-links svg .lv-w1, .h5-links svg .lv-w2, .h5-links .h5-ldot { animation: none !important; }
+
+/* Bosh sahifa kartochkalari (2026-11-30, foydalanuvchi so'rovi): ostida yozuv yo'q — nom va yil faqat sichqoncha borganda,
+   rasm ustida pastdan chiqadi; rasm ko'tarilmaydi, ramka ichida kattalashadi. Telefonda (hover yo'q) — avvalgidek */
+@media (hover: hover) and (min-width: 861px) {
+  #h5Rows .h5-poster:not(.h5-cw *) { overflow: hidden; border-radius: 12px; }
+  #h5Rows .h5-poster:not(.h5-cw *) .h5-info { position: absolute; inset: auto 0 0 0; z-index: 3; padding: 38px 12px 11px; border-radius: 0 0 12px 12px;
+    background: linear-gradient(0deg, rgba(0,0,0,.9), rgba(0,0,0,.55) 55%, transparent); text-shadow: 0 1px 6px rgba(0,0,0,.6);
+    opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .3s; pointer-events: none; }
+  #h5Rows .h5-poster:not(.h5-cw *):hover .h5-info, #h5Rows .h5-poster:not(.h5-cw *):focus-visible .h5-info { opacity: 1; transform: none; }
+  #h5Rows .h5-poster:not(.h5-cw *) img { transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+  #h5Rows .h5-poster:not(.h5-cw *):hover img:not(.h5-tbg) { transform: scale(1.06); }
+  #h5Rows .h5-poster:not(.h5-cw *) .h5-m { color: rgba(255,255,255,.75); }
+  .dzx-kp #h5Rows .h5-row .h5-poster .h5-info { display: block; }
+}

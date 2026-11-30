@@ -19,6 +19,10 @@
   const $ = id => document.getElementById(id);
   const ru = LANG === 'ru';
   const L = (uz, r) => ru ? r : uz;
+  /* Kinopoisk uslubi — TEST (?kp=1 yoqadi, ?kp=0 o'chiradi): 16:9 kartochkalar, nomsiz, bosilsa qator tagida kino paneli */
+  const KP_ON = (() => { const q = (location.search.match(/[?&]kp=([01])/) || [])[1];
+    try { if (q === '1') localStorage.setItem('dzx_kp', '1'); else if (q === '0') localStorage.removeItem('dzx_kp'); return localStorage.getItem('dzx_kp') === '1'; } catch { return false; } })();
+  if (KP_ON) document.documentElement.classList.add('dzx-kp');
 
   /* ---------- rasmlar ---------- */
   const okBig = u => !!u && !/dezocloud\.uz|images\/custom\//.test(String(u));
@@ -75,6 +79,7 @@
   window.h5Fit = img => {
     const card = img.closest('.h5-poster');
     if (!card || !img.naturalWidth) return;
+    if (KP_ON && card.closest('#h5Rows .h5-row')) return;
     const r = img.naturalWidth / img.naturalHeight;
     if (card.classList.contains('is-land') ? r < 1.2 : r > .9) card.classList.add('is-fit');
     // tik qatorda kartalarning yarmidan ko'pi albom rasm bo'lib chiqsa — butun qator gorizontal kartalarga o'tadi
@@ -88,12 +93,29 @@
     cards.forEach(c => { c.classList.add('is-land'); c.classList.remove('is-fit'); const i = c.querySelector('img'); if (i && i.complete) window.h5Fit(i); });
   };
   const landRow = list => list.filter(m => !tallOf(m)).length * 2 >= list.length;
+  /* TEST ?kp=1: keng kadri yo'q kino — saytdagi shu kinoning boshqa nusxasidan (yil + nom bir xil) TMDB keng kadri.
+     Faqat TMDB rasmi olinadi (YouTube muqovalarida yozuvlar bo'ladi — haqiqiy kadr emas) */
+  let twinN = -1, twins = null;
+  const twinKey = (y, t) => y + '|' + String(t || '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim();
+  const tmdbWide = x => /image\.tmdb\.org/.test(x.hposter || '') || /image\.tmdb\.org/.test(x.cover || '');
+  function twinWide(m, size) {
+    if (!KP_ON || !m.year) return null;
+    if (twinN !== MOVIES.length) {
+      twins = new Map(); twinN = MOVIES.length;
+      for (const x of MOVIES) if (x.year && x.title && tmdbWide(x)) for (const t of [x.title.ru, x.title.uz]) { const k = twinKey(x.year, t); if (t && !twins.has(k)) twins.set(k, x); }
+    }
+    for (const t of [m.title && m.title.ru, m.title && m.title.uz]) { const x = t && twins.get(twinKey(m.year, t)); if (x && x !== m) return wideOf(x, size); }
+    return null;
+  }
+  const wideAny = (m, size) => wideOf(m, size) || twinWide(m, size);
   function posterHTML(m, extra = '', land = false) {
-    const img = land ? (wideOf(m, matchMedia('(max-width: 860px)').matches ? 'w500' : 'w780') || cardImg(m)) : cardImg(m);   // telefonda keng karta ~300 px — w500 yetadi
+    const wide = land && wideAny(m, matchMedia('(max-width: 860px)').matches ? 'w500' : 'w780');   // telefonda keng karta ~300 px — w500 yetadi
+    const img = land ? (wide || cardImg(m)) : cardImg(m);
+    const fill = KP_ON && land && !wide && img;   // faqat tik poster: kesilmaydi — o'z nisbatida, orqasida xira fon
     const [c1, c2] = colorsOf(m);
     const st = watchStatus(m);
-    return `<a class="h5-poster${land ? ' is-land' : ''}" data-id="${m.id}" href="${movieHref(m)}" style="--c1:${esc(c1)};--c2:${esc(c2)}" aria-label="${esc(title(m))}">
-      ${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onload="h5Fit(this)" onerror="this.remove()">` : ''}
+    return `<a class="h5-poster${land ? ' is-land' : ''}${fill ? ' is-tfill' : ''}" data-id="${m.id}" href="${movieHref(m)}" style="--c1:${esc(c1)};--c2:${esc(c2)}" aria-label="${esc(title(m))}">
+      ${fill ? `<img class="h5-tbg" src="${esc(img)}" alt="" loading="lazy" decoding="async" aria-hidden="true">` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onload="h5Fit(this)" onerror="this.remove()">` : ''}
       ${m.rating ? `<span class="h5-badge">★ ${(+m.rating).toFixed(1)}</span>` : ''}
       ${st === 'uz' ? `<span class="h5-badge is-uz">UZ</span>` : ''}
       <span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${esc(title(m))}</span><span class="h5-m">${esc(subOf(m))}</span></span>${extra}</a>`;
@@ -107,7 +129,7 @@
   }
   const seeAll = L('Barchasi', 'Все');
   const headHTML = (t, all, pre = '', post = '') => `<div class="h5-head">${pre}<h2>${esc(t)}</h2>${post}${all ? `<a class="h5-all" href="${all}">${seeAll} ›</a>` : ''}</div>`;
-  const rowSec = (t, all, list, cls = '') => { const land = landRow(list);
+  const rowSec = (t, all, list, cls = '') => { const land = KP_ON || landRow(list);
     return `<section class="h5-sec h5-wrap">${headHTML(t, all)}<div class="h5-row${cls}${land ? ' is-land' : ''}">${list.map(m => posterHTML(m, '', land)).join('')}</div></section>`; };
   const gridSec = (t, all, list) => { const land = landRow(list);
     return `<section class="h5-sec h5-wrap">${headHTML(t, all)}<div class="h5-grid${land ? ' is-land' : ''}">${list.map(m => posterHTML(m, '', land)).join('')}</div></section>`; };
@@ -428,7 +450,9 @@
   let ksCur = 'marvel';
   const ksName = m => title(m).replace(/^[^\p{L}\d]+/u, '').replace(/\s*\((?:asilmedia|qisqa|\d{4}).*?\)/ig, '').replace(/\s+(multfilm|o['‘’]?zbek tilida|uzbek tilida).*$/i, '').replace(/["«»]/g, '').trim() || title(m);
   const ksList = k => { const byId = new Map(MOVIES.map(m => [m.id, m])); return ((window.DZX_STUDIOS || {})[k] || []).map(id => byId.get(id)).filter(m => m && cardImg(m)); };
-  const ksCards = k => ksList(k).map(m => `<a class="h5-ks-c" href="${movieHref(m)}"><img src="${esc(cardImg(m))}" alt="" loading="lazy" decoding="async" onerror="this.closest('a').remove()"><span class="h5-shade"></span><b class="h5-ks-y">${m.year}</b><span class="h5-sc">${esc(ksName(m))}</span></a>`).join('');
+  // TEST ?kp=1: studiya kartochkalari ham 16:9 — TMDB keng kadri (w780, telefonda w500); bo'lmasa haqiqiy poster, kesilmaydi (xira fon ustida)
+  const ksCards = k => ksList(k).map(m => { const w = KP_ON && wideAny(m, PHONE.matches ? 'w500' : 'w780'), fill = KP_ON && !w;
+    return `<a class="h5-ks-c${fill ? ' is-tfill' : ''}" href="${movieHref(m)}">${fill ? `<img class="h5-tbg" src="${esc(cardImg(m))}" alt="" aria-hidden="true" loading="lazy" decoding="async">` : ''}<img src="${esc(w || cardImg(m))}" alt="" loading="lazy" decoding="async" onerror="this.closest('a').remove()"><span class="h5-shade"></span><b class="h5-ks-y">${m.year}</b><span class="h5-sc">${esc(ksName(m))}</span></a>`; }).join('');
   function kinoStudioHTML() {
     const tabs = KS.filter(([k]) => ksList(k).length >= 3);
     if (!tabs.length) return '';
@@ -1081,10 +1105,7 @@
   /* ---------- Kino paneli (Kinopoisk uslubida, TEST, 2026-11-30) ----------
      Qatordagi kartochka bosilsa — sahifaga o'tmasdan qator tagida katta ma'lumot paneli ochiladi.
      Hozircha faqat test rejimida: ?kp=1 yoqadi (eslab qoladi), ?kp=0 o'chiradi. */
-  const KP_KEY = 'dzx_kp';
-  { const q = (location.search.match(/[?&]kp=([01])/) || [])[1];
-    try { if (q === '1') localStorage.setItem(KP_KEY, '1'); else if (q === '0') localStorage.removeItem(KP_KEY); } catch {} }
-  const kpOn = () => { try { return localStorage.getItem(KP_KEY) === '1'; } catch { return false; } };
+  const kpOn = () => KP_ON;
   const CLOSE_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const SND_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
   const kpDesc = m => {
@@ -1097,7 +1118,7 @@
   };
   function kpHTML(m) {
     const parts = partsOf(m).length, st = watchStatus(m);
-    const art = wideOf(m, PHONE.matches ? 'w780' : 'w1280') || tallOf(m, 'w780');
+    const art = wideAny(m, PHONE.matches ? 'w780' : 'w1280') || tallOf(m, 'w780');
     const [c1] = colorsOf(m);
     const country = m.country && (m.country[LANG] || m.country.uz);
     const genres = (m.genres || []).slice(0, 2).map(genreName).filter(Boolean).join(', ');

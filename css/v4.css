@@ -293,3 +293,7 @@ html body :is(.v4-title, .v4-row-h h2, .v4-dezo input, .v4-t10-n, .v4-clock, .v4
 .v4-fb-msg.is-ok { color: var(--v4-lime); }
 @media (max-width: 900px) { .v4-fb-in { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .v4-fb-in { border-radius: 20px; } .v4-fb-row { flex-direction: column; } .v4-fb-row button { height: 46px; } }
+
+/* Fikr turi tugmalari — emoji o'rniga chiziqli ikonka (2026-11-30) */
+.v4-fb-kinds button, .fb-kinds button { display: inline-flex; align-items: center; gap: 7px; }
+.fb-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
