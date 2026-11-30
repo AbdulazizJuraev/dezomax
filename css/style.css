@@ -8761,3 +8761,85 @@ body.is-genre main > .section-head { display: none; }
   .page-catalog .grid .card .card-body { display: none; }
   .page-catalog .grid .card.is-cp .card-poster { box-shadow: 0 0 0 2px #fff; }
 }
+
+/* Navbar — Kinopoisk uslubida (kompyuter, 2026-11-30): faqat matn, ikonkasiz va «tabletka»siz;
+   faol bo'lim — oq, ostida yashil chiziq. «Ilovalar» — o'ng tomonda ikonka bilan (js/common.js dzxAppsRight) */
+@media (min-width: 861px) {
+  html body .h5-nav .h5-links { gap: 6px; padding: 0; background: none; box-shadow: none; }
+  html body .h5-nav .h5-links a { padding: .9em .85em; border-radius: 0; background: none !important; box-shadow: none !important; color: rgba(255,255,255,.62); font-weight: 700; font-size: 1rem; }
+  html body .h5-nav .h5-links a svg { display: none; }
+  html body .h5-nav .h5-links a span { display: inline !important; }
+  html body .h5-nav .h5-links a:hover { color: #fff; }
+  html body .h5-nav .h5-links a[aria-current] { color: #fff; }
+  html body .h5-nav .h5-links a[aria-current]::after { content: ''; position: absolute; left: .85em; right: .85em; bottom: 0; height: 2px; border-radius: 2px; background: #B8EC4A; box-shadow: 0 0 10px rgba(184,236,74,.6); }
+  html body .h5-nav .h5-links a[href$="ilovalar.html"] { display: none; }
+  .h5-apps { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 10px; margin-right: 4px; border-radius: 10px; color: rgba(255,255,255,.72); font-weight: 700; font-size: .9rem; text-decoration: none; white-space: nowrap; transition: color .2s, background .2s; }
+  .h5-apps svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .h5-apps:hover, .h5-apps[aria-current] { color: #fff; background: rgba(255,255,255,.06); }
+  .h5-apps[aria-current] { color: #B8EC4A; }
+}
+@media (max-width: 860px) { .h5-apps { display: none; } }
+@media (min-width: 861px) and (max-width: 1400px) {
+  html body .h5-nav .h5-links { gap: 0; }
+  html body .h5-nav .h5-links a { padding: .9em .55em; font-size: .9rem; }
+  html body .h5-nav .h5-links a[aria-current]::after { left: .55em; right: .55em; }
+  .h5-apps span { display: none; }
+}
+/* Navbar — hech qanday animatsiya/o'tish effekti yo'q (foydalanuvchi so'rovi, 2026-11-30): ikonkalar, faol «tabletka», hover */
+html body .h5-links a, html body .h5-links a *, html body .h5-links a::after, html body .h5-apps, html body .h5-apps * { animation: none !important; transition: none !important; }
+/* Planshet (861–1400px): navbarda faqat ikonkalar, yozuvsiz; faol bo'lim — yashil ikonka va ostida chiziq (2026-11-30) */
+@media (min-width: 861px) and (max-width: 1400px) {
+  html body .h5-nav .h5-links { gap: 2px; }
+  html body .h5-nav .h5-links a { padding: .8em .75em; }
+  html body .h5-nav .h5-links a svg { display: block; width: 21px; height: 21px; }
+  html body .h5-nav .h5-links a span { display: none !important; }
+  html body .h5-nav .h5-links a[aria-current] { color: #B8EC4A; }
+  html body .h5-nav .h5-links a[aria-current]::after { left: .7em; right: .7em; }
+}
+
+/* ---------- Katalog filtri v2 (2026-11-30): ochiladigan tugmalar qatori ---------- */
+.cat-search { gap: 14px; }
+.flt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flt-dd { position: relative; }
+.flt-t { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.05); color: rgba(255,255,255,.85); font: 700 14px/1 'Manrope', sans-serif; cursor: pointer; white-space: nowrap; }
+.flt-t:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18); }
+.flt-t svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.flt-dd.is-open .flt-t { border-color: rgba(184,236,74,.6); background: rgba(184,236,74,.08); }
+.flt-dd.is-open .flt-t > svg { transform: rotate(180deg); }
+.flt-dd.is-on .flt-t { background: rgba(184,236,74,.14); border-color: rgba(184,236,74,.45); color: #fff; }
+.flt-dd.is-on .flt-t b { color: #B8EC4A; font-weight: 800; }
+.flt-lbl { color: rgba(255,255,255,.6); font-weight: 600; }
+.flt-x { display: grid; place-items: center; width: 22px; height: 22px; margin-right: -4px; border-radius: 50%; background: rgba(255,255,255,.1); }
+.flt-x:hover { background: rgba(255,90,90,.35); }
+.flt-x svg { width: 12px; height: 12px; opacity: 1; }
+.flt-bar .flt-reset { height: 40px; padding: 0 10px; border: 0; background: none; color: rgba(255,255,255,.55); font: 700 13.5px 'Manrope', sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.flt-bar .flt-reset:hover { color: #ff8a8a; }
+.flt-scrim { display: none; }
+.flt-pop { position: absolute; z-index: 60; top: calc(100% + 8px); left: 0; min-width: 230px; max-height: min(420px, 60vh); overflow: auto; padding: 8px;
+  border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: #17191a; box-shadow: 0 18px 50px rgba(0,0,0,.6); animation: fltIn .16s ease; }
+.flt-pop.is-wide { min-width: 460px; }
+@keyframes fltIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.flt-pop-h { display: none; }
+.flt-pop-l { display: grid; gap: 2px; }
+.flt-pop.is-wide .flt-pop-l { grid-template-columns: 1fr 1fr; }
+.flt-o { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: rgba(255,255,255,.86);
+  font: 600 14px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
+.flt-o:hover { background: rgba(255,255,255,.07); color: #fff; }
+.flt-o.is-on { background: rgba(184,236,74,.12); color: #B8EC4A; font-weight: 800; }
+.flt-o i { font-style: normal; width: 20px; text-align: center; }
+.flt-o span { flex: 1; }
+.flt-o svg { width: 17px; height: 17px; fill: none; stroke: #B8EC4A; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 900px) {
+  .flt-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter, 16px)); padding: 0 var(--gutter, 16px); }
+  .flt-bar::-webkit-scrollbar { display: none; }
+  .flt-dd { flex: none; position: static; }
+  .flt-t { height: 38px; padding: 0 10px 0 14px; font-size: 13.5px; }
+  .flt-scrim { display: block; position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.55); }
+  .flt-pop, .flt-pop.is-wide { position: fixed; z-index: 2147483001; top: auto; left: 0; right: 0; bottom: 0; min-width: 0; max-height: 72vh; padding: 10px 12px calc(16px + var(--sab, 0px));
+    border-radius: 20px 20px 0 0; animation: fltUp .22s ease; }
+  @keyframes fltUp { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+  .flt-pop-h { display: block; padding: 6px 12px 12px; font: 800 17px 'Manrope', sans-serif; color: #fff; }
+  .flt-pop-h::before { content: ''; display: block; width: 40px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: rgba(255,255,255,.2); }
+  .flt-o { min-height: 46px; font-size: 15px; }
+}

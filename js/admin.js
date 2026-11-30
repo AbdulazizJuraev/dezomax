@@ -1800,6 +1800,9 @@ async function commitDrafts(message) {
           }
           if (f.descUz || f.descRu) m.desc = { uz: f.descUz || m.desc?.uz || '', ru: f.descRu || m.desc?.ru || '' };
           if (f.tags?.length) m.tags = [...new Set([...(m.tags || []), ...f.tags])].slice(0, 15);
+          if (f.poster) m.poster = f.poster;
+          if (f.vposter) m.vposter = f.vposter;
+          if (f.hposter) m.hposter = f.hposter;
         }
       }
       return list;
@@ -2058,6 +2061,62 @@ const regionName = (code, lang) => {
   if (lang === 'ru' && COUNTRY_RU[code]) return COUNTRY_RU[code];
   try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code) || code; } catch { return code; }
 };
+
+/* ---------- Sifatsiz posterlarni TMDB'dan tuzatish (2026-11-30) ----------
+   Telegram'dan kelgan multfilmlarda poster — videoning kichik kadri. Haqiqiy nomi (inglizcha/ruscha) va yili bo'yicha
+   TMDB'dan sifatli poster (w500/w780) va keng kadr (w1280) olinadi; kalit — admin brauzeridagi (tmdbKey), boshqa joyga chiqmaydi.
+   Natija fieldDraft'ga yoziladi → Arsenal «save_changes» yoki commitDrafts bilan saqlanadi. */
+const CARTOON_POSTERS = [
+  [3971, 'Norm of the North', 2016], [3981, 'Rise of the Guardians', 2012], [10046, 'Rise of the Guardians', 2012], [23201, 'Rise of the Guardians', 2012],
+  [4002, 'The Snow Queen', 2012], [1000339467, 'The Snow Queen', 2012], [4175, 'Onward', 2020], [4294, 'Happy Feet Two', 2011], [5088, 'Elemental', 2023],
+  [5229, 'Zambezia', 2012], [7730, 'Руслан и Людмила: Перезагрузка', 2018], [10878, 'Руслан и Людмила: Перезагрузка', 2018],
+  [7733, 'Илья Муромец и Соловей-Разбойник', 2007], [7734, 'Добрыня Никитич и Змей Горыныч', 2006], [7735, 'Алёша Попович и Тугарин Змей', 2004],
+  [7736, 'Coco', 2017], [7753, 'Moana', 2016], [7805, 'Home', 2015], [9443, 'The 7th Dwarf', 2014], [9445, 'Asterix: The Secret of the Magic Potion', 2018],
+  [9479, 'Klaus', 2019], [9525, 'Kiki\'s Delivery Service', 1989], [9540, 'The Boss Baby: Family Business', 2021], [9584, 'Smallfoot', 2018],
+  [9646, 'Dragonkeeper', 2024], [9657, 'How to Train Your Dragon: The Hidden World', 2019], [9670, 'Planet 51', 2009], [9671, 'Terra Willy', 2019],
+  [9675, 'Arthur and the Revenge of Maltazard', 2009], [9676, 'Arthur and the Invisibles', 2006], [9697, 'The Queen\'s Corgi', 2019],
+  [9703, 'Thor: Legend of the Magical Hammer', 2011], [9705, 'Day & Night', 2010], [9828, 'Pil', 2021], [9972, 'Monster Family 2', 2021],
+  [9973, 'Monster Family', 2017], [10022, 'KPop Demon Hunters', 2025], [21913, 'KPop Demon Hunters', 2025], [10023, 'Turning Red', 2022],
+  [10039, 'Predator: Killer of Killers', 2025], [10047, 'Madagascar 3: Europe\'s Most Wanted', 2012], [10048, 'Madagascar: Escape 2 Africa', 2008],
+  [10050, 'The Angry Birds Movie 2', 2019], [10051, 'The Angry Birds Movie', 2016], [10060, 'Maya the Bee Movie', 2014],
+  [10086, 'One Hundred and One Dalmatians', 1961], [10879, 'One Hundred and One Dalmatians', 1961], [10149, 'Niko & The Way to the Stars', 2008],
+  [10162, 'Cloudy with a Chance of Meatballs 2', 2013], [10163, 'Cloudy with a Chance of Meatballs', 2009], [2735, 'Cloudy with a Chance of Meatballs', 2009],
+  [10172, 'A Turtle\'s Tale: Sammy\'s Adventures', 2010], [10173, 'DC League of Super-Pets', 2022], [10175, 'Brave', 2012], [10186, 'Megamind', 2010],
+  [10191, 'Dragon Nest: Throne of Elves', 2016], [10192, 'Dragon Nest: Warriors\' Dawn', 2014], [10200, 'The Super Mario Bros. Movie', 2023],
+  [10233, 'The Book of Life', 2014], [10399, 'The Rescuers Down Under', 1990], [10402, 'The Brave Little Toaster', 1987], [10408, 'Epic', 2013],
+  [10416, 'Beauty and the Beast', 1991], [12917, 'The Stolen Princess', 2018], [12930, 'Gladiators of Rome', 2012], [21483, 'The Wild Robot', 2024],
+  [23004, 'Иван Царевич и Серый Волк 4', 2019], [23482, 'Царевна-лягушка', 1954],
+  // Vikipediyadagi past o'lchamli posterlar
+  [2052, 'Kung Fu Panda', 2008], [2021, 'Pinocchio', 1940], [2051, 'Robin Hood', 1973], [2172, 'Rio', 2011], [2190, 'Minions', 2015],
+  [2075, 'The Incredibles', 2004], [2083, 'Hercules', 1997], [2115, 'The Hunchback of Notre Dame', 1996], [2526, 'Sing', 2016],
+  [2572, 'The Secret Life of Pets', 2016], [2619, 'Puss in Boots', 2011], [2644, 'Alvin and the Chipmunks', 2007], [2002, 'The Fox and the Hound', 1981],
+  [2008, 'Frozen', 2013], [2009, 'Dumbo', 1941], [2013, 'Cinderella', 1950], [2050, 'Sleeping Beauty', 1959], [2116, 'Tarzan', 1999],
+  [2130, 'Despicable Me', 2010], [2202, 'The Emperor\'s New Groove', 2000], [2462, 'Open Season', 2006], [2736, 'Horton Hears a Who!', 2008]
+];
+async function posterFromTmdb(id, query, year, type = 'movie') {
+  const m = currentMovie(id);
+  if (!m) return { id, xato: 'kino topilmadi' };
+  const find = async y => (await tmdb(`/search/${type}`, { query, language: 'ru-RU', include_adult: 'false', ...(y ? { [type === 'tv' ? 'first_air_date_year' : 'year']: y } : {}) })).results || [];
+  let res = await find(year);
+  if (!res.length && year) res = await find(0);
+  const r = res.find(x => x.poster_path) || null;
+  if (!r) return { id, xato: 'TMDB’da topilmadi', query };
+  const d = { ...(fieldDraft.get(id) || {}), poster: TMDB_IMG + 'w500' + r.poster_path, vposter: TMDB_IMG + 'w780' + r.poster_path };
+  if (r.backdrop_path && !(m.hposter && /image\.tmdb/.test(m.hposter))) d.hposter = TMDB_IMG + 'w1280' + r.backdrop_path;
+  fieldDraft.set(id, d);
+  return { id, kino: m.title?.uz, topildi: r.title || r.name, yil: String(r.release_date || r.first_air_date || '').slice(0, 4) };
+}
+async function fixCartoonPosters(onStep) {
+  if (!tmdbKey()) throw new Error('TMDB kaliti kiritilmagan — Sozlamalar → TMDB');
+  const out = [];
+  for (const [id, q, y] of CARTOON_POSTERS) {
+    try { out.push(await posterFromTmdb(id, q, y)); } catch (e) { out.push({ id, xato: e.message }); }
+    onStep?.(out.length, CARTOON_POSTERS.length);
+    await new Promise(r => setTimeout(r, 60));
+  }
+  return out;
+}
+window.dzxFixCartoonPosters = fixCartoonPosters;
 
 async function tmdb(path, params = {}) {
   const key = tmdbKey();
@@ -2523,6 +2582,9 @@ const AI_TOOLS = [{ functionDeclarations: [
     parameters: { type: 'object', properties: { id: { type: 'integer' }, tags: { type: 'array', items: { type: 'string' } } }, required: ['id', 'tags'] } },
   { name: 'web_search', description: 'Internetdan qidirish: yangiliklar, kino haqida ma’lumot (rejissyor, aktyorlar, chiqish sanasi), narxlar, texnik savollar — o‘zing bilmagan yoki yangi ma’lumot kerak bo‘lganda',
     parameters: { type: 'object', properties: { query: { type: 'string', description: 'Qidiruv so‘rovi' } }, required: ['query'] } },
+  { name: 'set_poster', description: 'Kino posterini TMDB’dan sifatli posterga almashtirish (Telegram’dan kelgan xira kadr o‘rniga). Kinoning HAQIQIY nomini (inglizcha yoki ruscha, asl) va yilini ber.',
+    parameters: { type: 'object', properties: { id: { type: 'integer' }, query: { type: 'string', description: 'Asl nomi: «Rise of the Guardians», «Илья Муромец и Соловей-Разбойник»' }, year: { type: 'integer' }, type: { type: 'string', enum: ['movie', 'tv'] } }, required: ['id', 'query'] } },
+  { name: 'fix_cartoon_posters', description: 'Multfilmlarning sifatsiz posterlarini (oldindan tayyorlangan ~90 ta ro‘yxat) TMDB’dan sifatli posterlarga almashtirish. Keyin save_changes.', parameters: { type: 'object', properties: {} } },
   { name: 'save_changes', description: 'Yuqoridagi asboblar bilan qilingan barcha o‘zgarishlarni saytga SAQLASH (GitHub’ga yoziladi, saytda chiqadi). O‘zgartirib bo‘lgach shuni chaqir.', parameters: { type: 'object', properties: {} } }
 ] }];
 
@@ -2562,6 +2624,14 @@ function aiRunTool(name, a = {}) {
     if (uz.length > 150 || ru.length > 150) return { xato: 'Nom juda uzun' };
     fieldDraft.set(m.id, { ...(fieldDraft.get(m.id) || {}), ...(uz ? { titleUz: uz } : {}), ...(ru ? { titleRu: ru } : {}) });
     return { ok: true, eski: m.title?.uz, yangi: uz || m.title?.uz };
+  }
+  if (name === 'set_poster') {
+    const m = byId(a.id), bad = official(m);
+    if (bad) return bad;
+    return posterFromTmdb(m.id, String(a.query || '').trim(), +a.year || 0, a.type === 'tv' ? 'tv' : 'movie').catch(e => ({ xato: e.message }));
+  }
+  if (name === 'fix_cartoon_posters') {
+    return fixCartoonPosters().then(r => ({ ok: true, topildi: r.filter(x => !x.xato).length, topilmadi: r.filter(x => x.xato).map(x => x.id + ' ' + (x.query || '') + ' — ' + x.xato), royxat: r.filter(x => !x.xato).map(x => `${x.id} ${x.kino} → ${x.topildi} (${x.yil})`) })).catch(e => ({ xato: e.message }));
   }
   if (name === 'save_changes') {
     const n = draftIds().size;

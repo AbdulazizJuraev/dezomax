@@ -900,3 +900,18 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
   #h5Rows .h5-poster:not(.h5-cw *) .h5-m { color: rgba(255,255,255,.75); }
   .dzx-kp #h5Rows .h5-row .h5-poster .h5-info { display: block; }
 }
+/* Kompyuter: «Kino studiyalar» va «Treylerlar» kartochkalaridagi nomlar ham faqat sichqoncha borganda (2026-11-30) */
+@media (hover: hover) and (min-width: 861px) {
+  .h5-ks-c .h5-sc, .h5-ks-c .h5-shade, .h5-hv .h5-hv-t, .h5-hv small { opacity: 0; transition: opacity .25s; }
+  .h5-ks-c:hover .h5-sc, .h5-ks-c:hover .h5-shade, .h5-hv:hover .h5-hv-t, .h5-hv:hover small, .h5-hv.is-play .h5-hv-t { opacity: 1; }
+  .h5-ks-c img { transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+  .h5-ks-c:hover img { transform: scale(1.06); }
+}
+/* Kompyuter: har bir kino kartochkasi alohida ramkada (katalogdagidek, 2026-11-30) — ingichka och kontur, hover'da yashil */
+@media (hover: hover) and (min-width: 861px) {
+  #h5Rows .h5-poster:not(.h5-cw *):not(.is-kp)::after, .h5-ks-c::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: 12px; pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22), inset 0 0 0 3px rgba(0,0,0,.35); transition: box-shadow .2s; }
+  .h5-ks-c::after { border-radius: inherit; }
+  #h5Rows .h5-poster:not(.h5-cw *):not(.is-kp):hover::after, .h5-ks-c:hover::after { box-shadow: inset 0 0 0 2px rgba(184,236,74,.85), inset 0 0 0 3.5px rgba(0,0,0,.35); }
+  #h5Rows .h5-poster:not(.h5-cw *) img:not(.h5-tbg) { outline: none; }
+}

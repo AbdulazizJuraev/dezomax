@@ -919,6 +919,18 @@ document.addEventListener('click', async e => {
   else location.reload();
 });
 
+/* Kompyuter: «Ilovalar» — navbarning o'ng tomonida, ikonka bilan (Kinopoisk uslubi, 2026-11-30). Asl havola telefon menyusida qoladi */
+function dzxAppsRight() {
+  if (!matchMedia('(min-width: 861px)').matches || document.querySelector('.h5-apps')) return;
+  const a = document.querySelector('.h5-links a[href$="ilovalar.html"]');
+  const tools = a && a.closest('.h5-nav-in') && a.closest('.h5-nav-in').querySelector('.h5-tools');
+  if (!tools) return;
+  const b = a.cloneNode(true);
+  b.className = 'h5-apps';
+  tools.prepend(b);
+}
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => setTimeout(dzxAppsRight, 0));
+
 function mountNav5() {
   const old = document.querySelector('header.header');
   const file = /\/kino\//.test(location.pathname) ? 'kino' : location.pathname.split('/').pop() || 'index.html';
