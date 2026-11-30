@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* Kinopoisk uslubi — TEST (bosh sahifada ?kp=1 yoqadi, ?kp=0 o'chiradi; js/home5.js): kartochkalar nomsiz */
-try { if (localStorage.getItem('dzx_kp') === '1' && !/[?&]kp=0/.test(location.search)) document.documentElement.classList.add('dzx-kp'); } catch (e) {}
+try { if (localStorage.getItem('dzx_kp') !== '0' && !/[?&]kp=0/.test(location.search)) document.documentElement.classList.add('dzx-kp'); } catch (e) {}
 
 /* ---------- Yengil rejim (ilova va telefon/planshet) — 2026-11-18, «ilovada qotmoqda» ----------
    html.dzx-lite: blur (backdrop-filter) yo'q, doimiy aylanuvchi bloklar to'xtaydi (qo'l bilan suriladi),

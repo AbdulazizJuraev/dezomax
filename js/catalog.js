@@ -363,10 +363,9 @@ document.addEventListener('langchange', () => {
   applyI18n();
 });
 
-/* ---------- Telefon: kartochka bosilsa — qator tagida kino paneli (bosh sahifadagidek, 2026-11-30) ----------
+/* ---------- Kartochka bosilsa (telefon va kompyuter) — qator tagida kino paneli (bosh sahifadagidek, 2026-11-30) ----------
    Kartochka ostida yozuv yo'q (css); bosilganda nom, ma'lumot, tavsif va «Ko'rish» shu yerda ochiladi. */
 (function () {
-  const PH = matchMedia('(max-width: 900px)');
   const FL = (uz, r) => LANG === 'ru' ? r : uz;
   const ic = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
   const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#04160B"/></svg>';
@@ -434,7 +433,7 @@ document.addEventListener('langchange', () => {
     const f = e.target.closest('[data-cp-fav]');
     if (f) { f.classList.toggle('is-on', toggleFav(f.dataset.cpFav)); return; }
     const card = e.target.closest('#grid > .card[data-id]');
-    if (!card || !PH.matches || e.ctrlKey || e.metaKey) return;
+    if (!card || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const m = MOVIES.find(x => x.id === +card.dataset.id);
     if (!m) return;
     e.preventDefault();

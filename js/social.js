@@ -74,6 +74,13 @@ Object.assign(I18N.ru, {
   'soc.rateOff': 'Оценки временно недоступны — скоро заработают'
 });
 
+/* ⋯ menyusi ikonkalari (2026-11-30) */
+const MORE_IC = {
+  dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>',
+  save: '<svg viewBox="0 0 24 24" aria-hidden="true" class="mi"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" aria-hidden="true" class="mi"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true" class="mi"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'
+};
 const SOC_ICONS = {
   yt: '<svg class="soc-yt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.2 3.6z"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H7z"/><path d="M7 10l4.2-7.4a1.9 1.9 0 0 1 3.5 1.3L13.8 9H19a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/></svg>',
@@ -160,7 +167,8 @@ function initSocial(m, part, opts = {}) {
   const drawStats = () => {
     if (!stats) return;
     const parts = [];
-    if (views() !== null) parts.push(`<span>${socNum(views())} ${esc(t('soc.times'))}</span>`);
+    if (views() !== null) parts.push(`<span>${socNum(views())} ${esc(t('soc.views'))}</span>`);
+    if (likes()) parts.push(`<span>${socNum(likes())} ${LANG === 'ru' ? 'лайков' : 'layk'}</span>`);
     if (opts.addedAt) parts.push(`<span>${esc(socTime(opts.addedAt))}</span>`);
     else if (opts.year) parts.push(`<span>${opts.year}</span>`);
     stats.innerHTML = `<button type="button" class="mv-stats-btn" id="socMoreInfo">${parts.join('')}<b>${esc(t('soc.yana'))}</b></button>`;
@@ -237,7 +245,34 @@ function initSocial(m, part, opts = {}) {
           <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener">${SOC_ICONS.fb}<span>Facebook</span></a>
           <button type="button" id="socCopy">${SOC_ICONS.link}<span>${esc(t('soc.copy'))}</span></button>
         </div>
+      </div>
+      <div class="soc-share-wrap soc-more-wrap">
+        <button type="button" class="soc-btn soc-dots" id="socMore" aria-label="${LANG === 'ru' ? 'Ещё' : 'Yana'}" aria-haspopup="menu">${MORE_IC.dots}</button>
+        <div class="soc-menu soc-more-menu" id="socMoreMenu" role="menu" hidden>
+          <button type="button" data-more="fav" role="menuitem">${MORE_IC.save}<span>${favOn() ? (LANG === 'ru' ? 'Сохранено' : 'Saqlangan') : (LANG === 'ru' ? 'Сохранить' : 'Saqlash')}</span></button>
+          <button type="button" data-more="dl" role="menuitem">${MORE_IC.dl}<span>${LANG === 'ru' ? 'Скачать' : 'Yuklab olish'}</span></button>
+          <button type="button" data-more="report" role="menuitem">${MORE_IC.flag}<span>${LANG === 'ru' ? 'Пожаловаться' : 'Shikoyat qilish'}</span></button>
+        </div>
       </div>`;
+    const more = bar.querySelector('#socMoreMenu');
+    bar.querySelector('#socMore').addEventListener('click', e => { e.stopPropagation(); bar.querySelector('#socMenu').hidden = true; more.hidden = !more.hidden; });
+    more.addEventListener('click', e => {
+      const b = e.target.closest('[data-more]');
+      if (!b) return;
+      more.hidden = true;
+      if (b.dataset.more === 'fav') {
+        if (typeof toggleFav !== 'function') return;
+        const on = toggleFav(m.id);
+        socToast(on ? (LANG === 'ru' ? 'Сохранено в «Избранное»' : '«Saqlanganlar»ga qo‘shildi') : (LANG === 'ru' ? 'Удалено из избранного' : 'Saqlanganlardan olib tashlandi'));
+        drawBar();
+      } else if (b.dataset.more === 'dl') {
+        // ilovada — telefonga yuklab olish (js/offline.js tugmasi), saytda — faqat ilovada mumkinligi haqida
+        const dl = document.querySelector('#mvDl button');
+        if (dl) dl.click();
+        else socToast(LANG === 'ru' ? 'Скачивание доступно в приложении DezoMax для Android' : 'Yuklab olish DezoMax Android ilovasida mavjud');
+      } else openReport();
+    });
+    drawStats();
 
     bar.querySelectorAll('[data-rate]').forEach(b => b.addEventListener('click', () => rate(+b.dataset.rate)));
     const menu = bar.querySelector('#socMenu');
@@ -272,7 +307,53 @@ function initSocial(m, part, opts = {}) {
   document.addEventListener('click', e => {
     const menu = document.getElementById('socMenu');
     if (menu && !menu.hidden && !e.target.closest('.soc-share-wrap')) menu.hidden = true;
+    const mm = document.getElementById('socMoreMenu');
+    if (mm && !mm.hidden && !e.target.closest('.soc-more-wrap')) mm.hidden = true;
   });
+  document.addEventListener('keydown', e => { const mm = document.getElementById('socMoreMenu'); if (e.key === 'Escape' && mm) mm.hidden = true; });
+  const favOn = () => typeof isFav === 'function' && isFav(m.id);
+
+  /* ---- Shikoyat: sabab + izoh → pay.dezomax.uz/feedback (admin «Sharhlar»ga tushadi, saytda ko'rinmaydi) ---- */
+  function openReport() {
+    closeInfo();
+    const ru = LANG === 'ru';
+    const R = ru ? ['Видео не воспроизводится', 'Плохой звук или перевод', 'Не тот фильм', 'Неприемлемый контент', 'Другое']
+      : ['Video ishlamayapti', 'Ovoz yoki tarjima yomon', 'Boshqa kino qo‘yilgan', 'Nomaqbul kontent', 'Boshqa'];
+    const el = document.createElement('div');
+    el.className = 'soc-sheet-wrap';
+    el.innerHTML = `
+      <div class="soc-sheet-back" data-close></div>
+      <form class="soc-sheet soc-report" role="dialog" aria-modal="true" aria-label="${ru ? 'Пожаловаться' : 'Shikoyat qilish'}">
+        <i class="soc-sheet-grip"></i>
+        <div class="soc-sheet-head"><h3>${ru ? 'Пожаловаться' : 'Shikoyat qilish'}</h3><button type="button" class="soc-sheet-x" data-close aria-label="×">✕</button></div>
+        <div class="soc-sheet-body">
+          <h4>${esc(opts.title || title(m))}</h4>
+          <div class="soc-rep-list">${R.map((r, i) => `<label class="soc-rep"><input type="radio" name="why" value="${esc(r)}"${i ? '' : ' checked'}><span>${esc(r)}</span></label>`).join('')}</div>
+          <textarea class="soc-rep-text" maxlength="500" placeholder="${ru ? 'Подробнее (необязательно)' : 'Batafsil (ixtiyoriy)'}"></textarea>
+          <p class="soc-rep-err" hidden></p>
+          <button type="submit" class="soc-rep-send">${ru ? 'Отправить' : 'Yuborish'}</button>
+        </div>
+      </form>`;
+    document.body.appendChild(el);
+    document.documentElement.classList.add('soc-lock');
+    requestAnimationFrame(() => el.classList.add('is-open'));
+    el.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeInfo));
+    el._key = e => { if (e.key === 'Escape') closeInfo(); };
+    document.addEventListener('keydown', el._key);
+    const form = el.querySelector('form'), err = el.querySelector('.soc-rep-err'), send = el.querySelector('.soc-rep-send');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const why = form.why.value, more = el.querySelector('textarea').value.trim();
+      const text = `Shikoyat: ${why}\nKino: ${opts.title || title(m)} (#${m.id}${part ? ', ' + part + '-qism' : ''})\n${location.href}${more ? '\n\n' + more : ''}`;
+      const headers = { 'content-type': 'application/json' };
+      let user = null;
+      try { const tok = localStorage.getItem('dezomax_pay_token'); if (tok) headers.authorization = 'Bearer ' + tok; user = JSON.parse(localStorage.getItem('dezomax_user') || 'null'); } catch (_) {}
+      send.disabled = true; err.hidden = true;
+      fetch('https://pay.dezomax.uz/feedback', { method: 'POST', headers, body: JSON.stringify({ text, kind: 'xato', name: user && user.name ? user.name : '', contact: '', src: /DezoMaxApp/.test(navigator.userAgent) || window.Capacitor ? 'app' : 'web' }) })
+        .then(r => { if (!r.ok) throw new Error(); closeInfo(); socToast(ru ? 'Спасибо! Жалоба отправлена' : 'Rahmat! Shikoyatingiz yuborildi'); })
+        .catch(() => { err.textContent = ru ? 'Не удалось отправить. Попробуйте позже.' : 'Yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.'; err.hidden = false; send.disabled = false; });
+    });
+  }
 
   /* ---- pleyer panelida ham like/dislike (fonsiz, vaqt va «1x» orasida) ---- */
   const prateHTML = () => `

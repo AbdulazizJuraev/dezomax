@@ -4,6 +4,8 @@
    ============================================================ */
 
 const qp = new URLSearchParams(location.search);
+// «Ko‘rish» bosib kelganda (play=1) — tepadagi poster/nom/ma'lumot bloki ko'rsatilmaydi, darhol pleyer (2026-11-30)
+if (qp.get('play')) document.documentElement.classList.add('mv-play');
 const movieId = Number(window.DZX_ID || qp.get('id'));   // kino/<slug>.html — tools/gen-pages.js
 
 /* Kinolar bo'laklarda (js/data-site.js → dzxData): shu kino bo'lagi (qismlari, tavsifi bilan) yuklangach sahifa chiziladi.
@@ -150,8 +152,10 @@ function mountPlayer(url) {
 
   if (typeof destroyVideo === 'function') destroyVideo();
 
-  // Kino / serial / tahlilni ko'rish — faqat ro'yxatdan o'tganlarga; treylerni hamma ko'radi
-  if (typeof Auth !== 'undefined' && !Auth.user() && url !== (movie?.trailer || group?.trailer)) {
+  // Kino / serial / tahlilni ko'rish — ro'yxatdan o'tish talabi 2026-11-30 dan O'CHIRILGAN (foydalanuvchi so'rovi): hamma ko'radi.
+  // Qayta yoqish uchun LOGIN_TO_WATCH = true (treylerni baribir hamma ko'radi)
+  const LOGIN_TO_WATCH = false;
+  if (LOGIN_TO_WATCH && typeof Auth !== 'undefined' && !Auth.user() && url !== (movie?.trailer || group?.trailer)) {
     if (typeof destroyYouTube === 'function') destroyYouTube();
     box.classList.remove('ytp');
     const next = `movie.html?id=${group?.id || movie?.id}${typeof partNo !== 'undefined' && partNo ? `&part=${partNo}` : ''}&play=1`;
@@ -342,6 +346,8 @@ function langsHTML(list, active) {
   }).join('')}</div>`;
 }
 
+// to'liq ekranli tik rejim foni — kinoning keng kadri (xira qilib ko'rsatiladi)
+const pbgOf = m => { const u = m && (m.hposter || m.cover || wideCover(m) || m.poster); return u ? ` style="--pbg:url('${esc(String(u).replace(/'/g, '%27'))}')"` : ''; };
 function playerSectionHTML(m) {
   const sources = sourcesOf(m);
   const langs = langsOf(m);
@@ -368,10 +374,12 @@ function playerSectionHTML(m) {
       </div>`;
   }
 
-  const tabs = sources.length > 1 || langs.length
-    ? `<div class="player-tabs">${sources.length > 1 ? sources.map((s, i) =>
-        `<button class="chip${i === 0 ? ' is-active' : ''}" data-key="${s.key}" data-src="${esc(s.url)}">${esc(s.label)}</button>`).join('') : ''}${langsHTML(langs, lang)}</div>`
+  // til bayroqlari — pleyer ichida, o'ng yuqori burchakda (2026-11-30); tepada faqat «Kino / Treyler»
+  const tabs = sources.length > 1
+    ? `<div class="player-tabs">${sources.map((s, i) =>
+        `<button class="chip${i === 0 ? ' is-active' : ''}" data-key="${s.key}" data-src="${esc(s.url)}">${esc(s.label)}</button>`).join('')}</div>`
     : '';
+  const langBox = langs.length ? `<div class="pbox-langs">${langsHTML(langs, lang)}</div>` : '';
 
   const note = !m.video && m.trailer
     ? `<p class="player-note">${t('player.trailerOnly')}</p>`
@@ -383,7 +391,7 @@ function playerSectionHTML(m) {
   return `
     ${tabs}
     ${rtBar}
-    <div class="player-wrap" id="playerBox"></div>
+    <div class="pbox-in"${pbgOf(m)}><div class="player-wrap" id="playerBox"></div><a class="m5-back is-in-player" href="index.html" data-back aria-label="${LANG === 'ru' ? 'Назад' : 'Ortga'}" title="${LANG === 'ru' ? 'Назад' : 'Ortga'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>${langBox}</div>
     <div class="player-foot">
       ${note}${source}
       <span class="pf-brand" id="pfBrand" hidden aria-hidden="true">${window.dezoLogoSVG ? window.dezoLogoSVG() : ''}</span>
@@ -652,7 +660,6 @@ function renderMovie() {
 
   page.innerHTML = `
   <div class="wrap m5">
-    <nav class="m5-crumbs"><a href="index.html">‹ ${ru ? 'Главная' : 'Bosh sahifa'}</a><i>/</i><a href="catalog.html?type=${esc(movie.type)}">${esc(typeName(movie.type))}</a></nav>
     <div class="m5-head">
       <div class="m5-poster">${posterHTML(movie)}</div>
       <div class="m5-t">
@@ -670,17 +677,15 @@ function renderMovie() {
     <div class="m5-yt">
       <div class="m5-main mv-watch" id="player">
         ${playerSectionHTML(movie)}
-        ${partNo ? `<h2 class="mv-watch-title">${esc(title(movie))} <span>· ${partLabel(partNo)}</span></h2>` : ''}
+        <!-- Pleyer ostida (YouTube uslubi, 2026-11-30): nom → kichik statistika (ko'rishlar · layklar · sana) → chapda tugmalar (like/dislike, ulashish, ⋯) -->
+        <div class="m5-info" style="--ic:${esc((movie.colors || ['#17402B'])[0])}">
+        <h2 class="m5-vt">${esc(title(movie))}${partNo ? ` <span>· ${partLabel(partNo)}</span>` : ''}</h2>
+        <div class="mv-stats" id="mvStats"></div>
+        <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>
+        </div>
         ${partNo && partNo < PARTS.length ? `<div class="mv-next-wrap"><a class="btn btn-primary mv-next" href="${partUrl(partNo + 1)}"><span>${ru ? 'Следующая серия' : 'Keyingi qism'}: ${partLabel(partNo + 1)}</span>${ICONS.right}</a></div>` : ''}
         ${partsBarHTML()}
-        <div class="m5-row">
-          <div class="m5-ch"><span class="m5-av">D</span><span><b>DezoMax</b><small>${esc(movie.source && movie.source.name ? movie.source.name : [typeName(movie.type), ...movie.genres.slice(0, 2).map(genreName)].join(' · '))}</small></span></div>
-          <div class="mv-meta-right"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl"></div></div>
-        </div>
-        <div class="m5-desc">
-          <div class="mv-stats" id="mvStats"></div>
-          ${desc || (ru && movie.wiki) ? `<p class="mv-desc">${esc(desc)}</p>` : ''}
-        </div>
+        <!-- tavsif sahifada ko'rsatilmaydi — «…yana» oynasida (2026-11-30) -->
       </div>
       <aside class="m5-side"${side.length ? '' : ' style="display:none"'}>${side.length ? sideBox(side) : ''}</aside>
     </div>
@@ -763,7 +768,7 @@ function renderMovie() {
 
   // ?play=1 bo'lsa pleyerga o'tamiz
   if (qp.get('play')) {
-    setTimeout(() => document.getElementById('player').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    // tepadagi blok yashirilgan (html.mv-play) — pleyer o'zi sahifa boshida, aylantirish shart emas
     // tugash ekranidan kelgan (&auto=1) — pleyerni o'zi boshlaymiz; brauzer ovozli avtoijroga ruxsat bermasa, muqova qoladi
     if (qp.get('auto')) setTimeout(() => document.querySelector('#player #ytpCover:not([hidden]), #player #vpCover:not([hidden])')?.click(), 700);
   }
@@ -1073,4 +1078,142 @@ if (window.dzxData && !dzxData.has(movieId)) {
   }, true);
   // «Orqaga»: iframe tarixi tugagach — kinoga qaytadi
   window.addEventListener('popstate', () => { if (shell) leave('open'); });
+})();
+
+/* Ortga tugmasi (faqat ikonka, 2026-11-30): saytning o'zidan kelingan bo'lsa — oldingi sahifaga, aks holda bosh sahifaga */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-back]');
+  if (!b || e.ctrlKey || e.metaKey) return;
+  let same = false;
+  try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}
+  if (same && history.length > 1) { e.preventDefault(); history.back(); }
+});
+
+/* ---------- Telefon/ilova: nom ostidan pastga tortilsa — pleyer butun ekranda, tik holatda (2026-11-30) ----------
+   Video o'rtada, orqasida kinoning xira (blur) rasmi. Chiqish: ekranni yuqoriga/pastga tortish, ‹ tugmasi yoki telefonning «Orqaga» tugmasi.
+   Faqat CSS bilan joylashadi — pleyer (iframe/video) qayta yuklanmaydi, ijro davom etadi. */
+(function () {
+  const touch = matchMedia('(pointer: coarse) and (max-width: 900px)');   // fon rasmi (--pbg) — playerSectionHTML'da .pbox-in ga yoziladi
+  const root = document.documentElement;
+  const isOn = () => root.classList.contains('pv-imm');
+  function enter() {
+    const box = document.querySelector('.pbox-in');
+    if (isOn() || !box) return;
+    root.classList.add('pv-imm');
+    try { history.pushState({ dzxImm: 1 }, ''); } catch (_) {}
+  }
+  function exit(fromPop) {
+    if (!isOn()) return;
+    root.classList.remove('pv-imm');
+    if (!fromPop && history.state && history.state.dzxImm) history.back();
+  }
+  window.addEventListener('popstate', () => { if (isOn()) exit(true); });
+
+  // tortish: nom / statistika / tugmalar qatoridan pastga (sahifa eng tepada bo'lsa)
+  let y0 = null, x0 = 0, armed = false;
+  const START = '.m5-vt, #mvStats, .m5-acts';
+  document.addEventListener('touchstart', e => {
+    y0 = null; armed = false;
+    if (!touch.matches || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (isOn() ? !e.target.closest('.pbox-in') || e.target.closest('#playerBox') : !e.target.closest(START) || scrollY > 8) return;
+    y0 = t.clientY; x0 = t.clientX;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const t = e.touches[0], dy = t.clientY - y0, dx = t.clientX - x0;
+    if (!armed && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.3 && (isOn() || dy > 0)) armed = true;
+    if (armed && e.cancelable) e.preventDefault();   // sahifa/chetdagi «cho'zilish» effekti bo'lmasin
+  }, { passive: false });
+  document.addEventListener('touchend', e => {
+    if (y0 === null || !armed) { y0 = null; return; }
+    const dy = e.changedTouches[0].clientY - y0;
+    y0 = null;
+    if (Math.abs(dy) < 70) return;
+    if (isOn()) exit(); else if (dy > 0) enter();
+  });
+
+  // ‹ tugmasi: to'liq ekranli rejimda — avval undan chiqadi
+  document.addEventListener('click', e => {
+    if (isOn() && e.target.closest('.pbox-in [data-back]')) { e.preventDefault(); e.stopImmediatePropagation(); exit(); }
+  }, true);
+})();
+
+/* To'liq ekranli tik rejimdagi tugmalar (YouTube uslubi, 2026-11-30):
+   tepada — ⌄ (chiqish), kino nomi; pastda — yoqdi, yoqmadi, izohlar, saqlash, ⋯ va o'ngda keyingi film.
+   Hammasi sahifadagi asl tugmalarni bosadi (bitta mantiq — holat ham bir xil) */
+(function () {
+  const root = document.documentElement;
+  const ru = () => LANG === 'ru';
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const SI = typeof SOC_ICONS !== 'undefined' ? SOC_ICONS : {};
+  const IC = {
+    down: svg('<path d="M6 9l6 6 6-6"/>'),
+    up: SI.up || '', dis: SI.down || '', share: SI.share || '',
+    com: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'),
+    save: svg('<path d="M6 3.5h12v17l-6-4-6 4z"/>'),
+    dots: svg('<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>'),
+    dl: svg('<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>'),
+    flag: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>')
+  };
+  const $ = s => document.querySelector(s);
+  const T = (uz, r) => (ru() ? r : uz);
+  function draw() {
+    const box = $('.pbox-in');
+    if (!box) return;
+    if (!box.querySelector('.pv-top')) {
+      box.insertAdjacentHTML('beforeend', '<div class="pv-ui pv-top"></div><div class="pv-ui pv-bot"></div><div class="pv-ui pv-pop" hidden></div>');
+      box.addEventListener('click', onClick);
+    }
+    const like = $('#mvSocial [data-rate="1"]'), dis = $('#mvSocial [data-rate="-1"]');
+    const saved = typeof isFav === 'function' && typeof movieId !== 'undefined' ? isFav(movieId) : false;
+    const next = $('.m5-side .m5-item');
+    const nextImg = next && next.querySelector('img');
+    const on = el => (el && el.classList.contains('is-on') ? ' is-on' : '');
+    box.querySelector('.pv-top').innerHTML =
+      `<button type="button" class="pv-b pv-exit" data-pv="exit" aria-label="${T('Yig‘ish', 'Свернуть')}">${IC.down}</button>` +
+      `<div class="pv-t"><b>${esc(($('.m5-vt') || {}).textContent || '')}</b><small>DezoMax</small></div>`;
+    box.querySelector('.pv-bot').innerHTML =
+      `<button type="button" class="pv-b${on(like)}" data-pv="like" aria-label="${T('Yoqdi', 'Нравится')}">${IC.up}</button>` +
+      `<button type="button" class="pv-b${on(dis)}" data-pv="dislike" aria-label="${T('Yoqmadi', 'Не нравится')}">${IC.dis}</button>` +
+      `<button type="button" class="pv-b" data-pv="com" aria-label="${T('Izohlar', 'Комментарии')}">${IC.com}</button>` +
+      `<button type="button" class="pv-b${saved ? ' is-on' : ''}" data-pv="save" aria-label="${T('Saqlash', 'Сохранить')}">${IC.save}</button>` +
+      `<button type="button" class="pv-b" data-pv="more" aria-label="${T('Yana', 'Ещё')}">${IC.dots}</button>` +
+      (next ? `<a class="pv-next" href="${next.getAttribute('href')}" aria-label="${T('Keyingi film', 'Следующий фильм')}">${nextImg ? `<img src="${nextImg.getAttribute('src')}" alt="">` : ''}</a>` : '');
+  }
+  function exitImm() {
+    if (history.state && history.state.dzxImm) history.back(); else root.classList.remove('pv-imm');
+  }
+  function onClick(e) {
+    const pop = $('.pv-pop');
+    const b = e.target.closest('[data-pv]');
+    if (!b) { if (pop && !pop.hidden && !e.target.closest('.pv-pop')) pop.hidden = true; return; }
+    e.stopPropagation();
+    const k = b.dataset.pv;
+    if (k !== 'more' && pop) pop.hidden = true;
+    if (k === 'exit') exitImm();
+    else if (k === 'like') $('#mvSocial [data-rate="1"]')?.click();
+    else if (k === 'dislike') $('#mvSocial [data-rate="-1"]')?.click();
+    else if (k === 'save') $('#socMoreMenu [data-more="fav"]')?.click();
+    else if (k === 'com') { exitImm(); setTimeout(() => $('#comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }
+    else if (k === 'more') {
+      pop.innerHTML =
+        `<button type="button" data-pv="share">${IC.share}<span>${T('Ulashish', 'Поделиться')}</span></button>` +
+        `<button type="button" data-pv="dl">${IC.dl}<span>${T('Yuklab olish', 'Скачать')}</span></button>` +
+        `<button type="button" data-pv="report">${IC.flag}<span>${T('Shikoyat qilish', 'Пожаловаться')}</span></button>`;
+      pop.hidden = !pop.hidden;
+    }
+    else if (k === 'share') {
+      const url = location.href.replace(/[?&](play|auto)=1/g, '');
+      if (navigator.share) navigator.share({ title: document.title, url }).catch(() => {});
+      else $('#socShare')?.click();
+    }
+    else if (k === 'dl') $('#socMoreMenu [data-more="dl"]')?.click();
+    else if (k === 'report') $('#socMoreMenu [data-more="report"]')?.click();
+    if (k === 'like' || k === 'dislike' || k === 'save') setTimeout(draw, 80);
+  }
+  new MutationObserver(() => {
+    if (root.classList.contains('pv-imm')) draw();
+    else { const p = $('.pv-pop'); if (p) p.hidden = true; }
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();

@@ -21,7 +21,7 @@
   const L = (uz, r) => ru ? r : uz;
   /* Kinopoisk uslubi — TEST (?kp=1 yoqadi, ?kp=0 o'chiradi): 16:9 kartochkalar, nomsiz, bosilsa qator tagida kino paneli */
   const KP_ON = (() => { const q = (location.search.match(/[?&]kp=([01])/) || [])[1];
-    try { if (q === '1') localStorage.setItem('dzx_kp', '1'); else if (q === '0') localStorage.removeItem('dzx_kp'); return localStorage.getItem('dzx_kp') === '1'; } catch { return false; } })();
+    try { if (q === '0') localStorage.setItem('dzx_kp', '0'); else if (q === '1') localStorage.removeItem('dzx_kp'); return localStorage.getItem('dzx_kp') !== '0'; } catch { return true; } })();   // 2026-11-30: hamma uchun yoqildi (?kp=0 — o'chirish)
   if (KP_ON) document.documentElement.classList.add('dzx-kp');
 
   /* ---------- rasmlar ---------- */
@@ -1147,17 +1147,26 @@
   }
   function kpClose() {
     const x = document.querySelector('.kp-x');
-    document.querySelectorAll('.h5-poster.is-kp').forEach(c => c.classList.remove('is-kp'));
+    document.querySelectorAll('.is-kp').forEach(c => c.classList.remove('is-kp'));
     if (!x) return;
     x.classList.remove('is-in');
     setTimeout(() => x.remove(), 260);
   }
+  /* panel qayerga qo'yiladi: bir qatorli lentada — lentadan keyin; ko'p qatorli to'rda (Yangi kinolar) — shu qatordagi oxirgi kartadan keyin */
+  const kpAnchor = card => {
+    const g = card.closest('.h5-grid');
+    if (!g) return card.closest('.h5-row');
+    if (getComputedStyle(g).display !== 'grid') return g;   // telefonda to'r — gorizontal lenta: panel lentaning ostida
+    let last = card;
+    for (let n = card.nextElementSibling; n && !n.classList.contains('kp-x') && Math.abs(n.offsetTop - card.offsetTop) < 4; n = n.nextElementSibling) last = n;
+    return last;
+  };
   function kpOpen(card, m) {
-    const row = card.closest('.h5-row');
     const old = document.querySelector('.kp-x');
-    const same = old && old.previousElementSibling === row;
+    const prev = old && old.previousElementSibling;
     if (old) old.remove();
-    document.querySelectorAll('.h5-poster.is-kp').forEach(c => c.classList.remove('is-kp'));
+    const row = kpAnchor(card), same = prev === row;
+    document.querySelectorAll('.is-kp').forEach(c => c.classList.remove('is-kp'));
     card.classList.add('is-kp');
     row.insertAdjacentHTML('afterend', kpHTML(m));
     const x = row.nextElementSibling;
@@ -1178,9 +1187,11 @@
       return;
     }
     if (e.target.closest('[data-kp-close]')) { kpClose(); return; }
-    const card = e.target.closest('#h5Rows .h5-row > .h5-poster[data-id]');
+    // barcha kino kartalari: asosiy qatorlar, Yangi kinolar, TOP 10, Kino studiyalar (treylerlar — o'z sahifasiga)
+    const card = e.target.closest('#h5Rows .h5-row > .h5-poster[data-id], .h5-grid > .h5-poster[data-id], #h5T10 .h5-poster[data-id], #h5KsRow .h5-ks-c[href*="id="]');
     if (!card || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    const m = MOVIES.find(x => x.id === +card.dataset.id);
+    const id = +card.dataset.id || +((card.getAttribute('href') || '').match(/[?&]id=(\d+)/) || [])[1];
+    const m = MOVIES.find(x => x.id === id);
     if (!m) return;
     e.preventDefault();
     if (card.classList.contains('is-kp')) kpClose(); else kpOpen(card, m);
