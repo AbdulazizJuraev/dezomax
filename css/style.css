@@ -8952,3 +8952,20 @@ html.pv-imm .pv-pop[hidden] { display: none; }
 html.mv-play .m5 #playerBox { border-radius: 20px 20px 0 0; }
 .m5-info .soc-btn > b { display: none; }   /* rasmdagidek — faqat ikonkalar; layklar soni statistika qatorida */
 .m5 .mv-watch .player-foot:not(:has(> :not([hidden]))) { display: none; }   /* bo'sh pastki qator — nom bloki pleyerga yopishsin */
+
+/* Kino sahifasi pleyeri (2026-12-01): ramka/qora chet yo'q, tepa burchaklar to'g'ri; telefon/planshetda — ekranning butun kengligida */
+.m5 #playerBox, html.mv-play .m5 #playerBox { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.m5 { --m5-gut: clamp(16px, 3.6vw, 76px); }   /* .wrap chetidagi bo'shliq bilan bir xil */
+@media (max-width: 900px) {
+  .m5 .pbox-in, .m5 .m5-info { margin-left: calc(-1 * var(--m5-gut, 31.68px)); margin-right: calc(-1 * var(--m5-gut, 31.68px)); }
+  .m5 .m5-info { border-radius: 0; padding-left: max(16px, var(--m5-gut, 16px)); padding-right: max(16px, var(--m5-gut, 16px)); }
+}
+
+/* Nom bloki foni pastga qarab sahifa foniga singib ketadi (2026-12-01) */
+.m5 .m5-info { border-radius: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--ic, #17402B) 55%, #0b0d0c) 0%, color-mix(in srgb, var(--ic, #17402B) 25%, #0b0d0c) 55%, transparent 100%); }
+.m5 .m5-info::before { display: none; }
+/* Telefon/planshet, «Ko'rish» orqali: tepadagi navbar yo'q — video ekranning eng tepasida (ortga tugmasi pleyer ichida) */
+@media (max-width: 900px) {
+  html.mv-play header.h5, html.mv-play .h5-nav { display: none !important; }
+  html.mv-play .m5 { padding-top: env(safe-area-inset-top, 0px) !important; }
+}

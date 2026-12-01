@@ -164,6 +164,9 @@ function vpBindUi(box, clickEl, p) {
   clickEl.addEventListener('click', e => {
     const now = Date.now();
     const r = box.getBoundingClientRect(), right = e.clientX > r.left + r.width / 2;
+    // o'rtani bosish (eniga o'rtadagi 1/3, bo'yiga o'rtadagi 60%) — darhol pauza / davom ettirish (2026-12-01)
+    const mid = Math.abs(e.clientX - (r.left + r.width / 2)) < r.width / 6 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height * 0.3;
+    if (mid) { clearTimeout(tapT); tapT = null; lastTap = 0; p.toggle(); p.wake(); return; }
     if (now - lastTap < 300) {
       clearTimeout(tapT); tapT = null; lastTap = now;
       p.jump(right ? 10 : -10); flash(right);
@@ -622,6 +625,8 @@ function vpMidFlash(box) {
    recs: [{ href, img, title, dur }] — js/movie.js beradi (o'xshash kinolar). Pauza bosilganda pleyer pastida 16:9 kartalar
    qatori chiqadi, play bosilsa yashirinadi; ✕ — shu pauzagacha yopiladi. Kino hali boshlanmagan bo'lsa (muqova) — chiqmaydi. */
 function vpRecsMount(box, recs) {
+  return;   // 2026-12-01: foydalanuvchi so'rovi — pauzada «Tavsiyalar» chiqmaydi (pauza/ijro — o'rtani bosish bilan)
+  // eslint-disable-next-line no-unreachable
   if (!box || !Array.isArray(recs) || !recs.length) return;
   const stage = box.querySelector('.ytp-stage') || box;
   stage.querySelector('.vp-recs')?.remove();

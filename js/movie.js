@@ -5,7 +5,8 @@
 
 const qp = new URLSearchParams(location.search);
 // «Ko‘rish» bosib kelganda (play=1) — tepadagi poster/nom/ma'lumot bloki ko'rsatilmaydi, darhol pleyer (2026-11-30)
-if (qp.get('play')) document.documentElement.classList.add('mv-play');
+// 2026-12-01: har doim — kino sahifasi qanday ochilmasin, tepadagi blok va «Kino/Treyler» tablari yo'q (ma'lumotlar «…yana» oynasida)
+document.documentElement.classList.add('mv-play');
 const movieId = Number(window.DZX_ID || qp.get('id'));   // kino/<slug>.html — tools/gen-pages.js
 
 /* Kinolar bo'laklarda (js/data-site.js → dzxData): shu kino bo'lagi (qismlari, tavsifi bilan) yuklangach sahifa chiziladi.
