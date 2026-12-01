@@ -8967,5 +8967,8 @@ html.mv-play .m5 #playerBox { border-radius: 20px 20px 0 0; }
 /* Telefon/planshet, «Ko'rish» orqali: tepadagi navbar yo'q — video ekranning eng tepasida (ortga tugmasi pleyer ichida) */
 @media (max-width: 900px) {
   html.mv-play header.h5, html.mv-play .h5-nav { display: none !important; }
-  html.mv-play .m5 { padding-top: env(safe-area-inset-top, 0px) !important; }
+  html.mv-play .m5 { padding-top: var(--sat, 0px) !important; }   /* ilovada status bar (soat) ostida — ‹ va bayroqlar unga tegmasin */
 }
+/* to'liq ekranli tik rejimda ham tugmalar status bar ostida */
+html.pv-imm .pv-top { padding-top: calc(10px + var(--sat, 0px)); }
+html.pv-imm .pbox-in .pbox-langs { top: calc(14px + var(--sat, 0px)); }
