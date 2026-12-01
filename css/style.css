@@ -8990,6 +8990,8 @@ html.pv-imm .player-wrap.ytp.ytp-idle .vp-ui { opacity: 1; }
 html.pv-imm .player-wrap.ytp .vp-ui > :not(.vp-top) { transition: opacity .25s; }
 html.pv-imm .player-wrap.ytp.ytp-idle .vp-ui > :not(.vp-top) { opacity: 0; }
 html.pv-imm .player-wrap.ytp.ytp-idle #vpGear { pointer-events: auto; }
+/* Tik rejim: vaqt chizig'i, ovoz, vaqt va to'liq ekran — pastdagi layk/dizlayk qatorining ustida (YouTube kabi) */
+html.pv-imm .player-wrap.ytp .vp-bottom { position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); padding: 0 14px; }
 /* Pleyer ichidagi ‹ ortga tugmasi pleyer panelidagi nom ustiga tushardi — nom tugmadan o'ngdan boshlanadi (2026-12-01) */
 .pbox-in:has(.m5-back.is-in-player) .player-wrap.ytp .vp-top .vp-title { padding-left: 44px; }
 @media (max-width: 600px) { .pbox-in:has(.m5-back.is-in-player) .player-wrap.ytp .vp-top .vp-title { padding-left: 36px; } }
