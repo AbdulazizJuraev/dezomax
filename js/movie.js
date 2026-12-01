@@ -1140,6 +1140,49 @@ document.addEventListener('click', e => {
   }, true);
 })();
 
+/* Tik rejim foni kinodan «ilhom oladi» (YouTube'dagi ambient kabi, 2026-12-01): videoning joriy kadri kichik
+   canvas'ga chiziladi va CSS bilan kuchli xiralashtiriladi — sahnaga qarab rang sekin o'zgarib turadi.
+   Har safar oldingi kadr ustiga yarim shaffof chiziladi — keskin sakrash yo'q. Faqat o'z pleyerimiz (<video>) bilan;
+   YouTube/Rutube iframe'ida kadrga kirish yo'q — u yerda avvalgidek kinoning xira rasmi (--pbg) qoladi.
+   Canvas'dan piksel o'qilmaydi, shuning uchun boshqa domendagi video ham bemalol chiziladi. */
+(function () {
+  const root = document.documentElement;
+  const W = 16, H = 9, STEP = 120;                  // juda kichik: cho'zilganda o'zi silliq rang to'lqiniga aylanadi; ~8 kadr/s
+  let cv = null, ctx = null, timer = 0;
+  function tick() {
+    const v = document.querySelector('#playerBox video');
+    if (!cv || !v || document.hidden || v.readyState < 2) return;
+    try {
+      ctx.globalAlpha = cv._fresh ? 1 : 0.12;
+      ctx.drawImage(v, 0, 0, W, H);
+      cv._fresh = false;
+      cv.classList.add('is-on');
+    } catch (_) { /* kadr hali tayyor emas */ }
+  }
+  function start() {
+    const box = document.querySelector('.pbox-in');
+    if (!box || timer) return;
+    cv = box.querySelector(':scope > .pv-amb');
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.className = 'pv-amb';
+      cv.width = W; cv.height = H;
+      cv.setAttribute('aria-hidden', 'true');
+      box.prepend(cv);
+    }
+    ctx = cv.getContext('2d');
+    cv._fresh = true;
+    timer = setInterval(tick, matchMedia('(prefers-reduced-motion: reduce)').matches ? 2000 : STEP);
+    tick();
+  }
+  function stop() {
+    clearInterval(timer); timer = 0;
+    if (cv) cv.classList.remove('is-on');
+  }
+  new MutationObserver(() => (root.classList.contains('pv-imm') ? start() : stop()))
+    .observe(root, { attributes: true, attributeFilter: ['class'] });
+})();
+
 /* To'liq ekranli tik rejimdagi tugmalar (YouTube uslubi, 2026-11-30):
    tepada — ⌄ (chiqish), kino nomi; pastda — yoqdi, yoqmadi, izohlar, saqlash, ⋯ va o'ngda keyingi film.
    Hammasi sahifadagi asl tugmalarni bosadi (bitta mantiq — holat ham bir xil) */
