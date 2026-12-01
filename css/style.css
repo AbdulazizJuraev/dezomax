@@ -8972,3 +8972,8 @@ html.mv-play .m5 #playerBox { border-radius: 20px 20px 0 0; }
 /* to'liq ekranli tik rejimda ham tugmalar status bar ostida */
 html.pv-imm .pv-top { padding-top: calc(10px + var(--sat, 0px)); }
 html.pv-imm .pbox-in .pbox-langs { top: calc(14px + var(--sat, 0px)); }
+/* Ovoz tili endi ⚙ sozlamalar ichida — pleyer ustidagi bayroqlar ko'rsatilmaydi (2026-12-01) */
+.pbox-in .pbox-langs { display: none !important; }
+.vp-lang-chips button { display: inline-flex; align-items: center; gap: 7px; }
+.vp-lang-chips button svg { width: 22px; height: 15px; border-radius: 2px; flex: none; }
+.vp-lang-chips button .player-lang-n { position: static; background: none; padding: 0; font-size: 11px; }

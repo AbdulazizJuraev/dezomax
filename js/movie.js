@@ -1218,3 +1218,41 @@ document.addEventListener('click', e => {
     else { const p = $('.pv-pop'); if (p) p.hidden = true; }
   }).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();
+
+/* Ovoz tili — pleyerning ⚙ sozlamalar menyusida (2026-12-01): pleyer ustidagi bayroqlar sozlamalar tugmasi bilan ustma-ust tushardi.
+   Sahifadagi asl .player-lang tugmalari (yashirin) bosiladi — til almashish mantig'i o'zgarmaydi. */
+(function () {
+  const ru = () => LANG === 'ru';
+  function inject() {
+    const pb = document.getElementById('playerBox');
+    const menu = pb && pb.querySelector('#vpMenu');
+    const langs = [...document.querySelectorAll('.pbox-langs .player-lang')];
+    if (!menu || langs.length < 2) return;
+    let sec = menu.querySelector('.vp-lang-sec');
+    if (!sec) {
+      sec = document.createElement('div');
+      sec.className = 'vp-menu-sec vp-lang-sec';
+      menu.insertBefore(sec, menu.firstChild);
+      sec.addEventListener('click', e => {
+        const b = e.target.closest('[data-vlang]');
+        if (!b) return;
+        e.stopPropagation();
+        const src = langs.find(x => x.dataset.lang === b.dataset.vlang) || document.querySelector(`.player-lang[data-lang="${b.dataset.vlang}"]`);
+        if (src) src.click();
+        draw();
+      });
+    }
+    function draw() {
+      const all = [...document.querySelectorAll('.pbox-langs .player-lang')];
+      sec.innerHTML = `<small>${ru() ? 'Язык озвучки' : 'Ovoz tili'}</small><div class="vp-menu-chips vp-lang-chips">${all.map(x =>
+        `<button type="button" data-vlang="${x.dataset.lang}" class="${x.classList.contains('is-active') ? 'is-active' : ''}">${x.innerHTML}<span>${x.getAttribute('aria-label') || x.dataset.lang}</span></button>`).join('')}</div>`;
+    }
+    draw();
+  }
+  // pleyer qayta chizilganda (til/qism almashganda) menyu yangidan yasaladi — bo'lim qayta qo'shiladi
+  const mo = new MutationObserver(() => {
+    const pb = document.getElementById('playerBox');
+    if (pb && pb.querySelector('#vpMenu') && !pb.querySelector('.vp-lang-sec')) inject();
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
