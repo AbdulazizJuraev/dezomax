@@ -8972,6 +8972,24 @@ html.mv-play .m5 #playerBox { border-radius: 20px 20px 0 0; }
 /* to'liq ekranli tik rejimda ham tugmalar status bar ostida */
 html.pv-imm .pv-top { padding-top: calc(10px + var(--sat, 0px)); }
 html.pv-imm .pbox-in .pbox-langs { top: calc(14px + var(--sat, 0px)); }
+/* Tik rejim (2026-12-01): telefondagi «chetma-chet» manfiy margin bu yerda pleyerni ekrandan 2×16 px kengaytirib,
+   nom va pastki tugmalarni chetga chiqarib yuborardi — butun ekranli rejimda margin yo'q */
+html.pv-imm .m5 .pbox-in { margin: 0 !important; }
+/* Tik rejimda play/pauza faqat o'rtada: o'rtadagi tugma panel bilan birga ko'rinadi, pastdagi play va ±10 s yo'q */
+html.pv-imm .player-wrap.ytp .vp-mid { opacity: 1; }
+html.pv-imm .player-wrap.ytp .vp-mid .vp-center { pointer-events: auto; }
+html.pv-imm .player-wrap.ytp .vp-skip, html.pv-imm .player-wrap.ytp #vpPlay2 { display: none; }
+/* Tik rejim: layklar pastki qatorda bor — pleyer ichidagisi (logo ustiga tushardi) va pleyerdagi takror nom yo'q;
+   ⌄, nom va ⚙ sozlamalar bitta qatorda (⚙ pleyer ichidan tepaga ko'chiriladi va doim ko'rinadi) */
+html.pv-imm .player-wrap.ytp #vpRate { display: none; }
+html.pv-imm .player-wrap.ytp .vp-top .vp-title { visibility: hidden; }
+html.pv-imm .pv-top { flex-direction: row; align-items: center; gap: 6px; padding-right: 64px; }
+html.pv-imm .player-wrap.ytp #vpGear { position: fixed; z-index: 5; top: calc(10px + var(--sat, 0px)); right: 10px; width: 46px; height: 46px; display: grid; place-items: center; }
+html.pv-imm .player-wrap.ytp #vpGear svg { width: 26px; height: 26px; }
+html.pv-imm .player-wrap.ytp.ytp-idle .vp-ui { opacity: 1; }
+html.pv-imm .player-wrap.ytp .vp-ui > :not(.vp-top) { transition: opacity .25s; }
+html.pv-imm .player-wrap.ytp.ytp-idle .vp-ui > :not(.vp-top) { opacity: 0; }
+html.pv-imm .player-wrap.ytp.ytp-idle #vpGear { pointer-events: auto; }
 /* Ovoz tili endi ⚙ sozlamalar ichida — pleyer ustidagi bayroqlar ko'rsatilmaydi (2026-12-01) */
 .pbox-in .pbox-langs { display: none !important; }
 .vp-lang-chips button { display: inline-flex; align-items: center; gap: 7px; }
