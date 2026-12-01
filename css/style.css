@@ -8990,6 +8990,9 @@ html.pv-imm .player-wrap.ytp.ytp-idle .vp-ui { opacity: 1; }
 html.pv-imm .player-wrap.ytp .vp-ui > :not(.vp-top) { transition: opacity .25s; }
 html.pv-imm .player-wrap.ytp.ytp-idle .vp-ui > :not(.vp-top) { opacity: 0; }
 html.pv-imm .player-wrap.ytp.ytp-idle #vpGear { pointer-events: auto; }
+/* Pleyer ichidagi ‹ ortga tugmasi pleyer panelidagi nom ustiga tushardi — nom tugmadan o'ngdan boshlanadi (2026-12-01) */
+.pbox-in:has(.m5-back.is-in-player) .player-wrap.ytp .vp-top .vp-title { padding-left: 44px; }
+@media (max-width: 600px) { .pbox-in:has(.m5-back.is-in-player) .player-wrap.ytp .vp-top .vp-title { padding-left: 36px; } }
 /* Ovoz tili endi ⚙ sozlamalar ichida — pleyer ustidagi bayroqlar ko'rsatilmaydi (2026-12-01) */
 .pbox-in .pbox-langs { display: none !important; }
 .vp-lang-chips button { display: inline-flex; align-items: center; gap: 7px; }
