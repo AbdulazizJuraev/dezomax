@@ -89,9 +89,9 @@ const SITE_CONFIG = /*CONFIG*/{
   "logo": {
     "enabled": true,
     "pos": "br",
-    "size": 21,
-    "bg": "black",
-    "opacity": 100,
+    "size": 23,
+    "bg": "none",
+    "opacity": 95,
     "mode": "always",
     "scope": "all",
     "types": [
