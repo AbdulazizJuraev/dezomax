@@ -1,4 +1,4 @@
-# Telegram kanalga (@dezomaxuz) kuniga 3 marta avtomatik post: yangi kinolar, ular tugasa — saytdagi boshqalar (tools/tg-post.js).
+# Telegram kanalga (@dezomaxuz) kuniga 50 ta avtomatik post (har soat): yangi kinolar, ular tugasa — saytdagi boshqalar (tools/tg-post.js).
 # Kerak: repo secret TG_BOT_TOKEN (BotFather'dan), bot kanalda admin bo'lishi kerak. Secret bo'lmasa — hech narsa yubormaydi.
 name: tg-post
 
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
   schedule:
-    # 17:17, 19:17, 21:17 (Toshkent) — odamlar kechqurun ko'p kiradi (2026-11-28). Soat boshi (:00) emas:
-    # GitHub o'sha paytda band bo'lib, ishlarni soatlab kechiktirardi (postlar tungi 4-5 da chiqardi)
-    - cron: '17 12,14,16 * * *'
+    # Kuniga 50 ta post (2026-12-03): har soat 09:17–23:17 (Toshkent), tg-post.js --daily=50 har safar yetishmaganini chiqaradi.
+    # Soat boshi (:00) emas — GitHub o'sha paytda band, ishlarni kechiktiradi yoki o'tkazib yuboradi
+    - cron: '17 4-18 * * *'
 
 permissions:
   contents: write
@@ -64,8 +64,8 @@ jobs:
         if: ${{ !inputs.setup && !inputs.promo && !inputs.refresh }}
         env:
           TG_BOT_TOKEN: ${{ secrets.DEZOUSERS || secrets.TG_BOT_TOKEN }}
-          COUNT: ${{ inputs.count || '5' }}
-        run: node tools/tg-post.js --count="$COUNT"
+          COUNT: ${{ inputs.count }}
+        run: node tools/tg-post.js --daily=50 ${COUNT:+--count=$COUNT}
 
       - name: Eski postlarni yangilash
         if: inputs.refresh

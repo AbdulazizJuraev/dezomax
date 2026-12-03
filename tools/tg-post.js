@@ -16,8 +16,22 @@ const SITE = 'https://dezomax.uz/';
 const CHANNEL = process.env.TG_CHANNEL || '@dezomaxuz';
 const TOKEN = process.env.TG_BOT_TOKEN || '';
 const DRY = process.argv.includes('--dry') || !TOKEN;
-const COUNT = Number((process.argv.find(a => a.startsWith('--count=')) || '').split('=')[1]) || 3;
 const STATE = path.join(root, 'data', 'tg-posted.json');
+const state = (() => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return { posted: {} }; } })();
+const ARG = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
+/* Kuniga N ta post (2026-12-03, foydalanuvchi so'rovi: 50 ta). tg-post.yml har soat ishga tushadi (Toshkent 09:17–23:17, 15 marta).
+   Har ishda: «shu soatgacha chiqishi kerak bo'lgan» son − bugun chiqqanlari. GitHub ba'zi ishlarni o'tkazib yuborsa ham,
+   keyingisi yetishmaganini to'ldiradi (bir ishda ko'pi bilan 20 ta — kanal birdaniga to'lib ketmasin). */
+const DAILY = Number(ARG('daily')) || 0;
+const SLOT0 = 4, SLOTS = 15;   // UTC 04:17 … 18:17 = Toshkent 09:17 … 23:17
+const COUNT = Number(ARG('count')) || (DAILY ? (() => {
+  const today = new Date().toISOString().slice(0, 10);
+  const done = Object.values(state.posted).filter(d => d === today).length;
+  const slot = Math.min(SLOTS, Math.max(1, new Date().getUTCHours() - SLOT0 + 1));
+  const due = Math.ceil(DAILY * slot / SLOTS);
+  console.log(`kunlik reja: ${DAILY} · bugun chiqqan: ${done} · shu soatgacha kerak: ${due}`);
+  return Math.max(0, Math.min(20, due - done));
+})() : 3);
 
 const ctx = { window: {}, localStorage: { getItem: () => null }, location: { pathname: '/', search: '' }, console };
 ctx.window = ctx;
@@ -27,7 +41,6 @@ for (const f of ['data.js', 'data-channels.js', 'data-rutube.js', 'data-custom.j
 }
 const PAGES = ctx.SEO_PAGES || {};
 const GENRES = Object.fromEntries((ctx.GENRES || []).map(g => [g.id, g.uz]));
-const state = (() => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return { posted: {} }; } })();
 
 const esc = s => String(s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const abs = p => /^https?:\/\//.test(p) ? p : SITE + String(p).replace(/^\//, '');
@@ -156,6 +169,7 @@ async function send(m) {
 module.exports = { caption, webpToJpeg, MOVIES: ctx.MOVIES || [], PAGES, abs, CHANNEL, TOKEN };
 
 if (require.main === module) (async () => {
+  if (!COUNT) { console.log('bu soatga post kerak emas (kunlik reja bajarilgan)'); return; }
   if (!TOKEN) console.log('TG_BOT_TOKEN yo‘q — sinov rejimi (hech narsa yuborilmaydi)');
   let ok = 0;
   for (const m of pick) {
