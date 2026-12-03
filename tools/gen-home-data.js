@@ -130,7 +130,22 @@ for (const g of ['comedy', 'action', 'drama', 'scifi', 'history', 'thriller', 'a
 const TYPE_N = { film: watchable.filter(m => m.type === 'film').length, serial: watchable.filter(m => m.type === 'serial').length,
   multfilm: watchable.filter(m => m.type === 'multfilm').length, uzbek: watchable.filter(m => m.franchise === 'uzbek').length, all: watchable.length };
 
-const out = ALL.filter(m => pick.has(m.id));
+/* Sekin internet (2026-12-03): bosh sahifa kartalariga keraksiz maydonlar olib tashlanadi.
+   Tavsif qoladi — kino paneli uni shu ro'yxatdan oladi (bosh sahifada tavsif bo'laklari yuklanmaydi). */
+const DROP = new Set(['tags', 'groupOrig', 'kw', 'stills', 'wiki', 'aka', 'orig', 'original_title', 'tmdbVotes', 'imdb']);
+const slim = m => {
+  const o = {};
+  for (const [k, v] of Object.entries(m)) if (!DROP.has(k)) o[k] = v;
+  return o;
+};
+const out = ALL.filter(m => pick.has(m.id)).map(slim);
+// kino sahifalari havolalari (js/seo-pages.js, ~260 KB) — faqat bosh sahifadagi kinolar uchun; to'liq ro'yxat sahifa ochilgach yuklanadi
+let SEO_SUB = {};
+try {
+  const sp = fs.readFileSync(path.join(root, 'js', 'seo-pages.js'), 'utf8');
+  const all = JSON.parse(sp.slice(sp.indexOf('{'), sp.lastIndexOf('}') + 1));
+  for (const m of out) if (all[m.id]) SEO_SUB[m.id] = all[m.id];
+} catch (e) { SEO_SUB = {}; }
 // admin tanlagan, lekin o'chirilgan/yashirilgan kinolar — ular uchun to'liq ro'yxat yuklanmasin
 const gone = [...pick].filter(id => !ids.has(id));
 const hidden = ctx.HIDDEN_MOVIES || [];
@@ -143,6 +158,7 @@ window.DZX_TYPE_N = ${JSON.stringify(TYPE_N)};
 window.DZX_GONE = ${JSON.stringify(gone)};
 window.DZX_STUDIOS = ${JSON.stringify(STUDIOS)};
 var HIDDEN_MOVIES = ${JSON.stringify(hidden)};
+if (typeof SEO_PAGES === 'undefined') var SEO_PAGES = ${JSON.stringify(SEO_SUB)};
 (function () {
   if (typeof MOVIES === 'undefined') return;
   window.DZX_BASE = MOVIES.slice();
