@@ -1,6 +1,54 @@
 /* DezoMax maqolalari — 2-to'plam (data/maqolalar.js oxirida qo'shiladi). Qoidalar o'sha faylda. */
 module.exports = [
   {
+    slug: 'qasoskorlar-barcha-qismlari',
+    date: '2026-12-03',
+    title: 'Qasoskorlar barcha qismlari tartib bilan: 1-qismdan «Qiyomat kuni»gacha',
+    desc: '«Qasoskorlar» (Avengers) filmlarining barcha qismlari: chiqish yili, rejissyorlar, asosiy yovuz qahramonlar, qaysi filmlarni oldin ko‘rish kerak va 5-qism «Qiyomat kuni» haqida.',
+    cover: 'marvel:avengers-endgame',
+    tags: ['Marvel', 'Qasoskorlar'],
+    body: `
+<p>«Qasoskorlar» (The Avengers) — Marvel kinoolamining markaziy seriyasi. Unda Temir odam, Kapitan Amerika, Tor, Xalk, Qora beva va boshqa qahramonlar bitta jamoaga birlashib, yolg‘iz o‘zi yengib bo‘lmaydigan dushmanlarga qarshi kurashadi. Har bir «Qasoskorlar» filmi o‘nlab boshqa filmlardagi voqealarni bir joyga to‘playdi, shuning uchun ularni to‘g‘ri tartibda ko‘rish muhim. Quyida seriyaning barcha qismlari, ular orasidagi bog‘liqlik va keyingi filmlar haqida.</p>
+
+<h2>1-qism: «Qasoskorlar» (2012)</h2>
+<p>{{marvel:the-avengers|Qasoskorlar}} — rejissyor Joss Uidon. S.H.I.E.L.D. agentligi rahbari Nik Fyuri Torning akasi Loki boshchiligidagi yerdan tashqari bosqindan dunyoni qutqarish uchun qahramonlarni birlashtiradi. Film Nyu-Yorkdagi katta jang bilan yakunlanadi va kino tarixida superqahramonlar «jamoaviy filmi» formatini ommalashtirgan.</p>
+<p><strong>Oldin ko‘rish tavsiya qilinadi:</strong> «Temir odam», «Tor» va «Kapitan Amerika: Birinchi qasoskor».</p>
+
+<h2>2-qism: «Qasoskorlar: Altron asri» (2015)</h2>
+<p>{{marvel:avengers-age-of-ultron|Qasoskorlar: Altron asri}} — yana Joss Uidon. Toni Stark dunyoni himoya qilish uchun sun’iy intellekt yaratadi, ammo Altron insoniyatni yo‘q qilishni o‘z maqsadi deb biladi. Filmda Vanda (Qizil jodugar) va Vijn kabi yangi qahramonlar paydo bo‘ladi, jamoa ichidagi kelishmovchiliklar esa keyingi «Fuqarolar urushi»ga zamin tayyorlaydi.</p>
+
+<h2>3-qism: «Qasoskorlar: Cheksizlik urushi» (2018)</h2>
+<p>{{marvel:avengers-infinity-war|Qasoskorlar: Cheksizlik urushi}} — rejissyorlar aka-uka Entoni va Jo Russo. O‘n yil davomida ishora qilingan Tanos nihoyat oltita Cheksizlik toshini yig‘ish uchun harakatga keladi. Film Qasoskorlar, Galaktika qo‘riqchilari, Doktor Streyndj va Qora panterani birlashtiradi va kino tarixidagi eng ta’sirli yakunlardan biri bilan tugaydi.</p>
+<p><strong>Oldin ko‘rish tavsiya qilinadi:</strong> «Kapitan Amerika: Fuqarolar urushi», «Doktor Streyndj», «Tor: Ragnarok», «Qora pantera».</p>
+
+<h2>4-qism: «Qasoskorlar: Final» (2019)</h2>
+<p>{{marvel:avengers-endgame|Qasoskorlar: Final}} — yana aka-uka Russolar. «Cheksizlik urushi»ning bevosita davomi: tirik qolgan qahramonlar yo‘qotilganlarni qaytarish uchun so‘nggi imkoniyatni izlaydi. Film o‘n bir yillik hikoyani yakunlaydi va ba’zi asosiy qahramonlar bilan vidolashuvni ko‘rsatadi. «Final» bir muddat jahon kassasi tarixidagi eng ko‘p daromad keltirgan film bo‘lgan.</p>
+<p><strong>Muhim:</strong> «Final»dan oldin albatta «Kapitan Marvel»ni ko‘ring.</p>
+
+<h2>5-qism: «Qasoskorlar: Qiyomat kuni» (2026)</h2>
+<p>{{marvel:avengers-doomsday|Qasoskorlar: Qiyomat kuni}} — premyerasi 2026-yil 18-dekabrga belgilangan. Rejissyorlik kursisiga yana aka-uka Russolar qaytgan. Asosiy yovuz qahramon — Doktor Dum, uni Temir odam rolini ijro etgan Robert Dauni kichik o‘ynashi e’lon qilingan, bu muxlislar uchun eng katta yangiliklardan biri bo‘ldi. Filmdan keyin seriya «Maxfiy urushlar» (Secret Wars) bilan davom etishi rejalashtirilgan.</p>
+<p>«Qiyomat kuni»dan oldin multiolam hikoyasini tushunish uchun «O‘rgimchak-odam: Uyga yo‘l yo‘q», «Doktor Streyndj: Jinnilik multiolamida», «Momaqaldiroqlar*» va «Fantastik to‘rtlik: Ilk qadamlar»ni ko‘rish foydali.</p>
+
+<h2>Qasoskorlar filmlari jadvali</h2>
+<ul>
+<li><strong>Qasoskorlar</strong> — 2012, rejissyor Joss Uidon, yovuz qahramon: Loki.</li>
+<li><strong>Altron asri</strong> — 2015, Joss Uidon, yovuz qahramon: Altron.</li>
+<li><strong>Cheksizlik urushi</strong> — 2018, aka-uka Russolar, yovuz qahramon: Tanos.</li>
+<li><strong>Final</strong> — 2019, aka-uka Russolar, yovuz qahramon: Tanos.</li>
+<li><strong>Qiyomat kuni</strong> — 2026, aka-uka Russolar, yovuz qahramon: Doktor Dum.</li>
+</ul>
+
+<h2>Qasoskorlar haqida video-tahlillar</h2>
+<p>DezoMax’da filmlar haqidagi o‘zbek tilidagi video-tahlillar va sharhlar ham bor — ularni ruxsat bergan mualliflarning kanallaridan ko‘rishingiz mumkin:</p>
+{{kino:7953382}}
+{{kino:7238906}}
+{{kino:7359631}}
+
+<h2>DezoMax’da nimalar bor</h2>
+<p>Har bir «Qasoskorlar» filmining <a href="marvel.html">Marvel bo‘limidagi</a> sahifasida rasmiy treyler, aktyorlar ro‘yxati, byudjet, kassa yig‘imi va premyera sanasi jamlangan. Butun Marvel kinoolamini to‘g‘ri tartibda ko‘rish uchun <a href="maqola/marvel-filmlarini-tartib-bilan-korish.html">to‘liq qo‘llanmamizni</a>, O‘rgimchak-odam haqida esa <a href="maqola/orgimchak-odam-filmlari.html">alohida maqolani</a> o‘qing.</p>
+`
+  },
+  {
     slug: 'ozbek-seriallari-2026',
     date: '2026-12-03',
     title: '2026-yilning yangi o‘zbek seriallari: nimalarni ko‘rish kerak',
