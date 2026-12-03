@@ -82,6 +82,8 @@ html.ny .h5-links a[aria-current="page"]::after { background: var(--ny-red) !imp
 .ny-tab.is-on { color: #fff; background: var(--ny-grad); border-color: transparent; box-shadow: 0 6px 18px rgba(227, 38, 47, .35); }
 .ny-tab.is-on small { background: rgba(0, 0, 0, .25); }
 .ny-offer .h5-poster { box-shadow: 0 0 0 1px rgba(255, 201, 74, .18); }
+/* tik va keng postersiz bir qatorda — har biri o'z balandligida (cho'zilmasin) */
+.ny-list { align-items: flex-start; }
 
 /* ---------- Banner: katta «2027» va sanoq ---------- */
 .ny-h { font-size: clamp(26px, 3.4vw, 40px); margin-bottom: 4px; text-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
@@ -111,3 +113,47 @@ html.ny .h5-links a[aria-current="page"]::after { background: var(--ny-red) !imp
   .ny-h { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .ny-year { animation: none; } }
+
+/* ---------- Bayram banneri: ixcham ko'rinish + archalar (2026-12-03) ---------- */
+.ny-banner { margin: 12px 0 4px; border-radius: 18px; padding: 12px clamp(14px, 2.4vw, 26px); min-height: 0; gap: clamp(10px, 2vw, 22px); }
+.ny-santa { width: clamp(64px, 8vw, 96px); }
+.ny-kicker { font-size: 10.5px; margin-bottom: 2px; }
+.ny-h { font-size: clamp(17px, 2.2vw, 24px); margin: 0 0 2px; }
+.ny-hero { gap: 4px clamp(12px, 2vw, 22px); margin: 0 0 6px; }
+.ny-year { font-size: clamp(38px, 5vw, 62px); }
+.ny-count-l { font-size: 10.5px; margin-bottom: 4px; }
+.ny-count span { min-width: clamp(44px, 4.4vw, 56px); padding: 6px 6px 5px; border-radius: 10px; }
+.ny-count b { font-size: clamp(18px, 2vw, 26px); }
+.ny-count small { margin-top: 3px; font-size: 9px; }
+.ny-p { margin: 0 0 8px; font-size: clamp(12px, 1.2vw, 13.5px); line-height: 1.4; }
+.ny-cta { padding: .5em 1.15em; font-size: 13.5px; }
+/* archalar — banner pastki o'ng burchagida, uchtasi har xil o'lchamda */
+.ny-trees { position: absolute; right: clamp(8px, 2.4vw, 30px); bottom: -4px; display: flex; align-items: flex-end; z-index: 0; pointer-events: none; }
+.ny-trees .ny-tree { position: static; flex: none; opacity: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
+.ny-trees .ny-tree:nth-child(1) { width: clamp(46px, 6vw, 74px); margin-right: -10px; }
+.ny-trees .ny-tree:nth-child(2) { width: clamp(64px, 8.4vw, 104px); z-index: 1; }
+.ny-trees .ny-tree:nth-child(3) { width: clamp(50px, 6.6vw, 82px); margin-left: -10px; }
+.ny-txt { z-index: 1; }
+@media (min-width: 641px) { .ny-txt { padding-right: clamp(150px, 20vw, 250px); } }
+@media (max-width: 640px) {
+  .ny-banner { padding: 12px 12px 10px; }
+  .ny-santa { width: 56px; }
+  .ny-year { font-size: 40px; }
+  .ny-count b { font-size: 18px; }
+  .ny-count small { font-size: 8px; }
+  .ny-h { font-size: 17px; }
+  .ny-trees { right: 4px; bottom: -3px; }
+  .ny-trees .ny-tree:nth-child(1) { width: 30px; margin-right: -6px; }
+  .ny-trees .ny-tree:nth-child(2) { width: 44px; }
+  .ny-trees .ny-tree:nth-child(3) { width: 34px; margin-left: -6px; }
+}
+@media (max-width: 640px) { .ny-banner .ny-trees .ny-tree { display: block !important; } }
+
+/* ---------- «Maxsus taklif»: tepada tik (9:16) qator, pastda keng (16:9) qator — har biri alohida suriladi (2026-12-03) ----------
+   Har bir karta o'z nisbatida: keng — kengligi --nyw (16:9), tik — kengligi --nyw*.5 (2:3). */
+.ny-offer .ny-list { --nyw: clamp(250px, 23vw, 380px); scroll-snap-type: none; align-items: flex-start; }
+.ny-offer .ny-list[hidden], .ny-offer .ny-pair[hidden] { display: none; }
+.ny-offer .ny-r-tall { margin-bottom: 12px; }
+@media (max-width: 640px) { .ny-offer .ny-list { --nyw: min(72vw, 300px); } }
+html body .ny-offer .ny-list .h5-poster.is-land { width: var(--nyw) !important; aspect-ratio: 16 / 9 !important; }
+html body .ny-offer .ny-list .h5-poster:not(.is-land) { width: calc(var(--nyw) * .5) !important; aspect-ratio: 2 / 3 !important; }

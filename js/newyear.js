@@ -95,7 +95,7 @@
         <div class="ny-countbox"><div class="ny-count-l">⏳ ${L('Yangi yilgacha qoldi', 'До Нового года осталось')}</div>
         <div class="ny-count" id="nyCount" aria-live="off"></div></div></div>
       <p class="ny-p">${L('Qorbobo siz uchun oilaviy kinolar, multfilmlar va kulgili konsertlarni tayyorlab qo‘ydi — bayram kechalarini DezoMax bilan o‘tkazing.', 'Дед Мороз приготовил для вас семейные фильмы, мультфильмы и юмористические концерты — проведите праздники с DezoMax.')}</p>
-      <div class="ny-row"><a class="ny-cta" href="maqola/oilaviy-kino-kechasi.html">🎄 ${L('Bayram uchun kinolar', 'Фильмы на праздники')}</a></div></div>${TREE}`;
+      <div class="ny-row"><a class="ny-cta" href="maqola/oilaviy-kino-kechasi.html">🎄 ${L('Bayram uchun kinolar', 'Фильмы на праздники')}</a></div></div><div class="ny-trees" aria-hidden="true">${TREE}${TREE}${TREE}</div>`;
     const wrap = document.createElement('div');
     wrap.className = 'h5-wrap';
     wrap.appendChild(b);

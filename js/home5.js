@@ -76,9 +76,26 @@
   /* Albom (gorizontal) rasmlar tik kartada kesilib qolmasin (foydalanuvchi so'rovi, 2026-11-18):
      - qatorning ko'pchiligida tik poster bo'lmasa — butun qator gorizontal 16:9 kartalar (land)
      - tik qatorga albom rasm tushsa (yoki aksincha) — rasm yuklanganda o'lchami tekshiriladi va kesilmay joylanadi (is-fit) */
+  /* «Maxsus taklif»: tik (9:16 / 2:3) posterlar tepadagi qatorda, keng (16:9) posterlar pastdagi qatorda.
+     Rasm yuklanganda uning haqiqiy nisbati tekshiriladi — noto'g'ri qatorga tushgan karta o'z qatoriga ko'chadi (asl tartibida). */
+  function nyPlace(card, wide) {
+    const pair = card.closest('.ny-pair');
+    card.classList.toggle('is-land', wide); card.classList.remove('is-fit');
+    if (!wide) { card.classList.remove('is-tfill'); const bg = card.querySelector('.h5-tbg'); if (bg) bg.remove(); }
+    const to = pair.querySelector(wide ? '.ny-r-wide' : '.ny-r-tall');
+    if (to && card.parentElement !== to) {
+      const order = (pair.dataset.order || '').split(',');
+      const idx = id => order.indexOf(String(id));
+      const next = [...to.children].find(c => idx(c.dataset.id) > idx(card.dataset.id));
+      to.insertBefore(card, next || null);
+    }
+    pair.querySelectorAll('.ny-list').forEach(r => { r.hidden = !r.children.length; });
+  }
   window.h5Fit = img => {
     const card = img.closest('.h5-poster');
     if (!card || !img.naturalWidth) return;
+    // «Maxsus taklif» (Yangi yil): har bir poster o'z nisbatida — tik (2:3) o'z o'lchamida, keng (16:9) o'z o'lchamida
+    if (card.closest('.ny-pair')) { nyPlace(card, img.naturalWidth / img.naturalHeight > 1.2); return; }
     if (KP_ON && card.closest('#h5Rows .h5-row')) return;
     const r = img.naturalWidth / img.naturalHeight;
     if (card.classList.contains('is-land') ? r < 1.2 : r > .9) card.classList.add('is-fit');
@@ -853,7 +870,14 @@
     const films = get(NY.films), toons = get(NY.toons);
     if (films.length + toons.length < 4) return '';
     const tab = (k, n, c, on) => `<button type="button" class="ny-tab${on ? ' is-on' : ''}" data-ny="${k}" aria-pressed="${on}">${n} <small>${c}</small></button>`;
-    const row = (k, l, on) => `<div class="h5-row is-land ny-list" data-ny="${k}"${on ? '' : ' hidden'}>${l.map(m => posterHTML(m, '', true)).join('')}</div>`;
+    // tik (9:16) poster — tepada, keng (16:9) — pastda; har bir qator alohida suriladi
+    const guessTall = m => { const t = tallOf(m); return !!t && !/images\/uz\//.test(t); };
+    const row = (k, l, on) => {
+      const tall = l.filter(guessTall), wide = l.filter(m => !guessTall(m));
+      return `<div class="ny-pair" data-ny="${k}" data-order="${l.map(m => m.id).join(',')}"${on ? '' : ' hidden'}>
+        <div class="h5-row ny-list ny-r-tall"${tall.length ? '' : ' hidden'}>${tall.map(m => posterHTML(m, '', false)).join('')}</div>
+        <div class="h5-row ny-list ny-r-wide"${wide.length ? '' : ' hidden'}>${wide.map(m => posterHTML(m, '', true)).join('')}</div></div>`;
+    };
     const first = films.length ? 'films' : 'toons';
     return `<section class="h5-sec h5-wrap ny-offer" id="nyOffer">
       <div class="h5-head"><span class="ny-offer-k">🎁 ${L('Maxsus taklif', 'Спецпредложение')}</span><h2>${L('Yangi yil kinolari', 'Новогоднее кино')}</h2></div>
@@ -865,7 +889,7 @@
     if (!b) return;
     const sec = b.closest('.ny-offer'), k = b.dataset.ny;
     sec.querySelectorAll('.ny-tab').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
-    sec.querySelectorAll('.ny-list').forEach(x => { x.hidden = x.dataset.ny !== k; });
+    sec.querySelectorAll('.ny-pair').forEach(x => { x.hidden = x.dataset.ny !== k; });
   });
   function renderRows() {
     // faqat treylerlar — bosh sahifada yo'q (ular «Treylerlar» bo'limida); MOVIES joyida qisqartiriladi

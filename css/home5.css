@@ -965,3 +965,15 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
 }
 @keyframes h5palOpen { from { opacity: 0; transform: scaleX(.6); } }
 @keyframes h5palDrop { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- Tepadagi menyu — aniq ko'rinadigan (2026-12-03, foydalanuvchi: «navbar yaxshi ko'rinmayapti») ----------
+   Rasm ustida yo'qolib ketmasin: quyuqroq fon, yorqin kontur, matnli tugmalar, oq ikonkalar. */
+.h5-nav-in::before { background: linear-gradient(120deg, rgba(166, 226, 46, .95), rgba(255, 255, 255, .28) 45%, rgba(40, 200, 150, .9)); }
+html body .h5-nav .h5-nav-in { background: rgba(5, 9, 6, .94) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4) !important; backdrop-filter: blur(18px) saturate(1.4) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 10px 30px rgba(0, 0, 0, .6) !important; }
+html body .h5-nav.is-solid .h5-nav-in { background: rgba(3, 6, 4, .97) !important; }
+html body .h5-nav .h5-ib { background: rgba(255, 255, 255, .16); color: #fff; }
+html body .h5-nav .h5-ib svg { stroke: #fff; }
+html body .h5-nav .h5-links a:not([aria-current]) { color: rgba(255, 255, 255, .95); }
+html body .h5-nav .h5-links a:not([aria-current]):hover { color: #B8EC4A; }
+html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
