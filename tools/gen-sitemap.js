@@ -31,6 +31,8 @@ for (const m of [...byId.values()]) {
 const GEN = require('./gen-pages.js');
 const SEO = GEN.pages;
 const MARVEL = require('./gen-marvel-pages.js').pages;
+// maqolalar — maqola/<slug>.html (tools/gen-articles.js, data/maqolalar.js)
+const ARTICLES = require('./gen-articles.js').pages;
 // ruscha nusxa — ru/… (tools/gen-ru.js; kino/, toplam/, marvel/ ning ruschasini generatorlarning o'zi yasaydi)
 require('./gen-ru.js');
 const { hasRu } = require('./ru-lib.js');
@@ -67,6 +69,9 @@ const movies = [...byId.values()]
 // Marvel filmlari — marvel/<nom>.html (tools/gen-marvel-pages.js)
 const marvel = Object.values(MARVEL).map(slug => ({ loc: `${SITE}marvel/${slug}.html`, lastmod: today, freq: 'monthly', pr: '0.7' }));
 
+// maqolalar — noyob matnli sahifalar (AdSense / Google uchun muhim)
+const articles = [{ loc: `${SITE}maqola/index.html`, lastmod: today, freq: 'weekly', pr: '0.8' }, ...ARTICLES.map(a => ({ loc: `${SITE}maqola/${a.slug}.html`, lastmod: a.date, freq: 'monthly', pr: '0.8' }))];
+
 // kinostudiyalar — studio/<key>.html (rasmiy treylerlar ro'yxati)
 const studios = (GEN.studios || []).map(k => ({ loc: `${SITE}studio/${k}.html`, lastmod: today, freq: 'weekly', pr: '0.8' }));
 
@@ -82,7 +87,7 @@ const ruUrls = [...pages, ...collections, ...marvel, ...movies]
 
 // Google bitta sitemap faylida ko'pi bilan 50 000 manzil qabul qiladi — ko'p bo'lsa sitemap.xml indeks bo'ladi,
 // manzillar esa sitemap-1.xml, sitemap-2.xml … fayllariga bo'linadi
-const all = [...pages, ...collections, ...tagUrls, ...studios, ...marvel, ...movies, ...ruUrls];
+const all = [...pages, ...articles, ...collections, ...tagUrls, ...studios, ...marvel, ...movies, ...ruUrls];
 const urlset = list => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${list.map(u => `  <url>
