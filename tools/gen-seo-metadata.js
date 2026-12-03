@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { SITE, moviePath } = require('./movie-seo.js');
+const { SITE, moviePath, primaryMovies } = require('./movie-seo.js');
 
 const SHARD_COUNT = 128;
 const root = path.join(__dirname, '..');
@@ -61,25 +61,26 @@ function buildRecord(movie, seoPages, genres) {
   const kind = ({ film: 'film', serial: 'serial', multfilm: 'multfilm', tahlil: 'tahlil', konsert: 'konsert' })[movie.type] || 'film';
   const yearText = year ? ` (${year})` : '';
   const originalText = originalTitle ? ` / ${originalTitle}` : alternateTitle ? ` / ${alternateTitle}` : '';
-  let pageTitle = `${title}${yearText}${originalText} — ${kind[0].toUpperCase()}${kind.slice(1)} | DezoMax`;
+  // sarlavha — odamlar qidiradigan ibora bilan: «… — o‘zbek tilida onlayn ko‘rish» (2026-12-03; avval «— Film | DezoMax» edi)
+  const saysUz = /o[‘’'ʻ`]?zbek|uzbek/i.test(title);
+  const action = kind === 'tahlil' ? 'kino tahlili' : kind === 'konsert' ? 'konsertni onlayn ko‘rish'
+    : language.toLowerCase() === 'uz' && !saysUz ? 'o‘zbek tilida onlayn ko‘rish' : 'onlayn ko‘rish';
+  let pageTitle = `${title}${yearText} — ${action} | DezoMax`;
   const actualPoster = absoluteImage(movie.poster);
   const shareImage = actualPoster || `${SITE}images/no-poster.svg`;
   const facts = [genreNames.length ? `Janr: ${genreNames.join(', ')}.` : '', languageLabel ? `Til: ${languageLabel}.` : ''].filter(Boolean).join(' ');
   const descriptionCore = actualDescription
     ? `${title}${yearText}${originalText}. ${actualDescription}`
     : `${title}${yearText}${originalText} — DezoMax katalogidagi ${kind}.${facts ? ` ${facts}` : ''}`;
-  // ID — bazadagi haqiqiy identifikator; bir xil matnli yozuvlarning description'ini farqlaydi.
-  const idSuffix = ` Kino ID: ${id}.`;
-  const descriptionLimit = Math.max(1, 300 - idSuffix.length);
-  const descriptionPrefix = Array.from(descriptionCore).slice(0, descriptionLimit).join('').trim();
-  const description = `${descriptionPrefix}${idSuffix}`;
+  // «Kino ID» endi faqat bir xil tavsifli yozuvlarga qo'shiladi (buildIndex) — qolganlarida toza matn, 2026-12-03
+  const description = Array.from(descriptionCore).slice(0, 300).join('').trim();
   const canonicalPath = moviePath(movie, seoPages);
   const canonical = new URL(canonicalPath, SITE).href;
   const duration = Number(movie.duration);
   const director = movie.director ? String(movie.director).split(/,\s*/).map(cleanText).filter(Boolean) : [];
   const cast = Array.isArray(movie.cast) ? movie.cast.map(cleanText).filter(Boolean).slice(0, 20) : [];
   return {
-    id, title: pageTitle, name: title, alternateName: originalTitle || alternateTitle,
+    id, title: pageTitle, altTitle: originalText ? `${title}${yearText}${originalText} — ${action} | DezoMax` : '', name: title, alternateName: originalTitle || alternateTitle,
     description, hasDescription: Boolean(actualDescription), year, genres: genreNames, language,
     type: movie.type === 'serial' ? 'TVSeries' : ['tahlil', 'konsert'].includes(movie.type) ? 'VideoObject' : 'Movie', poster: actualPoster, shareImage,
     canonicalPath, canonical, director, cast,
@@ -94,9 +95,28 @@ function buildIndex({ movies, hidden, genres, seoPages }) {
     const row = buildRecord(movie, seoPages, genres);
     if (row) rows.set(String(row.id), row);
   }
-  const titleCounts = new Map();
-  for (const row of rows.values()) titleCounts.set(row.title, (titleCounts.get(row.title) || 0) + 1);
-  for (const row of rows.values()) if (titleCounts.get(row.title) > 1) row.title = row.title.replace(' | DezoMax', ` · ID ${row.id} | DezoMax`);
+  // asosiy yozuvlar (sitemap'dagilar) — takror guruhda toza sarlavha/tavsif ular uchun qoladi, ID faqat nusxalarga
+  const primary = new Set(primaryMovies(movies.filter(m => m && rows.has(String(m.id)))).map(m => String(m.id)));
+  // key bo'yicha guruhda ID qo'shiladigan yozuvlar: guruhda bitta asosiy bo'lsa — qolganlari, aks holda hammasi
+  const clashing = key => {
+    const groups = new Map();
+    for (const row of rows.values()) { const g = groups.get(row[key]) || []; g.push(row); groups.set(row[key], g); }
+    const out = new Set();
+    for (const g of groups.values()) if (g.length > 1) {
+      const prim = g.filter(r => primary.has(String(r.id)));
+      for (const r of g) if (!(prim.length === 1 && prim[0] === r)) out.add(r);
+    }
+    return out;
+  };
+  // takror sarlavha — avval asl nom bilan farqlaymiz (« / Железный человек 3»), baribir takror bo'lsa — ID
+  for (const row of clashing('title')) if (row.altTitle) row.title = row.altTitle;
+  for (const row of clashing('title')) row.title = row.title.replace(' | DezoMax', ` · ID ${row.id} | DezoMax`);
+  for (const row of rows.values()) delete row.altTitle;
+  // bir xil tavsif — oxiriga ID (Google takror tavsifni yoqtirmaydi), 300 belgidan oshmasin
+  for (const row of clashing('description')) {
+    const suffix = ` Kino ID: ${row.id}.`;
+    row.description = Array.from(row.description).slice(0, 300 - suffix.length).join('').trim() + suffix;
+  }
   const shards = Array.from({ length: SHARD_COUNT }, () => ({}));
   for (const [id, row] of rows) shards[Number(id) % SHARD_COUNT][id] = row;
   return { rows, shards };

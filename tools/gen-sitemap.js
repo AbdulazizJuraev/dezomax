@@ -59,9 +59,9 @@ const pages = [
   ['delete-account.html', 'yearly', '0.2']
 ].map(([p, freq, pr]) => ({ loc: SITE + p, lastmod: today, freq, pr }));
 
-const { moviePath } = require('./movie-seo.js');
+const { moviePath, primaryMovies } = require('./movie-seo.js');
 
-const movies = [...byId.values()]
+const movies = primaryMovies([...byId.values()])   // takroriy nusxalar (avto-import) sitemap'ga kirmaydi
   .sort((a, b) => a.id - b.id)
   // to'liq filmi borlar muhimroq, faqat treylerlilar — pastroq
   .map(m => ({ loc: new URL(moviePath(m, SEO).slice(1), SITE).href, lastmod: day(m.updatedAt || m.addedAt), freq: 'weekly', pr: m.video ? '0.9' : '0.5' }));

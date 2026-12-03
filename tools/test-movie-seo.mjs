@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const generator = require('./gen-seo-metadata.js');
-const { moviePath } = require('./movie-seo.js');
+const { moviePath, primaryMovies } = require('./movie-seo.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const workerSource = fs.readFileSync(path.join(root, 'cloudflare/site/worker.js'), 'utf8').replace('export default {', 'globalThis.__worker = {');
 const workerContext = { Request, Response, Headers, URL, fetch, console };
@@ -60,7 +60,7 @@ for (const movie of movies) if (movie && movie.id != null && !hidden.has(Number(
 for (const movie of [...sitemapMovies.values()]) if (Array.isArray(movie.parts) && movie.parts.length > 1) {
   for (const id of movie.parts) if (id !== movie.id) sitemapMovies.delete(id);
 }
-const expectedMovieUrls = [...sitemapMovies.values()].map(movie => new URL(moviePath(movie, seoPages).slice(1), 'https://dezomax.uz/').href);
+const expectedMovieUrls = primaryMovies([...sitemapMovies.values()]).map(movie => new URL(moviePath(movie, seoPages).slice(1), 'https://dezomax.uz/').href);
 assert.equal(sitemapMovieUrls.size, expectedMovieUrls.length, 'sitemap kino URLlari soni ma’lumotlar bazasiga mos emas');
 assert.ok(expectedMovieUrls.every(value => sitemapMovieUrls.has(value)), 'sitemap kino URLlari canonical ro‘yxatiga mos emas');
 

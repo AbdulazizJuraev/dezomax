@@ -582,9 +582,20 @@ const LANG_NAMES = {
    aks holda dezomax.uz'da film/<slug>-<id>.html (Cloudflare Worker beradi, tools/movie-seo.js bilan bir xil qoida).
    GitHub Pages / ilovada Worker yo'q — u yerda movie.html?id= qoladi */
 const FILM_URLS = /(^|\.)dezomax\.uz$/.test(location.hostname);
+// tools/movie-seo.js movieSlug bilan bir xil bo'lishi shart (sitemap / Worker canonical) — shovqin so'zlarsiz, 2026-12-03
+const FILM_NOISE = [
+  /-(?:o?zbek|uzbek|ozbekcha|uzbekcha)-(?:tilida|tili|tarjima|tarjimada)(?=-)/g,
+  /-(?:asilmedia|uzmovi|uzmovii|kinoxit|tasix|ziyouz|uzhd|uzbekfilmshd)(?:-(?:net|com|uz|tv|org))?(?=-)/g,
+  /-(?:\d{3,4}p|hd|full-?hd|fhd|4k|mp4|mkv|avi|webrip|bdrip|hdrip|tarjima|skachat|yuklab-olish|premyera|ozbekcha|uzbekcha)(?=-)/g
+];
 function filmSlug(m) {
-  const s = String(m.slug || (m.title && (m.title.uz || m.title.ru)) || 'kino').normalize('NFKD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
+  const raw = String(m.slug || (m.title && (m.title.uz || m.title.ru)) || 'kino').replace(/['‘’ʻʼ`]/g, '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  let c = '-' + raw + '-';
+  for (let i = 0; i < 2; i++) for (const re of FILM_NOISE) c = c.replace(re, '-');
+  c = c.replace(/-+/g, '-').replace(/^-|-$/g, '');
+  let s = c.length >= 3 ? c : raw;
+  if (s.length > 80) s = s.slice(0, 80).replace(/-[^-]*$/, '');
   return `${s || 'kino'}-${Number(m.id)}.html`;
 }
 function movieHref(m) {
