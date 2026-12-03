@@ -73,6 +73,11 @@ for (const m of M) if (m.ch && m.franchise && !chFr.has(m.franchise)) { chFr.add
 const hero = CFG.hero || {};
 [...(hero.ids || []), ...(hero.kidsIds || [])].forEach(id => pick.add(id));
 (CFG.rows || []).forEach(r => (r.ids || []).forEach(id => pick.add(id)));
+// Yangi yil «Maxsus taklif» bo'limi (data/newyear.json) — mavsumda bosh sahifada
+let NY = { films: [], toons: [] };
+try { NY = JSON.parse(fs.readFileSync(path.join(root, 'data', 'newyear.json'), 'utf8')); } catch (e) {}
+NY = { films: (NY.films || []).filter(id => ids.has(id)), toons: (NY.toons || []).filter(id => ids.has(id)) };
+[...NY.films, ...NY.toons].forEach(id => pick.add(id));
 // kino studiyalari paneli (js/home5.js kinoStudioHTML): Marvel/DC — franshiza, qolganlari — taniqli multfilm nomlari; chiqqan yili bo'yicha
 const W = s => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'iu');
 // har bir studiya: bitta qator — bitta kino (uning o'zbekcha/ruscha/inglizcha nomlari). Bir kino turli tilda bir necha marta
@@ -157,6 +162,7 @@ window.DZX_GENRE_N = ${JSON.stringify(GENRE_N)};
 window.DZX_TYPE_N = ${JSON.stringify(TYPE_N)};
 window.DZX_GONE = ${JSON.stringify(gone)};
 window.DZX_STUDIOS = ${JSON.stringify(STUDIOS)};
+window.DZX_NY = ${JSON.stringify(NY)};
 var HIDDEN_MOVIES = ${JSON.stringify(hidden)};
 if (typeof SEO_PAGES === 'undefined') var SEO_PAGES = ${JSON.stringify(SEO_SUB)};
 (function () {

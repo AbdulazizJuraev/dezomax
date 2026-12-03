@@ -1604,3 +1604,15 @@ function dzxLangDialog() {
   addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { d.remove(); removeEventListener('keydown', esc); } });
   document.body.appendChild(d);
 }
+
+/* Yangi yil bezagi (js/newyear.js, css/newyear.css) — faqat 1-dekabr…14-yanvar; boshqa paytda hech narsa yuklanmaydi.
+   ?ny=1 — sinov uchun har doim, ?ny=0 — o'chiq. 2026-12-03 */
+(function () {
+  const d = new Date(), m = d.getMonth(), q = new URLSearchParams(location.search).get('ny');
+  if (q === '0' || (!(m === 11 || (m === 0 && d.getDate() <= 14)) && q !== '1')) return;
+  if (document.querySelector('script[src*="newyear.js"]')) return;
+  const s = document.createElement('script');
+  s.src = 'js/newyear.js?v=5';
+  s.defer = true;
+  document.head.appendChild(s);
+})();

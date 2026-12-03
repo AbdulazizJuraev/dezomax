@@ -838,6 +838,32 @@
   }
 
   /* ---------- barcha bloklar ---------- */
+  /* Yangi yil «Maxsus taklif» (2026-12-03): kinolar va multfilmlar — ro'yxat data/newyear.json → js/data-home.js (DZX_NY).
+     Faqat 1-dekabr – 14-yanvar (?ny=1 — sinov, ?ny=0 — o'chiq), js/newyear.js bilan bir xil. */
+  function nyHTML() {
+    const q = new URLSearchParams(location.search).get('ny'), d = new Date();
+    const season = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14);
+    const NY = window.DZX_NY;
+    if (!NY || q === '0' || (!season && q !== '1')) return '';
+    const byId = new Map(MOVIES.map(m => [m.id, m]));
+    const get = ids => (ids || []).map(id => byId.get(id)).filter(m => m && cardImg(m));
+    const films = get(NY.films), toons = get(NY.toons);
+    if (films.length + toons.length < 4) return '';
+    const tab = (k, n, c, on) => `<button type="button" class="ny-tab${on ? ' is-on' : ''}" data-ny="${k}" aria-pressed="${on}">${n} <small>${c}</small></button>`;
+    const row = (k, l, on) => `<div class="h5-row is-land ny-list" data-ny="${k}"${on ? '' : ' hidden'}>${l.map(m => posterHTML(m, '', true)).join('')}</div>`;
+    const first = films.length ? 'films' : 'toons';
+    return `<section class="h5-sec h5-wrap ny-offer" id="nyOffer">
+      <div class="h5-head"><span class="ny-offer-k">🎁 ${L('Maxsus taklif', 'Спецпредложение')}</span><h2>${L('Yangi yil kinolari', 'Новогоднее кино')}</h2></div>
+      <div class="ny-tabs" role="group">${films.length ? tab('films', L('Kinolar', 'Фильмы'), films.length, first === 'films') : ''}${toons.length ? tab('toons', L('Multfilmlar', 'Мультфильмы'), toons.length, first === 'toons') : ''}</div>
+      ${films.length ? row('films', films, first === 'films') : ''}${toons.length ? row('toons', toons, first === 'toons') : ''}</section>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.ny-tab');
+    if (!b) return;
+    const sec = b.closest('.ny-offer'), k = b.dataset.ny;
+    sec.querySelectorAll('.ny-tab').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
+    sec.querySelectorAll('.ny-list').forEach(x => { x.hidden = x.dataset.ny !== k; });
+  });
   function renderRows() {
     // faqat treylerlar — bosh sahifada yo'q (ular «Treylerlar» bo'limida); MOVIES joyida qisqartiriladi
     { let w = 0; for (let i = 0; i < MOVIES.length; i++) if (!isTrailerOnly(MOVIES[i])) MOVIES[w++] = MOVIES[i]; MOVIES.length = w; }
@@ -849,6 +875,7 @@
     let shown = 0;
     const push = html => { if (!html) return; out.push(html); if (++shown % 3 === 0) out.push('<div class="ad-slot h5-wrap" data-ad-slot="home"></div>'); };
 
+    out.push(nyHTML());   // Yangi yil «Maxsus taklif» — banner ostida, faqat mavsumda
     out.push(continueHTML());
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
     out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
