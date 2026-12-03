@@ -83,14 +83,10 @@ html.ny .h5-links a[aria-current="page"]::after { background: var(--ny-red) !imp
 .ny-tab.is-on small { background: rgba(0, 0, 0, .25); }
 .ny-offer .h5-poster { box-shadow: 0 0 0 1px rgba(255, 201, 74, .18); }
 
-/* ---------- Bayram shrifti: sarlavhalar Lobster'da (matn Manrope'da qoladi) ---------- */
-html.ny body :is(h1, h2):not(.h5-title):not(.ny-year) { font-family: 'Lobster', var(--display, 'Manrope'), cursive !important; font-weight: 400 !important; letter-spacing: .005em !important; }
-html.ny .h5-head h2 { font-size: clamp(24px, 2.6vw, 32px); }
-
 /* ---------- Banner: katta «2027» va sanoq ---------- */
 .ny-h { font-size: clamp(26px, 3.4vw, 40px); margin-bottom: 4px; text-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
 .ny-hero { display: flex; align-items: center; flex-wrap: wrap; gap: 10px clamp(16px, 2.6vw, 34px); margin: 2px 0 12px; }
-.ny-year { font-family: 'Lobster', cursive; font-size: clamp(64px, 9vw, 118px); line-height: .95; letter-spacing: .01em;
+.ny-year { font-family: var(--display, 'Manrope'), sans-serif; font-weight: 800; font-size: clamp(64px, 9vw, 118px); line-height: .95; letter-spacing: -.03em;
   background: linear-gradient(180deg, #FFF3C4 0%, #FFD45E 38%, #F0A21C 70%, #B8650A 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 4px 0 rgba(90, 7, 16, .55)) drop-shadow(0 0 22px rgba(255, 201, 74, .45)); animation: ny-glow 3s ease-in-out infinite; }
 @keyframes ny-glow { 50% { filter: drop-shadow(0 4px 0 rgba(90, 7, 16, .55)) drop-shadow(0 0 34px rgba(255, 214, 94, .75)); } }

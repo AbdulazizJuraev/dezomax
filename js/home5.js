@@ -224,6 +224,7 @@
       <a class="h5-btn is-soft" href="${movieHref(m)}">${INFO_SVG}${L('Batafsil', 'Подробнее')}</a>
       <button class="h5-btn is-soft is-ic${isFav(m.id) ? ' is-on' : ''}" type="button" data-fav="${m.id}" aria-label="${L('Ro‘yxatga', 'В список')}">${MARK_SVG}</button>`;
     $('h5Slider').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', j === cur));
+    document.querySelectorAll('#h5Dots i').forEach((d, j) => d.classList.toggle('is-on', j === cur));
     layDeck();
     const [c1, c2] = colorsOf(m);
     const im = $('h5Art');
@@ -262,7 +263,7 @@
     // faqat ko'rinadigan 5 tasi (o'rtadagi ± 2) darhol yuklanadi, qolganlari — yaqinlashganda (layDeck), 2026-11-28
     const wc = document.documentElement.classList.contains('welcome-lock');   // welcome ochiq — rasmlar u yopilganda (js/welcome.js)
     const near = i => { if (wc) return false; const d = Math.abs(i - cur); return Math.min(d, n - d) <= 2; };
-    return picks.map((m, i) => { const img = tallOf(m, 'w342') || cardImg(m); const [c1, c2] = colorsOf(m);
+    return picks.map((m, i) => { const img = tallOf(m, 'w500') || cardImg(m); const [c1, c2] = colorsOf(m);
       return `<button type="button" class="h5-dk" data-dk="${i}" aria-label="${esc(title(m))}" style="background:linear-gradient(160deg,${esc(c1)},${esc(c2)})">${img ? `<img ${near(i) ? 'src' : 'data-src'}="${esc(img)}" alt="" decoding="async"${i === cur ? ' fetchpriority="high"' : ''} onerror="this.remove()">` : ''}</button>`; }).join('');
   }
   function layDeck() {
@@ -272,11 +273,12 @@
       let d = +b.dataset.dk - cur;
       if (d > n / 2) d -= n; else if (d < -n / 2) d += n;        // eng qisqa yo'l: chap yoki o'ng
       const a = Math.abs(d), s = Math.sign(d);
-      b.style.transform = a === 0 ? 'translateX(-50%)' : a === 1 ? `translateX(calc(-50% + ${s * 58}%)) scale(.8) rotate(${s * 5}deg)`
-        : a === 2 ? `translateX(calc(-50% + ${s * 98}%)) scale(.64) rotate(${s * 9}deg)` : `translateX(calc(-50% + ${s * 120}%)) scale(.5)`;
-      b.style.opacity = a === 0 ? 1 : a === 1 ? .85 : a === 2 ? .45 : 0;
+      // 2026-12-03 (foydalanuvchi so'rovi): butun ekran poster — kartalar yonma-yon, surilganda butun ekran bo'ylab siljiydi
+      b.style.transform = `translateX(${(a <= 1 ? d : s * 2) * 100}%)`;
+      b.style.opacity = a <= 1 ? 1 : 0;
+      b.style.visibility = a <= 1 ? '' : 'hidden';
       b.style.zIndex = 10 - a;
-      b.style.setProperty('--dim', a === 0 ? 0 : a === 1 ? .45 : .6);   // qorong'ilash — ::after qatlami (opacity), filter emas
+      b.style.setProperty('--dim', 0);
       b.style.pointerEvents = a > 2 ? 'none' : '';
       b.tabIndex = a === 0 ? 0 : -1;
       b.classList.toggle('is-on', a === 0);
@@ -290,6 +292,7 @@
     let deck = $('h5Deck');
     if (!deck) { deck = document.createElement('div'); deck.className = 'h5-deck'; deck.id = 'h5Deck'; $('h5Hero').querySelector('.h5-hero-body').before(deck); }
     deck.innerHTML = deckHTML();
+    if (!$('h5Dots') && picks.length > 1) { const dots = document.createElement('div'); dots.className = 'h5-dots'; dots.id = 'h5Dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = picks.map(() => '<i></i>').join(''); $('h5Hero').querySelector('.h5-hero-body').appendChild(dots); }
     deck.addEventListener('click', e => {
       const b = e.target.closest('[data-dk]');
       if (!b) return;

@@ -915,3 +915,14 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
   #h5Rows .h5-poster:not(.h5-cw *):not(.is-kp):hover::after, .h5-ks-c:hover::after { box-shadow: inset 0 0 0 2px rgba(184,236,74,.85), inset 0 0 0 3.5px rgba(0,0,0,.35); }
   #h5Rows .h5-poster:not(.h5-cw *) img:not(.h5-tbg) { outline: none; }
 }
+
+/* Telefon / planshet / Fold (2026-12-03, foydalanuvchi so'rovi): bosh sahifa kartochkalari ostida nom va yil yo'q — faqat poster, kattaroq */
+@media (hover: none), (max-width: 860px) {
+  #h5Rows .h5-poster:not(.h5-cw *) .h5-info { display: none; }
+  #h5Rows .h5-row .h5-poster.is-land:not(.is-fit) { width: min(86vw, 440px); max-width: none; }
+  #h5Rows .h5-row.is-sm .h5-poster.is-land:not(.is-fit) { width: min(72vw, 360px); max-width: none; }
+}
+@media (max-width: 760px) {
+  #h5Rows .h5-grid > .h5-poster:not(.is-land):not(.is-fit) { width: min(44vw, 230px); }
+  #h5Rows .h5-grid.is-land > .h5-poster:not(.is-fit) { width: min(86vw, 440px); }
+}

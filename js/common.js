@@ -1612,7 +1612,7 @@ function dzxLangDialog() {
   if (q === '0' || (!(m === 11 || (m === 0 && d.getDate() <= 14)) && q !== '1')) return;
   if (document.querySelector('script[src*="newyear.js"]')) return;
   const s = document.createElement('script');
-  s.src = 'js/newyear.js?v=5';
+  s.src = 'js/newyear.js?v=6';
   s.defer = true;
   document.head.appendChild(s);
 })();

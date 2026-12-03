@@ -19,13 +19,6 @@
     l.href = me.replace(/js\/newyear\.js/, 'css/newyear.css');
     document.head.appendChild(l);
   }
-  // bayram shrifti (sarlavhalar uchun) — Lobster: lotin, kirill va o'zbekcha ‘ belgisi bor
-  if (!document.querySelector('link[href*="family=Lobster"]')) {
-    const f = document.createElement('link');
-    f.rel = 'stylesheet';
-    f.href = 'https://fonts.googleapis.com/css2?family=Lobster&display=swap';
-    document.head.appendChild(f);
-  }
   // kino ko'rish sahifasi — qor video ustida xalaqit bermasin (gulchambar, qalpoqcha qoladi)
   const player = root.classList.contains('mv-play') || /(^|\/)(movie\.html|film\/|kino\/(?!index\.html))/.test(location.pathname);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || player;

@@ -9005,3 +9005,26 @@ html.pv-imm .player-wrap.ytp .vp-bottom { position: fixed; z-index: 5; left: 0; 
 .vp-lang-chips button { display: inline-flex; align-items: center; gap: 7px; }
 .vp-lang-chips button svg { width: 22px; height: 15px; border-radius: 2px; flex: none; }
 .vp-lang-chips button .player-lang-n { position: static; background: none; padding: 0; font-size: 11px; }
+
+/* Bosh sahifa slayderi — telefonda BUTUN EKRAN POSTER (2026-12-03, foydalanuvchi so'rovi; js/home5.js layDeck).
+   Poster ekranning butun kengligida (navbar ostidan boshlanadi), pastga qarab sahifa foniga eriydi; nom, ma'lumot va tugmalar
+   poster ustida, pastda. Surilganda kartalar butun ekran bo'ylab siljiydi, ostida nuqtalar. */
+.h5-dots { display: none; }
+@media (max-width: 860px) {
+  html body.d5 .h5-hero { padding-top: 0; background: none !important; overflow: hidden; }
+  html body.d5 .h5-deck { width: 100%; height: min(150vw, 84svh); margin: 0; }
+  html body.d5 .h5-deck::after { content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, transparent 22%, transparent 45%, color-mix(in srgb, var(--bg, #0f0f0f) 70%, transparent) 75%, var(--bg, #0f0f0f) 100%); }
+  html body.d5 .h5-dk { left: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none !important; transform-origin: 50% 50%;
+    transition: transform .5s cubic-bezier(.25, .9, .3, 1); }
+  html body.d5 .h5-dk::after { display: none; }
+  html body.d5 .h5-dk img { object-fit: cover; object-position: 50% 20%; }
+  html body.d5 .h5-hero-body { position: relative; z-index: 21; margin-top: calc(-1 * clamp(190px, 46vw, 250px)); min-height: 0; padding-top: 0; padding-bottom: 18px; gap: .55rem; pointer-events: none; }
+  html body.d5 .h5-hero-body > * { pointer-events: auto; }
+  html body.d5 .h5-hero-body .h5-desc { display: none; }
+  html body.d5 .h5-title { font-size: clamp(1.9rem, 8.5vw, 2.6rem); text-shadow: 0 4px 24px rgba(0, 0, 0, .7); }
+  html body.d5 .h5-meta, html body.d5 .h5-eyebrow { text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
+  .h5-dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+  .h5-dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .35); transition: width .3s, background .3s; }
+  .h5-dots i.is-on { width: 20px; background: var(--green, #A6E22E); }
+}
