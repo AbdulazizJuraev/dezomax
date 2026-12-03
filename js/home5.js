@@ -974,23 +974,41 @@
     navH(); addEventListener('resize', navH); document.fonts && document.fonts.ready.then(navH);
     const pal = $('h5Pal'), inp = $('h5PalQ'), res = $('h5PalRes');
     let items = [], sel = 0;
-    const hay = m => norm([m.title.uz, m.title.ru, m.title.en, m.year, m.director, ...(m.cast || [])].filter(Boolean).join(' '));
+    const hay = m => norm([m.title.uz, m.title.ru, m.title.en, ...(m.tags || []), m.year, m.director, ...(m.cast || [])].filter(Boolean).join(' '));
     const pool = () => MOVIES.filter(m => watchStatus(m) !== 'none' || m.franchise === 'tahlil');
     const render = () => {
       const q = norm(inp.value.trim());
       items = q ? pool().filter(m => hay(m).includes(q)).sort((a, b) => (norm(title(b)).startsWith(q) - norm(title(a)).startsWith(q)) || rt(b) - rt(a)).slice(0, 8)
         : tallFirst(ROW_SOURCES.popular.list()).slice(0, 6);
       sel = 0;
+      pal.classList.toggle('has-q', !!q);
       res.innerHTML = items.length ? `<div class="h5-pal-h">${q ? L('NATIJALAR', 'РЕЗУЛЬТАТЫ') : L('MASHHUR', 'ПОПУЛЯРНОЕ')}</div>` + items.map((m, k) => {
-        const img = wideOf(m, 'w300') || cardImg(m);
+        const img = (matchMedia('(min-width: 861px)').matches && tallOf(m, 'w185')) || wideOf(m, 'w300') || cardImg(m);   // kompyuterda — tik poster
         return `<a class="h5-pal-it${k ? '' : ' is-on'}" role="option" href="${movieHref(m)}" data-k="${k}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="h5-pal-ph"></span>'}
-          <span><b>${esc(title(m))}</b><small>${esc(subOf(m))}</small>${m.cast && m.cast.length ? `<small>${esc(m.cast.slice(0, 3).join(', '))}</small>` : ''}</span><span class="h5-go">${L('Ochish', 'Открыть')} ↵</span></a>`;
+          <span><b>${esc(title(m))}</b><small>${m.rating ? `<i class="h5-pal-rt">★ ${(+m.rating).toFixed(1)}</i>` : ''}${esc(subOf(m))}</small>${m.cast && m.cast.length ? `<small>${esc(m.cast.slice(0, 3).join(', '))}</small>` : ''}</span><span class="h5-go">${L('Ochish', 'Открыть')} ↵</span></a>`;
       }).join('') : `<div class="h5-pal-empty">«${esc(inp.value)}» ${L('bo‘yicha hech narsa topilmadi.', '— ничего не найдено.')}</div>`;
       $('h5PalAll').href = 'search.html' + (inp.value.trim() ? '?q=' + encodeURIComponent(inp.value.trim()) : '');
     };
     const mark = () => res.querySelectorAll('.h5-pal-it').forEach((e, k) => { e.classList.toggle('is-on', k === sel); if (k === sel) e.scrollIntoView({ block: 'nearest' }); });
-    const open = () => { pal.hidden = false; inp.value = ''; render(); setTimeout(() => inp.focus(), 10); document.documentElement.style.overflow = 'hidden'; };
-    const close = () => { pal.hidden = true; document.documentElement.style.overflow = ''; };
+    // kompyuterda (2026-12-03, foydalanuvchi so'rovi): qidiruv oynasi ekran o'rtasida emas — qidiruv tugmasining o'zidan, tagida ochiladi
+    const DESK = matchMedia('(min-width: 861px)');
+    const anchor = () => {
+      const on = DESK.matches;
+      pal.classList.toggle('is-anchored', on);
+      if (!on) return;
+      const r = $('h5Search').getBoundingClientRect(), lk = document.querySelector('.h5-links');
+      const left = lk ? lk.getBoundingClientRect().left : r.right - 460;
+      pal.style.setProperty('--pal-t', Math.round(r.top) + 'px');                 // maydon navbar ichida, tugma bilan bir qatorda
+      pal.style.setProperty('--pal-h', Math.round(r.height) + 'px');
+      pal.style.setProperty('--pal-r', Math.max(12, Math.round(innerWidth - r.right)) + 'px');
+      pal.style.setProperty('--pal-w', Math.round(Math.min(560, Math.max(320, r.right - left))) + 'px');
+    };
+    const open = () => { anchor(); document.documentElement.classList.toggle('h5-searching', DESK.matches); pal.hidden = false; inp.value = ''; render(); setTimeout(() => inp.focus(), 10); if (!DESK.matches) document.documentElement.style.overflow = 'hidden';
+      // bosh sahifada yengil ro'yxat — qidiruv butun katalog bo'yicha bo'lsin: to'liq ro'yxat fonda yuklanadi, kelgach natijalar yangilanadi
+      if (window.DZX_HOME_PART && window.dzxLoadFull) window.dzxLoadFull().then(ok => { if (ok && !pal.hidden) render(); });
+    };
+    addEventListener('resize', () => { if (!pal.hidden) anchor(); });
+    const close = () => { pal.hidden = true; document.documentElement.style.overflow = ''; document.documentElement.classList.remove('h5-searching'); };
     $('h5Search').addEventListener('click', open);
     pal.addEventListener('click', e => { if (e.target === pal) close(); });
     res.addEventListener('mousemove', e => { const it = e.target.closest('.h5-pal-it'); if (it && +it.dataset.k !== sel) { sel = +it.dataset.k; mark(); } });

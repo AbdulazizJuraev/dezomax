@@ -926,3 +926,42 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
   #h5Rows .h5-grid > .h5-poster:not(.is-land):not(.is-fit) { width: min(44vw, 230px); }
   #h5Rows .h5-grid.is-land > .h5-poster:not(.is-fit) { width: min(86vw, 440px); }
 }
+
+/* Kompyuter: qidiruv maydoni NAVBARNING O'ZIDA (2026-12-03; js/home5.js anchor()). Bo'limlar o'rnida yumaloq maydon
+   (o'ngdan, qidiruv tugmasidan chapga ochiladi), natijalar — ostida alohida kartada, faqat yozilganda */
+.h5-pal-rt { font-style: normal; color: var(--green-t); font-weight: 700; margin-right: .5em; }
+@media (min-width: 861px) {
+  html.h5-searching .h5-links { opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .h5-pal.is-anchored { display: block; padding: 0; background: transparent; z-index: 1000; }
+  .h5-pal.is-anchored[hidden] { display: none; }
+  .h5-pal.is-anchored .h5-pal-box { position: fixed; top: var(--pal-t, 16px); right: var(--pal-r, 24px); width: var(--pal-w, 460px); max-width: calc(100vw - 32px);
+    background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; animation: none; }
+  .h5-pal.is-anchored .h5-pal-in { height: var(--pal-h, 44px); padding: 0 6px 0 16px; gap: 10px; border: 1px solid rgba(166, 226, 46, .45); border-radius: 999px;
+    background: #0e1611; box-shadow: 0 0 0 4px rgba(166, 226, 46, .08), 0 10px 30px rgba(0, 0, 0, .45);
+    transform-origin: 100% 50%; animation: h5palOpen .2s cubic-bezier(.3, .9, .3, 1); }
+  .h5-pal.is-anchored .h5-pal-in svg { width: 19px; height: 19px; }
+  .h5-pal.is-anchored .h5-pal-in input { font-size: .98rem; height: 100%; }
+  .h5-pal.is-anchored .h5-pal-in input:focus, .h5-pal.is-anchored .h5-pal-in input:focus-visible { outline: none; box-shadow: none; border: 0; }
+  .h5-pal.is-anchored .h5-pal-in input::-webkit-search-cancel-button { display: none; }
+  .h5-pal.is-anchored .h5-pal-in kbd { flex: none; padding: .35em .7em; border-radius: 999px; background: rgba(255, 255, 255, .06); border-color: transparent; cursor: default; }
+  .h5-pal.is-anchored .h5-pal-res, .h5-pal.is-anchored .h5-pal-foot { background: #0a100c; border: 1px solid rgba(255, 255, 255, .08); }
+  .h5-pal.is-anchored .h5-pal-res { margin-top: 8px; padding: 6px; border-bottom: 0; border-radius: 18px 18px 0 0; max-height: min(62vh, 470px); box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+    animation: h5palDrop .2s ease-out; }
+  .h5-pal.is-anchored:not(.has-q) .h5-pal-res, .h5-pal.is-anchored:not(.has-q) .h5-pal-foot { display: none; }
+  .h5-pal.is-anchored .h5-pal-h { padding: .55rem .7rem .35rem; font-size: .68rem; }
+  .h5-pal.is-anchored .h5-pal-it { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 12px; }
+  .h5-pal.is-anchored .h5-pal-it img, .h5-pal.is-anchored .h5-pal-it .h5-pal-ph { width: 40px; height: 58px; aspect-ratio: auto; flex: none; object-fit: cover; border-radius: 8px; }
+  .h5-pal.is-anchored .h5-pal-it > span:not(.h5-go):not(.h5-pal-ph) { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .h5-pal.is-anchored .h5-pal-it b { font-size: .95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h5-pal.is-anchored .h5-pal-it small { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h5-pal.is-anchored .h5-pal-it small + small { display: none; }
+  .h5-pal.is-anchored .h5-pal-it .h5-go { font-size: 0; width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; opacity: 0; transition: opacity .15s; background: rgba(166, 226, 46, .14); }
+  .h5-pal.is-anchored .h5-pal-it .h5-go::before { content: '›'; font-size: 1.2rem; line-height: 1; color: var(--green-t); }
+  .h5-pal.is-anchored .h5-pal-it.is-on .h5-go { opacity: 1; }
+  .h5-pal.is-anchored .h5-pal-foot { display: flex; justify-content: flex-end; padding: 9px 14px; border-top: 1px solid rgba(255, 255, 255, .06); border-radius: 0 0 18px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+  .h5-pal.is-anchored .h5-pal-foot > span { display: none; }
+  .h5-pal.is-anchored .h5-pal-foot a { font-size: .85rem; }
+  .h5-pal.is-anchored .h5-pal-empty { padding: 22px 14px; }
+}
+@keyframes h5palOpen { from { opacity: 0; transform: scaleX(.6); } }
+@keyframes h5palDrop { from { opacity: 0; transform: translateY(-6px); } }
