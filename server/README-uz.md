@@ -80,6 +80,26 @@ curl -F "url=https://SIZNING-DOMEN/tg/webhook" -F "secret_token=uzun_tasodifiy_m
 Qanday ishlaydi: foydalanuvchi «Telegram orqali tasdiqlash» ni bosadi → bot ochiladi → bot 6 xonali kod yuboradi →
 kod saytdagi oynaga yoziladi. Kod 10 daqiqa amal qiladi, bazada faqat xeshi saqlanadi, 5 marta xato kiritilsa bloklanadi.
 
+## Telegram bot — saytga ulangan (2026-12-03, `server/bot.js`)
+
+Bot (@dezomaxuserbot) endi faqat kod yubormaydi:
+- **Kino qidirish** — nom yozilsa (o‘zbekcha, ruscha, inglizcha) natijalar; tanlansa — poster, reyting, tavsif va «▶️ Ko‘rish» tugmasi.
+- **Mini App** — «Ko‘rish» va «🎬 DezoMax’ni ochish» tugmalari saytni Telegram ichida ochadi; chat pastidagi menyu tugmasi ham saytni ochadi.
+- **Menyu** — /start: Yangi kinolar, Top, O‘zbek kinolari, Janrlar, Tasodifiy kino. Buyruqlar: /new /top /uz /genres /random /news.
+- **Inline rejim** — istalgan chatda `@dezomaxuserbot nom` → kino kartasini do‘stga yuborish.
+- **Yangiliklar** — /news bilan obuna bo‘lganlarga har kuni 18:00 dan keyin (Toshkent) yangi qo‘shilgan kinolar.
+
+Katalog: sayt har yangilanganda `https://dezomax.uz/bot-catalog.json` yaratiladi (`tools/gen-bot-catalog.js`), server uni har soatda oladi.
+Sinov: `cd server && node --disable-warning=ExperimentalWarning test-bot.js`.
+
+**Serverda yangilash (bir marta):**
+```bash
+cd /opt/dezomax && sudo git pull
+sudo systemctl restart dezomax-pay
+journalctl -u dezomax-pay -n 20   # «bot: katalog yuklandi — … ta kino» va «Telegram bot sozlandi» chiqishi kerak
+```
+**@BotFather’da (bir marta):** `/setinline` → @dezomaxuserbot → yozuv: `Kino nomi…` (inline rejimni yoqadi).
+
 ## Saytni ulash
 Server ishlagach, `js/firebase-config.js` dagi `PAY_API` ga domenni yozing (`https://12-34-56-78.sslip.io`), commit va push. Shundan keyin "Balansni to'ldirish" ishlaydi.
 

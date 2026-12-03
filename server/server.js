@@ -30,6 +30,7 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const { createBot } = require('./bot.js');   // Telegram bot: qidiruv, menyu, Mini App, inline, yangiliklar (2026-12-03)
 
 const md5 = s => crypto.createHash('md5').update(s).digest('hex');
 const sha256 = s => crypto.createHash('sha256').update(s).digest('hex');
@@ -566,14 +567,33 @@ function createApp(cfg, deps = {}) {
     return { ticket, link: `https://t.me/${cfg.tgBotName}?start=${ticket}` };
   }
 
+  // Bot (server/bot.js): kino qidirish, menyu, Mini App, inline rejim, yangiliklar — kirish kodidan boshqa hamma xabarlar
+  const tgApi = deps.tgApi || (async (method, payload) => {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${cfg.tgBotToken}/${method}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload || {}), signal: AbortSignal.timeout(20000)
+      });
+      return await r.json();
+    } catch (e) { return { ok: false, description: e.message }; }
+  });
+  const bot = tgOn() ? createBot({
+    site: cfg.siteUrl || 'https://dezomax.uz/', botName: cfg.tgBotName, db, api: tgApi, now, webhookSecret: cfg.tgWebhookSecret,
+    fetchCatalog: deps.fetchCatalog || (async () => {
+      const r = await fetch(cfg.botCatalogUrl || 'https://dezomax.uz/bot-catalog.json', { signal: AbortSignal.timeout(60000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }),
+    log: deps.log || (m => console.log(m))
+  }) : null;
+
   async function tgWebhook(update) {
     const msg = update && (update.message || update.edited_message);
     const text = msg && msg.text ? String(msg.text).trim() : '';
     const chat = msg && msg.chat ? msg.chat : null;
-    if (!chat) return { ok: true };
-    const m = /^\/start\s+([\w-]{10,64})$/.exec(text);
-    if (!m) {
-      await tgSend(chat.id, 'DezoMax: tasdiqlash uchun saytdagi «Telegram orqali tasdiqlash» tugmasini bosing.');
+    // saytdagi «Telegram orqali tasdiqlash» chiptasi: /start <ticket> (film-123 — bot havolasi, chipta emas)
+    const m = /^\/start\s+(?!film-)([\w-]{10,64})$/.exec(text);
+    if (!chat || !m) {
+      if (bot) await bot.handle(update);
       return { ok: true };
     }
     const tkt = q.ticket.get(m[1]);
@@ -1060,7 +1080,7 @@ function createApp(cfg, deps = {}) {
     }
     return out;
   }
-  return { handler, db, clickPrepare, clickComplete, pushTick };
+  return { handler, db, clickPrepare, clickComplete, pushTick, bot };
 }
 
 /* Firebase Cloud Messaging (HTTP v1): xizmat hisobi kaliti (JSON) bilan Google'dan qisqa muddatli token olinadi,
@@ -1129,6 +1149,8 @@ if (require.main === module) {
     tgBotToken: process.env.TG_BOT_TOKEN || '',          // @BotFather bergan token — faqat shu yerda
     tgBotName: process.env.TG_BOT_NAME || '',            // bot foydalanuvchi nomi (@siz)
     tgWebhookSecret: process.env.TG_WEBHOOK_SECRET || '',
+    siteUrl: process.env.SITE_URL || 'https://dezomax.uz/',                         // bot havolalari va Mini App
+    botCatalogUrl: process.env.BOT_CATALOG_URL || 'https://dezomax.uz/bot-catalog.json',
     adminUids: (process.env.ADMIN_UIDS || '').split(',').map(s => s.trim()).filter(Boolean)   // izohlarni o'chira oladiganlar
   };
   // Google Play obunalari: PLAY_KEY_FILE (bo'lmasa FCM kaliti — o'sha xizmat hisobi Play Console'ga qo'shilgan bo'lsa)
@@ -1138,6 +1160,13 @@ if (require.main === module) {
   const app = createApp(cfg, { play });
   const port = Number(process.env.PORT) || 8787;
   http.createServer(app.handler).listen(port, process.env.HOST || '127.0.0.1', () => console.log('DezoMax to‘lov serveri: port ' + port));
+  // Telegram bot: katalog (har soat), buyruqlar va Mini App tugmasi (bir marta), kechki yangiliklar (har 10 daqiqada tekshiradi)
+  if (app.bot) {
+    app.bot.loadCatalog();
+    setInterval(() => app.bot.loadCatalog(), 3600000);
+    app.bot.setup().then(() => console.log('Telegram bot sozlandi (buyruqlar, Mini App tugmasi)')).catch(e => console.error('bot sozlash:', e.message));
+    setInterval(() => app.bot.dailyTick().catch(e => console.error('bot yangiliklar:', e.message)), 600000);
+  }
   // Ilovaga push: FCM_KEY_FILE (Firebase → Project settings → Service accounts → kalit JSON) bo'lsa yoqiladi
   if (process.env.FCM_KEY_FILE) {
     let send;
