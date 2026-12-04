@@ -122,7 +122,7 @@ module.exports = [
 <p>Sport haqidagi ilk sovet musiqiy komediyalaridan biri. Tarvuz ortib ketayotgan yigit uchib kelayotgan tarvuzlarni mohirona ushlashi bilan e’tiborga tushadi va futbol jamoasining darvozaboniga aylanadi. Filmdagi qo‘shiq uzoq yillar mashhur bo‘lgan.</p>
 
 <h2>6. «Ivan Grozniy» (1944)</h2>
-{{kino:19078}}
+{{kino:96882910}}
 <p>Eyzenshteynning so‘nggi yirik asari — rus podshosi Ivan IV haqidagi ikki seriyali tarixiy drama. Yorug‘lik va soya o‘yini, aktyorlarning teatrga xos ifodali harakatlari va Sergey Prokofyev musiqasi filmni haqiqiy san’at asariga aylantirgan. Ikkinchi seriya yillar davomida ekranga chiqarilmagan va faqat 1958-yilda keng tomoshabinga yetib borgan.</p>
 
 <h2>7. «Yosh gvardiya» (1948)</h2>
