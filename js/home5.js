@@ -960,8 +960,8 @@
     if (trending) { const l = listOf(trending); if (l.length >= 4) push(rowSec(L('Hozir trendda', 'Сейчас в тренде'), ROW_SOURCES.trending.all, l)); }
     // push(shortsHTML());  // 2026-11-23: olib tashlandi — foydalanuvchi: «navbarda Shorts bor, yetadi»
     push(funHTML());      // «Siz uchun Qiziqarli» — Shorts tagida (foydalanuvchi so'rovi, 2026-11-21)
-    if (uzbek) { const l = listOf(uzbek); if (l.length >= 4) push(rowSec(titleOf(uzbek), ROW_SOURCES.uzbek.all, l)); }
-    // Ruscha kinolar — O'zbek kinolaridan keyin, bosh sahifaning yuqori qismida (foydalanuvchi so'rovi, 2026-12-04)
+    // «O'zbek kinolari» qatori olib tashlandi (foydalanuvchi so'rovi, 2026-12-04)
+    // Ruscha kinolar — bosh sahifaning yuqori qismida (foydalanuvchi so'rovi, 2026-12-04)
     // tik posterlar o'z o'lchamida (2:3), kesilmaydi va xira fonsiz
     { const l = uniq(ROW_SOURCES.russian.list().filter(cardImg)).slice(0, 18);
       if (l.length >= 4) push(`<section class="h5-sec h5-wrap">${headHTML(L('Ruscha kinolar', 'Русские фильмы'), ROW_SOURCES.russian.all)}<div class="h5-row">${l.map(m => posterHTML(m, '', false)).join('')}</div></section>`); }

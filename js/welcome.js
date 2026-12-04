@@ -105,7 +105,17 @@
   };
   const tmdbPosters = MOVIES.filter(m => /image\.tmdb\.org\/t\/p\//.test(m.poster || '') && m.type !== 'tahlil' && !EP.test(title(m)))
     .sort((a, b) => byRating(a, b) || (b.year || 0) - (a.year || 0));
-  const posters = [...fantastic, ...localPosters.filter(m => !isFantastic(m)).sort(byRating), ...tmdbPosters].filter(uniq).slice(0, 48)
+  /* Yangilangan kolleaj (2026-12-04): yangi va yuqori reytingli kinolar oldinda, bir seriyadan bittasi
+     («Garri Potter 1» va «3» — bitta), bayram kinolari (Santa Klaus va h.k.) chiqmaydi, ro'yxat aylanib takrorlanmaydi. */
+  const XMAS = /santa|christmas|рождеств|клаус|claus|новогод|yangi yil|grinch|гринч/i;
+  const seriesKey = m => String(title(m)).split(/[:—–(]/)[0].toLowerCase().replace(/[«»"“”'‘’ʻ*]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/(^| )(\d+|ii|iii|iv)(?= |$)/g, ' ').trim().split(' ').slice(0, 2).join(' ');
+  const seenS = new Set();
+  const freshScore = m => (m.rating || 0) + ((m.year || 0) >= 2020 ? 1.2 : (m.year || 0) >= 2012 ? .6 : 0);
+  const wall = tmdbPosters.filter(m => !XMAS.test(title(m) + ' ' + (m.slug || '')) && (m.rating || 0) >= 6)
+    .sort((a, b) => freshScore(b) - freshScore(a))
+    .filter(m => { const k = seriesKey(m); if (!k || seenS.has(k)) return false; seenS.add(k); return true; });
+  const posters = [...wall, ...[...fantastic, ...localPosters.filter(m => !isFantastic(m)).sort(byRating)].filter(m => !XMAS.test(title(m)))]
+    .filter(uniq).slice(0, 48)
     .map(m => /image\.tmdb\.org/.test(m.poster) ? m.poster.replace(/\/t\/p\/w\d+\//, '/t/p/w342/') : (typeof imgSmall === "function" ? imgSmall(m.poster) : m.poster));   // yengil nusxa
   /* 2-slayddagi katta kartochka — fantastik kino (reyting bo'yicha eng yuqorisi) */
   const heroPoster = (fantastic[0] || localPosters[0] || {}).poster;
@@ -117,9 +127,9 @@
   /* 3-slayd: o'zbek telekanallari logolari (js/channels.js — welcome.js dan keyin yuklanadi, shuning uchun slayd ochilganda to'ldiriladi) */
   const tvTiles = () => (typeof TV_CHANNELS !== 'undefined' ? TV_CHANNELS : []).filter(c => c.country === 'uz' && c.logo).slice(0, 6)
     .map(c => '<span class="wc-tv-t' + (c.tile === 'dark' ? ' is-dark' : '') + '"><img src="' + c.logo + '" alt="" decoding="async" onerror="this.parentNode.remove()"></span>').join('');
-  const colOf = (k) => {                       // 3 ustun: har birida 8 ta poster
+  const colOf = (k, n) => {                    // n ustun: eng yaxshilari har ustunning tepasiga taqsimlanadi; poster yetmasa ustun qisqaroq, takrorlanmaydi
     const out = [];
-    for (let i = 0; i < 8; i++) out.push(posters[(k * 8 + i) % Math.max(1, posters.length)]);   // har ustun o'z 8 tasi — takrorlanmaydi
+    for (let i = 0; i < 8; i++) { const p = posters[i * n + k]; if (p) out.push(p); }
     return out;
   };
 
@@ -152,8 +162,10 @@
   root.className = 'wc';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  document.documentElement.classList.add('welcome-lock');
-
+  document.documentElement.classList.add('welcome-lock');
+
+
+
   /* Welcome ochiq turganda ostidagi bosh sahifa rasmlari yuklanmaydi: ular ko'rinmaydi, lekin welcome rasmlari bilan
      internetni talashardi (telefonda birinchi ochilish sekinlashardi). Yopilganda hammasi tiklanadi (2026-11-28). */
   const held = [];
@@ -186,7 +198,7 @@
     const narrow = !matchMedia('(min-width: 720px)').matches;
     root.innerHTML = `
       <div class="wc-collage" aria-hidden="true">
-        ${Array.from({ length: narrow ? 3 : 6 }, (_, k) => k).map(k => `<div class="wc-col wc-col-${k}">${colOf(k).map((p, i) => `<div class="wc-p"><img src="${narrow ? p.replace('/t/p/w342/', '/t/p/w185/') : p}" alt="" decoding="async"${i < 5 ? (k === 1 && i < 2 ? ' fetchpriority="high"' : '') : ' loading="lazy"'} onerror="this.parentNode.style.display='none'"></div>`).join('')}</div>`).join('')}
+        ${Array.from({ length: narrow ? 3 : 6 }, (_, k) => k).map(k => `<div class="wc-col wc-col-${k}">${colOf(k, narrow ? 3 : 6).map((p, i) => `<div class="wc-p"><img src="${narrow ? p.replace('/t/p/w342/', '/t/p/w185/') : p}" alt="" decoding="async"${i < 5 ? (k === 1 && i < 2 ? ' fetchpriority="high"' : '') : ' loading="lazy"'} onerror="this.parentNode.style.display='none'"></div>`).join('')}</div>`).join('')}
       </div>
       <div class="wc-hl wc-hl-2${newest.length === 3 ? ' is-fan' : ''}" aria-hidden="true">
         ${newest.length === 3
