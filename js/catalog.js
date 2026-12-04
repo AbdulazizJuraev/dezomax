@@ -287,15 +287,93 @@ function renderGenreHero(list) {
   if (cur) row.scrollLeft = cur.offsetLeft - row.clientWidth / 2 + cur.offsetWidth / 2;
 }
 
+/* ---------- Til sahifasi (catalog.html?lang=ru|en) — «kinozal» dizayni (2026-12-04) ----------
+   Tepada banner (kadrlar kollaji, soni, reyting, tasodifiy kino), janr tugmalari, saralash.
+   Ostida hamma kartalar bir xil 16:9 — nomi va yili rasm ustida doim ko'rinadi (.grid.is-uni, css/style.css). */
+const isLangPage = () => !!state.lang && !state.q && !state.ch && !state.studio;
+const LANG_DESC = {
+  ru: ['Rus tilida to‘liq ko‘rish mumkin bo‘lgan filmlar — sovet klassikasidan bugungi kinolargacha.', 'Фильмы, которые можно смотреть целиком на русском, — от советской классики до новинок.'],
+  en: ['Ingliz tilida, asl ovozda to‘liq ko‘rish mumkin bo‘lgan filmlar.', 'Фильмы целиком на английском — в оригинальной озвучке.']
+};
+const LANG_HUE = { ru: 352, en: 214 };
+function langWide(m) {
+  const hp = m.hposter && !/dezocloud\.uz/.test(m.hposter) ? m.hposter : null;
+  const yt = (String(m.video || '').match(/(?:[?&]v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
+  const u = hp || m.cover || (landPoster(m) ? m.poster : null) || (yt ? `https://i.ytimg.com/vi/${yt}/hq720.jpg` : null);
+  return u ? String(u).replace(/(image\.tmdb\.org\/t\/p\/)(w\d+|original)\//, '$1w780/') : '';
+}
+
+function renderLangHero(list) {
+  const on = isLangPage();
+  document.body.classList.toggle('is-langpg', on);
+  let box = document.getElementById('langHero');
+  if (!on) { box?.remove(); return; }
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'langHero';
+    document.querySelector('.cat-search').before(box);
+    box.addEventListener('click', e => {
+      const g = e.target.closest('[data-lgenre]');
+      if (g) { state.genre = g.dataset.lgenre; update(); window.scrollTo({ top: 0 }); return; }
+      const s = e.target.closest('[data-sort]');
+      if (s) { state.sort = s.dataset.sort; update(); return; }
+      const r = e.target.closest('[data-random]');
+      if (r) {
+        e.preventDefault();
+        const pool = filtered().filter(m => m.video);
+        if (pool.length) location.href = movieHref(pool[Math.floor(Math.random() * pool.length)]);
+      }
+    });
+  }
+  const ru = LANG === 'ru', L = state.lang;
+  // janr tugmalari — shu tildagi barcha kinolar bo'yicha (tanlangan janrdan qat'i nazar)
+  const g0 = state.genre; state.genre = 'all';
+  const all = filtered(); state.genre = g0;
+  const cnt = {};
+  all.forEach(m => (m.genres || []).forEach(x => { cnt[x] = (cnt[x] || 0) + 1; }));
+  const genres = GENRES.filter(x => x.id !== 'all' && cnt[x.id] >= 3).sort((a, b) => cnt[b.id] - cnt[a.id]);
+  const rated = list.filter(m => m.rating);
+  // o'rtacha reyting — faqat yetarlicha reytingli kino bo'lsa (bitta-ikkitasi bo'yicha chalg'ituvchi)
+  const avg = rated.length >= 10 ? (rated.reduce((s, m) => s + +m.rating, 0) / rated.length).toFixed(1) : '';
+  const shots = [], seen = new Set();
+  // kollaj — janri bor haqiqiy kinolar (konferensiya/ko'rsatuv videolari emas), reytingi baland va yangilari oldin
+  for (const m of list.filter(m => (m.genres || []).length).sort((a, b) => ((+b.rating || 0) - (+a.rating || 0)) || ((b.year || 0) - (a.year || 0)))) {
+    const u = langWide(m);
+    if (u && !seen.has(u)) { seen.add(u); shots.push([u, title(m)]); }
+    if (shots.length >= 3) break;
+  }
+  const sorts = [['new', ru ? 'Новые' : 'Yangilari'], ['rating', ru ? 'По рейтингу' : 'Reyting'], ['name', 'A–Z']];
+  const n = list.length.toLocaleString(ru ? 'ru' : 'uz').replace(/,/g, ' ');
+  box.innerHTML = `
+    <section class="gh lh" style="--h:${LANG_HUE[L] ?? 352}">
+      <div class="gh-tx">
+        <span class="gh-kick">🎬 ${ru ? 'Язык' : 'Til'} · ${L === 'ru' ? 'Русский' : 'English'}</span>
+        <h1>${esc(LANG_ROWS[L][ru ? 1 : 0])}</h1>
+        <p class="gh-meta"><b>${n}</b> ${ru ? 'фильмов' : 'ta kino'}${avg ? ` · <span class="gh-rt">★ ${avg}</span> ${ru ? 'средний рейтинг' : 'o‘rtacha reyting'}` : ''}</p>
+        <p class="gh-desc">${esc((LANG_DESC[L] || ['', ''])[ru ? 1 : 0])}</p>
+        <div class="gh-acts">
+          <a class="gh-go" href="#" data-random>${ICONS.play}${ru ? 'Случайный фильм' : 'Tasodifiy kino'}</a>
+          <button type="button" class="gh-top${sortOf() === 'rating' ? ' is-on' : ''}" data-sort="rating">★ ${ru ? 'Лучшие' : 'Eng yaxshilari'}</button>
+        </div>
+      </div>
+      <div class="lh-shots" aria-hidden="true">${shots.map(([u, t]) => `<figure><img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>
+    </section>
+    <div class="gh-genres" role="tablist">${[{ id: 'all', uz: 'Hammasi', ru: 'Все' }, ...genres].map(x => `<button type="button" role="tab" data-lgenre="${x.id}" class="${x.id === state.genre ? 'is-on' : ''}" aria-selected="${x.id === state.genre}">${esc(ru ? x.ru : x.uz)}${x.id !== 'all' ? ` <small>${cnt[x.id]}</small>` : ''}</button>`).join('')}</div>
+    <div class="gh-sort"><span>${ru ? 'Сортировка:' : 'Saralash:'}</span>${sorts.map(([k, l]) => `<button type="button" data-sort="${k}" class="${sortOf() === k ? 'is-on' : ''}">${l}</button>`).join('')}</div>`;
+  const row = box.querySelector('.gh-genres'), cur = row.querySelector('.is-on');
+  if (cur) row.scrollLeft = cur.offsetLeft - row.clientWidth / 2 + cur.offsetWidth / 2;
+}
+
 /* ---------- Chizish ---------- */
 
 function update(pushUrl = true, keep = 0) {
   const list = filtered();
   renderGenreHero(list);
+  renderLangHero(list);
   const grid = document.getElementById('grid');
 
   if (list.length) {
-    grid.className = 'grid';
+    grid.className = isLangPage() ? 'grid is-uni' : 'grid';
     renderCards(grid, list, keep);
   } else {
     grid.className = '';

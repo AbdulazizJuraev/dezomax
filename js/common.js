@@ -631,6 +631,8 @@ function hasWideArt(m) {
 }
 function shapeRows(container, items, final) {
   if (!container.classList.contains('grid')) return items.map(cardHTML).join('');
+  // til sahifasi (catalog.html?lang=…) — hamma karta bir xil 16:9, tartib saralash bo'yicha (js/catalog.js)
+  if (container.classList.contains('is-uni')) return items.map(cardHTML).join('');
   if (DZX_MIX) { container.classList.add('is-mix'); return items.map(cardHTML).join(''); }
   const cols = gridCols(container), span = cols >= 4 ? 2 : 1, per = Math.max(1, Math.floor(cols / span));
   container.style.setProperty('--ws', span);
