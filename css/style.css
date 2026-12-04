@@ -9230,3 +9230,8 @@ body .grid.is-uni > .card .card-poster::after { content: ''; position: absolute;
 .h5-gplay.is-tgbot strong em { color: #5ccbff; }
 .h5-gplay-btn.h5-tg-btn { background: #2aabee; color: #fff; }
 .h5-gplay-btn.h5-tg-btn svg { color: #fff; }
+
+/* Kino sahifasi: «Ulashish» va «⋯» menyulari kesilib qolardi (.m5-info overflow:hidden) — 2026-12-04 */
+.m5-info { overflow: visible; z-index: 6; }
+.m5-info::before { border-radius: inherit; }
+.m5-info .soc-menu { z-index: 40; }

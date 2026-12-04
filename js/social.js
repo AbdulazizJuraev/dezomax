@@ -142,8 +142,11 @@ const SOC_MONTHS = {
 const socNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /* Ilovada ham (localhost) ulashish havolasi — saytning ochiq manzili */
+/* Chiroyli manzil (2026-12-04): dezomax.uz/film/<nom>-<id>.html, qism bo'lsa ?part=N (1-qism — parametrsiz) */
 function socShareUrl(m, part) {
-  return part ? `https://dezomax.uz/movie.html?id=${m.id}&part=${part}` : 'https://dezomax.uz/' + movieHref(m);
+  const seo = !part && typeof SEO_PAGES !== 'undefined' && SEO_PAGES[m.id];
+  const path = seo ? `kino/${seo}.html` : `film/${filmSlug(m)}`;
+  return 'https://dezomax.uz/' + path + (part > 1 ? `?part=${part}` : '');
 }
 
 function initSocial(m, part, opts = {}) {

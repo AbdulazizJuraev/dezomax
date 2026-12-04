@@ -19,6 +19,8 @@
   const $ = id => document.getElementById(id);
   const ru = LANG === 'ru';
   const L = (uz, r) => ru ? r : uz;
+  /* chiroyli manzil: dezomax.uz'da film/<nom>-<id>.html, ilova/lokalda movie.html?id= (2026-12-04) */
+  const filmPath = (m, q) => { const p = typeof FILM_URLS !== 'undefined' && FILM_URLS ? `film/${filmSlug(m)}` : `movie.html?id=${m.id}`; return q ? p + (p.includes('?') ? '&' : '?') + q : p; };
   /* Kinopoisk uslubi — TEST (?kp=1 yoqadi, ?kp=0 o'chiradi): 16:9 kartochkalar, nomsiz, bosilsa qator tagida kino paneli */
   const KP_ON = (() => { const q = (location.search.match(/[?&]kp=([01])/) || [])[1];
     try { if (q === '0') localStorage.setItem('dzx_kp', '0'); else if (q === '1') localStorage.removeItem('dzx_kp'); return localStorage.getItem('dzx_kp') !== '0'; } catch { return true; } })();   // 2026-11-30: hamma uchun yoqildi (?kp=0 — o'chirish)
@@ -235,7 +237,7 @@
     $('h5Desc').textContent = descOk(m);
     const play = st === 'none' ? null
       : st === 'trailer' ? { href: `movie.html?id=${m.id}&play=1`, text: L('Treyler', 'Трейлер') }
-      : parts > 1 ? { href: `movie.html?id=${m.id}&part=${parts}&play=1`, text: L('Ko‘rish', 'Смотреть') }
+      : parts > 1 ? { href: filmPath(m, `part=${parts}&play=1`), text: L('Ko‘rish', 'Смотреть') }
       : { href: `movie.html?id=${m.id}&play=1`, text: L('Ko‘rish', 'Смотреть') };
     $('h5Acts').innerHTML = `${play ? `<a class="h5-btn is-green" href="${play.href}">${PLAY_SVG}${esc(play.text)}</a>` : ''}
       <a class="h5-btn is-soft" href="${movieHref(m)}">${INFO_SVG}${L('Batafsil', 'Подробнее')}</a>
@@ -1266,7 +1268,7 @@
     const lang = st === 'uz' ? L('O‘zbek tilida', 'На узбекском') : m.lang === 'ru' ? L('Rus tilida', 'На русском') : m.lang === 'en' ? L('Ingliz tilida', 'На английском') : '';
     const play = st === 'none' ? null
       : st === 'trailer' ? { href: `movie.html?id=${m.id}&play=1`, text: L('Treylerni ko‘rish', 'Смотреть трейлер') }
-      : { href: `movie.html?id=${m.id}${parts > 1 ? `&part=${parts}` : ''}&play=1`, text: L('Kinoni ko‘rish', 'Смотреть фильм') };
+      : { href: filmPath(m, `${parts > 1 ? `part=${parts}&` : ''}play=1`), text: L('Kinoni ko‘rish', 'Смотреть фильм') };
     const trailer = st !== 'trailer' && st !== 'none' && m.trailer ? `<a class="kp-btn" href="${movieHref(m)}">${L('Treyler', 'Трейлер')}</a>` : '';
     const cast = (m.cast || []).slice(0, 8).join(', ');
     const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';

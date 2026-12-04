@@ -14,12 +14,18 @@ const movieId = Number(window.DZX_ID || qp.get('id'));   // kino/<slug>.html —
 initLayout();
 function dzxMovieMain() {
 
+/* Qismli kino manzili: dezomax.uz'da chiroyli film/<nom>-<id>.html, ilova/lokalda movie.html?id= (2026-12-04) */
+function groupPath(m, q) {
+  const p = FILM_URLS && (m.slug || m.title) ? `film/${filmSlug(m)}` : `movie.html?id=${m.id}`;
+  return q ? p + (p.includes('?') ? '&' : '?') + q : p;
+}
+
 /* Guruh (qismlar, js/common.js): qismning o'zi ochilsa — guruh sahifasiga, shu qism tanlangan holda */
 const partRedirect = typeof PART_OF !== 'undefined' && PART_OF.get(movieId);
 if (partRedirect) {
   // qism raqami — saytda ko'rinadigan tartib bo'yicha (videosiz guruh kartasi sanalmaydi)
   const idx = partsOf(MOVIES.find(m => m.id === partRedirect.parent)).findIndex(p => p.id === movieId);
-  location.replace(`movie.html?id=${partRedirect.parent}&part=${idx > -1 ? idx + 1 : partRedirect.n}${qp.get('play') ? '&play=1' : ''}`);
+  location.replace(groupPath(MOVIES.find(m => m.id === partRedirect.parent) || { id: partRedirect.parent }, `part=${idx > -1 ? idx + 1 : partRedirect.n}${qp.get('play') ? '&play=1' : ''}`));
 }
 const group = partRedirect ? null : MOVIES.find(m => m.id === movieId);
 const PARTS = typeof partsOf === 'function' ? partsOf(group) : [];
@@ -27,7 +33,7 @@ const partNo = PARTS.length ? Math.min(Math.max(1, Math.round(+qp.get('part') ||
 // sahifa ma'lumotlari — guruh kartasidan, pleyer videosi — tanlangan qismdan
 // qismning o'z muqovasi bo'lsa (YouTube seriallari) — o'shanisi, aks holda guruhniki
 const movie = partNo ? (({ video, videos, source, lang, langs, cover }) => ({ ...group, video, videos, source: source || group.source, lang: lang || group.lang, langs, cover: (group.eps && cover) || group.cover }))(PARTS[partNo - 1]) : group;
-const partUrl = n => `movie.html?id=${group.id}&part=${n}&play=1`;
+const partUrl = n => groupPath(group, `part=${n}&play=1`);
 
 /* ---------- Pleyer ----------
    Qo'llab-quvvatlanadigan havolalar:
@@ -935,7 +941,7 @@ function trackWatch() {
       poster: abs(wideCover(movie) || movie.poster || group.poster),
       wide: !!wideCover(movie),
       t: Math.floor(n.cur), dur: Math.floor(n.dur), done, at: Date.now(),
-      path: `movie.html?id=${group.id}${partNo ? `&part=${partNo}` : ''}&play=1&t=${Math.floor(n.cur)}`,
+      path: groupPath(group, `${partNo ? `part=${partNo}&` : ''}play=1&t=${Math.floor(n.cur)}`),
     };
     try { localStorage.setItem(LAST_WATCH_KEY, JSON.stringify(data)); } catch {}
     // bosh sahifadagi «Ko'rishni davom ettiring» qatori uchun — oxirgi 20 ta (oxirigacha ko'rilgani olib tashlanadi)
