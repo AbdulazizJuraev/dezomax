@@ -32,7 +32,8 @@
     'wc.skip': 'O‘tkazib yuborish',
     'wc.live': 'JONLI',
     'wc.trial': '7 kun bepul',
-    'wc.auth.title': 'Ro‘yxatdan o‘ting yoki kiring',
+    'wc.auth.title': 'Ro‘yxatdan o‘ting <em>yoki kiring</em>',
+    'wc.perks': ['Minglab kino va seriallar o‘zbek tilida', 'Jonli telekanallar va sport', 'Telefon, kompyuter va televizorda'],
     'wc.auth.sub': 'Ro‘yxatdan o‘tgach 7 kun bepul. Keyin har 7 kun uchun {price} so‘m — obunani istalgan vaqtda bekor qilish mumkin.',
     'wc.auth.subFree': 'Ro‘yxatdan o‘tgach 7 kun bepul Standart tarif. Bir bosishda, parolsiz.',
     'wc.auth.later': 'Keyinroq',
@@ -63,7 +64,8 @@
     'wc.skip': 'Пропустить',
     'wc.live': 'LIVE',
     'wc.trial': '7 дней бесплатно',
-    'wc.auth.title': 'Зарегистрируйтесь или войдите',
+    'wc.auth.title': 'Зарегистрируйтесь <em>или войдите</em>',
+    'wc.perks': ['Тысячи фильмов и сериалов на узбекском', 'Телеканалы и спорт в прямом эфире', 'На телефоне, компьютере и ТВ'],
     'wc.auth.sub': 'После регистрации 7 дней бесплатно. Затем {price} сум за каждые 7 дней — подписку можно отменить в любой момент.',
     'wc.auth.subFree': 'После регистрации 7 дней тарифа Стандарт бесплатно. В один клик, без пароля.',
     'wc.auth.later': 'Позже',
@@ -91,6 +93,7 @@
     ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 2.5v5M16 10.4l5-1.6M14.5 15.1l3 4.1M9.5 15.1l-3 4.1M8 10.4L3 8.8"/></svg>',
     google: '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
     tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 3.3 2.9 10.6c-1 .4-1 1.2-.2 1.5l4.7 1.5 1.8 5.5c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.2-.5-1.8-1-1.6zM8.9 13.9l9.4-5.9c.4-.3.8-.1.5.2l-8 7.3-.3 3.3-1.6-4.9z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>'
   };
 
@@ -204,9 +207,10 @@
      faqat matn / tugmalar / kirish bloki qayta chiziladi */
   function build() {
     const narrow = !matchMedia('(min-width: 720px)').matches;
+    const cols = narrow ? 3 : matchMedia('(min-width: 1500px)').matches ? 8 : 6;   // katta ekranda 8 ustun — posterlar haddan katta bo'lmasin
     root.innerHTML = `
       <div class="wc-collage" aria-hidden="true">
-        ${Array.from({ length: narrow ? 3 : 6 }, (_, k) => k).map(k => `<div class="wc-col wc-col-${k}">${colOf(k, narrow ? 3 : 6).map((p, i) => `<div class="wc-p"><img src="${narrow ? p.replace('/t/p/w342/', '/t/p/w185/') : p}" alt="" decoding="async"${i < 5 ? (k === 1 && i < 2 ? ' fetchpriority="high"' : '') : ' loading="lazy"'} onerror="this.parentNode.style.display='none'"></div>`).join('')}</div>`).join('')}
+        ${Array.from({ length: cols }, (_, k) => k).map(k => `<div class="wc-col wc-col-${k}">${colOf(k, cols).map((p, i) => `<div class="wc-p"><img src="${narrow ? p.replace('/t/p/w342/', '/t/p/w185/') : p}" alt="" decoding="async"${i < 5 ? (k === 1 && i < 2 ? ' fetchpriority="high"' : '') : ' loading="lazy"'} onerror="this.parentNode.style.display='none'"></div>`).join('')}</div>`).join('')}
       </div>
       <div class="wc-hl wc-hl-2${newest.length === 3 ? ' is-fan' : ''}" aria-hidden="true">
         ${newest.length === 3
@@ -251,6 +255,7 @@
           <span class="wc-trial">${ICON.gift}<b>${t('wc.trial')}</b></span>
           <h1>${t('wc.auth.title')}</h1>
           <p>${text(paid ? 'wc.auth.sub' : 'wc.auth.subFree')}</p>
+          <ul class="wc-perks">${[].concat(I18N[LANG]?.['wc.perks'] || I18N.uz['wc.perks']).map(x => `<li><i>${ICON.check}</i>${x}</li>`).join('')}</ul>
           <p class="wc-err" id="wcErr" hidden></p>
           <div class="wc-gwrap">
             <button class="wc-google" id="wcGoogle" type="button">
