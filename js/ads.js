@@ -83,8 +83,8 @@ const Ads = (() => {
       slot.dataset.adDone = '1';
       const n = ++slotN;
       slot.innerHTML = `
-        <div class="ad-head"><span>${L('Reklama', 'Реклама')}</span>
-          <a href="plans.html">${L('Reklamasiz ko‘rish', 'Смотреть без рекламы')} →</a></div>
+        <div class="ad-head"><span>${L('Reklama', 'Реклама')}</span>${typeof SUBSCRIPTIONS_ON !== 'undefined' && SUBSCRIPTIONS_ON ? `
+          <a href="plans.html">${L('Reklamasiz ko‘rish', 'Смотреть без рекламы')} →</a>` : ''}</div>
         <div class="ad-body" id="adBody${n}"></div>`;
       const body = slot.querySelector('.ad-body');
 

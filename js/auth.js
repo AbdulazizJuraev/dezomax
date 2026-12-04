@@ -151,10 +151,13 @@ function deviceInfo() {
    checkPlanExpiry): balans yetsa obuna yana 7 kunga uzayadi (5 000 so'm), yetmasa — Bepul tarifga qaytadi.
    DIQQAT: profil shu qurilmada saqlanadi — sinov muddati hozircha serverda nazorat qilinmaydi. */
 const TRIAL = { plan: 'standard', days: 7, price: 5000 };
+/* Obuna/tariflar/7 kun bepul — o'chiq (foydalanuvchi so'rovi, 2026-12-04). Qayta yoqish: firebase-config.js'ga `const SUBSCRIPTIONS_ON = true;` */
+const SUBS_ON = typeof SUBSCRIPTIONS_ON !== 'undefined' && !!SUBSCRIPTIONS_ON;
 
 function defaultProfile(user) {
   const now = Date.now();
   const trialUntil = now + TRIAL.days * 86400000;
+  if (!SUBS_ON) return freeProfile(user, now);
   return {
     uid: user.uid,
     method: user.method,
@@ -184,6 +187,20 @@ function defaultProfile(user) {
     ],
     settings: { notifyNew: true, notifySport: true, notifyPromo: true, autoplay: true, quality: 'auto' },
     role: null       // 'adult' | 'child' | 'guest' — birinchi kirishda so'raladi (js/role.js)
+  };
+}
+
+/* Obunasiz profil: Bepul tarif, sinov va to'lov eslatmalarisiz */
+function freeProfile(user, now) {
+  return {
+    uid: user.uid, method: user.method, phone: user.phone || '', email: user.email || '', name: user.name || '',
+    createdAt: now, balance: 0, plan: 'free', planUntil: 0, trial: false, autoRenew: false,
+    subscriptions: [], devices: [], promos: [], payments: [],
+    notifications: [{ id: 'welcome', at: now, read: false,
+      title: { uz: 'DezoMax’ga xush kelibsiz!', ru: 'Добро пожаловать в DezoMax!' },
+      text: { uz: 'O‘zbek kinolari, telekanallar va sport — hammasi bir joyda.', ru: 'Узбекское кино, телеканалы и спорт — всё в одном месте.' } }],
+    settings: { notifyNew: true, notifySport: true, notifyPromo: true, autoplay: true, quality: 'auto' },
+    role: null
   };
 }
 

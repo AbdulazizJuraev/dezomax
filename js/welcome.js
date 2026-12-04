@@ -22,7 +22,7 @@
     'wc.s1.tag': 'Kinoteatr cho‘ntagingizda',
     'wc.s2.tag': 'O‘zbek tilida',
     'wc.s3.tag': 'Jonli efir',
-    'wc.chips': ['O‘zbek tilida', 'HD sifat', '7 kun bepul'],
+    'wc.chips': ['O‘zbek tilida', 'HD sifat', 'Barcha qurilmalarda'],
     'wc.s1.sub': 'Film, serial, anime va doramalar bir joyda',
     'wc.s2.title': 'O‘zbek kinolari <em>va konsertlar</em>',
     'wc.s2.sub': 'Marvel, DC va yuzlab rasmiy treylerlar',
@@ -35,7 +35,7 @@
     'wc.auth.title': 'Ro‘yxatdan o‘ting <em>yoki kiring</em>',
     'wc.perks': ['Minglab kino va seriallar o‘zbek tilida', 'Jonli telekanallar va sport', 'Telefon, kompyuter va televizorda'],
     'wc.auth.sub': 'Ro‘yxatdan o‘tgach 7 kun bepul. Keyin har 7 kun uchun {price} so‘m — obunani istalgan vaqtda bekor qilish mumkin.',
-    'wc.auth.subFree': 'Ro‘yxatdan o‘tgach 7 kun bepul Standart tarif. Bir bosishda, parolsiz.',
+    'wc.auth.subFree': 'Bir bosishda, parolsiz. Sevimlilar, tarix va yuklab olinganlar barcha qurilmalaringizda saqlanadi.',
     'wc.auth.later': 'Keyinroq',
     'wc.googleBtn': 'Google bilan davom etish',
     'wc.googleSub': 'Bir bosishda, parolsiz',
@@ -47,14 +47,14 @@
     'wc.tgBad': 'Kod noto‘g‘ri yoki eskirgan',
     'wc.tgErr': 'Telegram bilan bog‘lanib bo‘lmadi. Keyinroq urinib ko‘ring.',
     'wc.tgSoon': 'Telegram orqali tasdiqlash tez orada ishga tushadi. Hozircha Google orqali kiring.',
-    'wc.welcome': 'Xush kelibsiz! 7 kun bepul boshlandi 🎁'
+    'wc.welcome': 'Xush kelibsiz! 🎬'
   });
   Object.assign(I18N.ru, {
     'wc.s1.title': 'Тысячи <em>фильмов и сериалов</em>',
     'wc.s1.tag': 'Кинотеатр в кармане',
     'wc.s2.tag': 'На узбекском',
     'wc.s3.tag': 'Прямой эфир',
-    'wc.chips': ['На узбекском', 'HD качество', '7 дней бесплатно'],
+    'wc.chips': ['На узбекском', 'HD качество', 'На всех устройствах'],
     'wc.s1.sub': 'Фильмы, сериалы, аниме и дорамы в одном месте',
     'wc.s2.title': 'Узбекское кино <em>и концерты</em>',
     'wc.s2.sub': 'Marvel, DC и сотни официальных трейлеров',
@@ -67,7 +67,7 @@
     'wc.auth.title': 'Зарегистрируйтесь <em>или войдите</em>',
     'wc.perks': ['Тысячи фильмов и сериалов на узбекском', 'Телеканалы и спорт в прямом эфире', 'На телефоне, компьютере и ТВ'],
     'wc.auth.sub': 'После регистрации 7 дней бесплатно. Затем {price} сум за каждые 7 дней — подписку можно отменить в любой момент.',
-    'wc.auth.subFree': 'После регистрации 7 дней тарифа Стандарт бесплатно. В один клик, без пароля.',
+    'wc.auth.subFree': 'В один клик, без пароля. Избранное, история и загрузки сохраняются на всех ваших устройствах.',
     'wc.auth.later': 'Позже',
     'wc.googleBtn': 'Продолжить с Google',
     'wc.googleSub': 'В один клик, без пароля',
@@ -79,7 +79,7 @@
     'wc.tgBad': 'Код неверный или устарел',
     'wc.tgErr': 'Не удалось связаться с Telegram. Попробуйте позже.',
     'wc.tgSoon': 'Подтверждение через Telegram скоро заработает. Пока войдите через Google.',
-    'wc.welcome': 'Добро пожаловать! 7 дней бесплатно начались 🎁'
+    'wc.welcome': 'Добро пожаловать! 🎬'
   });
 
   const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -168,7 +168,8 @@
   let step = 0;              // 0..2 — slaydlar, 3 — kirish
   const SLIDES = 3;
   // Click to'lovlari o'chiq bo'lsa (PAYMENTS_ON=false) — keyingi to'lov narxi yozilmaydi
-  const paid = typeof PAYMENTS_ON === 'undefined' || !!PAYMENTS_ON;
+  const SUBS = typeof SUBSCRIPTIONS_ON !== 'undefined' && !!SUBSCRIPTIONS_ON;   // obuna/7 kun bepul o'chiq (2026-12-04)
+  const paid = SUBS && (typeof PAYMENTS_ON === 'undefined' || !!PAYMENTS_ON);
   const root = document.createElement('div');
   root.className = 'wc';
   root.setAttribute('role', 'dialog');
@@ -252,7 +253,7 @@
 
     root.querySelector('#wcDyn').innerHTML = auth ? `
         <section class="wc-auth">
-          <span class="wc-trial">${ICON.gift}<b>${t('wc.trial')}</b></span>
+          ${SUBS ? `<span class="wc-trial">${ICON.gift}<b>${t('wc.trial')}</b></span>` : ''}
           <h1>${t('wc.auth.title')}</h1>
           <p>${text(paid ? 'wc.auth.sub' : 'wc.auth.subFree')}</p>
           <ul class="wc-perks">${[].concat(I18N[LANG]?.['wc.perks'] || I18N.uz['wc.perks']).map(x => `<li><i>${ICON.check}</i>${x}</li>`).join('')}</ul>

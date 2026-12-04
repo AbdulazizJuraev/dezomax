@@ -898,7 +898,7 @@ function dzxAcctMenu(menu) {
       <a class="h5-mh-link" href="${pg('account.html')}">${u ? L('Profilni ko‘rish', 'Посмотреть профиль') : L('Kirish', 'Войти')}</a></span></div>
     ${u ? `<div class="h5-mg">${u.method === 'google' ? it('g', L('Google akkaunt', 'Аккаунт Google'), 'https://myaccount.google.com/', ' target="_blank" rel="noopener"') : ''}${it('sw', L('Akkauntni almashtirish', 'Сменить аккаунт'), pg('account.html'), ' data-acc-switch', true)}${it('out', L('Chiqish', 'Выйти'), '#', ' data-acc-out')}</div>`
     : `<div class="h5-mg">${it('in', L('Kirish', 'Войти'), pg('account.html'))}</div>`}
-    <div class="h5-mg">${it('lib', L('Kutubxona', 'Библиотека'), pg('favorites.html'))}${it('dl', L('Yuklab olinganlar', 'Загрузки'), pg('downloads.html'))}${it('pay', L('Obuna va to‘lovlar', 'Подписка и платежи'), pg('plans.html'))}</div>
+    <div class="h5-mg">${it('lib', L('Kutubxona', 'Библиотека'), pg('favorites.html'))}${it('dl', L('Yuklab olinganlar', 'Загрузки'), pg('downloads.html'))}${SUBS_LINKS() ? it('pay', L('Obuna va to‘lovlar', 'Подписка и платежи'), pg('plans.html')) : ''}</div>
     <div class="h5-mg">${it('wx', L('Ob-havo', 'Погода'), 'ob-havo.html')}${it('fx', L('Valyuta kursi', 'Курсы валют'), 'valyuta.html')}</div>
     <div class="h5-mg">${it('data', L('DezoMax’dagi ma’lumotlaringiz', 'Ваши данные на DezoMax'), pg('account.html#history'))}${it('lang', `${L('Interfeys tili', 'Язык интерфейса')}: ${typeof DZX_LANGS !== 'undefined' && dzxGtGet() ? (DZX_LANGS.find(x => x[0] === dzxGtGet()) || [, ''])[1] : ru ? 'Русский' : 'O‘zbekcha'}`, '#', ' data-acc-langs', true)}${it('look', L('Ko‘rinish va shrift', 'Тема и размер шрифта'), '#', ' data-acc-look', true)}${it('key', L('Tezkor tugmalar', 'Быстрые клавиши'), '#', ' data-acc-keys')}</div>
     <div class="h5-mg">${it('set', L('Sozlamalar', 'Настройки'), pg('account.html#settings'))}</div>
@@ -1171,7 +1171,7 @@ function enhanceHeader(header, page) {
     ['catalog.html?type=serial', 'nav.series'], ['catalog.html?type=multfilm', ru ? 'Мультфильмы' : 'Multfilmlar'], ['marvel.html', 'nav.marvel'],
     ['shorts.html', 'Shorts'], ['sport.html', 'nav.sport'], ['live.html', ru ? 'Прямой эфир' : 'Jonli efir'], ['qiziqarli.html', ru ? 'Интересное' : 'Siz uchun Qiziqarli'], ['tv.html', 'nav.tv'], ['favorites.html', 'nav.favorites'],
     ['downloads.html', 'nav.downloads'], ['plans.html', ru ? 'Тарифы' : 'Tariflar'], ['account.html', 'nav.account']
-  ];
+  ].filter(([h]) => h !== 'plans.html' || SUBS_LINKS());
   const lbl = k => (k.startsWith('nav.') && typeof t === 'function' ? t(k) : k);
   const drawer = document.createElement('div');
   drawer.className = 'nav-drawer';
@@ -1204,12 +1204,14 @@ const TABS = [
 ];
 
 /* Telefonda, faqat bosh sahifada — logo ostidagi mini navbar: oddiy yozuvlar, bitta qora fon (kompyuterda yashirin) */
+/* Obuna/tariflar havolalari — o'chiq (2026-12-04); qayta yoqish: firebase-config.js'ga `const SUBSCRIPTIONS_ON = true;` */
+const SUBS_LINKS = () => typeof SUBSCRIPTIONS_ON !== 'undefined' && !!SUBSCRIPTIONS_ON;
 const MINI_NAV = [
   { href: 'sport.html',     icon: 'ball',     uz: 'Sport',             ru: 'Спорт' },
   { href: 'tv.html',        icon: 'tv',       uz: 'Kanallar',          ru: 'Каналы' },
   { href: 'plans.html',     icon: 'crown',    uz: 'Obuna',             ru: 'Подписка' },
   { href: 'downloads.html', icon: 'download', uz: 'Yuklab olinganlar', ru: 'Загрузки' }
-];
+].filter(l => l.href !== 'plans.html' || SUBS_LINKS());
 
 function renderMiniNav(header, page) {
   if (!header || page !== 'index.html' || header.querySelector('.mini-nav')) return;   // faqat bosh sahifada
@@ -1225,7 +1227,7 @@ const MORE_LINKS = [
   { href: 'account.html',   icon: 'user',     label: 'nav.account' },
   { href: 'favorites.html', icon: 'heart',    label: 'nav.favorites', badge: 'fav' },
   { href: 'downloads.html', icon: 'download', label: 'nav.downloads', badge: 'dl' },
-  { href: 'plans.html',     icon: 'crown',    label: 'nav.plans' },
+  ...(SUBS_LINKS() ? [{ href: 'plans.html', icon: 'crown', label: 'nav.plans' }] : []),
   { sep: true },
   { href: 'catalog.html?type=serial',   icon: 'tv',   label: 'nav.series' },
   { href: 'catalog.html?type=multfilm', icon: 'grid', label: 'nav.cartoons' }

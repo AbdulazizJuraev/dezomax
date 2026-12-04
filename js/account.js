@@ -269,19 +269,17 @@ const MENU = [
 /* Asosiy menyu faqat "Sozlamalar" — Tarif/Balans/Obunalar/Qurilmalar/Promokod
    yuqorida rangli kartalar sifatida ko'rinadi, qolganlari shu ro'yxatda */
 const MORE_MENU = [
-  { id: 'payments', icon: 'receipt' },
+  ...(SUBS_ON ? [{ id: 'payments', icon: 'receipt' }] : []),   // to'lovlar tarixi — obuna o'chiq bo'lsa yashirin (2026-12-04)
   { id: 'notify',  icon: 'bell' },
   { id: 'support', icon: 'help' },
   { id: 'about',   icon: 'info' }
 ];
 /* Tepadagi rangli kartalar orqali ochiladigan bo'limlar (menyu qatori emas, lekin #hash to'g'ri ishlashi kerak) */
 const TILE_SECTIONS = [
-  { id: 'tariff',  icon: 'crown' },
-  { id: 'balance', icon: 'wallet' },
-  { id: 'subs',    icon: 'film' },
+  ...(SUBS_ON ? [{ id: 'tariff', icon: 'crown' }, { id: 'balance', icon: 'wallet' }, { id: 'subs', icon: 'film' }] : []),
   { id: 'history', icon: 'film' },
   { id: 'devices', icon: 'device' },
-  { id: 'promo',   icon: 'gift' }
+  ...(SUBS_ON ? [{ id: 'promo', icon: 'gift' }] : [])
 ];
 const ALL_SECTIONS = [...MENU, ...MORE_MENU, ...TILE_SECTIONS];
 
@@ -597,7 +595,7 @@ function renderAccount() {
         ${langSwitchHTML()}
       </div>
 
-      <div class="acc-tiles">
+      ${SUBS_ON ? `<div class="acc-tiles">
         <a class="acc-tile acc-tile-tariff" href="#tariff">
           <img class="acc-tile-hero" src="images/account/crown.webp" alt="" loading="lazy">
           <b>${t('acc.m.tariff')}</b>
@@ -608,7 +606,7 @@ function renderAccount() {
           <b>${money(profile.balance)} <span>${sumWord()}</span></b>
           <span class="acc-tile-btn">${t('acc.topupShort')}</span>
         </a>
-      </div>
+      </div>` : ''}
 
       <a class="acc-tile acc-tile-subs acc-tile-history" href="#history">
         <img class="acc-tile-hero acc-tile-hero-wide" src="images/account/play.webp" alt="" loading="lazy">
@@ -617,14 +615,14 @@ function renderAccount() {
       </a>
 
       <div class="acc-tiles">
-        <a class="acc-tile acc-tile-devices" href="#devices">
+        <a class="acc-tile acc-tile-devices" href="#devices"${SUBS_ON ? '' : ' style="grid-column: 1 / -1"'}>
           <img class="acc-tile-hero" src="images/account/phone.webp" alt="" loading="lazy">
           <b>${t('acc.m.devices')}</b>
         </a>
-        <a class="acc-tile acc-tile-promo" href="#promo">
+        ${SUBS_ON ? `<a class="acc-tile acc-tile-promo" href="#promo">
           <img class="acc-tile-hero" src="images/account/percent.webp" alt="" loading="lazy">
           <b>${t('acc.m.promo')}</b>
-        </a>
+        </a>` : ''}
       </div>
 
       <div class="acc-tiles">
