@@ -36,6 +36,18 @@ function cleanText(value) {
   return String(value == null ? '' : value).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/* Telegram post shablonidan qolgan tavsif: «🎬 Nomi 🌍 Davlat: 🎭 Janr: 🎞 Sifat: BluRay 🔢 Film kodi: 144 ▶️ da ko'ring»
+   — emoji va bo'sh maydonlar olib tashlanadi; mazmunli matn qolmasa — tavsif yo'q deb hisoblanadi (fakt asosidagi tavsif ishlaydi). 2026-12-04 */
+function junkFree(text, title) {
+  if (!/(?:Film|Kino)\s*kodi\s*:|🌍|🎭|🎞/u.test(text)) return text;
+  const FIELD = String.raw`(?:Davlat|Janr|Sifati?|Til|Tarjima|Film\s*kodi|Kino\s*kodi|Yil|Davomiyligi)`;
+  let d = text.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ' ');
+  d = d.replace(new RegExp(String.raw`${FIELD}\s*:\s*[^:]*?(?=${FIELD}\s*:|$)`, 'gi'), ' ');
+  d = d.replace(/\s+/g, ' ').trim();
+  if (title && d.toLowerCase().startsWith(title.toLowerCase())) d = d.slice(title.length).replace(/^[\s.,:;—-]+/, '');
+  return (d.match(/\p{L}/gu) || []).length >= 40 ? d : '';
+}
+
 function absoluteImage(value) {
   if (!value) return '';
   try {
@@ -55,11 +67,11 @@ function buildRecord(movie, seoPages, genres) {
     const found = genres.find(g => g.id === code);
     return cleanText(found?.uz || found?.ru || code);
   }).filter(Boolean);
-  const actualDescription = cleanText(movie.desc?.uz || movie.desc?.ru || '');
+  const actualDescription = junkFree(cleanText(movie.desc?.uz || movie.desc?.ru || ''), title);
   const language = cleanText(movie.audio || movie.language || movie.lang || '');
   const languageLabel = ({ uz: 'O‘zbek tilida', ru: 'Rus tilida', en: 'Ingliz tilida', kk: 'Qozoq tilida', tr: 'Turk tilida' })[language.toLowerCase()] || '';
   const kind = ({ film: 'film', serial: 'serial', multfilm: 'multfilm', tahlil: 'tahlil', konsert: 'konsert' })[movie.type] || 'film';
-  const yearText = year ? ` (${year})` : '';
+  const yearText = year && !title.includes(String(year)) ? ` (${year})` : '';   // «The Marvels (2023) (2023)» bo'lmasin
   const originalText = originalTitle ? ` / ${originalTitle}` : alternateTitle ? ` / ${alternateTitle}` : '';
   // sarlavha — odamlar qidiradigan ibora bilan: «… — o‘zbek tilida onlayn ko‘rish» (2026-12-03; avval «— Film | DezoMax» edi)
   const saysUz = /o[‘’'ʻ`]?zbek|uzbek/i.test(title);

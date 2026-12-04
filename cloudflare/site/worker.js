@@ -45,6 +45,40 @@ async function movieNotFound(request, env, url) {
   return new Response(request.method === 'HEAD' ? null : await page.text(), { status: 404, headers });
 }
 
+const escapeHtml = value => String(value || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* Kino sahifasining serverdagi matni — h1, tavsif, faktlar va ichki havolalar (qidiruv tizimlari uchun, 2026-12-04) */
+function movieSsrHTML(m) {
+  const e = escapeHtml;
+  const serial = m.type === 'TVSeries';
+  const kind = serial ? 'serial' : m.type === 'VideoObject' ? 'video' : 'film';
+  const uz = m.language === 'uz';
+  const year = m.year && !String(m.name).includes(String(m.year)) ? ` (${m.year})` : '';
+  const action = uz && !/o[‘’'ʻ`]?zbek|uzbek/i.test(m.name) ? 'o‘zbek tilida onlayn ko‘rish' : 'onlayn ko‘rish';
+  const lang = ({ uz: 'O‘zbek tilida', ru: 'Rus tilida', en: 'Ingliz tilida', tr: 'Turk tilida', kk: 'Qozoq tilida' })[m.language] || '';
+  const genres = Array.isArray(m.genres) ? m.genres : [];
+  const facts = [
+    m.year ? ['Yili', m.year] : null,
+    genres.length ? ['Janr', genres.join(', ')] : null,
+    ['Turi', serial ? 'Serial' : kind === 'video' ? 'Video' : 'Film'],
+    lang ? ['Til', lang] : null,
+    m.duration ? ['Davomiyligi', `${m.duration} daqiqa`] : null,
+    m.alternateName ? ['Boshqa nomi', m.alternateName] : null,
+    m.director && m.director.length ? ['Rejissyor', m.director.join(', ')] : null,
+    m.cast && m.cast.length ? ['Rollarda', m.cast.slice(0, 10).join(', ')] : null
+  ].filter(Boolean);
+  const genreText = genres.length ? `${genres.slice(0, 2).join(', ').toLowerCase()} ` : '';
+  return `<article class="mv-ssr" style="max-width:960px;margin:0 auto;padding:96px 16px 40px;color:#cfd3cc;line-height:1.55">
+<nav aria-label="Navigatsiya" style="font-size:13px;opacity:.7"><a href="/">Bosh sahifa</a> › <a href="/kino/index.html">Kinolar</a> › <span>${e(m.name)}</span></nav>
+<h1 style="color:#fff;font-size:28px;line-height:1.2;margin:12px 0">${e(m.name)}${e(year)} — ${action}</h1>
+${m.poster ? `<img src="${e(m.poster)}" alt="${e(m.name)}${e(year)} — poster" width="220" height="330" style="float:left;margin:0 18px 12px 0;border-radius:10px;max-width:40%;height:auto">` : ''}
+<p>${e(m.description)}</p>
+<ul style="list-style:none;padding:0;margin:12px 0">${facts.map(([k, v]) => `<li><b>${e(k)}:</b> ${e(v)}</li>`).join('')}</ul>
+<p style="clear:both">«${e(m.name)}» ${e(genreText)}${kind}ini DezoMax’da ${uz ? 'o‘zbek tilida ' : ''}bepul onlayn ko‘ring — telefon, kompyuter va televizorda, ro‘yxatdan o‘tmasdan.</p>
+<p><a href="/catalog.html">Barcha kinolar katalogi</a> · <a href="/catalog.html?type=${serial ? 'serial' : 'film'}">${serial ? 'Seriallar' : 'Filmlar'}</a> · <a href="/catalog.html?watch=uz">O‘zbek tilidagi kinolar</a></p>
+</article>`;
+}
+
 async function serveMoviePage(request, env, url, id, metadata) {
   const shellUrl = new URL('/movie.html', url);
   shellUrl.search = '';
@@ -109,6 +143,9 @@ async function serveMoviePage(request, env, url, id, metadata) {
 <script>window.DZX_ID=${Number(id)}</script>
 <script type="application/ld+json">${jsonLd}</script>`;
   html = html.replace('</head>', `${tags}\n</head>`);
+  // Serverda tayyor matn (2026-12-04): JS ishlatmaydigan qidiruv robotlari ham h1, tavsif va faktlarni ko'rsin.
+  // movie.js yuklangach #page ni o'zi to'liq qayta chizadi — foydalanuvchiga ikki marta ko'rinmaydi.
+  html = html.replace('<main id="page"></main>', `<main id="page">${movieSsrHTML(metadata)}</main>`);
   const headers = new Headers(shell.headers);
   for (const key of ['content-length', 'content-encoding', 'etag', 'last-modified', 'content-md5']) headers.delete(key);
   headers.set('content-type', 'text/html; charset=utf-8');
