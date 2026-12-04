@@ -18,11 +18,15 @@
   if (!force && (done || (typeof Auth !== 'undefined' && Auth.user()))) return;
 
   Object.assign(I18N.uz, {
-    'wc.s1.title': 'Minglab kino va seriallar',
+    'wc.s1.title': 'Minglab <em>kino va seriallar</em>',
+    'wc.s1.tag': 'Kinoteatr cho‘ntagingizda',
+    'wc.s2.tag': 'O‘zbek tilida',
+    'wc.s3.tag': 'Jonli efir',
+    'wc.chips': ['O‘zbek tilida', 'HD sifat', '7 kun bepul'],
     'wc.s1.sub': 'Film, serial, anime va doramalar bir joyda',
-    'wc.s2.title': 'O‘zbek kinolari va konsertlar',
+    'wc.s2.title': 'O‘zbek kinolari <em>va konsertlar</em>',
     'wc.s2.sub': 'Marvel, DC va yuzlab rasmiy treylerlar',
-    'wc.s3.title': 'Telekanallar va sport jonli',
+    'wc.s3.title': 'Telekanallar va <em>sport jonli</em>',
     'wc.s3.sub': 'Futbol, telekanallar va yangiliklar — hammasi bir ilovada',
     'wc.next': 'Keyingi',
     'wc.skip': 'O‘tkazib yuborish',
@@ -45,11 +49,15 @@
     'wc.welcome': 'Xush kelibsiz! 7 kun bepul boshlandi 🎁'
   });
   Object.assign(I18N.ru, {
-    'wc.s1.title': 'Тысячи фильмов и сериалов',
+    'wc.s1.title': 'Тысячи <em>фильмов и сериалов</em>',
+    'wc.s1.tag': 'Кинотеатр в кармане',
+    'wc.s2.tag': 'На узбекском',
+    'wc.s3.tag': 'Прямой эфир',
+    'wc.chips': ['На узбекском', 'HD качество', '7 дней бесплатно'],
     'wc.s1.sub': 'Фильмы, сериалы, аниме и дорамы в одном месте',
-    'wc.s2.title': 'Узбекское кино и концерты',
+    'wc.s2.title': 'Узбекское кино <em>и концерты</em>',
     'wc.s2.sub': 'Marvel, DC и сотни официальных трейлеров',
-    'wc.s3.title': 'Телеканалы и спорт в прямом эфире',
+    'wc.s3.title': 'Телеканалы и спорт <em>в прямом эфире</em>',
     'wc.s3.sub': 'Футбол, телеканалы и новости — всё в одном приложении',
     'wc.next': 'Далее',
     'wc.skip': 'Пропустить',
@@ -263,13 +271,15 @@
           <small>${t('acc.terms')}</small>
         </section>` : `
         <section class="wc-text" aria-live="polite">
+          <span class="wc-tag"><i></i>${t('wc.s' + s + '.tag')}</span>
           <h2>${t('wc.s' + s + '.title')}</h2>
           <p>${text('wc.s' + s + '.sub')}</p>
+          <div class="wc-chips">${[].concat(I18N[LANG]?.['wc.chips'] || I18N.uz['wc.chips']).map(c => `<span>${c}</span>`).join('')}</div>
         </section>
         <footer class="wc-bar">
           <button class="wc-skip" id="wcSkip" type="button">${t('wc.skip')}</button>
           <div class="wc-dots">${[0, 1, 2].map(i => `<i class="${i === step ? 'is-on' : ''}"></i>`).join('')}</div>
-          <button class="wc-next" id="wcNext" type="button" aria-label="${t('wc.next')}">${ICON.arrow}</button>
+          <button class="wc-next" id="wcNext" type="button" aria-label="${t('wc.next')}"><span>${t('wc.next')}</span>${ICON.arrow}</button>
         </footer>`;
     bind();
   }
