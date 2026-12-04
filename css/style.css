@@ -9222,3 +9222,11 @@ body .grid.is-uni > .card .card-poster::after { content: ''; position: absolute;
   .wc-auth { padding: 18px 18px 12px; gap: 9px; }
   .wc-perks { display: none; }
 }
+
+/* Telegram bot banneri (bosh sahifa, 2026-12-04) — Google Play banneri asosida, Telegram ko'k rangida */
+.h5-gplay.is-tgbot { background: linear-gradient(120deg, rgba(42, 171, 238, .2), rgba(42, 171, 238, .04) 60%), #0b0f14; border-color: rgba(42, 171, 238, .35); }
+.h5-tg-ic { display: grid; place-items: center; border-radius: 22%; background: linear-gradient(160deg, #37bbfe, #1d93d2); color: #fff; }
+.h5-tg-ic svg { width: 56%; height: 56%; margin-left: -6%; }
+.h5-gplay.is-tgbot strong em { color: #5ccbff; }
+.h5-gplay-btn.h5-tg-btn { background: #2aabee; color: #fff; }
+.h5-gplay-btn.h5-tg-btn svg { color: #fff; }

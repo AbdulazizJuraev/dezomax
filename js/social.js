@@ -240,6 +240,7 @@ function initSocial(m, part, opts = {}) {
       <div class="soc-share-wrap">
         <button type="button" class="soc-btn soc-pill" id="socShare">${SOC_ICONS.share}<b>${esc(t('soc.share'))}</b></button>
         <div class="soc-menu" id="socMenu" hidden>
+          <a href="https://t.me/dezomaxuserbot?start=film-${m.id}" target="_blank" rel="noopener">${SOC_ICONS.tg}<span>${LANG === 'ru' ? 'Открыть в Telegram-боте' : 'Telegram botda ochish'}</span></a>
           <a href="https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener">${SOC_ICONS.tg}<span>Telegram</span></a>
           <a href="https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}" target="_blank" rel="noopener">${SOC_ICONS.wa}<span>WhatsApp</span></a>
           <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener">${SOC_ICONS.fb}<span>Facebook</span></a>

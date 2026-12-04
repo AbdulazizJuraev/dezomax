@@ -536,6 +536,20 @@
     </a></section>`;
   }
 
+  /* Telegram bot banneri (2026-12-04): bot kino qidiradi, saytni Mini App sifatida ochadi */
+  const TG_BOT_URL = 'https://t.me/dezomaxuserbot';
+  function tgBotHTML() {
+    return `<section class="h5-sec h5-wrap"><a class="h5-gplay is-tgbot" href="${TG_BOT_URL}" target="_blank" rel="noopener" aria-label="${L('DezoMax Telegram botini ochish', 'Открыть Telegram-бот DezoMax')}">
+      <span class="h5-gplay-ic h5-tg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.9c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 2.9c.9-.3 1.7.2 1.4 1.4z"/></svg></span>
+      <span class="h5-gplay-copy">
+        <span class="h5-gplay-eye">@dezomaxuserbot</span>
+        <strong>${L('Kinolarni <em>Telegram’da</em> qidiring', 'Ищите фильмы <em>в Telegram</em>')}</strong>
+        <span class="h5-gplay-txt">${L('Kino nomini yozing — bot darhol topib beradi. DezoMax Telegram ichida ham ochiladi', 'Напишите название — бот сразу найдёт фильм. DezoMax открывается прямо в Telegram')}</span>
+      </span>
+      <span class="h5-gplay-btn h5-tg-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.9c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 2.9c.9-.3 1.7.2 1.4 1.4z"/></svg><span><small>Telegram</small>${L('Botni ochish', 'Открыть бота')}</span></span>
+    </a></section>`;
+  }
+
   function appHTML() {
     const dev = (k, w, h) => `<img class="h5-ae-${k}" src="images/devices/${k}.webp" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`;
     return `<section class="h5-sec h5-wrap"><div class="h5-ae">
@@ -954,6 +968,7 @@
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
     out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
     out.push(playHTML());   // Android ilova → Google Play (foydalanuvchi so'rovi, 2026-11-29)
+    out.push(tgBotHTML());  // Telegram bot (2026-12-04)
     const trending = take('trending'), uzbek = take('uzbek'), popular = take('popular') || take('top'), fresh = take('new');
     const series = take('series'), cartoons = take('cartoons'), tahlil = take('tahlil'), studios = take('studios');
     take('top');
