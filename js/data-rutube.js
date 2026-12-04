@@ -1,4 +1,4 @@
-/* DezoMax — RuTube'dagi rasmiy studiya kanallaridan filmlar va multfilmlar (tools/rutube-import.js yozadi, qo'lda o'zgartirmang).
+/* DezoMax — rasmiy studiya kanallaridan filmlar va multfilmlar (tools/rutube-import.js yozadi, qo'lda o'zgartirmang).
    Video RuTube'ning rasmiy embed pleyerida ko'rsatiladi (js/rutube.js) — yuklab olinmaydi. Manbalar: data/rutube-sources.json */
 var RUTUBE_MOVIES = /*RTDATA*/[
 {"id":96399778,"slug":"rt-masha-i-zveri","type":"film","lang":"ru","franchise":"klassika","title":{"uz":"Маша и звери"},"genres":["adventure"],"duration":66,"country":{"uz":"Rossiya","ru":"Россия"},"desc":{"uz":"Невероятные приключения девочки Маши, которая, заблудившись в лесу, встретила героев любимых сказок."},"poster":"https://pic.rtbcdn.ru/video/2026-10-01/89/dc/89dc6da22429331da6d6c06187372bb1.jpg","hposter":"https://pic.rtbcdn.ru/video/2026-10-01/89/dc/89dc6da22429331da6d6c06187372bb1.jpg","video":"https://rutube.ru/video/fec7b0c2706de372fd7f3395782bfba6/","source":{"name":"Киностудия Горького","url":"https://rutube.ru/channel/48160110/","official":true},"rt":{"id":"fec7b0c2706de372fd7f3395782bfba6","checked":"2026-10-14"},"addedAt":1791910411101},

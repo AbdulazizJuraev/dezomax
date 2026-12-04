@@ -94,7 +94,7 @@ const I18N = {
     'dl.remove': 'Ro‘yxatdan o‘chirish',
     'dl.open': 'Faylni ochish',
     'dl.unavailable': 'Yuklab bo‘lmaydi',
-    'dl.unavailableHint': 'Bu kinoning to‘g‘ridan-to‘g‘ri video fayli yo‘q — treyler YouTube’da joylashgan.',
+    'dl.unavailableHint': 'Bu kinoning to‘g‘ridan-to‘g‘ri video fayli yo‘q — faqat treyler mavjud.',
     'dl.size': 'Hajmi',
     'dl.note': 'Fayl brauzerning «Yuklanmalar» papkasiga saqlanadi. Ro‘yxat esa shu brauzerda qoladi.',
 
@@ -313,7 +313,7 @@ const I18N = {
     'dl.remove': 'Убрать из списка',
     'dl.open': 'Открыть файл',
     'dl.unavailable': 'Скачивание недоступно',
-    'dl.unavailableHint': 'У этого фильма нет прямого видеофайла — трейлер размещён на YouTube.',
+    'dl.unavailableHint': 'У этого фильма нет прямого видеофайла — доступен только трейлер.',
     'dl.size': 'Размер',
     'dl.note': 'Файл сохраняется в папку загрузок браузера. Сам список остаётся в этом браузере.',
 

@@ -129,7 +129,7 @@ const added = addedDates(Object.keys(index));
 // video sitemap
 const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const urlOf = (id, e) => e.y === 'S' ? `${SITE}/shorts/${id}` : `${SITE}/video/${e.s ? e.s + '-' : ''}${id}`;
-const descOf = e => `${e.t} — ${e.n ? e.n + ' kanali' : 'YouTube'} ${e.y === 'S' || e.y === 'sh' ? 'shortsi' : e.y === 'lv' ? 'jonli efiri' : 'videosi'}. DezoMax'da bepul tomosha qiling.`;
+const descOf = e => `${e.t} — ${e.n ? e.n + ' kanali' : 'DezoMax'} ${e.y === 'S' || e.y === 'sh' ? 'shortsi' : e.y === 'lv' ? 'jonli efiri' : 'videosi'}. DezoMax'da bepul tomosha qiling.`;
 const rows = Object.entries(index).map(([id, e]) => `<url><loc>${x(urlOf(id, e))}</loc><video:video>` +
   `<video:thumbnail_loc>https://i.ytimg.com/vi/${id}/hqdefault.jpg</video:thumbnail_loc><video:title>${x(e.t)}</video:title>` +
   `<video:description>${x(descOf(e))}</video:description><video:player_loc>https://www.youtube.com/embed/${id}</video:player_loc>` +

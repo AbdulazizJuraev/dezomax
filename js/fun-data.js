@@ -1,11 +1,11 @@
 /* ============================================================
    DezoMax — «Siz uchun Qiziqarli» bo'limi (2026-11-22: Audio Kitoblar o'rniga Oshxona, Ilm-fan, Sayohat, Avto) (qiziqarli.html, bosh sahifadagi qator). 2026-11-21
-   Har bo'lim — YouTube kanallari. Videolar kanalning o'zidan, YouTube pleyerida ko'rsatiladi
+   Har bo'lim — kanallari. Videolar kanalning o'zidan, YouTube pleyerida ko'rsatiladi
    (ko'rishlar, layklar va reklama daromadi kanal egasida). Shortslar chiqmaydi: kanalning faqat uzun videolari
    (UULF… pleylisti) olinadi.
    Karta rasmi: images/fun/<key>.webp (gameplay 420x600, qolganlari 600x600).
    Ro'yxat: dezomax.uz/_yt/feed?ch=UC…,UC… (cloudflare/site/worker.js — YouTube RSS, 30 daqiqa kesh).
-   Kanal qo'shish: { id: 'UC…', name: '…' } — id YouTube kanal sahifasidagi «channel_id».
+   Kanal qo'shish: { id: 'UC…', name: '…' } — id kanal sahifasidagi «channel_id».
    ============================================================ */
 const FUN_SECTIONS = [
   {
@@ -13,7 +13,7 @@ const FUN_SECTIONS = [
     sub: ['O‘zbekcha va dunyo o‘yinlari', 'Прохождения игр'],
     icon: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="17.8" cy="13.8" r=".9"/>',
     ch: [
-      // 2026-11-23: faqat FEZOT (egasidan ruxsat olingan); rasm — kanalning YouTube'dagi avatari (images/fun/fezot.webp)
+      // 2026-11-23: faqat FEZOT (egasidan ruxsat olingan); rasm — kanalning avatari (images/fun/fezot.webp)
       { id: 'UCxIDGzyWz-leezRPIIQnAkQ', name: 'FEZOT', av: 'images/fun/fezot.webp', ban: 'images/fun/fezot-banner.webp',
         all: 'data/fun-fezot.json',   // barcha videolar/shorts/jonli — tools/fetch-fun-all.js
         title: 'Fezot', color: '#E040FB', handle: '@FEZOT', subs: ['722 ming obunachi', '722 тыс. подписчиков'], url: 'https://www.youtube.com/@FEZOT', vf: true },

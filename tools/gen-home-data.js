@@ -47,8 +47,12 @@ const SOURCES = [
   M.filter(m => m.type === 'serial'),
   M.filter(m => m.type === 'multfilm' && hasFilm(m)),
   // «Rus tilidagi kinolar» / «Ingliz tilidagi kinolar» (js/common.js langFilms)
-  ...['ru', 'en'].map(l => M.filter(m => (m.audio || m.lang || (m.franchise === 'uzbek' ? 'uz' : '')) === l && hasFilm(m) && !extra(m) && m.type !== 'serial')
+  ...['en'].map(l => M.filter(m => (m.audio || m.lang || (m.franchise === 'uzbek' ? 'uz' : '')) === l && hasFilm(m) && !extra(m) && m.type !== 'serial')
     .sort((a, b) => at(b) - at(a) || yr(b) - yr(a))),
+  // «Ruscha kinolar» (js/home5.js ROW_SOURCES.russian bilan bir xil qoida): to'liq metrajli filmlar, YouTube lavhalari/multfilmlar emas
+  (() => { const tm = m => /image\.tmdb\.org/.test(m.poster || m.vposter || '') ? 1 : 0;
+    return M.filter(m => (m.audio || m.lang) === 'ru' && hasFilm(m) && !extra(m) && m.type === 'film' && !/youtu/.test(m.video || '') && (m.duration || 0) >= 60 && tm(m))   // faqat haqiqiy TMDB posterli (RuTube video kadrlari emas)
+      .sort((a, b) => rt(b) - rt(a) || yr(b) - yr(a)); })(),
   // bolalar slayderi (common.js kidsHero), Telegram filmlari (heroCompose), salomlashuv posterlari (welcome.js)
   M.filter(m => m.type === 'multfilm' && /youtube\.com|youtu\.be/.test(m.video || '')),
   M.filter(m => (m.ch === 'rizanova' || m.ch === 'uzbekkinoofficial') && m.type === 'film' && m.meta).sort((a, b) => yr(b) - yr(a) || at(b) - at(a)),
@@ -78,6 +82,15 @@ let NY = { films: [], toons: [] };
 try { NY = JSON.parse(fs.readFileSync(path.join(root, 'data', 'newyear.json'), 'utf8')); } catch (e) {}
 NY = { films: (NY.films || []).filter(id => ids.has(id)), toons: (NY.toons || []).filter(id => ids.has(id)) };
 [...NY.films, ...NY.toons].forEach(id => pick.add(id));
+// «O'zbek YouTube kanallari» karuseli (js/home5.js chanHTML): har bir o'zbek kanalidan eng yangi 4 ta video (karta rasmlari uchun)
+const UZCH = [];
+for (const c of (ctx.CHANNELS || [])) {
+  if (c.franchise !== 'uzbek') continue;
+  const vids = M.filter(m => m.ch === c.key && img(m)).sort((a, b) => at(b) - at(a) || yr(b) - yr(a)).slice(0, 4);
+  if (!vids.length) continue;
+  vids.forEach(m => pick.add(m.id));
+  UZCH.push({ key: c.key, name: c.name, count: c.count || 0, ids: vids.map(m => m.id) });
+}
 // kino studiyalari paneli (js/home5.js kinoStudioHTML): Marvel/DC — franshiza, qolganlari — taniqli multfilm nomlari; chiqqan yili bo'yicha
 const W = s => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'iu');
 // har bir studiya: bitta qator — bitta kino (uning o'zbekcha/ruscha/inglizcha nomlari). Bir kino turli tilda bir necha marta
@@ -163,6 +176,7 @@ window.DZX_TYPE_N = ${JSON.stringify(TYPE_N)};
 window.DZX_GONE = ${JSON.stringify(gone)};
 window.DZX_STUDIOS = ${JSON.stringify(STUDIOS)};
 window.DZX_NY = ${JSON.stringify(NY)};
+window.DZX_UZCH = ${JSON.stringify(UZCH)};
 var HIDDEN_MOVIES = ${JSON.stringify(hidden)};
 if (typeof SEO_PAGES === 'undefined') var SEO_PAGES = ${JSON.stringify(SEO_SUB)};
 (function () {

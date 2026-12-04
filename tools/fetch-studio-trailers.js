@@ -2,7 +2,7 @@
    Kinostudiyalarning rasmiy treylerlari: js/data-channels.js ga yozadi
    ------------------------------------------------------------
    Har bir studiya (js/common.js → STUDIOS) uchun uning rasmiy (✓ tasdiqlangan)
-   YouTube kanalining so'nggi yuklamalaridan «Official Trailer»lar olinadi —
+   kanalining so'nggi yuklamalaridan «Official Trailer»lar olinadi —
    har film uchun eng yangisi. Faqat TREYLER: to'liq kino qo'shilmaydi, video
    yuklab olinmaydi, sayt YouTube pleyeri orqali ko'rsatadi.
    Wikidata'dan: ruscha nomi, yili, rejissyor, aktyorlar, janrlar — sahifa tavsifi
@@ -259,8 +259,8 @@ async function studioTrailers(st) {
       ...(w?.director ? { director: w.director } : {}),
       cast: w?.cast || [],
       desc: {
-        uz: `«${f.name}»${y} — ${what.uz}. ${people} Rasmiy treyler — ${ch.name} YouTube kanalidan.`.replace(/\s{2,}/g, ' '),
-        ru: `«${ru || f.name}»${y} — ${what.ru}. ${peopleRu} Официальный трейлер с YouTube-канала ${ch.name}.`.replace(/\s{2,}/g, ' '),
+        uz: `«${f.name}»${y} — ${what.uz}. ${people} Rasmiy treyler — ${ch.name} kanalidan.`.replace(/\s{2,}/g, ' '),
+        ru: `«${ru || f.name}»${y} — ${what.ru}. ${peopleRu} Официальный трейлер с канала ${ch.name}.`.replace(/\s{2,}/g, ' '),
       },
       // odamlar qidiradigan boshqa nomlar: inglizcha, ruscha
       tags: [...new Set([f.name, ru, w?.uz].filter(Boolean))],
@@ -278,7 +278,7 @@ async function studioTrailers(st) {
 }
 
 function buildChannelsFile(channels, items) {
-  return `/* DezoMax — rasmiy YouTube kanallaridan seriallar va filmlar (admin → «Kanallar» yozadi, qo'lda o'zgartirmang).
+  return `/* DezoMax — rasmiy kanallaridan seriallar va filmlar (admin → «Kanallar» yozadi, qo'lda o'zgartirmang).
    Videolar YouTube pleyeri orqali ko'rsatiladi — yuklab olinmaydi. Qismlar ixcham: eps [[youtubeId, daqiqa], ...]. */
 var CHANNELS = /*CHANNELS*/${JSON.stringify(channels)}/*ENDCHANNELS*/;
 var CHANNEL_MOVIES = /*CHDATA*/[

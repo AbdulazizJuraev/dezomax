@@ -7,7 +7,7 @@
    o'xshash kinolar havolalari HTML'ning o'zida turgan sahifa yasaydi.
    Sahifa ochilgach movie.js odatdagidek pleyerni chizadi.
 
-   Faqat rasmiy manbadagi filmlar (YouTube kanallari, ochiq litsenziya) —
+   Faqat rasmiy manbadagi filmlar (kanallari, ochiq litsenziya) —
    qidiruvga biz targ'ib qiladigan sahifalar.
 
    tools/gen-sitemap.js chaqiradi (u esa — bump-version.js).
@@ -154,13 +154,13 @@ function aboutText(m, { name, genres, uzb, tahlil, author, trailer, studio }) {
   const g = genres.join(', ').toLowerCase();
   if (L === 'ru') {
     if (tahlil) return `«${name}» — видеоразбор${author ? ` от автора ${author}` : ''} на узбекском языке: обзор сюжета, героев и идей фильма. На DezoMax его можно смотреть бесплатно, без регистрации — на компьютере, телефоне и телевизоре.`;
-    if (trailer) return `«${name}»${y ? ` (${y})` : ''} — ${kindRu}${studio ? ` студии ${studio}` : ''}${g ? ` в жанре «${g}»` : ''}. На этой странице — официальный трейлер${src ? ` с YouTube-канала ${src}` : ''}${dir ? `, режиссёр — ${dir}` : ''}${cast ? `, в ролях: ${cast}` : ''}. Полная версия фильма на DezoMax не размещается.`;
+    if (trailer) return `«${name}»${y ? ` (${y})` : ''} — ${kindRu}${studio ? ` студии ${studio}` : ''}${g ? ` в жанре «${g}»` : ''}. На этой странице — официальный трейлер${src ? ` с канала ${src}` : ''}${dir ? `, режиссёр — ${dir}` : ''}${cast ? `, в ролях: ${cast}` : ''}. Полная версия фильма на DezoMax не размещается.`;
     return [`«${name}» — ${kindRu}${y ? ` ${y} года` : ''}${g ? ` в жанре «${g}»` : ''}${uzb ? ' на узбекском языке' : ''}.`,
       dir ? `Режиссёр — ${dir}.` : '', cast ? `В главных ролях: ${cast}.` : '', d ? `Продолжительность — ${d} мин.` : '',
       `Смотрите ${kindRu} на DezoMax бесплатно и без регистрации${src ? ` — видео размещено на официальном канале «${src}»` : ''}: на компьютере, телефоне и телевизоре.`].filter(Boolean).join(' ');
   }
   if (tahlil) return `«${name}» — ${author ? `${author} muallifligidagi ` : ''}o‘zbek tilidagi kino tahlil videosi: film syujeti, qahramonlari va g‘oyalari haqida. DezoMax’da uni bepul va ro‘yxatdan o‘tmasdan — kompyuterda, telefonda va televizorda ko‘rish mumkin.`;
-  if (trailer) return `«${name}»${y ? ` (${y})` : ''} — ${studio ? `${studio} studiyasining ` : ''}${g ? `«${g}» janridagi ` : ''}${kindUz}i. Bu sahifada — rasmiy treyler${src ? ` (${src} YouTube kanali)` : ''}${dir ? `, rejissyor — ${dir}` : ''}${cast ? `, rollarda: ${cast}` : ''}. Filmning to‘liq versiyasi DezoMax’da joylanmaydi.`;
+  if (trailer) return `«${name}»${y ? ` (${y})` : ''} — ${studio ? `${studio} studiyasining ` : ''}${g ? `«${g}» janridagi ` : ''}${kindUz}i. Bu sahifada — rasmiy treyler${src ? ` (${src} kanali)` : ''}${dir ? `, rejissyor — ${dir}` : ''}${cast ? `, rollarda: ${cast}` : ''}. Filmning to‘liq versiyasi DezoMax’da joylanmaydi.`;
   return [`«${name}» — ${y ? `${y}-yilda suratga olingan ` : ''}${g ? `«${g}» janridagi ` : ''}${uzb ? 'o‘zbek tilidagi ' : ''}${kindUz}.`,
     dir ? `Rejissyor — ${dir}.` : '', cast ? `Asosiy rollarda: ${cast}.` : '', d ? `Davomiyligi — ${d} daqiqa.` : '',
     `Uni DezoMax’da bepul va ro‘yxatdan o‘tmasdan ko‘ring${src ? ` — video «${src}» rasmiy kanalida joylangan` : ''}: kompyuterda, telefonda va televizorda.`].filter(Boolean).join(' ');
@@ -269,8 +269,8 @@ function indexPage() {
   const title = T('O‘zbek kinolari va filmlar onlayn — barcha filmlar ro‘yxati | DezoMax', 'Узбекские фильмы и кино онлайн — полный список фильмов | DezoMax');
   const desc = T(`DezoMax’dagi ${films.length} ta film: o‘zbek kinolari, komediya, drama va konsertlar — bepul onlayn ko‘ring.`,
     `${films.length} фильмов на DezoMax: узбекское кино, комедии, драмы и концерты — смотрите онлайн бесплатно.`);
-  const intro = T(`Bu sahifada DezoMax’dagi barcha filmlar yangilaridan boshlab ro‘yxat qilingan. Har bir film rasmiy manbadan — mualliflik huquqi egasining YouTube yoki RuTube kanalidan — olingan, shuning uchun ularni bepul va ro‘yxatdan o‘tmasdan ko‘rish mumkin. Filmni bosing: uning sahifasida qisqacha mazmuni, yili, janri, rejissyori va aktyorlari, shuningdek o‘xshash filmlar ro‘yxati bor.`,
-    `На этой странице собраны все фильмы DezoMax — от новых к старым. Каждый фильм взят из официального источника — YouTube- или RuTube-канала правообладателя, поэтому смотреть его можно бесплатно и без регистрации. Откройте фильм: на его странице есть краткое описание, год, жанр, режиссёр и актёры, а также список похожих фильмов.`);
+  const intro = T(`Bu sahifada DezoMax’dagi barcha filmlar yangilaridan boshlab ro‘yxat qilingan. Har bir film rasmiy manbadan — mualliflik huquqi egasining kanalidan — olingan, shuning uchun ularni bepul va ro‘yxatdan o‘tmasdan ko‘rish mumkin. Filmni bosing: uning sahifasida qisqacha mazmuni, yili, janri, rejissyori va aktyorlari, shuningdek o‘xshash filmlar ro‘yxati bor.`,
+    `На этой странице собраны все фильмы DezoMax — от новых к старым. Каждый фильм взят из официального источника — канала правообладателя, поэтому смотреть его можно бесплатно и без регистрации. Откройте фильм: на его странице есть краткое описание, год, жанр, режиссёр и актёры, а также список похожих фильмов.`);
   const ld = {
     '@context': 'https://schema.org', '@type': 'ItemList', name: T('Filmlar ro‘yxati', 'Список фильмов'), url,
     itemListElement: sorted.map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: at(`kino/${m._page}.html`), name: nm(m) }))
@@ -315,7 +315,7 @@ function trailerPage(m) {
     [T('Rejissyor', 'Режиссёр'), m.director],
     [T('Rollarda', 'В ролях'), (m.cast || []).join(', ')],
     [T('Boshqa nomlari', 'Другие названия'), aka.join(', ')],
-    [T('Treyler', 'Трейлер'), m.source && m.source.name ? `${m.source.name} — ${T('rasmiy YouTube kanali', 'официальный YouTube-канал')}` : '']
+    [T('Treyler', 'Трейлер'), m.source && m.source.name ? `${m.source.name} — ${T('rasmiy kanali', 'официальный канал')}` : '']
   ].filter(f => f[1]);
   const sim = similar(m);
   const ld = {
@@ -440,7 +440,7 @@ function collectionPage(c, items, all) {
   <nav class="seo-crumbs"><a href="index.html">${T('Bosh sahifa', 'Главная')}</a> › <a href="kino/index.html">${T('Filmlar', 'Фильмы')}</a> › ${esc(c.name)}</nav>
   <h1>${esc(c.h1)}</h1>
   <p>${esc(c.lead)} ${T(`Hammasi bo‘lib ${items.length} ta.`, `Всего — ${items.length}.`)}</p>
-  <p class="seo-about">${T('Bu to‘plamdagi barcha videolar mualliflik huquqi egalarining rasmiy YouTube yoki RuTube kanallaridan olingan. DezoMax ularni bitta joyga yig‘adi: qidirish, saralash va ko‘rish bepul, ro‘yxatdan o‘tish shart emas. Kartani bosing — film sahifasida qisqacha mazmuni, aktyorlari va o‘xshash filmlar bor.', 'Все видео этой подборки взяты с официальных YouTube- и RuTube-каналов правообладателей. DezoMax собирает их в одном месте: искать, выбирать и смотреть можно бесплатно и без регистрации. Нажмите на карточку — на странице фильма есть описание, актёры и похожие фильмы.')}</p>
+  <p class="seo-about">${T('Bu to‘plamdagi barcha videolar mualliflik huquqi egalarining rasmiy kanallaridan olingan. DezoMax ularni bitta joyga yig‘adi: qidirish, saralash va ko‘rish bepul, ro‘yxatdan o‘tish shart emas. Kartani bosing — film sahifasida qisqacha mazmuni, aktyorlari va o‘xshash filmlar bor.', 'Все видео этой подборки взяты с официальных каналов правообладателей. DezoMax собирает их в одном месте: искать, выбирать и смотреть можно бесплатно и без регистрации. Нажмите на карточку — на странице фильма есть описание, актёры и похожие фильмы.')}</p>
   <ul class="seo-grid${c.wide ? ' seo-grid-wide' : ''}">${sorted.map((m, i) => `
     <li><a href="kino/${m._page}.html">${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(nm(m))}${c.wide ? ' — treyler' : ''}"${i >= 12 ? ' loading="lazy"' : ''} decoding="async" width="${c.wide ? 320 : 160}" height="${c.wide ? 180 : 240}">` : ''}<span>${esc(nm(m))}</span>${m.year ? `<small>${m.year}</small>` : ''}</a></li>`).join('')}
   </ul>

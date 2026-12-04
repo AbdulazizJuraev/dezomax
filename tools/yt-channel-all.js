@@ -63,7 +63,7 @@ async function embeddable(id) {
 }
 const part = (t, a, b) => JSON.parse(t.slice(t.indexOf(a) + a.length, t.indexOf(b)));
 function buildChannelsFile(channels, items) {
-  return `/* DezoMax — rasmiy YouTube kanallaridan seriallar va filmlar (admin → «Kanallar» yozadi, qo'lda o'zgartirmang).
+  return `/* DezoMax — rasmiy kanallaridan seriallar va filmlar (admin → «Kanallar» yozadi, qo'lda o'zgartirmang).
    Videolar YouTube pleyeri orqali ko'rsatiladi — yuklab olinmaydi. Qismlar ixcham: eps [[youtubeId, daqiqa], ...]. */
 var CHANNELS = /*CHANNELS*/${JSON.stringify(channels)}/*ENDCHANNELS*/;
 var CHANNEL_MOVIES = /*CHDATA*/[
@@ -110,8 +110,8 @@ if (typeof MOVIES !== 'undefined') for (var i = 0; i < CHANNEL_MOVIES.length; i+
         id, slug: `${prefix}-${slugOf(name)}`, type: plan.type, ...(plan.franchise ? { franchise: plan.franchise } : {}), audio: plan.audio,
         title: { uz: name, ru: name }, genres: [], ...(plan.country ? { country: plan.country } : {}), cast: [],
         desc: plan.asTrailer
-          ? { uz: `«${name}»${rest ? ` — ${rest}` : ''}. ${ch.name} rasmiy YouTube kanalidan (ingliz tilida).`, ru: `«${name}»${rest ? ` — ${rest}` : ''}. Видео с официального YouTube-канала ${ch.name}.` }
-          : { uz: `«${name}»${rest ? ` (${rest})` : ''} — ${ch.name} YouTube kanalidan, rus tilida.`, ru: `«${name}»${rest ? ` (${rest})` : ''} — видео с YouTube-канала ${ch.name}.` },
+          ? { uz: `«${name}»${rest ? ` — ${rest}` : ''}. ${ch.name} rasmiy kanalidan (ingliz tilida).`, ru: `«${name}»${rest ? ` — ${rest}` : ''}. Видео с официального канала ${ch.name}.` }
+          : { uz: `«${name}»${rest ? ` (${rest})` : ''} — ${ch.name} kanalidan, rus tilida.`, ru: `«${name}»${rest ? ` (${rest})` : ''} — видео с канала ${ch.name}.` },
         colors: ['#1a2a4a', '#070a12'],
         poster: `https://i.ytimg.com/vi/${v.id}/hq720.jpg`, wide: true, cover: `https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`,
         trailer: plan.asTrailer ? url : '', video: plan.asTrailer ? '' : url, duration: Math.max(1, Math.round(secs(v.len) / 60)),

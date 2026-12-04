@@ -99,7 +99,7 @@ const vidOf = m => String(m.video || m.trailer || '').match(/[?&]v=([\w-]{11})/)
 const part = (t, a, b) => JSON.parse(t.slice(t.indexOf(a) + a.length, t.indexOf(b)));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function buildChannelsFile(channels, items) {
-  return `/* DezoMax — rasmiy YouTube kanallaridan seriallar va filmlar (admin → «Kanallar» yozadi, qo'lda o'zgartirmang).
+  return `/* DezoMax — rasmiy kanallaridan seriallar va filmlar (admin → «Kanallar» yozadi, qo'lda o'zgartirmang).
    Videolar YouTube pleyeri orqali ko'rsatiladi — yuklab olinmaydi. Qismlar ixcham: eps [[youtubeId, daqiqa], ...]. */
 var CHANNELS = /*CHANNELS*/${JSON.stringify(channels)}/*ENDCHANNELS*/;
 var CHANNEL_MOVIES = /*CHDATA*/[
@@ -193,7 +193,7 @@ const cleanName = t => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu
         made.push({
           id: ytStableId(`${prefix}:show:${nm}`), slug: `${prefix}-${slugOf(nm)}`, type: 'serial', audio: ch.audio || 'ru',
           title: { uz: nm, ru: nm }, genres: plan.genres || [], cast: [], ...(nSeasons > 1 ? { seasons: nSeasons } : {}),
-          desc: { uz: `«${nm}» — ${ch.name} rasmiy YouTube kanalidan, ${eps.length} qism${nSeasons > 1 ? `, ${nSeasons} mavsum` : ''}, rus tilida.`, ru: `«${nm}» — с официального YouTube-канала ${ch.name}, серий: ${eps.length}${nSeasons > 1 ? `, сезонов: ${nSeasons}` : ''}.` },
+          desc: { uz: `«${nm}» — ${ch.name} rasmiy kanalidan, ${eps.length} qism${nSeasons > 1 ? `, ${nSeasons} mavsum` : ''}, rus tilida.`, ru: `«${nm}» — с официального канала ${ch.name}, серий: ${eps.length}${nSeasons > 1 ? `, сезонов: ${nSeasons}` : ''}.` },
           colors: ['#1a2a4a', '#070a12'],
           poster: `https://i.ytimg.com/vi/${first}/hq720.jpg`, wide: true, cover: `https://i.ytimg.com/vi/${first}/maxresdefault.jpg`,
           trailer: '', video: `https://www.youtube.com/watch?v=${first}`, source: { name: ch.name, url: ch.url }, featured: false,
@@ -225,7 +225,7 @@ const cleanName = t => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu
       made.push({
         id: ytStableId(`${prefix}:${p.id}`), slug: `${prefix}-${slugOf(nm)}`, type: 'serial', audio: ch.audio || 'ru',
         title: { uz: nm, ru: nm }, genres: plan.genres || [], cast: [],
-        desc: { uz: `«${nm}» — ${ch.name} rasmiy YouTube kanalidagi playlist, ${eps.length} qism, rus tilida.`, ru: `«${nm}» — плейлист с официального YouTube-канала ${ch.name}, серий: ${eps.length}.` },
+        desc: { uz: `«${nm}» — ${ch.name} rasmiy kanalidagi playlist, ${eps.length} qism, rus tilida.`, ru: `«${nm}» — плейлист с официального канала ${ch.name}, серий: ${eps.length}.` },
         colors: ['#1a2a4a', '#070a12'],
         poster: `https://i.ytimg.com/vi/${first}/hq720.jpg`, wide: true, cover: `https://i.ytimg.com/vi/${first}/maxresdefault.jpg`,
         trailer: '', video: `https://www.youtube.com/watch?v=${first}`, source: { name: ch.name, url: ch.url }, featured: false,

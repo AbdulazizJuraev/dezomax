@@ -22,7 +22,7 @@
 
   app.innerHTML = `
     <div class="ef-head"><h1>${L('Efir studiyasi', 'Студия эфира')} <span class="ef-test">TEST</span></h1>
-      <p>${L('DezoMax’ning o‘z jonli efiri — YouTube’siz. Video serverimiz orqali tarqatiladi.', 'Собственный прямой эфир DezoMax — без YouTube.')}</p></div>
+      <p>${L('DezoMax’ning o‘z jonli efiri. Video serverimiz orqali tarqatiladi.', 'Собственный прямой эфир DezoMax.')}</p></div>
     <div class="ef-grid">
       <section class="ef-card ef-studio" id="efStudio" ${watchOnly ? 'hidden' : ''}>
         <h2>${L('Efirga chiqish', 'Выйти в эфир')}</h2>

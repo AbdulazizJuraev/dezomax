@@ -201,14 +201,14 @@ Object.assign(I18N.uz, {
   'player.quality': 'Sifat',
   'player.qAuto': 'Avtomatik',
   'player.qNow': 'hozir',
-  'player.qNote': 'Internet sekin bo‘lsa, YouTube sifatni o‘zi pasaytirishi mumkin.',
+  'player.qNote': 'Internet sekin bo‘lsa, sifat o‘zi pasayishi mumkin.',
   'player.qSet': 'Sifat:'
 });
 Object.assign(I18N.ru, {
   'player.quality': 'Качество',
   'player.qAuto': 'Авто',
   'player.qNow': 'сейчас',
-  'player.qNote': 'При медленном интернете YouTube может сам снизить качество.',
+  'player.qNote': 'При медленном интернете качество может снизиться само.',
   'player.qSet': 'Качество:'
 });
 
@@ -233,7 +233,7 @@ function loadYouTubeApi() {
     window.onYouTubeIframeAPIReady = () => { prev && prev(); resolve(); };
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
-    s.onerror = () => { ytApiPromise = null; reject(new Error('YouTube API yuklanmadi')); };
+    s.onerror = () => { ytApiPromise = null; reject(new Error('Pleyer yuklanmadi')); };
     document.head.appendChild(s);
     setTimeout(() => reject(new Error('timeout')), 15000);
   });

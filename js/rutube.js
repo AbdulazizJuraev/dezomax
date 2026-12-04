@@ -21,15 +21,15 @@ const RT_TXT = {
     pick: 'Tilni tanlang', back: 'Asosiy video', trailer: 'Treyler',
     none: '{lang} tilidagi video bu film uchun hali qo‘shilmagan.',
     error: 'Video ochilmadi. Internetni tekshiring yoki birozdan keyin qayta urinib ko‘ring.',
-    gone: 'Video RuTube’da topilmadi yoki ko‘rsatish cheklangan (o‘chirilgan, yopiq yoki boshqa saytlarda ko‘rsatish taqiqlangan).',
-    slow: 'Video ochilmayaptimi?', retry: 'Qayta urinish', open: 'RuTube’da ochish', via: 'Pleyer: RuTube'
+    gone: 'Video topilmadi yoki ko‘rsatish cheklangan (o‘chirilgan, yopiq yoki boshqa saytlarda ko‘rsatish taqiqlangan).',
+    slow: 'Video ochilmayaptimi?', retry: 'Qayta urinish', open: 'Asl manbada ochish', via: ''
   },
   ru: {
     pick: 'Выберите язык', back: 'Основное видео', trailer: 'Трейлер',
     none: 'Видео на {lang} языке для этого фильма пока не добавлено.',
     error: 'Видео не открылось. Проверьте интернет или попробуйте позже.',
-    gone: 'Видео не найдено на RuTube или его показ ограничен (удалено, скрыто или запрещено встраивание).',
-    slow: 'Видео не открывается?', retry: 'Повторить', open: 'Открыть на RuTube', via: 'Плеер: RuTube'
+    gone: 'Видео не найдено или его показ ограничен (удалено, скрыто или запрещено встраивание).',
+    slow: 'Видео не открывается?', retry: 'Повторить', open: 'Открыть в источнике', via: ''
   }
 };
 const rtT = k => (RT_TXT[typeof LANG !== 'undefined' ? LANG : 'uz'] || RT_TXT.uz)[k];
@@ -98,7 +98,7 @@ function rtPlay(box, v, title = '') {
     return;
   }
   box.innerHTML = `
-    <iframe class="rt-frame" src="${rtEsc(rtEmbedUrl(v))}" title="${rtEsc(title || 'RuTube')}" frameborder="0"
+    <iframe class="rt-frame" src="${rtEsc(rtEmbedUrl(v))}" title="${rtEsc(title || 'DezoMax')}" frameborder="0"
       allow="clipboard-write; autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="rt-error" hidden>
       <p>${rtT('error')}</p>

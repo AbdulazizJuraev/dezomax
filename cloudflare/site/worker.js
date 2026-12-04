@@ -243,7 +243,7 @@ async function serveVideoPage(request, env, url, r) {
   if (!shell.ok) return shell;
   let html = await shell.text();
   const kindUz = isShort || e.y === 'sh' ? 'shortsi' : e.y === 'lv' ? 'jonli efiri' : 'videosi';
-  const desc = `${e.t} — ${e.n ? e.n + ' kanali' : 'YouTube'} ${kindUz}. DezoMax'da bepul tomosha qiling.`;
+  const desc = `${e.t} — ${e.n ? e.n + ' kanali' : 'DezoMax'} ${kindUz}. DezoMax'da bepul tomosha qiling.`;
   const title = `${e.t} — ${e.n || 'Shorts'} | DezoMax`;
   const thumb = `https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`;
   const video = { '@type': 'VideoObject', '@id': canonical + '#video', name: e.t, description: desc, url: canonical,
@@ -329,7 +329,7 @@ async function ytFeed(url) {
 /* /_yt/live?ch=UC…,UC… → hozir jonli efirda bo'lgan kanallar (2026-11-23, Qiziqarli: «JONLI» belgisi va efir videosi).
    Kanalning youtube.com/channel/<id>/live sahifasi: jonli bo'lsa canonical — watch?v=<efir id> va "isLive":true.
    Har kanal 2 daqiqa Cloudflare keshida. Javob: { at, live: { UC…: { id, t } } } */
-/* Kanal rasmi (avatar): /_yt/avatar?u=<kanal manzili yoki @handle> → YouTube'dagi og:image ga 302 (admin «Kanallar reytingi», 2026-11-25).
+/* Kanal rasmi (avatar): /_yt/avatar?u=<kanal manzili yoki @handle> → og:image ga 302 (admin «Kanallar reytingi», 2026-11-25).
    Rasm manzili 7 kun keshlanadi; topilmasa 404 (sahifa <img onerror> bilan belgini qoldiradi). */
 async function ytAvatar(url, ctx) {
   let u = (url.searchParams.get('u') || '').trim();

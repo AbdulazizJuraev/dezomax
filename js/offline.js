@@ -23,7 +23,7 @@ Object.assign(I18N.uz, {
   'off.watch': 'Ko‘rish',
   'off.delete': 'O‘chirish',
   'off.space': 'Band: {used} · Bo‘sh: {free}',
-  'off.cannot': 'Bu kino YouTube/oqim orqali — uni yuklab olib bo‘lmaydi',
+  'off.cannot': 'Bu kino oqim orqali ko‘rsatiladi — uni yuklab olib bo‘lmaydi',
   'off.update': 'Yuklab olish uchun ilovani yangilang (6.5 va yangisi)'
 });
 Object.assign(I18N.ru, {
@@ -42,7 +42,7 @@ Object.assign(I18N.ru, {
   'off.watch': 'Смотреть',
   'off.delete': 'Удалить',
   'off.space': 'Занято: {used} · Свободно: {free}',
-  'off.cannot': 'Этот фильм идёт через YouTube/поток — скачать нельзя',
+  'off.cannot': 'Этот фильм идёт потоком — скачать нельзя',
   'off.update': 'Обновите приложение (6.5 или новее), чтобы скачивать'
 });
 

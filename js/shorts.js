@@ -126,8 +126,8 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>',
   };
   const T = ru
-    ? { like: 'Нравится', dislike: 'Не нравится', comments: 'Комментарии', share: 'Поделиться', sound: 'Звук', login: 'Войдите, чтобы оценить или написать', loginBtn: 'Войти', ph: 'Напишите комментарий…', empty: 'Пока нет комментариев — будьте первым', yt: 'Комментарии YouTube', off: 'Временно недоступно', short: 'Слишком коротко' }
-    : { like: 'Yoqdi', dislike: 'Yoqmadi', comments: 'Izohlar', share: 'Ulashish', sound: 'Ovoz', login: 'Baho berish va izoh yozish uchun kiring', loginBtn: 'Kirish', ph: 'Fikringizni yozing…', empty: 'Hali izoh yo‘q — birinchi bo‘lib yozing', yt: 'YouTube izohlari', off: 'Vaqtincha ishlamayapti', short: 'Izoh juda qisqa' };
+    ? { like: 'Нравится', dislike: 'Не нравится', comments: 'Комментарии', share: 'Поделиться', sound: 'Звук', login: 'Войдите, чтобы оценить или написать', loginBtn: 'Войти', ph: 'Напишите комментарий…', empty: 'Пока нет комментариев — будьте первым', yt: 'Комментарии к видео', off: 'Временно недоступно', short: 'Слишком коротко' }
+    : { like: 'Yoqdi', dislike: 'Yoqmadi', comments: 'Izohlar', share: 'Ulashish', sound: 'Ovoz', login: 'Baho berish va izoh yozish uchun kiring', loginBtn: 'Kirish', ph: 'Fikringizni yozing…', empty: 'Hali izoh yo‘q — birinchi bo‘lib yozing', yt: 'Video izohlari', off: 'Vaqtincha ishlamayapti', short: 'Izoh juda qisqa' };
   const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n || 0);
 
   /* Baho va izohlar — saytning o'z tizimi (to'lov serveri: /social, /api/react, /api/comment, js/social.js bilan bir xil).

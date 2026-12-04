@@ -356,7 +356,10 @@
     popular:   { all: null,                                list: () => MOVIES.filter(m => rt(m) && !isExtraVideo(m)).sort((a, b) => rt(b) - rt(a)) },
     series:    { all: 'catalog.html?type=serial',          list: () => MOVIES.filter(m => m.type === 'serial' && watchStatus(m) !== 'none') },
     cartoons:  { all: 'catalog.html?type=multfilm',        list: () => MOVIES.filter(m => m.type === 'multfilm' && hasFilm(m)) },
-    russian:   { all: 'catalog.html?lang=ru',               list: () => langFilms(MOVIES, 'ru').sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0) || yr(b) - yr(a)) },
+    // «Ruscha kinolar»: haqiqiy to'liq metrajli filmlar (YouTube lavhalari va multfilmlar emas), faqat haqiqiy TMDB posterli (RuTube video kadrlari emas); reytingli va yangilari oldin.
+    // Xuddi shu qoida tools/gen-home-data.js da ham (bosh sahifa ro'yxatiga tushishi uchun) — ikkalasini birga o'zgartiring.
+    russian:   { all: 'catalog.html?lang=ru',               list: () => langFilms(MOVIES, 'ru').filter(m => m.type === 'film' && !/youtu/.test(m.video || '') && (m.duration || 0) >= 60 && /image\.tmdb\.org/.test(m.poster || m.vposter || ''))
+      .sort((a, b) => rt(b) - rt(a) || yr(b) - yr(a)) },
     english:   { all: 'catalog.html?lang=en',               list: () => langFilms(MOVIES, 'en').sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0) || yr(b) - yr(a)) },
     custom:    { all: null,                                list: row => (row.ids || []).map(id => MOVIES.find(m => m.id === id)).filter(Boolean) }
   };
@@ -891,6 +894,50 @@
     sec.querySelectorAll('.ny-tab').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
     sec.querySelectorAll('.ny-pair').forEach(x => { x.hidden = x.dataset.ny !== k; });
   });
+  /* O'zbek YouTube kanallari — o'zi aylanadigan karusel (2026-12-04, foydalanuvchi so'rovi).
+     Ro'yxat: js/data-home.js → window.DZX_UZCH (tools/gen-home-data.js: data-channels.js dagi o'zbek kanallari + har biridan 4 ta video).
+     Karta bosilsa — catalog.html?ch=<kanal>. Avtomatik aylanish: har 4 soniyada; sichqoncha/barmoq tegsa to'xtaydi; «harakatni kamaytirish»
+     yoqilgan bo'lsa o'zi aylanmaydi (qo'lda suriladi). */
+  function chanHTML() {
+    const C = window.DZX_UZCH;
+    if (!C || C.length < 2) return '';
+    const byId = new Map(MOVIES.map(m => [m.id, m]));
+    const slides = C.map(c => {
+      const ms = (c.ids || []).map(id => byId.get(id)).filter(m => m && cardImg(m));
+      if (!ms.length) return '';
+      const pics = ms.slice(0, 3).map(m => `<img src="${esc(cardImg(m))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`).join('');
+      return `<a class="h5-ch-s" href="catalog.html?ch=${encodeURIComponent(c.key)}" aria-label="${esc(c.name)}">
+        <span class="h5-ch-bg" aria-hidden="true"><img src="${esc(cardImg(ms[0]))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
+        <span class="h5-ch-body"><span class="h5-ch-k">▶ ${L('Kanal', 'Канал')}</span><b class="h5-ch-n">${esc(c.name)}</b>${c.count ? `<small>${fmtN(c.count)} ${L('ta video', 'видео')}</small>` : ''}<span class="h5-ch-go">${L('Kanalni ochish', 'Открыть канал')} ›</span></span>
+        <span class="h5-ch-pics" aria-hidden="true">${pics}</span></a>`;
+    }).filter(Boolean);
+    if (slides.length < 2) return '';
+    return `<section class="h5-sec h5-wrap h5-ch" id="h5Ch" aria-label="${L('O‘zbek kanallari', 'Узбекские каналы')}">
+      <div class="h5-head"><h2>${L('O‘zbek kanallari', 'Узбекские каналы')}</h2></div>
+      <div class="h5-ch-track" id="h5ChTrack">${slides.join('')}</div>
+      <div class="h5-ch-dots" id="h5ChDots">${slides.map((_, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}"></button>`).join('')}</div></section>`;
+  }
+  function initChan() {
+    const box = document.getElementById('h5Ch'), tr = document.getElementById('h5ChTrack'), dots = document.getElementById('h5ChDots');
+    if (!box || !tr || tr.dataset.on) return;
+    tr.dataset.on = '1';
+    const sl = [...tr.children], ds = dots ? [...dots.children] : [];
+    let cur = 0, hold = 0, tm = 0, vis = false;
+    const left = i => sl[i].offsetLeft - sl[0].offsetLeft;
+    const mark = () => {
+      let best = 0, d = 1e9;
+      sl.forEach((_, i) => { const x = Math.abs(left(i) - tr.scrollLeft); if (x < d) { d = x; best = i; } });
+      cur = best; ds.forEach((b, i) => b.classList.toggle('is-on', i === best));
+    };
+    const go = i => { cur = (i + sl.length) % sl.length; tr.scrollTo({ left: left(cur), behavior: 'smooth' }); };
+    tr.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(mark, 60); }, { passive: true });
+    ds.forEach((b, i) => b.addEventListener('click', () => { hold = Date.now() + 8000; go(i); }));
+    ['pointerdown', 'touchstart', 'wheel', 'mouseenter', 'focusin'].forEach(ev => tr.addEventListener(ev, () => { hold = Date.now() + 8000; }, { passive: true }));
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box); else vis = true;
+    mark();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // karusel yengil — sekin internetda ham aylanadi
+    setInterval(() => { if (!document.hidden && vis && Date.now() > hold) go(cur + 1); }, 4000);
+  }
   function renderRows() {
     // faqat treylerlar — bosh sahifada yo'q (ular «Treylerlar» bo'limida); MOVIES joyida qisqartiriladi
     { let w = 0; for (let i = 0; i < MOVIES.length; i++) if (!isTrailerOnly(MOVIES[i])) MOVIES[w++] = MOVIES[i]; MOVIES.length = w; }
@@ -914,6 +961,11 @@
     // push(shortsHTML());  // 2026-11-23: olib tashlandi — foydalanuvchi: «navbarda Shorts bor, yetadi»
     push(funHTML());      // «Siz uchun Qiziqarli» — Shorts tagida (foydalanuvchi so'rovi, 2026-11-21)
     if (uzbek) { const l = listOf(uzbek); if (l.length >= 4) push(rowSec(titleOf(uzbek), ROW_SOURCES.uzbek.all, l)); }
+    // Ruscha kinolar — O'zbek kinolaridan keyin, bosh sahifaning yuqori qismida (foydalanuvchi so'rovi, 2026-12-04)
+    // tik posterlar o'z o'lchamida (2:3), kesilmaydi va xira fonsiz
+    { const l = uniq(ROW_SOURCES.russian.list().filter(cardImg)).slice(0, 18);
+      if (l.length >= 4) push(`<section class="h5-sec h5-wrap">${headHTML(L('Ruscha kinolar', 'Русские фильмы'), ROW_SOURCES.russian.all)}<div class="h5-row">${l.map(m => posterHTML(m, '', false)).join('')}</div></section>`); }
+    push(chanHTML());     // O'zbek YouTube kanallari — o'zi aylanadigan karusel
     push(genresHTML());
     // Kino studiyalar — teparoqda, janrlardan keyin (foydalanuvchi so'rovi, 2026-11-22)
     const marvelRow = take('marvel'), dcRow = take('dc');   // Marvel va DC qatorlari endi «Kino studiyalar» panelida
@@ -924,7 +976,7 @@
     push(fanHTML());
     if (fresh) { const l = uniq(tallFirst(ROW_SOURCES.new.list().filter(cardImg)).slice(0, 40)).slice(0, 14); if (l.length >= 4) push(gridSec(L('Yangi kinolar', 'Новые фильмы'), ROW_SOURCES.new.all, l)); }
     // Rus / ingliz tilidagi kinolar (2026-11-19) — kamida 4 ta bo'lsa chiqadi
-    for (const [src, l] of [['russian', 'ru'], ['english', 'en']]) {
+    for (const [src, l] of [['english', 'en']]) {
       const list = uniq(ROW_SOURCES[src].list().filter(cardImg)).slice(0, 18);
       if (list.length >= 4) push(rowSec(L(...LANG_ROWS[l]), ROW_SOURCES[src].all, list));
     }
@@ -973,6 +1025,7 @@
     if (popular) loadTop10();
     initTour();
     initAnims();
+    initChan();
   }
 
   /* ---------- janr chiplari ---------- */

@@ -15,6 +15,7 @@ const state = {
   watch:     params.get('watch') || 'all',        // all | uz | trailer
   sort:      params.get('sort') || '',             // bo'sh — standart (defSort)
   lang:      LANG_ROWS[params.get('lang')] ? params.get('lang') : '',   // ru | en — shu tildagi to'liq kinolar
+  ch:        params.get('ch') || '',               // YouTube kanali (js/data-channels.js CHANNELS[].key) — faqat shu kanaldagi videolar
   studio:    params.get('studio') || '',           // kinostudiya — faqat rasmiy kanaldan kelgan treylerlar (js/common.js STUDIOS)
   year:      params.get('year') || '',             // filtr: '2020-' | '2010-2019' | '-1989'
   rating:    +params.get('rating') || 0            // filtr: 6 | 7 | 8 (va yuqori)
@@ -152,6 +153,7 @@ function filtered() {
     if (state.franchise !== 'all' && m.franchise !== state.franchise) return false;
     if (state.franchise !== 'tahlil' && isExtraVideo(m)) return false;      // katalog — kinolar (tahlillar o'z bo'limida)
     if (!q && isDupCopy(m)) return false;                                     // bitta filmning takror yozuvlari — faqat eng yaxshisi (js/common.js); qidiruvda hammasi topiladi
+    if (state.ch && m.ch !== state.ch) return false;
     if (state.studio && (m.franchise !== state.studio || !m.ch)) return false;
     if (state.watch !== 'trailer' && !state.studio && isTrailerOnly(m)) return false;
     if (state.lang && (audioLang(m) !== state.lang || !m.video || m.type === 'serial')) return false;
@@ -309,6 +311,7 @@ function update(pushUrl = true, keep = 0) {
   // Sarlavha
   const h = document.getElementById('pageTitle');
   if (state.q)                      h.textContent = `${t('search.results')}: "${state.q}"`;
+  else if (state.ch)                h.textContent = (typeof CHANNELS !== 'undefined' && (CHANNELS.find(x => x.key === state.ch) || {}).name) || state.ch;
   else if (state.lang)              h.textContent = LANG_ROWS[state.lang][LANG === 'ru' ? 1 : 0];
   else if (state.watch !== 'all')   h.textContent = t(state.watch === 'uz' ? 'watch.filterUz' : 'watch.filterTrailer');
   else if (state.studio && typeof studioOf === 'function' && studioOf(state.studio)) h.textContent = studioOf(state.studio).name + (LANG === 'ru' ? ' — официальные трейлеры' : ' — rasmiy treylerlar');
@@ -323,6 +326,7 @@ function update(pushUrl = true, keep = 0) {
     if (state.type !== 'all') p.set('type', state.type);
     if (state.genre !== 'all') p.set('genre', state.genre);
     if (state.franchise !== 'all') p.set('franchise', state.franchise);
+    if (state.ch) p.set('ch', state.ch);
     if (state.studio) p.set('studio', state.studio);
     if (state.lang) p.set('lang', state.lang);
     if (state.watch !== 'all') p.set('watch', state.watch);

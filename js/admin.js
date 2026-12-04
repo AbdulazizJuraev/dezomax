@@ -5162,7 +5162,7 @@ function ytForeignItem(ch, v, k, id) {
     id, slug: `${ch.prefix}-${ytSlug(name.toLowerCase().replace(/[а-яё]/g, c => YT_TR[c] ?? ''))}`, type: ch.type || 'film', ...(ch.franchise ? { franchise: ch.franchise } : {}), audio: ch.audio,
     title: { uz: name, ru: name }, genres: ch.type === 'multfilm' ? ['animation'] : [], cast: [],
     desc: ch.asTrailer
-      ? { uz: `«${name}»${rest ? ` — ${rest}` : ''}. ${ch.name} rasmiy YouTube kanalidan (ingliz tilida).`, ru: `«${name}»${rest ? ` — ${rest}` : ''}. Видео с официального YouTube-канала ${ch.name}.` }
+      ? { uz: `«${name}»${rest ? ` — ${rest}` : ''}. ${ch.name} rasmiy kanalidan (ingliz tilida).`, ru: `«${name}»${rest ? ` — ${rest}` : ''}. Видео с официального канала ${ch.name}.` }
       : { uz: `«${name}»${rest ? ` (${rest})` : ''} — ${ch.name} YouTube kanalidan, rus tilida.`, ru: `«${name}»${rest ? ` (${rest})` : ''} — видео с YouTube-канала ${ch.name}.` },
     colors: ['#1a2a4a', '#070a12'],
     poster: `https://i.ytimg.com/vi/${v.id}/hq720.jpg`, wide: true, cover: `https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`,

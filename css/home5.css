@@ -977,3 +977,28 @@ html body .h5-nav .h5-ib svg { stroke: #fff; }
 html body .h5-nav .h5-links a:not([aria-current]) { color: rgba(255, 255, 255, .95); }
 html body .h5-nav .h5-links a:not([aria-current]):hover { color: #B8EC4A; }
 html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
+
+/* ---------- O'zbek YouTube kanallari — o'zi aylanadigan karusel (js/home5.js chanHTML / initChan) ---------- */
+.h5-ch-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+.h5-ch-track::-webkit-scrollbar { display: none; }
+.h5-ch-s { position: relative; flex: 0 0 min(88%, 560px); height: clamp(168px, 20vw, 210px); scroll-snap-align: start; overflow: hidden; border-radius: 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px clamp(16px, 2.4vw, 26px); color: #fff; background: #0d1511;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 10px 28px rgba(0, 0, 0, .35); }
+.h5-ch-bg, .h5-ch-bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.h5-ch-bg img { object-fit: cover; filter: blur(14px) brightness(.5) saturate(1.2); transform: scale(1.2); }
+.h5-ch-s::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3, 6, 4, .78), rgba(3, 6, 4, .25) 70%); pointer-events: none; }
+.h5-ch-body, .h5-ch-pics { position: relative; z-index: 1; }
+.h5-ch-body { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.h5-ch-k { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #ff5d5d; }
+.h5-ch-n { font-size: clamp(19px, 2.6vw, 26px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.h5-ch-body small { font-size: 13px; color: rgba(255, 255, 255, .78); }
+.h5-ch-go { margin-top: 8px; padding: .45em 1.1em; border-radius: 999px; background: #fff; color: #06140A; font-weight: 800; font-size: 13px; }
+.h5-ch-pics { display: flex; flex: none; align-items: center; height: 100%; padding: 6px 0; }
+.h5-ch-pics img { height: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); margin-left: -22px; }
+.h5-ch-pics img:first-child { margin-left: 0; }
+.h5-ch-pics img:nth-child(2) { transform: translateY(8px) scale(.94); }
+.h5-ch-pics img:nth-child(3) { transform: translateY(14px) scale(.88); }
+.h5-ch-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.h5-ch-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .3); cursor: pointer; transition: width .25s, background .25s; }
+.h5-ch-dots button.is-on { width: 22px; background: var(--green, #A6E22E); }
+@media (max-width: 640px) { .h5-ch-s { flex-basis: 90%; } .h5-ch-pics img:nth-child(3) { display: none; } }

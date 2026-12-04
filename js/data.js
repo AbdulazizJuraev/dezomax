@@ -24,7 +24,7 @@
      desc      - {uz, ru} qisqacha tavsif
      colors    - poster rasmi bo'lmaganda ishlatiladigan gradient ranglari
      poster    - poster rasmiga yo'l, masalan 'images/dune.webp'
-     trailer   - treyler havolasi (YouTube)
+     trailer   - treyler havolasi
      video     - to'liq kino havolasi. Qo'llab-quvvatlanadi:
                    YouTube      https://www.youtube.com/watch?v=XXXXXXXXXXX
                    Vimeo        https://vimeo.com/123456789
@@ -63,7 +63,37 @@ const GENRES = [
   { id: 'history',   uz: 'Tarixiy',      ru: 'Исторический' }
 ];
 
-const MOVIES = [
+const MOVIES = [
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   {
     /* Erkin litsenziyali (CC BY) film — "video" maydoni qanday ishlashini ko'rsatadi.
        Свободная лицензия (CC BY) — пример работающего поля "video". */
@@ -82,9 +112,39 @@ const MOVIES = [
     trailer: 'https://www.youtube.com/watch?v=5xAgp6i9lUQ',
     video: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.720p.vp9.webm',
     featured: false
-  },
+  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   /* ------------------------------------------------------------
-     O'zbek filmlari — rasmiy studiya va distribyutor YouTube kanallaridan.
+     O'zbek filmlari — rasmiy studiya va distribyutor kanallaridan.
      Reyting ko'rsatilmagan (YouTube'da yo'q); yil va rejissyor faqat
      videoning o'z tavsifida yozilgan bo'lsa qo'yilgan.
      ------------------------------------------------------------ */
@@ -95,8 +155,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Bir uyda sevishganlar» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Бир уйда севишганлар». Полная версия размещена на официальном YouTube-канале «Kashtan films»."
+      uz: "«Bir uyda sevishganlar» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» kanalida joylangan.",
+      ru: "Узбекский фильм «Бир уйда севишганлар». Полная версия размещена на официальном канале «Kashtan films»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/bir-uyda-sevishganlar.webp',
@@ -111,8 +171,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Daxshatli uy» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Дахшатли уй». Полная версия размещена на официальном YouTube-канале «Kashtan films»."
+      uz: "«Daxshatli uy» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» kanalida joylangan.",
+      ru: "Узбекский фильм «Дахшатли уй». Полная версия размещена на официальном канале «Kashtan films»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/daxshatli-uy.webp',
@@ -127,8 +187,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Omadli oshiqlar» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Омадли ошиқлар». Полная версия размещена на официальном YouTube-канале «Kashtan films»."
+      uz: "«Omadli oshiqlar» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» kanalida joylangan.",
+      ru: "Узбекский фильм «Омадли ошиқлар». Полная версия размещена на официальном канале «Kashtan films»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/omadli-oshiqlar.webp',
@@ -143,8 +203,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Qizil oyna» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Қизил ойна». Полная версия размещена на официальном YouTube-канале «Kashtan films»."
+      uz: "«Qizil oyna» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» kanalida joylangan.",
+      ru: "Узбекский фильм «Қизил ойна». Полная версия размещена на официальном канале «Kashtan films»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/qizil-oyna.webp',
@@ -159,8 +219,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Nomussiz» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Номуссиз». Полная версия размещена на официальном YouTube-канале «Kashtan films»."
+      uz: "«Nomussiz» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» kanalida joylangan.",
+      ru: "Узбекский фильм «Номуссиз». Полная версия размещена на официальном канале «Kashtan films»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/nomussiz.webp',
@@ -175,8 +235,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Kutilmagan kelin» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Кутилмаган келин». Полная версия размещена на официальном YouTube-канале «Kashtan films»."
+      uz: "«Kutilmagan kelin» — o‘zbek filmi. To‘liq versiyasi rasmiy «Kashtan films» kanalida joylangan.",
+      ru: "Узбекский фильм «Кутилмаган келин». Полная версия размещена на официальном канале «Kashtan films»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/kutilmagan-kelin.webp',
@@ -192,8 +252,8 @@ const MOVIES = [
     director: "Bahrom Yoqubov",
     cast: ["Diana Yagofarova", "Adiz Rajabov", "Saida Rametova", "Murod Rajabov", "Nozim To'laxo'jayev", "Elizaveta Karali"],
     desc: {
-      uz: "«Super kelinchak» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Super kelinchak». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Super kelinchak» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Super kelinchak». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/super-kelinchak.webp',
@@ -209,7 +269,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Jamol aka badavlat, obroʼli inson boʼlsa ham, bir jinoyatda ayblanib, qamoqqa olinish arafasida edi. Bu esa, uning obroʼsiga toʼgʼri kelmasdi. Uning oʼgʼli Baxtiyor ham xorijdagi oʼqishini tugatib, uyga qaytayotgan edi.",
-      ru: "Узбекский фильм «Нотаниш котил». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      ru: "Узбекский фильм «Нотаниш котил». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/notanish-qotil.webp',
@@ -225,8 +285,8 @@ const MOVIES = [
     director: "Zebo Navruzova",
     cast: ["Shohruhxon", "Nilufar Usmonova", "Jalil Mavlonov", "Bekzod Tojiyev", "Ulug'bek Tuganov", "Nasrulloh Nurov"],
     desc: {
-      uz: "«Bo'rilar 2 – quvg'in» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Bo'rilar 2 – quvg'in». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Bo'rilar 2 – quvg'in» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Bo'rilar 2 – quvg'in». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/borilar-2-quvgin.webp',
@@ -242,8 +302,8 @@ const MOVIES = [
     director: "Zebo Navruzova",
     cast: ["Shohruhxon", "Bekzod Tojiyev", "Adiz Rajabov", "Nilufar Usmonova", "Jalil Mavlonov", "Jamshid Abduazimov"],
     desc: {
-      uz: "«Bo'rilar» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Bo'rilar». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Bo'rilar» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Bo'rilar». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/borilar.webp',
@@ -258,8 +318,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Qaysarginam» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Кайсаргинам». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Qaysarginam» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Кайсаргинам». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/qaysarginam.webp',
@@ -275,8 +335,8 @@ const MOVIES = [
     director: "Жахонгир Ахмедов",
     cast: [],
     desc: {
-      uz: "«Tilim qursin 2» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Тилим курсин 2». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Tilim qursin 2» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Тилим курсин 2». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/tilim-qursin-2.webp',
@@ -292,7 +352,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Jasur va Jasmin sevishib turmush qurishgan. Lekin, Jasur oilaviy hayotni faqat romantika, oʼyin-kulgidan iborat, deb biladigan oʼta zamonaviy yigit. Xotini Jasminning homilador boʼlishi, uning hayotini ostin-ustun qilib yuboradi.",
-      ru: "Узбекский фильм «Кайсаргинам 2». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      ru: "Узбекский фильм «Кайсаргинам 2». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/qaysarginam-2.webp',
@@ -308,8 +368,8 @@ const MOVIES = [
     director: "Bahrom Yoqubov",
     cast: ["Adiz Rajabov", "Diana Yagofarova", "Murod Rajabov", "Ra'no Yarasheva", "Tohir Saidov", "Zuhra Ashurova"],
     desc: {
-      uz: "«Ichkuyov» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Ichkuyov». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Ichkuyov» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Ichkuyov». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/ichkuyov.webp',
@@ -326,7 +386,7 @@ const MOVIES = [
     cast: ["G'ayrat Ahmedov", "Dilshod Mirzamurodov", "Otabek Mirzaxolov", "Huvaydo Jumayeva", "Elbek Fayziyev", "Aysanem Yusupova"],
     desc: {
       uz: "Film kriminal, jangari va komediya janrida bo'lib, Afg'onistondan O'zbekistonga noqonuniy giyohvand moddalarni olib o'tuvchi guruh hamda narkobaronning ayyorona usulda qo'lga olinishi haqida.",
-      ru: "Узбекский фильм «Xoreograf». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      ru: "Узбекский фильм «Xoreograf». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/xoreograf.webp',
@@ -343,7 +403,7 @@ const MOVIES = [
     cast: ["Muhammad Iso Abdulhairov", "Suxrob Isomov", "Alisher Uzoqov", "Huvaydo Jumayeva", "Qobil Karimberdiyev", "Alisher Otaboyev"],
     desc: {
       uz: "Ushbu film zamonaviy turmush qurish jarayonidagi kulgili va murakkab holatlar haqida hikoya. Sovchilar yana bir yosh juftlikni oila qurishga undashga harakat qiladi, ammo qarindoshlar bosimi, turli qarashlar va kutilmagan vaziyatlar ishni chigallashtirib yuboradi.",
-      ru: "Узбекский фильм «Zamonaviy sovchilar 4». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      ru: "Узбекский фильм «Zamonaviy sovchilar 4». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/zamonaviy-sovchilar-4.webp',
@@ -359,8 +419,8 @@ const MOVIES = [
     director: "Жахонгир Ахмедов",
     cast: [],
     desc: {
-      uz: "«Oling quda-bering quda» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Олинг куда-беринг куда». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Oling quda-bering quda» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Олинг куда-беринг куда». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/oling-quda-bering-quda.webp',
@@ -376,8 +436,8 @@ const MOVIES = [
     director: "Ozod Shams",
     cast: ["Ulug'bek Qodirov", "Bonu Nur", "Matyoqub Matchonov", "Behzod Muhammadkarimov", "Mansur Mirzo", "Saida Rametova"],
     desc: {
-      uz: "«Snayper» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Snayper». Полная версия размещена на официальном YouTube-канале «UzbekFilmsHD (RizaNova)»."
+      uz: "«Snayper» — o‘zbek filmi. To‘liq versiyasi rasmiy «UzbekFilmsHD (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Snayper». Полная версия размещена на официальном канале «UzbekFilmsHD (RizaNova)»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/snayper.webp',
@@ -393,7 +453,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Film bir oilaning fojiasi haqida hikoya qiladi, ular diniy ekstremistlarning qurboniga aylangan. Bir tomonda - doimo hamma narsadan norozi bo'lgan ota va o'zini hammadan ustun qo'ygan, o'ziga hamma narsani ravo ko'rgan to'ng'ich o'g'il.",
-      ru: "Узбекский фильм «Соткин». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      ru: "Узбекский фильм «Соткин». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/sotqin.webp',
@@ -409,7 +469,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Ushbu film terrorizmga qarshi kurashda yurtimiz tinchligi va osoyishtaligi uchun jon fido qilgan vatan himoyachilariga bag'ishlanadi. Film real voqealarga asoslangan Bahodir Odilov, Najmiddin G'ulomov filmi",
-      ru: "Узбекский фильм «Жасур». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      ru: "Узбекский фильм «Жасур». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/jasur.webp',
@@ -424,8 +484,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Novda» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Новда». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      uz: "«Novda» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Новда». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/novda.webp',
@@ -440,8 +500,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«18 kvadrat» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «18 квадрат». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      uz: "«18 kvadrat» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «18 квадрат». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/18-kvadrat.webp',
@@ -456,8 +516,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Uch qahramon» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Уч кахрамон». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      uz: "«Uch qahramon» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Уч кахрамон». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/uch-qahramon.webp',
@@ -473,7 +533,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Bu film kambag‘al yigit va boy oilaning qizi o‘rtasidagi muhabbat hikoyasi haqida.Yigit ko‘chada hanum sotib, shu orqali onasi va singlisini boqadi. Qiz esa nufuzli universitet talabasi, o‘z mashinasi bor va hashamatli uyda yashaydi.",
-      ru: "Узбекский фильм «Телба». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      ru: "Узбекский фильм «Телба». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/telba.webp',
@@ -489,7 +549,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Muvaffaqiyatli tadbirkorga tahdidli ovozli xabar keladi. Uning yordamchisi rahbarning qizlari uchun tansoqchilar yollashni taklif qiladi. Aytilgan – bajarilgan.",
-      ru: "Узбекский фильм «Панох». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      ru: "Узбекский фильм «Панох». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/panoh.webp',
@@ -504,8 +564,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Puling bo'lsa» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Пулинг булса». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      uz: "«Puling bo'lsa» — o‘zbek filmi. To‘liq versiyasi rasmiy «Uzbekkino (RizaNova)» kanalida joylangan.",
+      ru: "Узбекский фильм «Пулинг булса». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/puling-bolsa.webp',
@@ -521,7 +581,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Film real voqealarga asoslangan bo‘lib, turli jinoyatlarda ayblangan, shuningdek, afv etilgan shaxslarning hayoti va taqdiri haqida hikoya qiladi.",
-      ru: "Узбекский фильм «Афв». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      ru: "Узбекский фильм «Афв». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/afv.webp',
@@ -537,7 +597,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Yosh feldsher ish topish maqsadida Yaqin Sharqqa yo'l oladi. Mehribon ayol esa turmush o'rtog'i ortidan ketadi. O'qituvchi-dinshunosning oilasi esa haqiqiy e’tiqodni topish umidida urush o'chog'iga yo'l oladi... Ularning barchasi o'z xatolarining garoviga aylanadi.",
-      ru: "Узбекский фильм «Туткинлик». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      ru: "Узбекский фильм «Туткинлик». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/tutqunlik.webp',
@@ -553,7 +613,7 @@ const MOVIES = [
     cast: [],
     desc: {
       uz: "Uchuvchilar Z. Saidazimov va B. Asatulloyevlarning 2001 yil 11 sentyabrda Nyu-Yorkda sodir bo‘lgan terroristik hujumda oqilona va qat’iy qarorlarini tasvirlaydigan biografiyaga oid film.",
-      ru: "Узбекский фильм «101 reys». Полная версия размещена на официальном YouTube-канале «Uzbekkino (RizaNova)»."
+      ru: "Узбекский фильм «101 reys». Полная версия размещена на официальном канале «Uzbekkino (RizaNova)»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/101-reys.webp',
@@ -568,8 +628,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Oshiqlar» — o‘zbek filmi. To‘liq versiyasi rasmiy «O‘zbekkino» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Ошиқлар». Полная версия размещена на официальном YouTube-канале «O‘zbekkino»."
+      uz: "«Oshiqlar» — o‘zbek filmi. To‘liq versiyasi rasmiy «O‘zbekkino» kanalida joylangan.",
+      ru: "Узбекский фильм «Ошиқлар». Полная версия размещена на официальном канале «O‘zbekkino»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/oshiqlar.webp',
@@ -584,8 +644,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Po‘sht Arava» — o‘zbek filmi. To‘liq versiyasi rasmiy «O‘zbekkino» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Пўшт Арава». Полная версия размещена на официальном YouTube-канале «O‘zbekkino»."
+      uz: "«Po‘sht Arava» — o‘zbek filmi. To‘liq versiyasi rasmiy «O‘zbekkino» kanalida joylangan.",
+      ru: "Узбекский фильм «Пўшт Арава». Полная версия размещена на официальном канале «O‘zbekkino»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/posht-arava.webp',
@@ -600,8 +660,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«O‘gay Ona» — o‘zbek filmi. To‘liq versiyasi rasmiy «O‘zbekkino» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Ўгай Она». Полная версия размещена на официальном YouTube-канале «O‘zbekkino»."
+      uz: "«O‘gay Ona» — o‘zbek filmi. To‘liq versiyasi rasmiy «O‘zbekkino» kanalida joylangan.",
+      ru: "Узбекский фильм «Ўгай Она». Полная версия размещена на официальном канале «O‘zbekkino»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/ogay-ona.webp',
@@ -617,8 +677,8 @@ const MOVIES = [
     director: "Фаррух Эгамбердиев",
     cast: [],
     desc: {
-      uz: "«Men talabaman» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Мен талабаман». Полная версия размещена на официальном YouTube-канале «NevoFilms»."
+      uz: "«Men talabaman» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» kanalida joylangan.",
+      ru: "Узбекский фильм «Мен талабаман». Полная версия размещена на официальном канале «NevoFilms»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/men-talabaman.webp',
@@ -634,8 +694,8 @@ const MOVIES = [
     director: "Mirmaqsud Oxunov",
     cast: ["Alisher Uzoqov", "Asal Shodiyeva", "Hamid Toshpo'latov", "Iroda Nosirova", "Mahfuza Bobotillayeva", "Shukur Abdurahmonov"],
     desc: {
-      uz: "«Janob hech kim» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Жаноб хеч ким». Полная версия размещена на официальном YouTube-канале «NevoFilms»."
+      uz: "«Janob hech kim» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» kanalida joylangan.",
+      ru: "Узбекский фильм «Жаноб хеч ким». Полная версия размещена на официальном канале «NevoFilms»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/janob-hech-kim.webp',
@@ -651,8 +711,8 @@ const MOVIES = [
     director: "Mirmaqsud Oxunov",
     cast: ["Ulug'bek Qodirov", "Gulchexra Eshonqulova", "Aziz Rametov", "Oydin Yusupova"],
     desc: {
-      uz: "«Shabnam» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Шабнам». Полная версия размещена на официальном YouTube-канале «NevoFilms»."
+      uz: "«Shabnam» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» kanalida joylangan.",
+      ru: "Узбекский фильм «Шабнам». Полная версия размещена на официальном канале «NevoFilms»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/shabnam.webp',
@@ -668,8 +728,8 @@ const MOVIES = [
     director: "Zafar Asqarov",
     cast: ["Matyoqub Matchonov", "Hosiyat Xusanova", "Asqar Hikmatov"],
     desc: {
-      uz: "«Yugurganniki emas buyurganniki» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Югурганники эмас буюрганники». Полная версия размещена на официальном YouTube-канале «NevoFilms»."
+      uz: "«Yugurganniki emas buyurganniki» — o‘zbek filmi. To‘liq versiyasi rasmiy «NevoFilms» kanalida joylangan.",
+      ru: "Узбекский фильм «Югурганники эмас буюрганники». Полная версия размещена на официальном канале «NevoFilms»."
     },
     colors: ['#3a4a2a', '#0c1008'],
     poster: 'images/uz/yugurganniki-emas-buyurganniki.webp',
@@ -684,8 +744,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Qalb Ko'zi» — o‘zbek filmi. To‘liq versiyasi rasmiy «Fox Music Cinema» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Қалб Кўзи». Полная версия размещена на официальном YouTube-канале «Fox Music Cinema»."
+      uz: "«Qalb Ko'zi» — o‘zbek filmi. To‘liq versiyasi rasmiy «Fox Music Cinema» kanalida joylangan.",
+      ru: "Узбекский фильм «Қалб Кўзи». Полная версия размещена на официальном канале «Fox Music Cinema»."
     },
     colors: ['#5a3a2a', '#140c08'],
     poster: 'images/uz/qalb-kozi.webp',
@@ -700,8 +760,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Yo'qotilgan jannat» — o‘zbek filmi. To‘liq versiyasi rasmiy «navo.tv» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Йукотилган жаннат». Полная версия размещена на официальном YouTube-канале «navo.tv»."
+      uz: "«Yo'qotilgan jannat» — o‘zbek filmi. To‘liq versiyasi rasmiy «navo.tv» kanalida joylangan.",
+      ru: "Узбекский фильм «Йукотилган жаннат». Полная версия размещена на официальном канале «navo.tv»."
     },
     colors: ['#2a4a5a', '#081014'],
     poster: 'images/uz/yoqotilgan-jannat.webp',
@@ -716,8 +776,8 @@ const MOVIES = [
     country: { uz: 'O‘zbekiston', ru: 'Узбекистан' },
     cast: [],
     desc: {
-      uz: "«Dadam bilmasin» — o‘zbek filmi. To‘liq versiyasi rasmiy «navo.tv» YouTube kanalida joylangan.",
-      ru: "Узбекский фильм «Дадам билмасин». Полная версия размещена на официальном YouTube-канале «navo.tv»."
+      uz: "«Dadam bilmasin» — o‘zbek filmi. To‘liq versiyasi rasmiy «navo.tv» kanalida joylangan.",
+      ru: "Узбекский фильм «Дадам билмасин». Полная версия размещена на официальном канале «navo.tv»."
     },
     colors: ['#4a2a4a', '#100810'],
     poster: 'images/uz/dadam-bilmasin.webp',
@@ -733,8 +793,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2025-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2025 года. Размещена на официальном YouTube-канале «YangiKulgu Official»."
+      uz: "Avaz Oxunning 2025-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2025 года. Размещена на официальном канале «YangiKulgu Official»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2025-kulib-yashaylik.webp",
@@ -750,8 +810,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2024-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2024 года. Размещена на официальном YouTube-канале «Avaz Oxun»."
+      uz: "Avaz Oxunning 2024-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2024 года. Размещена на официальном канале «Avaz Oxun»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2024-toydagi-tomosha.webp",
@@ -767,8 +827,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2023-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2023 года. Размещена на официальном YouTube-канале «YangiKulgu Official»."
+      uz: "Avaz Oxunning 2023-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2023 года. Размещена на официальном канале «YangiKulgu Official»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2023-10-yillik-yubiley.webp",
@@ -784,8 +844,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2022-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2022 года. Размещена на официальном YouTube-канале «YangiKulgu Official»."
+      uz: "Avaz Oxunning 2022-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2022 года. Размещена на официальном канале «YangiKulgu Official»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2022-kulgiterapiya.webp",
@@ -801,8 +861,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2021-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2021 года. Размещена на официальном YouTube-канале «YangiKulgu Official»."
+      uz: "Avaz Oxunning 2021-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2021 года. Размещена на официальном канале «YangiKulgu Official»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2021-kulgularingizni-sogindim.webp",
@@ -818,8 +878,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2019-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2019 года. Размещена на официальном YouTube-канале «YangiKulgu Official»."
+      uz: "Avaz Oxunning 2019-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2019 года. Размещена на официальном канале «YangiKulgu Official»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2019.webp",
@@ -835,8 +895,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2018-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2018 года. Размещена на официальном YouTube-канале «Avaz Oxun»."
+      uz: "Avaz Oxunning 2018-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2018 года. Размещена на официальном канале «Avaz Oxun»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2018.webp",
@@ -852,8 +912,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2017-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2017 года. Размещена на официальном YouTube-канале «YangiKulgu Official»."
+      uz: "Avaz Oxunning 2017-yilgi to‘liq konsert dasturi. Rasmiy «YangiKulgu Official» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2017 года. Размещена на официальном канале «YangiKulgu Official»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2017.webp",
@@ -869,8 +929,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2016-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2016 года. Размещена на официальном YouTube-канале «Avaz Oxun»."
+      uz: "Avaz Oxunning 2016-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2016 года. Размещена на официальном канале «Avaz Oxun»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2016.webp",
@@ -886,8 +946,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2015-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2015 года. Размещена на официальном YouTube-канале «Avaz Oxun»."
+      uz: "Avaz Oxunning 2015-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2015 года. Размещена на официальном канале «Avaz Oxun»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2015.webp",
@@ -903,8 +963,8 @@ const MOVIES = [
     cast: ["Avaz Oxun"],
     tags: ["konsert","kulgu","Avaz Ohun","Аваз Охун","концерт"],
     desc: {
-      uz: "Avaz Oxunning 2014-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Аваз Охун» 2014 года. Размещена на официальном YouTube-канале «Avaz Oxun»."
+      uz: "Avaz Oxunning 2014-yilgi to‘liq konsert dasturi. Rasmiy «Avaz Oxun» kanalida joylangan.",
+      ru: "Полная концертная программа «Аваз Охун» 2014 года. Размещена на официальном канале «Avaz Oxun»."
     },
     colors: ["#5a3a12","#140c04"],
     poster: "images/uz/konsert-avaz-2014.webp",
@@ -920,8 +980,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2025-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2025 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2025-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2025 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2025-kuz.webp",
@@ -937,8 +997,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2025-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2025 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2025-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2025 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2025.webp",
@@ -954,8 +1014,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2024-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2024 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2024-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2024 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2024-kuz.webp",
@@ -971,8 +1031,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2024-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2024 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2024-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2024 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2024.webp",
@@ -988,8 +1048,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2023-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2023 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2023-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2023 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2023-10-yillik-yubiley.webp",
@@ -1005,8 +1065,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2022-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2022 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2022-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2022 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2022.webp",
@@ -1022,8 +1082,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2021-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2021 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2021-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2021 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2021-kuz.webp",
@@ -1039,8 +1099,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2019-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2019 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2019-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2019 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2019.webp",
@@ -1056,8 +1116,8 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2018-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2018 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2018-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2018 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2018.webp",
@@ -1073,16 +1133,45 @@ const MOVIES = [
     cast: ["Million jamoasi"],
     tags: ["konsert","kulgu","Million","Миллион","концерт"],
     desc: {
-      uz: "Million jamoasining 2017-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» YouTube kanalida joylangan.",
-      ru: "Полная концертная программа «Миллион жамоаси» 2017 года. Размещена на официальном YouTube-канале «Million Jamoasi ™»."
+      uz: "Million jamoasining 2017-yilgi to‘liq konsert dasturi. Rasmiy «Million Jamoasi ™» kanalida joylangan.",
+      ru: "Полная концертная программа «Миллион жамоаси» 2017 года. Размещена на официальном канале «Million Jamoasi ™»."
     },
     colors: ["#12325a","#040c14"],
     poster: "images/uz/konsert-million-2017.webp",
     video: 'https://www.youtube.com/watch?v=dY8LY6vGV1c',
     source: { name: "Million Jamoasi ™", url: "https://www.youtube.com/@millionjamoasi" },
     featured: false
-  },
-  /* WandaVision — Marvel Entertainment'ning rasmiy YouTube kanali qismlarni bepul joylamoqda
+  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /* WandaVision — Marvel Entertainment'ning rasmiy kanali qismlarni bepul joylamoqda
      (2026-oktabr, «VisionQuest» oldidan). Yangi qism chiqsa — shu guruhga qo'shiladi */
   {
     id: 151, slug: "wandavision", year: 2021, type: 'serial', franchise: 'marvel',
@@ -1092,8 +1181,8 @@ const MOVIES = [
     director: "Matt Shakman",
     cast: ["Elizabeth Olsen","Paul Bettany","Kathryn Hahn","Teyonah Parris","Kat Dennings"],
     desc: {
-      uz: "Vanda Maksimoff va Vijn — ikki super qahramon — shahar chetida 1950-yillar sitkomidagidek tinch hayot kechirmoqda. Ammo har bir qism yangi davrga o‘tadi va ular hamma narsa ko‘ringanidek emasligini sezib qoladi. Qismlar Marvel Entertainment’ning rasmiy YouTube kanalidan, asl tilda (ingliz tilida).",
-      ru: "Ванда Максимофф и Вижн — двое супергероев — живут идеальной жизнью в пригороде, словно в ситкоме 1950-х. Но каждая серия переносит их в новую эпоху, и они начинают подозревать, что всё не так, как кажется. Серии — с официального YouTube-канала Marvel Entertainment, на языке оригинала (английский)."
+      uz: "Vanda Maksimoff va Vijn — ikki super qahramon — shahar chetida 1950-yillar sitkomidagidek tinch hayot kechirmoqda. Ammo har bir qism yangi davrga o‘tadi va ular hamma narsa ko‘ringanidek emasligini sezib qoladi. Qismlar Marvel Entertainment’ning rasmiy kanalidan, asl tilda (ingliz tilida).",
+      ru: "Ванда Максимофф и Вижн — двое супергероев — живут идеальной жизнью в пригороде, словно в ситкоме 1950-х. Но каждая серия переносит их в новую эпоху, и они начинают подозревать, что всё не так, как кажется. Серии — с официального канала Marvel Entertainment, на языке оригинала (английский)."
     },
     tags: ["Marvel","WandaVision","Wanda Vision","Vanda Vijn","Ванда Вижн","ВандаВижн","Ванда/Вижн","Ванда и Вижн","Vanda Vijin","Vanda va Vijn","WandaVision serial","Scarlet Witch","Алая ведьма","Marvel seriali"],
     colors: ["#8a1a2a","#10060a"],
