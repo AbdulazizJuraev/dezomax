@@ -168,8 +168,21 @@
     const pop = (popIds || []).map(id => byId.get(id)).filter(heroArtOk);
     const hid = new Set(heroHidden());
     let all = heroDedupe([...admin, ...pop]).filter(m => !hid.has(m.id));   // bitta film — bir marta (js/common.js)
-    // admin → «Katta slayder» → «Tasodifiy tartib»: har ochilishda boshqa tartib (va 8 tadan ko'p bo'lsa — boshqa kinolar)
-    if (CFG.hero && CFG.hero.random) all = all.map(m => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    // admin → «Katta slayder» → «Tasodifiy tartib»: HAR KUNI boshqa kinolar (2026-12-05, foydalanuvchi: «1 oydan beri bir xil»).
+    // Avval faqat admin ro'yxati (18 ta) + eng ko'p ko'rilganlar aralashtirilardi — bir oy o'sha filmlar chiqardi.
+    // Endi kun raqami bilan aralashtiriladi (bir kun ichida barqaror, ertasi — boshqa) va katalogdagi reytingi yaxshi,
+    // katta rasmi bor filmlardan ham qo'shiladi: 3 ta admin tanlovi + 2 ta mashhur + qolgani katalogdan.
+    if (CFG.hero && CFG.hero.random) {
+      const day = Math.floor((Date.now() + 5 * 3600e3) / 864e5);   // Toshkent vaqti bo'yicha kun
+      let seed = Math.imul(day, 2654435761) >>> 0;
+      const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const mix = l => l.map(m => [rnd(), m]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+      const taken = new Set(all.map(m => m.id));
+      const extra = MOVIES.filter(m => !taken.has(m.id) && !hid.has(m.id) && (+m.rating || 0) >= 6.5 && /image\.tmdb\.org/.test(m.poster || '')
+        && m.type !== 'tahlil' && heroArtOk(m));
+      const a = mix(all.filter(m => admin.includes(m))), p = mix(all.filter(m => !admin.includes(m)));
+      all = heroDedupe(mix([...a.slice(0, 3), ...p.slice(0, 2), ...mix(extra).slice(0, 12)])).concat(a.slice(3), p.slice(2));
+    }
     const list = all.slice(0, 8);
     return list.length ? list : heroCompose([]).slice(0, 8);
   }
