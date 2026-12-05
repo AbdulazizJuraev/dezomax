@@ -65,6 +65,22 @@ function absoluteImage(value) {
   } catch { return ''; }
 }
 
+// film sahifasidan janr/tur sahifalariga ichki havolalar (teg/ — tools/gen-sitemap.js yasaydi), 2026-12-05
+const TEG = new Set(fs.existsSync(path.join(root, 'teg')) ? fs.readdirSync(path.join(root, 'teg')) : []);
+function tegLinks(movie, genres) {
+  const out = [];
+  const add = (file, label) => { if (TEG.has(file) && !out.some(l => l[1] === '/teg/' + file)) out.push([label, '/teg/' + file]); };
+  for (const code of Array.isArray(movie.genres) ? movie.genres : []) {
+    const found = genres.find(x => x.id === code);
+    add(`janr-${code}.html`, `${cleanText(found?.uz || code)} kinolar`);
+  }
+  const type = ({ film: 'film', serial: 'serial', multfilm: 'multfilm' })[movie.type] || 'film';
+  const lang = String(movie.audio || movie.language || movie.lang || '').toLowerCase();
+  if (lang === 'uz') add(`ozbek-tilida-${type}.html`, `O‘zbek tilida ${type}lar`);
+  add(`tur-${type}.html`, `Barcha ${type}lar`);
+  return out;
+}
+
 function buildRecord(movie, seoPages, genres) {
   const id = Number(movie.id);
   const title = seoName(cleanText(movie.title?.uz || movie.title?.ru));   // Google uchun Telegram axlatisiz nom (2026-12-05)
@@ -105,7 +121,7 @@ function buildRecord(movie, seoPages, genres) {
     id, title: pageTitle, altTitle: originalText ? `${title}${yearText}${originalText} — ${action} | DezoMax` : '', name: title, alternateName: originalTitle || alternateTitle,
     description, hasDescription: Boolean(actualDescription), year, genres: genreNames, language,
     type: movie.type === 'serial' ? 'TVSeries' : ['tahlil', 'konsert'].includes(movie.type) ? 'VideoObject' : 'Movie', poster: actualPoster, shareImage,
-    canonicalPath, canonical, director, cast,
+    canonicalPath, canonical, director, cast, links: tegLinks(movie, genres),
     duration: movie.type !== 'serial' && Number.isFinite(duration) && duration > 0 ? duration : null
   };
 }

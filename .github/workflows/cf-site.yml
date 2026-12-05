@@ -45,6 +45,8 @@ jobs:
             | grep -zvE '^(mobile|desktop|tools|server|cloudflare|tv|\.github)/|(^|/)README|\.md$|^guard-result|^\.|^admin\.html$|^admin\.webmanifest$|^js/admin\.js$|^js/arsenal-ai\.js$|^js/data-lib2?\.js$|^js/data-custom\.js$' \
             | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done \
             | xargs -0 cp --parents -t _site
+          # gen-sitemap shu yerda yasagan, lekin git'da yo'q sahifalar ham — aks holda sitemap'dagi ~4k kino/ru/teg URL 404 berardi (2026-12-05)
+          git ls-files -z --others --exclude-standard -- kino ru teg | xargs -0 -r cp --parents -t _site
           cp cloudflare/site/_headers _site/_headers
           # kinolar bo'laklari — shu yerda yangi yasalgani (hali commit qilinmagan bo'lak) ham
           ls js/data-site-*.json js/data-desc-*.json | xargs cp --parents -t _site

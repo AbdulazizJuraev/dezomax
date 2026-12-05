@@ -57,6 +57,8 @@ function movieSsrHTML(m) {
   const action = uz && !/o[‘’'ʻ`]?zbek|uzbek/i.test(m.name) ? 'o‘zbek tilida onlayn ko‘rish' : 'onlayn ko‘rish';
   const lang = ({ uz: 'O‘zbek tilida', ru: 'Rus tilida', en: 'Ingliz tilida', tr: 'Turk tilida', kk: 'Qozoq tilida' })[m.language] || '';
   const genres = Array.isArray(m.genres) ? m.genres : [];
+  // janr/tur sahifalariga havolalar (tools/gen-seo-metadata.js tegLinks) — faqat /teg/ manzillar, 2026-12-05
+  const links = (Array.isArray(m.links) ? m.links : []).filter(l => Array.isArray(l) && /^\/teg\/[a-z0-9-]+\.html$/.test(l[1])).slice(0, 6);
   const facts = [
     m.year ? ['Yili', m.year] : null,
     genres.length ? ['Janr', genres.join(', ')] : null,
@@ -74,6 +76,7 @@ function movieSsrHTML(m) {
 ${m.poster ? `<img src="${e(m.poster)}" alt="${e(m.name)}${e(year)} — poster" width="220" height="330" style="float:left;margin:0 18px 12px 0;border-radius:10px;max-width:40%;height:auto">` : ''}
 <p>${e(m.description)}</p>
 <ul style="list-style:none;padding:0;margin:12px 0">${facts.map(([k, v]) => `<li><b>${e(k)}:</b> ${e(v)}</li>`).join('')}</ul>
+${links.length ? `<p>Shunga o‘xshash: ${links.map(([t, h]) => `<a href="${e(h)}">${e(t)}</a>`).join(' · ')}</p>` : ''}
 <p style="clear:both">«${e(m.name)}» ${e(genreText)}${kind}ini DezoMax’da ${uz ? 'o‘zbek tilida ' : ''}bepul onlayn ko‘ring — telefon, kompyuter va televizorda, ro‘yxatdan o‘tmasdan.</p>
 <p><a href="/catalog.html">Barcha kinolar katalogi</a> · <a href="/catalog.html?type=${serial ? 'serial' : 'film'}">${serial ? 'Seriallar' : 'Filmlar'}</a> · <a href="/catalog.html?watch=uz">O‘zbek tilidagi kinolar</a></p>
 </article>`;
