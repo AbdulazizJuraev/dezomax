@@ -75,6 +75,12 @@ jobs:
         run: |
           gh issue create --repo "${{ github.repository }}"             --title "Sayt tekshiruvidan o'tmadi — dezomax.uz yangilanmadi"             --body "Oxirgi o'zgarish (${{ github.sha }}) tekshiruvdan o'tmadi, shuning uchun dezomax.uz da oldingi ishlagan versiya qoldi. Xato ro'yxati: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
 
+      # IndexNow (2026-12-05): deploydan oldingi jonli sitemap — keyin farqi Yandex/Bing'ga yuboriladi (tools/indexnow.js)
+      - name: IndexNow — eski sitemap
+        if: steps.chk.outputs.ok == '1'
+        continue-on-error: true
+        run: node tools/indexnow.js --snapshot /tmp/indexnow-old.txt
+
       - name: Cloudflare'ga yuklash
         if: steps.chk.outputs.ok == '1'
         working-directory: cloudflare/site
@@ -82,3 +88,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy
+
+      - name: IndexNow — o'zgarganlarni yuborish
+        if: steps.chk.outputs.ok == '1'
+        continue-on-error: true
+        run: node tools/indexnow.js --since /tmp/indexnow-old.txt
