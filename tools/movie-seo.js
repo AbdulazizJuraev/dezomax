@@ -39,7 +39,51 @@ function primaryMovies(list) {
     const k = dupKey(m), cur = best.get(k);
     if (!cur || score(m) > score(cur) || (score(m) === score(cur) && Number(m.id) < Number(cur.id))) best.set(k, m);
   }
-  return list.filter(m => best.get(dupKey(m)) === m);
+  const skip = episodeSkip(list);
+  return list.filter(m => best.get(dupKey(m)) === m && !skip.has(Number(m.id)));
 }
 
-module.exports = { SITE, movieSlug, moviePath, dupKey, primaryMovies };
+/* ---------- Qidiruv uchun nom va qism sahifalari (2026-12-05) ----------
+   seoName: Google sarlavhasi uchun Telegram axlati olib tashlangan nom (emoji, «kanalni kuzatib boring», boshqa sayt nomlari,
+   «720p», «HD online»). Bazadagi nom o'zgarmaydi — faqat <title>/tavsifda ishlatiladi. */
+const SEO_JUNK = [
+  /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{200B}✓•►▶]/gu,
+  /(?:keyingi\s+qismlar?(?:\s+ham)?\s+shu\s+kanalda\s+joylanadi|kanal(?:ni|imizni)?\s+kuzatib\s+boring|kanal(?:ga|imizga)\s+obuna\s+bo['‘’`]?ling)[.!]*/giu,
+  /(?<![\p{L}])(?:asilmedia|uzmovi|uzmovii|kinoxit|tasix|ziyouz|uzhd|uzbekfilmshd)(?:[\s.]+(?:net|com|uz|tv|org))?(?![\p{L}])/giu,
+  /(?<![\p{L}\p{N}])(?:(?:240|360|480|720|1080|2160)p|full\s*hd|hd\s*online|online\s*hd|hd)(?![\p{L}\p{N}])/giu,
+  /@\w+|https?:\/\/\S+|t\.me\/\S+/giu
+];
+function seoName(title) {
+  let s = String(title || '');
+  for (const re of SEO_JUNK) s = s.replace(re, ' ');
+  s = s.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s*[-–—|](?:\s*[-–—|])+\s*/g, ' — ')
+    .replace(/\s{2,}/g, ' ').replace(/^[\s:;,.\-–—|]+|[\s:;,.\-–—|]+$/g, '').trim();
+  return s.replace(/[^\p{L}]/gu, '').length >= 2 ? s : String(title || '').trim();
+}
+
+/* Guruhlanmagan qism sahifalari: «Qashqirlar makoni 22-qism», «Наруто 109 серия». Har serialdan faqat eng kichik raqamli
+   qism qidiruvga (sitemap) beriladi, qolganlari — noindex (sahifa ishlayveradi). Serial nomisiz «64-Qism» — hammasi noindex. */
+const EPISODE = /(?:^|[\s.,(\-–—])(\d{1,4})\s*[-–]?\s*(?:qism|qisim|kism|seriya|seriyasi|seria|серия|серии|bölüm|bolum|epizod|эпизод|часть)(?![\p{L}])/iu;
+function episodeOf(m) {
+  const t = String((m && m.title && (m.title.uz || m.title.ru)) || '');
+  const hit = EPISODE.exec(t);
+  if (!hit) return null;
+  const base = seoName(t.replace(hit[0], ' ')).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return { n: Number(hit[1]), base: base.replace(/[^\p{L}]/gu, '').length >= 2 ? base : '' };
+}
+function episodeSkip(list) {
+  const skip = new Set(), first = new Map();
+  for (const m of list) {
+    const ep = m && episodeOf(m);
+    if (!ep) continue;
+    if (!ep.base) { skip.add(Number(m.id)); continue; }
+    const cur = first.get(ep.base);
+    if (!cur) { first.set(ep.base, { m, n: ep.n }); continue; }
+    const better = ep.n < cur.n || (ep.n === cur.n && Number(m.id) < Number(cur.m.id));
+    skip.add(Number((better ? cur.m : m).id));
+    if (better) first.set(ep.base, { m, n: ep.n });
+  }
+  return skip;
+}
+
+module.exports = { SITE, movieSlug, moviePath, dupKey, primaryMovies, seoName, episodeOf, episodeSkip };

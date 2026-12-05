@@ -128,7 +128,7 @@ async function serveMoviePage(request, env, url, id, metadata) {
   };
   const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
   const tags = `
-<meta name="description" content="${description}">
+<meta name="description" content="${description}">${metadata.noindex ? '\n<meta name="robots" content="noindex, follow">' : ''}
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="${metadata.type === 'TVSeries' ? 'video.tv_show' : metadata.type === 'VideoObject' ? 'video.other' : 'video.movie'}">
 <meta property="og:site_name" content="DezoMax">

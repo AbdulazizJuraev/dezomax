@@ -181,7 +181,9 @@ try {
       assert.ok(html.includes(`property="og:image" content="${esc(metadata.shareImage)}"`) && html.includes(`property="og:url" content="${esc(metadata.canonical)}"`), `Worker ${metadata.id}: OG image/URL`);
       assert.ok(html.includes(`name="twitter:card" content="${metadata.poster ? 'summary_large_image' : 'summary'}"`) && html.includes(`name="twitter:title" content="${esc(metadata.title)}"`) && attrEquals(/<meta name="twitter:description" content="([^"]*)"/, metadata.description) && html.includes(`name="twitter:image" content="${esc(metadata.shareImage)}"`), `Worker ${metadata.id}: Twitter tags`);
       const robotsMeta = html.match(/<meta\s+name="robots"\s+content="([^"]*)"/i)?.[1] || '';
-      assert.ok(!/noindex|nofollow/i.test(robotsMeta), `Worker ${metadata.id}: robots metadata blocks crawl`);
+      // noindex — faqat takroriy qism sahifalarida (tools/movie-seo.js episodeSkip, 2026-12-05); nofollow — hech qachon
+      if (metadata.noindex) assert.equal(robotsMeta, 'noindex, follow', `Worker ${metadata.id}: takroriy qism noindex, follow bo‘lishi kerak`);
+      else assert.ok(!/noindex|nofollow/i.test(robotsMeta), `Worker ${metadata.id}: robots metadata blocks crawl`);
       assert.ok(html.includes(`window.DZX_ID=${metadata.id}`), `Worker ${metadata.id}: player ID`);
       const jsonLdText = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
       assert.ok(jsonLdText, `Worker ${metadata.id}: JSON-LD`);

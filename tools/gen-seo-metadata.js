@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { SITE, moviePath, primaryMovies } = require('./movie-seo.js');
+const { SITE, moviePath, primaryMovies, seoName, episodeSkip } = require('./movie-seo.js');
 
 const SHARD_COUNT = 128;
 const root = path.join(__dirname, '..');
@@ -39,13 +39,22 @@ function cleanText(value) {
 /* Telegram post shablonidan qolgan tavsif: «🎬 Nomi 🌍 Davlat: 🎭 Janr: 🎞 Sifat: BluRay 🔢 Film kodi: 144 ▶️ da ko'ring»
    — emoji va bo'sh maydonlar olib tashlanadi; mazmunli matn qolmasa — tavsif yo'q deb hisoblanadi (fakt asosidagi tavsif ishlaydi). 2026-12-04 */
 function junkFree(text, title) {
-  if (!/(?:Film|Kino)\s*kodi\s*:|🌍|🎭|🎞/u.test(text)) return text;
+  if (!/(?:Film|Kino)\s*kodi\s*:|🌍|🎭|🎞/u.test(text)) return echoFree(text, title);
   const FIELD = String.raw`(?:Davlat|Janr|Sifati?|Til|Tarjima|Film\s*kodi|Kino\s*kodi|Yil|Davomiyligi)`;
   let d = text.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ' ');
   d = d.replace(new RegExp(String.raw`${FIELD}\s*:\s*[^:]*?(?=${FIELD}\s*:|$)`, 'gi'), ' ');
   d = d.replace(/\s+/g, ' ').trim();
   if (title && d.toLowerCase().startsWith(title.toLowerCase())) d = d.slice(title.length).replace(/^[\s.,:;—-]+/, '');
-  return (d.match(/\p{L}/gu) || []).length >= 40 ? d : '';
+  return (d.match(/\p{L}/gu) || []).length >= 40 ? echoFree(d, title) : '';
+}
+/* Tavsif faqat nomni takrorlasa («Наруто 109 серия (2026). 🚸Наруто 109 серия🚸») — tavsif yo'q deb hisoblanadi
+   (janr/til faktlariga asoslangan tavsif ishlaydi); emoji har doim olib tashlanadi. 2026-12-05 */
+function echoFree(text, title) {
+  const d = String(text || '').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{200B}]/gu, ' ').replace(/\s+/g, ' ').trim();
+  let rest = d;
+  if (title) rest = rest.split(title).join(' ').split(title.toLowerCase()).join(' ');
+  rest = rest.replace(/\(?\b(?:19|20)\d{2}\b\)?/g, ' ');
+  return (rest.match(/\p{L}/gu) || []).length >= 25 ? d : '';
 }
 
 function absoluteImage(value) {
@@ -58,7 +67,7 @@ function absoluteImage(value) {
 
 function buildRecord(movie, seoPages, genres) {
   const id = Number(movie.id);
-  const title = cleanText(movie.title?.uz || movie.title?.ru);
+  const title = seoName(cleanText(movie.title?.uz || movie.title?.ru));   // Google uchun Telegram axlatisiz nom (2026-12-05)
   if (!Number.isSafeInteger(id) || id <= 0 || !title) return null;
   const originalTitle = cleanText(movie.originalTitle || movie.original_title || movie.title?.original);
   const alternateTitle = cleanText(movie.title?.ru && movie.title.ru !== title ? movie.title.ru : '');
@@ -71,7 +80,8 @@ function buildRecord(movie, seoPages, genres) {
   const language = cleanText(movie.audio || movie.language || movie.lang || '');
   const languageLabel = ({ uz: 'O‘zbek tilida', ru: 'Rus tilida', en: 'Ingliz tilida', kk: 'Qozoq tilida', tr: 'Turk tilida' })[language.toLowerCase()] || '';
   const kind = ({ film: 'film', serial: 'serial', multfilm: 'multfilm', tahlil: 'tahlil', konsert: 'konsert' })[movie.type] || 'film';
-  const yearText = year && !title.includes(String(year)) ? ` (${year})` : '';   // «The Marvels (2023) (2023)» bo'lmasin
+  // «The Marvels (2023) (2023)» bo'lmasin; nomida boshqa yil bo'lsa ham qo'shilmaydi: «Zolushka… (2021) (2026)» (2026-12-05)
+  const yearText = year && !/(?<!\d)(?:19|20)\d{2}(?!\d)/.test(title) ? ` (${year})` : '';
   const originalText = originalTitle ? ` / ${originalTitle}` : alternateTitle ? ` / ${alternateTitle}` : '';
   // sarlavha — odamlar qidiradigan ibora bilan: «… — o‘zbek tilida onlayn ko‘rish» (2026-12-03; avval «— Film | DezoMax» edi)
   const saysUz = /o[‘’'ʻ`]?zbek|uzbek/i.test(title);
@@ -108,7 +118,13 @@ function buildIndex({ movies, hidden, genres, seoPages }) {
     if (row) rows.set(String(row.id), row);
   }
   // asosiy yozuvlar (sitemap'dagilar) — takror guruhda toza sarlavha/tavsif ular uchun qoladi, ID faqat nusxalarga
-  const primary = new Set(primaryMovies(movies.filter(m => m && rows.has(String(m.id)))).map(m => String(m.id)));
+  const visible = movies.filter(m => m && rows.has(String(m.id)));
+  const primary = new Set(primaryMovies(visible).map(m => String(m.id)));
+  // takroriy qism sahifalari — qidiruvdan yashiriladi (worker: <meta name="robots" content="noindex, follow">), 2026-12-05
+  // (guruh qismlari hisobga olinmaydi — ular guruh sahifasiga tegishli, sitemap ham shunday: tools/gen-sitemap.js)
+  const inGroup = new Set();
+  for (const m of visible) if (Array.isArray(m.parts) && m.parts.length > 1) for (const id of m.parts) if (id !== m.id) inGroup.add(Number(id));
+  for (const id of episodeSkip(visible.filter(m => !inGroup.has(Number(m.id))))) { const row = rows.get(String(id)); if (row) row.noindex = true; }
   // key bo'yicha guruhda ID qo'shiladigan yozuvlar: guruhda bitta asosiy bo'lsa — qolganlari, aks holda hammasi
   const clashing = key => {
     const groups = new Map();
@@ -155,7 +171,8 @@ function run(outDir) {
   const result = writeShards(outDir, shards);
   const noPoster = [...rows.values()].filter(row => !row.poster).length;
   const noDescription = [...rows.values()].filter(row => !row.hasDescription).length;
-  console.log(`SEO metadata: ${result.count} kino/serial; ${SHARD_COUNT} shard; ${(result.bytes / 1024 / 1024).toFixed(2)} MB; postersiz: ${noPoster}; tavsifsiz: ${noDescription}`);
+  const noIndex = [...rows.values()].filter(row => row.noindex).length;
+  console.log(`SEO metadata: ${result.count} kino/serial; ${SHARD_COUNT} shard; ${(result.bytes / 1024 / 1024).toFixed(2)} MB; postersiz: ${noPoster}; tavsifsiz: ${noDescription}; noindex (takroriy qismlar): ${noIndex}`);
   return result;
 }
 
