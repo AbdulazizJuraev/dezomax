@@ -1007,7 +1007,7 @@ html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
    js/home5.js: <div class="h5-duo">fun + genres</div>. Kompyuterda o'rami ko'rinmaydi (display: contents). */
 .h5-duo { display: contents; }
 @media (max-width: 760px) {
-  html body.d5 .h5-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start;
+  html body.d5 .h5-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; overflow-x: clip;   /* orqadagi kartalar ekrandan chiqmasin */
     padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)); }
   html body.d5 .h5-duo > .h5-sec { padding-inline: 0; margin-inline: 0; min-width: 0; }
   html body.d5 .h5-duo > .h5-sec::before, html body.d5 .h5-duo > .h5-sec::after { display: none; }   /* «Qiziqarli» orqasidagi rangli ramka */
