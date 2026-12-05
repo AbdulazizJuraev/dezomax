@@ -976,14 +976,15 @@
     take('top');
     if (trending) { const l = listOf(trending); if (l.length >= 4) push(rowSec(L('Hozir trendda', 'Сейчас в тренде'), ROW_SOURCES.trending.all, l)); }
     // push(shortsHTML());  // 2026-11-23: olib tashlandi — foydalanuvchi: «navbarda Shorts bor, yetadi»
-    push(funHTML());      // «Siz uchun Qiziqarli» — Shorts tagida (foydalanuvchi so'rovi, 2026-11-21)
+    // «Siz uchun Qiziqarli» va «Janr bo'yicha» — bitta qatorda yonma-yon (telefonda 2 ustun; foydalanuvchi so'rovi, 2026-12-05).
+    // Kompyuterda .h5-duo «display: contents» — bo'limlar avvalgidek alohida, keng ko'rinishda.
+    { const f = funHTML(), g = genresHTML(); push(f && g ? `<div class="h5-duo">${f}${g}</div>` : f || g); }
     // «O'zbek kinolari» qatori olib tashlandi (foydalanuvchi so'rovi, 2026-12-04)
     // Ruscha kinolar — bosh sahifaning yuqori qismida (foydalanuvchi so'rovi, 2026-12-04)
     // tik posterlar o'z o'lchamida (2:3), kesilmaydi va xira fonsiz
     { const l = uniq(ROW_SOURCES.russian.list().filter(cardImg)).slice(0, 18);
       if (l.length >= 4) push(`<section class="h5-sec h5-wrap">${headHTML(L('Ruscha kinolar', 'Русские фильмы'), ROW_SOURCES.russian.all)}<div class="h5-row">${l.map(m => posterHTML(m, '', false)).join('')}</div></section>`); }
     push(chanHTML());     // O'zbek YouTube kanallari — o'zi aylanadigan karusel
-    push(genresHTML());
     // Kino studiyalar — teparoqda, janrlardan keyin (foydalanuvchi so'rovi, 2026-11-22)
     const marvelRow = take('marvel'), dcRow = take('dc');   // Marvel va DC qatorlari endi «Kino studiyalar» panelida
     if (marvelRow || dcRow || window.DZX_STUDIOS) push(kinoStudioHTML());

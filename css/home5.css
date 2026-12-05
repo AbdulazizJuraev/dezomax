@@ -1002,3 +1002,25 @@ html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
 .h5-ch-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .3); cursor: pointer; transition: width .25s, background .25s; }
 .h5-ch-dots button.is-on { width: 22px; background: var(--green, #A6E22E); }
 @media (max-width: 640px) { .h5-ch-s { flex-basis: 90%; } .h5-ch-pics img:nth-child(3) { display: none; } }
+
+/* «Siz uchun Qiziqarli» + «Janr bo'yicha» — telefonda bitta qatorda, 2 ustun (2026-12-05, foydalanuvchi so'rovi).
+   js/home5.js: <div class="h5-duo">fun + genres</div>. Kompyuterda o'rami ko'rinmaydi (display: contents). */
+.h5-duo { display: contents; }
+@media (max-width: 760px) {
+  html body.d5 .h5-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start;
+    padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)); }
+  html body.d5 .h5-duo > .h5-sec { padding-inline: 0; margin-inline: 0; min-width: 0; }
+  html body.d5 .h5-duo > .h5-sec::before, html body.d5 .h5-duo > .h5-sec::after { display: none; }   /* «Qiziqarli» orqasidagi rangli ramka */
+  html body.d5 .h5-duo > .h5-sec { padding-top: 22px; padding-bottom: 18px; }
+  html body.d5 .h5-duo .h5-head { align-items: flex-end; gap: 4px; min-height: 2.5em; }
+  html body.d5 .h5-duo .h5-head h2 { font-size: .98rem; line-height: 1.2; white-space: normal; }
+  html body.d5 .h5-duo .h5-head .h5-all { font-size: 0; flex: none; }          /* «Barchasi» so'zi sig'maydi — faqat › belgisi */
+  html body.d5 .h5-duo .h5-head .h5-all::after { content: '›'; font-size: 1.4rem; line-height: 1; padding: 0 2px; }
+  html body.d5 .h5-duo .h5-genres.is-stack, html body.d5 .h5-duo .h5-fun.is-stack { margin-right: 12px; }
+  html body.d5 .h5-duo .h5-genres.is-stack .h5-genre { padding: 12px; border-radius: 18px; }
+  html body.d5 .h5-duo .h5-genres.is-stack .h5-genre b { font-size: 1.05rem; }
+  html body.d5 .h5-duo .h5-genres.is-stack .h5-genre small { font-size: .7rem; }
+  html body.d5 .h5-duo .h5-genres.is-stack .h5-genre .h5-stack img { border-radius: 7px; }
+  html body.d5 .h5-duo .h5-fun.is-stack .h5-fn { border-radius: 18px; }
+  html body.d5 .h5-duo .h5-fun.is-stack .h5-fn b { font-size: 1.05rem; left: 12px; right: 12px; bottom: 12px; }
+}
