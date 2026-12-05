@@ -211,6 +211,8 @@ const comp = (o, prepId, amount, extra = {}) => {
   assert.ok(al.json.items.find(c => c.id === ac2.id && c.movie === 77 && !c.hidden)); assert.ok(al.json.counts.all >= 2 && al.json.counts.new >= 2);
   assert.ok(al.json.top.find(t => t.movie === 77 && t.n === 2)); ok('admin izohlar: ro‘yxat, sonlar va top');
   assert.equal((await gh('GET', '/admin/comments?q=' + encodeURIComponent('t.me'))).json.items.length, 1); ok('admin izohlar: qidiruv');
+  { const it = al.json.items.find(c => c.id === ac2.id);
+    assert.ok(it.ip && it.device && typeof it.device.os === 'string' && it.approx === false); ok('admin izohlar: IP va qurilma yozildi'); }
   assert.equal((await gh('POST', '/admin/comment', { id: ac2.id, action: 'hide' })).status, 200);
   assert.ok(!(await call('GET', '/social?movie=77')).json.comments.find(c => c.id === ac2.id));
   assert.ok((await gh('GET', '/admin/comments?f=hidden')).json.items.find(c => c.id === ac2.id)); ok('admin izohni yashirdi — saytda ko‘rinmaydi');

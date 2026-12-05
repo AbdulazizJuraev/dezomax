@@ -475,3 +475,9 @@ ol.pz-list li[data-movie] .pz-pst { width: 30px; height: 44px; }
 .srv-dot{width:10px;height:10px;border-radius:50%;grid-row:span 2}.srv-dot.is-ok{background:#4ade80;box-shadow:0 0 8px #4ade80}.srv-dot.is-bad{background:#ff5a5a;box-shadow:0 0 8px #ff5a5a}
 .srv-log{white-space:pre-wrap;font-size:12px;color:#b8c0cc;background:rgba(0,0,0,.3);padding:10px 12px;border-radius:10px;margin:0}
 .srv-foot{margin-top:12px;font-size:12px}
+
+/* Sharh muallifining qurilmasi va IP (2026-12-05) */
+.pz-c-dev{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 2px;font-size:12px;color:#9aa4b2}
+.pz-c-dev b{color:#cfd6df;font-weight:600}
+.pz-ip{cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.25)}
+.pz-approx{color:#f5b83d}

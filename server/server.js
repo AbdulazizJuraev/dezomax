@@ -82,7 +82,8 @@ function openDb(file) {
   }
   // «DezoMax haqida fikr» (fikr.html): izohlar jadvalida movie_id = 0 bo'lib turadi, saytda hech qayerda ko'rinmaydi — faqat admin «Sharhlar»da.
   // kind — taklif | xato | maqtov | boshqa, rating — 1..5, contact — javob uchun (ixtiyoriy), src — sayt | ilova
-  for (const col of ['kind TEXT', 'rating INTEGER', 'contact TEXT', 'src TEXT']) {
+  // ip, device (JSON: os/app/model/type), ua — admin «Sharhlar»da kim qaysi qurilmadan yozganini ko'rish uchun (2026-12-05)
+  for (const col of ['kind TEXT', 'rating INTEGER', 'contact TEXT', 'src TEXT', 'ip TEXT', 'device TEXT', 'ua TEXT']) {
     try { db.exec(`ALTER TABLE comments ADD COLUMN ${col}`); } catch { /* ustun allaqachon bor */ }
   }
   db.prepare("INSERT OR IGNORE INTO users (uid, name, created_at) VALUES ('guest', 'Mehmon', 0)").run();   // kirmagan foydalanuvchi fikri uchun
@@ -411,6 +412,9 @@ function createApp(cfg, deps = {}) {
     addFeedback: db.prepare('INSERT INTO comments (movie_id, uid, name, text, at, kind, rating, contact, src) VALUES (0, ?, ?, ?, ?, ?, ?, ?, ?)'),
     adminCounts: db.prepare('SELECT SUM(hidden = 0) AS "all", SUM(hidden = 1) AS hidden, SUM(hidden = 0 AND at > ?) AS day, SUM(hidden = 0 AND at > ?) AS week, SUM(hidden = 0 AND movie_id = 0) AS fb, SUM(hidden = 0 AND movie_id = 0 AND at > ?) AS fbday FROM comments'),
     adminTop: db.prepare('SELECT movie_id AS movie, COUNT(*) AS n FROM comments WHERE hidden = 0 AND movie_id > 0 AND at > ? GROUP BY movie_id ORDER BY n DESC LIMIT 8'),
+    setCommentMeta: db.prepare('UPDATE comments SET ip = ?, device = ?, ua = ? WHERE id = ?'),
+    sessionDevice: db.prepare('SELECT device FROM sessions WHERE token_hash = ?'),
+    lastSessionOf: db.prepare('SELECT ip, device FROM sessions WHERE uid = ? ORDER BY last_seen DESC LIMIT 1'),
     recentByUser: db.prepare('SELECT COUNT(*) AS n FROM comments WHERE uid = ? AND at > ?'),
     views: db.prepare('SELECT n FROM views WHERE movie_id = ?'),
     addView: db.prepare('INSERT INTO views (movie_id, n) VALUES (?, 1) ON CONFLICT(movie_id) DO UPDATE SET n = n + 1'),
@@ -676,6 +680,35 @@ function createApp(cfg, deps = {}) {
     return out.sort((a, b) => b.current - a.current || (b.lastSeen || 0) - (a.lastSeen || 0));
   };
 
+  /* --- Sharh yozilgan IP va qurilma (2026-12-05) ---
+     IP — Cloudflare'ning CF-Connecting-IP sarlavhasidan (soxtalashtirib bo'lmaydi). Qurilma — akkauntga kirilgan
+     sessiyadagi ma'lumot (model Chrome'ning getHighEntropyValues'idan), bo'lmasa User-Agent'dan taxmin. */
+  const realIp = req => String(req.headers['cf-connecting-ip'] || '').trim().slice(0, 45) || ipOf(req);
+  const uaDevice = ua => {
+    ua = String(ua || '');
+    let os = '', model = '', type = /Mobi|iPhone|Android/.test(ua) ? 'phone' : 'desktop';
+    let m;
+    if ((m = /Android ([\d.]+)(?:; ([^;)]+?))?(?: Build|[;)])/.exec(ua))) { os = 'Android ' + m[1]; if (m[2] && m[2] !== 'K' && !/^wv$|Linux/.test(m[2])) model = m[2].trim(); }
+    else if ((m = /(iPhone|iPad); CPU (?:iPhone )?OS ([\d_]+)/.exec(ua))) { os = 'iOS ' + m[2].replace(/_/g, '.'); model = m[1]; if (m[1] === 'iPad') type = 'tablet'; }
+    else if (/Windows NT/.test(ua)) os = 'Windows';
+    else if (/Mac OS X/.test(ua)) os = 'macOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    if (/Tablet|iPad/.test(ua)) type = 'tablet';
+    if ((m = /DezoMaxApp \(([^)]+)\)/.exec(ua))) { os = os.startsWith('Android') ? os : 'Android'; model = m[1].replace(/[^\w .\-]/g, '').slice(0, 30); type = 'phone'; }
+    const app = /DezoMaxApp/.test(ua) ? 'DezoMax App' : /YaBrowser/.test(ua) ? 'Yandex' : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    return { os, app, model, type };
+  };
+  const commentMeta = (id, req, user) => {
+    try {
+      const ua = String(req.headers['user-agent'] || '').slice(0, 300);
+      let d = null;
+      if (user && user.th) { try { d = JSON.parse(q.sessionDevice.get(user.th)?.device || 'null'); } catch {} }
+      const u = uaDevice(ua);
+      if (!d || !d.os) d = u; else if (!d.model && u.model) d.model = u.model;
+      q.setCommentMeta.run(realIp(req) || null, JSON.stringify({ os: d.os || '', app: d.app || '', model: d.model || '', type: d.type || 'phone' }), ua, id);
+    } catch (e) { console.error('commentMeta', e.message); }
+  };
+
   /* --- Oddiy tezlik cheklovi (IP bo'yicha, daqiqada) --- */
   const hits = new Map();
   const limited = (req, key, max) => {
@@ -867,6 +900,7 @@ function createApp(cfg, deps = {}) {
         const src = b.src === 'app' ? 'app' : 'web';
         const name = (user ? String(user.name || '') : cleanText(b.name).replace(/\n/g, ' ')).trim().slice(0, 60) || 'Mehmon';
         const id = Number(q.addFeedback.run(user ? user.uid : 'guest', name, text, now(), kind, rating, contact, src).lastInsertRowid);
+        commentMeta(id, req, user);
         fbHits.set(ip, { h: hr, n: fh && fh.h === hr ? fh.n + 1 : 1 }); if (fbHits.size > 5000) fbHits.clear();
         return send(res, 200, { ok: true, id });
       }
@@ -888,8 +922,14 @@ function createApp(cfg, deps = {}) {
           if (movie) { where.push('movie_id = ?'); args.push(movie); }
           if (qs) { where.push('(text LIKE ? OR name LIKE ?)'); args.push(`%${qs}%`, `%${qs}%`); }
           if (before) { where.push('id < ?'); args.push(before); }
-          const items = db.prepare(`SELECT id, movie_id AS movie, uid, name, text, at, hidden, kind, rating, contact, src FROM comments WHERE ${where.join(' AND ')} ORDER BY id DESC LIMIT ?`).all(...args, limit)
-            .map(r => ({ ...r, name: r.name || 'Tomoshabin', hidden: !!r.hidden }));
+          const items = db.prepare(`SELECT id, movie_id AS movie, uid, name, text, at, hidden, kind, rating, contact, src, ip, device, ua FROM comments WHERE ${where.join(' AND ')} ORDER BY id DESC LIMIT ?`).all(...args, limit)
+            .map(r => {
+              // eski sharhlar (2026-12-05 gacha) — IP/qurilma yozilmagan: akkauntning oxirgi kirgan qurilmasi ko'rsatiladi (taxminiy)
+              let approx = false, ip = r.ip, dev = r.device;
+              if (!ip && r.uid && r.uid !== 'guest') { const s = q.lastSessionOf.get(r.uid); if (s) { ip = s.ip; dev = s.device; approx = true; } }
+              let device = null; try { device = dev ? JSON.parse(dev) : null; } catch {}
+              return { ...r, ip: ip || '', device, approx, name: r.name || 'Tomoshabin', hidden: !!r.hidden };
+            });
           const c = q.adminCounts.get(now() - DAY, now() - 7 * DAY, now() - DAY);
           return send(res, 200, {
             items, more: items.length === limit,
@@ -939,6 +979,7 @@ function createApp(cfg, deps = {}) {
           if (q.recentByUser.get(user.uid, now() - 3600000).n >= 30) return send(res, 429, { error: 'Bir soatda 30 tadan ortiq izoh yozib bo‘lmaydi' });
           const name = String(user.name || '').trim().slice(0, 60) || 'Tomoshabin';
           const id = Number(q.addComment.run(movie, user.uid, name, text, now()).lastInsertRowid);
+          commentMeta(id, req, user);
           return send(res, 200, { id, name, text, at: now(), mine: true, canDelete: true });
         }
         if (path === '/api/comment/delete' && req.method === 'POST') {

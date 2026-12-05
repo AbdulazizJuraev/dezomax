@@ -64,11 +64,18 @@ function cmHTML(c, compact) {
   const where = fb ? `<span class="pz-chip is-fb">${CM_IC.chat}DezoMax haqida</span>${c.kind ? `<span class="pz-chip">${CM_KIND[c.kind] || esc(c.kind)}</span>` : ''}${c.rating ? `<span class="pz-chip is-star">${'★'.repeat(c.rating)}${'☆'.repeat(5 - c.rating)}</span>` : ''}`
     : `<span class="pz-chip">${CM_IC.film}${esc(cmTitle(c.movie))}</span>`;
   const extra = fb ? [c.contact ? `aloqa: <b>${esc(c.contact)}</b>` : '', c.src === 'app' ? 'ilovadan' : c.src === 'web' ? 'saytdan' : ''].filter(Boolean).join(' · ') : '';
+  const dv = c.device || {};
+  const devTxt = [dv.model, dv.os, dv.app].filter(Boolean).join(' · ');
+  const who = compact || (!devTxt && !c.ip) ? '' : `<div class="pz-c-dev"${c.approx ? ' title="Bu sharh qurilma yozila boshlashidan oldin yozilgan — akkauntning oxirgi kirgan qurilmasi ko‘rsatilyapti"' : ''}>
+      <span>${dv.type === 'desktop' ? '💻' : dv.type === 'tablet' ? '📱' : '📱'} ${esc(devTxt || 'qurilma noma’lum')}</span>
+      ${c.ip ? `<span>IP: <b class="pz-ip" data-ip="${esc(c.ip)}" title="Nusxalash uchun bosing">${esc(c.ip)}</b></span>` : ''}
+      ${c.approx ? '<span class="pz-approx">taxminiy · akkauntning oxirgi qurilmasi</span>' : ''}</div>`;
   return `<article class="pz-c${c.hidden ? ' is-hidden' : ''}${fb ? ' is-fb' : ''}" data-id="${c.id}">
     <span class="pz-c-ava" style="background:${color}">${esc((c.name || 'T').trim().charAt(0).toUpperCase())}</span>
     <div class="pz-c-b">
       <div class="pz-c-h"><b>${esc(c.name)}</b>${where}${isNew ? '<span class="pz-chip is-new">Yangi</span>' : ''}${c.hidden ? `<span class="pz-chip">${fb ? 'Arxivda' : 'Yashirilgan'}</span>` : ''}</div>
       <p class="pz-c-t">${esc(c.text)}</p>
+      ${who}
       <div class="pz-c-f"><span class="pz-time">${cmAgo(c.at)}${extra ? ' · ' + extra : ''}</span>${acts}</div>
     </div></article>`;
 }
@@ -218,3 +225,10 @@ async function cmLoadMovie(movie) {
   box?.insertAdjacentHTML('afterbegin', `<div class="pz-filter">«${esc(cmTitle(movie))}» sharhlari <button class="pz-link" type="button" id="pzCmClr">Hammasini ko‘rsatish</button></div>`);
   document.getElementById('pzCmClr')?.addEventListener('click', () => cmLoad(true));
 }
+
+/* Sharh muallifining IP manzilini bosganda nusxalash (2026-12-05) */
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.pz-ip');
+  if (!b) return;
+  navigator.clipboard?.writeText(b.dataset.ip).then(() => { const t = b.textContent; b.textContent = 'nusxalandi ✓'; setTimeout(() => { b.textContent = t; }, 1200); }).catch(() => {});
+});
