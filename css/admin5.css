@@ -453,3 +453,25 @@ ol.pz-list li[data-movie] .pz-pst { width: 30px; height: 44px; }
   .ars-jarvis .adm-aichat.is-page { max-width: 980px; width: 100%; justify-self: center; }
   .ars-jarvis .ars-slot { justify-self: stretch; justify-content: center; }
 }
+
+/* ---------- Server holati (2026-12-05) ---------- */
+.srv-hero{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:rgba(200,240,60,.08);border:1px solid rgba(200,240,60,.25);margin-bottom:14px}
+.srv-hero b{color:#c8f03c;font-size:16px}.srv-hero span{color:#9aa4b2;font-size:13px}
+.srv-hero.is-bad{background:rgba(255,90,90,.08);border-color:rgba(255,90,90,.35)}.srv-hero.is-bad b{color:#ff6b6b}
+.srv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.srv-kpi{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.srv-kpi b{display:block;font-size:20px;color:#fff}.srv-kpi span{font-size:12px;color:#9aa4b2}
+.srv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.srv-card{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.srv-top{display:flex;justify-content:space-between;font-size:13px;color:#cfd6df;margin-bottom:8px}.srv-top b{color:#fff}
+.srv-bar{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.srv-bar i{display:block;height:100%;background:#c8f03c;border-radius:6px;transition:width .4s}
+.srv-bar.is-warn i{background:#f5b83d}.srv-bar.is-bad i{background:#ff5a5a}
+.srv-card small{display:block;margin-top:6px;font-size:12px;color:#9aa4b2}
+.srv-h{margin:18px 0 8px;font-size:14px;color:#cfd6df}
+.srv-units{display:grid;gap:6px}
+.srv-unit{display:grid;grid-template-columns:12px 1fr;column-gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03)}
+.srv-unit small{grid-column:2;font-size:12px;color:#9aa4b2}
+.srv-dot{width:10px;height:10px;border-radius:50%;grid-row:span 2}.srv-dot.is-ok{background:#4ade80;box-shadow:0 0 8px #4ade80}.srv-dot.is-bad{background:#ff5a5a;box-shadow:0 0 8px #ff5a5a}
+.srv-log{white-space:pre-wrap;font-size:12px;color:#b8c0cc;background:rgba(0,0,0,.3);padding:10px 12px;border-radius:10px;margin:0}
+.srv-foot{margin-top:12px;font-size:12px}

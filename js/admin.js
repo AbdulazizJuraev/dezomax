@@ -1103,6 +1103,7 @@ const A4_ICONS = {
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>'
 };
 A4_ICONS.spark = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/></svg>';
+A4_ICONS.server = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg>';
 A4_ICONS.chat = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
 /* Menyu guruhlari — yangi dizayn (2026-11-28, admin-maket-v2): Asosiy · Kontent · Import · Auditoriya · Sayt · Xizmat */
 const A4_NAV = [
@@ -1111,7 +1112,7 @@ const A4_NAV = [
   ['Import', [['tg', 'tg', 'Telegram'], ['rutube', 'rutube', 'RuTube'], ['channels', 'yt', 'Kanallar'], ['langvid', 'lang', 'Til videolari']]],
   ['Auditoriya', [['comments', 'chat', 'Sharhlar', () => (typeof cm !== 'undefined' && cm.counts ? cm.counts.new : 0), 'n'], ['notify', 'bell', 'Bildirishnomalar']]],
   ['Sayt', [['site', 'gear', 'Sozlamalar'], ['logo', 'film', 'Video belgisi']]],
-  ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira']]]
+  ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira'], ['server', 'server', 'Server']]]
 ];
 const a4Icon = k => A4_ICONS[k] || NAV_ICONS[k] || '';
 let a4Counts = null;   // badge sonlari — har renderMain'da qayta hisoblanmaydi (13 000+ kino), kino saqlanganda yangilanadi
@@ -1195,6 +1196,7 @@ function renderMain() {
   else if (view === 'channels') renderChannelsView();
   else if (view === 'groups') renderGroupsView();
   else if (view === 'backup') renderBackupView();
+  else if (view === 'server') renderServerView();
   else if (view === 'dups') renderDupView();
   else if (view === 'broken') renderBrokenView();
   else if (view === 'posters') renderPosterView();
@@ -6967,4 +6969,76 @@ function rtqLoadPosters(queue) {
     if (pos[it.id]) { e.target.src = pos[it.id]; e.target.classList.remove('is-frame'); }
   }), { rootMargin: '300px 0px' });
   document.querySelectorAll('#rtqList img[data-rtq-pos]').forEach(i => rtqPosObs.observe(i));
+}
+
+/* ---------- Server holati (2026-12-05) ----------
+   DezoCloud serveridan (/api/tg/server) CPU, operativ xotira, disk, tarmoq, video kesh, faol ko'rishlar va
+   servislar holatini oladi; bo'lim ochiq turganda har 5 soniyada yangilanadi. */
+let srvTimer = null;
+const srvGb = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.round(b / 1048576) + ' MB';
+const srvMbit = b => (b * 8 / 1e6).toFixed(b * 8 / 1e6 < 10 ? 1 : 0) + ' Mbit/s';
+const srvUp = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} kun ${h} soat` : h ? `${h} soat ${m} daq.` : `${m} daq.`; };
+const SRV_NAMES = { 'dezo-cloud': 'Video server (DezoCloud)', nginx: 'Nginx (veb-server)', 'dezomax-pay': 'To‘lov va bot', dezocloud: 'DezoCloud sayti',
+  'dezocloud-panel': 'Server paneli', 'dezomax-social': 'Dezomax Social', dezosignal: 'DezoSignal', 'dezomax-efir': 'Jonli efir (test)' };
+function srvBar(label, pct, sub) {
+  const p = Math.max(0, Math.min(100, pct || 0));
+  const cls = p >= 90 ? 'is-bad' : p >= 75 ? 'is-warn' : '';
+  return `<div class="srv-card"><div class="srv-top"><span>${label}</span><b>${p.toFixed(0)}%</b></div>
+    <div class="srv-bar ${cls}"><i style="width:${p}%"></i></div><small>${sub}</small></div>`;
+}
+function srvNext() {
+  clearTimeout(srvTimer);
+  srvTimer = setTimeout(() => {
+    if (view !== 'server') return;
+    if (!document.hidden) return renderServerView();
+    document.addEventListener('visibilitychange', () => { if (view === 'server') renderServerView(); }, { once: true });
+  }, 5000);
+}
+async function renderServerView() {
+  clearTimeout(srvTimer);
+  const box = $('#admView');
+  if (!box.querySelector('#srvBody')) box.innerHTML = `
+    <section class="adm-sec">
+      <div class="adm-sec-head"><span class="adm-sec-icon">${A4_ICONS.server}</span><h3>Server holati</h3><small id="srvAt">yuklanmoqda…</small></div>
+      <div id="srvBody"><div class="mt-loading"><i></i><i></i><i></i></div></div>
+    </section>`;
+  let d;
+  try { d = await dc('/api/tg/server'); }
+  catch (e) {
+    if (view !== 'server' || !$('#srvBody')) return;
+    $('#srvBody').innerHTML = `<p class="acc-error">${esc(e.status === 404 ? 'Serverda bu bo‘lim hali yoqilmagan (DezoCloud yangilanishi kerak).' : e.message)}</p>`;
+    srvNext();
+    return;
+  }
+  if (view !== 'server' || !$('#srvBody')) return;
+  const c = d.cache || {}, dk = c.disk || {};
+  const units = (d.units || []).map(u => {
+    const ok = u.state === 'active';
+    return `<div class="srv-unit"><i class="srv-dot ${ok ? 'is-ok' : 'is-bad'}"></i><span>${esc(SRV_NAMES[u.id] || u.id)}</span>
+      <small>${ok ? 'ishlayapti' : esc({ failed: 'xato bilan to‘xtagan', inactive: 'o‘chiq', activating: 'ishga tushmoqda', deactivating: 'to‘xtamoqda' }[u.state] || u.state || 'noma’lum')}${u.mem ? ' · ' + srvGb(u.mem) + ' RAM' : ''}${u.since ? ' · ' + srvUp((d.at - u.since) / 1000) + ' dan beri' : ''}${u.restarts ? ` · ${u.restarts} marta qayta ishga tushgan` : ''}</small></div>`;
+  }).join('');
+  const down = (d.units || []).filter(u => u.state !== 'active').length;
+  $('#srvBody').innerHTML = `
+    <div class="srv-hero ${down ? 'is-bad' : ''}"><b>${down ? `⚠ ${down} ta servis ishlamayapti` : '✓ Hammasi ishlayapti'}</b>
+      <span>Server ${srvUp(d.host.uptime)} dan beri yoqiq · ${d.host.cores} yadro · Helsinki</span></div>
+    <div class="srv-kpis">
+      <div class="srv-kpi"><b>${d.streams}</b><span>hozir video ko‘rilmoqda</span></div>
+      <div class="srv-kpi"><b>${srvMbit(d.net.txRate)}</b><span>chiquvchi trafik (chegara ~1000)</span></div>
+      <div class="srv-kpi"><b>${srvMbit(d.net.rxRate)}</b><span>kiruvchi (Telegram’dan)</span></div>
+      <div class="srv-kpi"><b>${d.host.load.map(x => x.toFixed(2)).join(' · ')}</b><span>yuklama (1 · 5 · 15 daq.)</span></div>
+    </div>
+    <div class="srv-grid">
+      ${srvBar('Protsessor (CPU)', d.cpu, `${d.host.cores} yadro`)}
+      ${srvBar('Operativ xotira (RAM)', 100 * d.mem.used / d.mem.total, `${srvGb(d.mem.used)} / ${srvGb(d.mem.total)} band${d.mem.swapTotal ? ` · swap ${srvGb(d.mem.swapUsed)}` : ''}`)}
+      ${srvBar('Disk', 100 * d.disk.used / d.disk.total, `${srvGb(d.disk.used)} / ${srvGb(d.disk.total)} band · ${srvGb(d.disk.free)} bo‘sh`)}
+      ${dk.limitGb ? srvBar('Video kesh (disk)', 100 * dk.gb / dk.limitGb, `${dk.gb} / ${dk.limitGb} GB · ${Number(dk.entries || 0).toLocaleString('ru-RU')} bo‘lak`) : ''}
+      ${c.limitMb ? srvBar('Video kesh (RAM)', 100 * c.mb / c.limitMb, `${c.mb} / ${c.limitMb} MB`) : ''}
+    </div>
+    <h4 class="srv-h">Servislar</h4>
+    <div class="srv-units">${units || '<p class="acc-muted">Ma’lumot yo‘q</p>'}</div>
+    <h4 class="srv-h">Kechki kesh to‘ldirish (har kuni 04:00)</h4>
+    <pre class="srv-log">${esc(d.warm || 'Hali ishga tushmagan.')}</pre>
+    <p class="acc-muted srv-foot">Server yoqilgandan beri: ${srvGb(d.net.txTotal)} yuborilgan, ${srvGb(d.net.rxTotal)} qabul qilingan · video server jarayoni ${srvGb(d.proc.rss)} RAM ishlatyapti, ${srvUp(d.proc.uptime)} dan beri ishlayapti</p>`;
+  $('#srvAt').textContent = 'yangilandi ' + new Date(d.at).toLocaleTimeString('ru-RU') + ' · har 5 soniyada';
+  srvNext();
 }
