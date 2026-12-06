@@ -47,19 +47,30 @@ const esc = s => String(s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&
 const abs = p => /^https?:\/\//.test(p) ? p : SITE + String(p).replace(/^\//, '');
 const typeName = { film: 'Film', serial: 'Serial', multfilm: 'Multfilm' };
 
-const pool = (ctx.MOVIES || []).filter(m => m && PAGES[m.id] && m.poster && !state.posted[m.id] && m.type !== 'tahlil');
+/* 2026-12-06: avval faqat SEO_PAGES (kino/<slug>.html, ~3 800 ta qo'lda yasalgan sahifa) dagi kinolar olinardi — Telegram'dan
+   yangi yuklangan kinolar u ro'yxatda yo'q, shuning uchun kanalga umuman chiqmay qolgan edi. Endi sitemap'dagi kabi:
+   har ko'rinadigan kino (takroriy nusxa va guruh qismlarisiz), manzil — kino/<slug>.html bo'lsa o'sha, bo'lmasa /film/<slug>-<id>.html */
+const { moviePath, primaryMovies } = require('./movie-seo.js');
+const urlOf = m => SITE + moviePath(m, PAGES).replace(/^\//, '');
+const ELIGIBLE = (() => {
+  const byId = new Map((ctx.MOVIES || []).filter(m => m && m.id != null).map(m => [m.id, m]));
+  for (const m of [...byId.values()]) if (Array.isArray(m.parts) && m.parts.length > 1) for (const id of m.parts) if (id !== m.id) byId.delete(id);
+  return new Set(primaryMovies([...byId.values()]).map(m => m.id));
+})();
+const pool = (ctx.MOVIES || []).filter(m => m && ELIGIBLE.has(m.id) && m.poster && !state.posted[m.id] && m.type !== 'tahlil');
 // kanal o'zbek auditoriyasi uchun: har ishda ~2/3 — o'zbek tilidagi kinolar, qolgani — boshqa filmlar (multserial qismlari emas).
 // Har guruhda avval yangi qo'shilganlar (7 kun), keyin — aralash (har kuni har xil)
 const isUz = m => m.audio === 'uz' || m.lang === 'uz' || m.franchise === 'uzbek';
 const order = list => {
-  const fresh = list.filter(m => m.addedAt && Date.now() - m.addedAt < 7 * 86400000).sort((a, b) => b.addedAt - a.addedAt);
+  // yangi kinolar (Telegram/admin) — YouTube kanal sinxronidan kelgan videolardan (m.ch) oldin
+  const fresh = list.filter(m => m.addedAt && Date.now() - m.addedAt < 7 * 86400000).sort((a, b) => (!b.ch - !a.ch) || b.addedAt - a.addedAt);
   return [...fresh, ...list.filter(m => !fresh.includes(m)).sort(() => Math.random() - 0.5)];
 };
 const uz = order(pool.filter(isUz));
 const other = order(pool.filter(m => !isUz(m) && m.type !== 'multfilm' && !/\d+\s*(?:серия|seriya|-qism)/i.test(m.title?.uz || '')));
 const nUz = Math.ceil(COUNT * 2 / 3);
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').split('=')[1];   // sinov: aniq bir kino (ID)
-const pick = ONLY ? (ctx.MOVIES || []).filter(m => String(m.id) === ONLY && PAGES[m.id])
+const pick = ONLY ? (ctx.MOVIES || []).filter(m => String(m.id) === ONLY)
   : [...uz.slice(0, nUz), ...other.slice(0, COUNT - Math.min(nUz, uz.length))].slice(0, COUNT);
 
 /* ---------- Post ko'rinishi (2026-11-28): bezakli matn, rasm — kinoning o'z posteri ----------
@@ -90,7 +101,7 @@ const genreList = m => (m.genres || []).slice(0, 2).map(g => GENRES[g] || g);
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
 
 function caption(m) {
-  const url = `${SITE}kino/${PAGES[m.id]}.html`;
+  const url = urlOf(m);
   const k = kindOf(m), lang = langOf(m), title = cleanTitle(m), n = partsOf(m);
   const hook = (m.genres || []).map(g => HOOKS[g]).find(Boolean)
     || (k === 'serial' ? 'Qiziqarli voqealar sizni kutmoqda!' : k === 'multfilm' ? 'Butun oila bilan tomosha qilish uchun!' : 'Kechki tomosha uchun ajoyib tanlov!');
@@ -129,7 +140,7 @@ function webpToJpeg(src) {
 }
 
 async function send(m) {
-  const url = `${SITE}kino/${PAGES[m.id]}.html`;
+  const url = urlOf(m);
   // rasm — faqat kinoning o'z posteri, qo'shimcha bezaksiz (2026-11-28, foydalanuvchi so'rovi)
   const body = {
     chat_id: CHANNEL, photo: abs(m.vposter || m.hposter || m.poster), caption: caption(m), parse_mode: 'HTML'
