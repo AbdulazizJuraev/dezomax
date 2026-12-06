@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
   schedule:
-    # Kuniga 50 ta post (2026-12-03): har soat 09:17–23:17 (Toshkent), tg-post.js --daily=50 har safar yetishmaganini chiqaradi.
-    # Soat boshi (:00) emas — GitHub o'sha paytda band, ishlarni kechiktiradi yoki o'tkazib yuboradi
-    - cron: '17 4-18 * * *'
+    # Kuniga 50 ta post: har 20 daqiqada 09:17–23:57 (Toshkent), 45 marta (2026-12-06; avval har soat edi).
+    # tg-post.js --daily=50 har safar yetishmaganini chiqaradi. Soat boshi (:00) emas — GitHub o'sha paytda band, ishlarni kechiktiradi
+    - cron: '17,37,57 4-18 * * *'
 
 permissions:
   contents: write

@@ -19,17 +19,18 @@ const DRY = process.argv.includes('--dry') || !TOKEN;
 const STATE = path.join(root, 'data', 'tg-posted.json');
 const state = (() => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return { posted: {} }; } })();
 const ARG = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
-/* Kuniga N ta post (2026-12-03, foydalanuvchi so'rovi: 50 ta). tg-post.yml har soat ishga tushadi (Toshkent 09:17–23:17, 15 marta).
-   Har ishda: «shu soatgacha chiqishi kerak bo'lgan» son − bugun chiqqanlari. GitHub ba'zi ishlarni o'tkazib yuborsa ham,
-   keyingisi yetishmaganini to'ldiradi (bir ishda ko'pi bilan 20 ta — kanal birdaniga to'lib ketmasin). */
+/* Kuniga N ta post (2026-12-03, foydalanuvchi so'rovi: 50 ta). tg-post.yml har 20 daqiqada ishga tushadi (2026-12-06):
+   Toshkent 09:17–23:57, 45 marta. Har ishda: «shu vaqtgacha chiqishi kerak bo'lgan» son − bugun chiqqanlari. GitHub ba'zi
+   ishlarni o'tkazib yuborsa ham, keyingisi yetishmaganini to'ldiradi (bir ishda ko'pi bilan 20 ta — kanal birdaniga to'lib ketmasin). */
 const DAILY = Number(ARG('daily')) || 0;
-const SLOT0 = 4, SLOTS = 15;   // UTC 04:17 … 18:17 = Toshkent 09:17 … 23:17
+const START = 4 * 60 + 17, STEP = 20, SLOTS = 45;   // UTC 04:17, 04:37 … 18:57 = Toshkent 09:17 … 23:57
 const COUNT = Number(ARG('count')) || (DAILY ? (() => {
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date(), today = now.toISOString().slice(0, 10);
   const done = Object.values(state.posted).filter(d => d === today).length;
-  const slot = Math.min(SLOTS, Math.max(1, new Date().getUTCHours() - SLOT0 + 1));
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes() - START;
+  const slot = Math.min(SLOTS, Math.max(1, Math.floor(mins / STEP) + 1));
   const due = Math.ceil(DAILY * slot / SLOTS);
-  console.log(`kunlik reja: ${DAILY} · bugun chiqqan: ${done} · shu soatgacha kerak: ${due}`);
+  console.log(`kunlik reja: ${DAILY} · bugun chiqqan: ${done} · shu vaqtgacha kerak: ${due}`);
   return Math.max(0, Math.min(20, due - done));
 })() : 3);
 
