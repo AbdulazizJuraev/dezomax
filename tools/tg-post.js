@@ -173,8 +173,11 @@ if (require.main === module) (async () => {
   if (!COUNT) { console.log('bu soatga post kerak emas (kunlik reja bajarilgan)'); return; }
   if (!TOKEN) console.log('TG_BOT_TOKEN yo‘q — sinov rejimi (hech narsa yuborilmaydi)');
   let ok = 0;
+  // tarmoq uzilishi (GitHub runner → api.telegram.org ETIMEDOUT, 2026-12-06) butun ishni to'xtatmasin: 3 marta urinish,
+  // holat har postdan keyin yoziladi (yarmida tushsa ham chiqqanlari takrorlanmaydi)
+  const trySend = async m => { for (let i = 1; i <= 3; i++) { try { return await send(m); } catch (e) { console.log(`  tarmoq xatosi (${i}/3): ${e.cause?.code || e.message}`); await new Promise(r => setTimeout(r, 10000 * i)); } } return false; };
   for (const m of pick) {
-    if (await send(m)) { ok++; if (!DRY) state.posted[m.id] = new Date().toISOString().slice(0, 10); }
+    if (await trySend(m)) { ok++; if (!DRY) { state.posted[m.id] = new Date().toISOString().slice(0, 10); fs.writeFileSync(STATE, JSON.stringify(state) + '\n'); } }
     await new Promise(r => setTimeout(r, 1500));
   }
   if (!DRY) fs.writeFileSync(STATE, JSON.stringify(state) + '\n');
