@@ -66,12 +66,57 @@ for (const sec of ctx.FUN_SECTIONS || []) for (const c of sec.ch || []) {
     index[x.id] = { t: x.t, n: x.n || '', k: '', c: '', d: '', v: 0, y: 'S', s: videoSlug(x.t) };
   }
 }
+/* YouTube kanallari (js/data-channels.js → CHANNELS) ning barcha videolari — data/yt/<key>.json (tools/fetch-channel-all.js). 2026-12-06
+   Saytda kino/serial bo'lib turgan videolar (CHANNEL_MOVIES: video, trailer, qismlar) — o'z sahifasi bor: /video/… u yerga 301 (redir),
+   sitemap'ga tushmaydi (takror sahifa bo'lmasin). Qolgan hamma video — /video/<nom>-<ID> (k: 'yt', c: kanal ID).
+   Kanal sahifasi uchun js/fun-yt.js yoziladi: qiziqarli.html#yt&c=UC… (YouTube'dagidek: videolar, Shorts, jonli efirlar). */
+const redir = {};
+const ytChans = [];
+const ytAdded = {};   // saytga qo'shilgan kun — arxivning 5-maydoni (CI video-added.json ni saqlamaydi, shuning uchun arxivda)
+{
+  const cctx = {};
+  vm.createContext(cctx);
+  try { vm.runInContext(fs.readFileSync(path.join(root, 'js/data-channels.js'), 'utf8').replace(/^(const|let) /gm, 'var '), cctx); } catch (e) { console.warn('data-channels.js:', e.message); }
+  const ytId = u => (String(u || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [])[1];
+  for (const m of cctx.CHANNEL_MOVIES || []) {
+    if (!m || !m.id) continue;
+    const to = `/movie.html?id=${m.id}`;
+    for (const u of [m.video, m.trailer]) { const id = ytId(u); if (id && !redir[id]) redir[id] = to; }
+    (m.eps || []).forEach((e, i) => { const id = Array.isArray(e) ? e[0] : e && (e.id || ytId(e.url)); if (/^[\w-]{11}$/.test(id || '') && !redir[id]) redir[id] = `${to}&part=${i + 1}`; });
+  }
+  for (const c of cctx.CHANNELS || []) {
+    const f = path.join(root, 'data', 'yt', c.key + '.json');
+    if (!c.key || !fs.existsSync(f)) continue;
+    let j; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { continue; }
+    if (!/^UC[\w-]{22}$/.test(j.id || '')) continue;
+    ytChans.push({ id: j.id, name: c.name || c.key, all: `data/yt/${c.key}.json`, url: c.url || '' });
+    for (const y of ['lf', 'lv', 'sh']) for (const [id, t, v, d, a] of j[y] || []) {
+      if (!/^[\w-]{11}$/.test(id) || index[id] || redir[id]) continue;
+      index[id] = { t, n: c.name || '', k: 'yt', c: j.id, d: d || '', v: v || 0, y, s: videoSlug(t) };
+      if (a) ytAdded[id] = a;
+    }
+  }
+  // kanal sahifalari (qiziqarli.html qobig'i) — Worker ham shu fayldan yangi videolar kanalini taniydi (allowedChannels)
+  const q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[{}]/g, '') + "'";
+  const lines = ytChans.map(c => `    { id: '${c.id}', name: ${q(c.name)}, all: '${c.all}', av: '/_yt/avatar?u=${c.id}', url: ${q(c.url)} }`);
+  fs.writeFileSync(path.join(root, 'js/fun-yt.js'), `/* DezoMax — YouTube kanallari sahifalari (qiziqarli.html#yt&c=UC…). tools/gen-video-seo.js yozadi — qo'lda o'zgartirmang. */
+if (typeof FUN_SECTIONS !== 'undefined') FUN_SECTIONS.push({
+  key: 'yt', hidden: true, uz: 'YouTube kanallar', ru: 'YouTube-каналы', c1: '#FF4D4D', c2: '#FFC2C2',
+  sub: ['Rasmiy kanallarning barcha videolari', 'Все видео официальных каналов'], icon: '',
+  ch: [
+${lines.join(',\n')}
+  ]
+});
+`);
+}
 
 // bo'laklar
 const dir = path.join(root, '_vid');
 fs.mkdirSync(dir, { recursive: true });
 const shards = {};
 for (const [id, e] of Object.entries(index)) (shards[shardOf(id)] = shards[shardOf(id)] || {})[id] = e;
+// kino/serial videolari — faqat yo'naltirish ({ r: '/movie.html?id=…' }, Worker 301 qiladi; Worker u yerdan /film/… ga)
+for (const [id, to] of Object.entries(redir)) if (!index[id]) (shards[shardOf(id)] = shards[shardOf(id)] || {})[id] = { r: to };
 for (const f of fs.readdirSync(dir)) if (/^\d\d\.json$/.test(f)) fs.unlinkSync(path.join(dir, f));
 for (const [k, v] of Object.entries(shards)) fs.writeFileSync(path.join(dir, k + '.json'), JSON.stringify(v));
 
@@ -82,6 +127,7 @@ function addedDates(ids) {
   const file = path.join(root, 'data', 'video-added.json');
   let map = {};
   try { map = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) {}
+  Object.assign(map, ytAdded);   // YouTube kanallari — kun arxivning o'zida (git tarixini ko'rish shart emas)
   const need = new Set(ids.filter(id => !map[id]));
   if (need.size) {
     const { execSync } = require('child_process');
@@ -135,13 +181,18 @@ const rows = Object.entries(index).map(([id, e]) => `<url><loc>${x(urlOf(id, e))
   `<video:description>${x(descOf(e))}</video:description><video:player_loc>https://www.youtube.com/embed/${id}</video:player_loc>` +
   (/^\d{4}-\d\d-\d\d$/.test(e.d) ? `<video:publication_date>${e.d}</video:publication_date>` : '') +
   `<video:family_friendly>yes</video:family_friendly></video:video></url>`);
-fs.writeFileSync(path.join(root, 'sitemap-videos.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${rows.join('\n')}
-</urlset>
-`);
-// robots.txt da ko'rsatish
+// Google: bitta sitemap'da ko'pi bilan 50 000 manzil; Cloudflare fayl chegarasi 25 MB — 20 000 tadan bo'laklar (2026-12-06):
+// sitemap-videos.xml, sitemap-videos-2.xml, … — hammasi robots.txt da
+const PER = 20000, parts = [];
+for (let i = 0; i < Math.max(1, rows.length); i += PER) parts.push(rows.slice(i, i + PER));
+const smName = i => i ? `sitemap-videos-${i + 1}.xml` : 'sitemap-videos.xml';
+for (const f of fs.readdirSync(root)) if (/^sitemap-videos-\d+\.xml$/.test(f)) fs.unlinkSync(path.join(root, f));
+parts.forEach((p, i) => fs.writeFileSync(path.join(root, smName(i)), '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n' + p.join('\n') + '\n</urlset>\n'));
+// robots.txt da ko'rsatish (eski video sitemap qatorlari o'rniga joriy bo'laklar)
 const rb = path.join(root, 'robots.txt');
-let robots = fs.readFileSync(rb, 'utf8');
-if (!robots.includes('sitemap-videos.xml')) fs.writeFileSync(rb, robots.replace(/(Sitemap: https:\/\/dezomax\.uz\/sitemap\.xml)/, '$1\nSitemap: https://dezomax.uz/sitemap-videos.xml'));
-console.log(`gen-video-seo: ${rows.length} video manzili (_vid/ ${Object.keys(shards).length} bo'lak, sitemap-videos.xml)`);
+let robots = fs.readFileSync(rb, 'utf8').replace(/^Sitemap: https:\/\/dezomax\.uz\/sitemap-videos(?:-\d+)?\.xml\r?\n?/gm, '');
+const smLines = parts.map((p, i) => 'Sitemap: ' + SITE + '/' + smName(i)).join('\n');
+robots = robots.replace(/(Sitemap: https:\/\/dezomax\.uz\/sitemap\.xml)\r?\n?/, (m, x) => x + '\n' + smLines + '\n');
+fs.writeFileSync(rb, robots);
+console.log(`gen-video-seo: ${rows.length} video manzili, ${Object.keys(redir).length} kino yo'naltirish, ${ytChans.length} YouTube kanal (_vid/ ${Object.keys(shards).length} bo'lak, ${parts.length} sitemap)`);

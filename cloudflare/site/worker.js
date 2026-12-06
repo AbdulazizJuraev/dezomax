@@ -247,7 +247,9 @@ let allowCache = null, allowAt = 0;
 async function allowedChannels(env, url) {
   if (allowCache && Date.now() - allowAt < 600000) return allowCache;
   const text = async p => { try { const r = await env.ASSETS.fetch(new Request(new URL(p, url))); return r.ok ? await r.text() : ''; } catch (e) { return ''; } };
-  const [fun, sh1, sh2] = await Promise.all([text('/js/fun-data.js'), text('/js/data-shorts.js'), text('/js/shorts.js')]);
+  // fun-yt.js — YouTube kanallari (js/data-channels.js), tools/gen-video-seo.js yozadi (2026-12-06)
+  const [fun0, funYt, sh1, sh2] = await Promise.all([text('/js/fun-data.js'), text('/js/fun-yt.js'), text('/js/data-shorts.js'), text('/js/shorts.js')]);
+  const fun = fun0 + '\n' + funYt;
   const video = {}, shorts = new Set();
   // fun-data.js: bo'lim kaliti, so'ng uning kanallari (id … url: '…/@handle')
   let key = '';
@@ -276,6 +278,8 @@ async function serveVideoPage(request, env, url, r) {
   const res = await env.ASSETS.fetch(new Request(new URL(`/_vid/${vidShard(r.id)}.json`, url)));
   const e = (res.ok ? (await res.json())[r.id] : null) || await liveVideoEntry(env, url, r);
   if (!e) return movieNotFound(request, env, url);
+  // saytda kino/serial bo'lib turgan video — o'sha sahifaga (takror sahifa bo'lmasin; /movie.html?id= keyin /film/… ga o'tadi)
+  if (e.r) return Response.redirect(new URL(e.r, url).toString(), 301);
   const isShort = e.y === 'S';
   const canonical = isShort ? `https://dezomax.uz/shorts/${r.id}` : `https://dezomax.uz/video/${e.s ? e.s + '-' : ''}${r.id}`;
   if (new URL(canonical).pathname !== url.pathname) return Response.redirect(canonical + url.search, 301);

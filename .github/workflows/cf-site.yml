@@ -47,6 +47,8 @@ jobs:
             | xargs -0 cp --parents -t _site
           # gen-sitemap shu yerda yasagan, lekin git'da yo'q sahifalar ham — aks holda sitemap'dagi ~4k kino/ru/teg URL 404 berardi (2026-12-05)
           git ls-files -z --others --exclude-standard -- kino ru teg | xargs -0 -r cp --parents -t _site
+          # gen-video-seo yangi yasagan video sitemap bo'laklari (sitemap-videos-N.xml) va js/fun-yt.js — commit qilinmagan bo'lsa ham (2026-12-06)
+          git ls-files -z --others --exclude-standard -- 'sitemap-videos-*.xml' js/fun-yt.js | xargs -0 -r cp --parents -t _site
           cp cloudflare/site/_headers _site/_headers
           # kinolar bo'laklari — shu yerda yangi yasalgani (hali commit qilinmagan bo'lak) ham
           ls js/data-site-*.json js/data-desc-*.json | xargs cp --parents -t _site

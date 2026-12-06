@@ -397,6 +397,16 @@ function update(pushUrl = true, keep = 0) {
   else if (state.type !== 'all')    h.textContent = typeName(state.type);
   else if (state.genre !== 'all')   h.textContent = genreName(state.genre);
   else                              h.textContent = t('catalog.title');
+  // kanal ko'rinishi: kanalning BARCHA videolari (kino/serial bo'lmaganlari, Shorts, jonli efirlar ham) — qiziqarli.html#yt&c=UC… (2026-12-06)
+  {
+    let a = document.getElementById('chAll');
+    const c = state.ch && !state.q && typeof CHANNELS !== 'undefined' && CHANNELS.find(x => x.key === state.ch);
+    if (c && c.id) {
+      if (!a) { a = document.createElement('a'); a.id = 'chAll'; a.style.cssText = 'display:inline-block;margin:6px 0 4px;font-weight:600;color:var(--accent,#C6FF3D)'; h.after(a); }
+      a.href = 'qiziqarli.html#yt&c=' + c.id;
+      a.textContent = LANG === 'ru' ? 'Все видео канала →' : 'Kanalning barcha videolari →';
+    } else if (a) a.remove();
+  }
 
   if (pushUrl) {
     const p = new URLSearchParams();

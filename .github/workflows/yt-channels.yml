@@ -1,0 +1,51 @@
+# YouTube kanallari (js/data-channels.js → CHANNELS) ning yangi videolari — har 3 soatda (2026-12-06, foydalanuvchi so'rovi:
+# «yangi video joylansa avtomatik bizni saytga o'tsin, bitta ham tushib qolmasin»).
+# tools/fetch-channel-all.js → data/yt/<key>.json (faqat yangilari qo'shiladi, hech narsa o'chirilmaydi; admin'da qo'shilgan yangi kanal o'zi olinadi).
+# Yangi video bo'lsa — commit va cf-site ishga tushiriladi (GITHUB_TOKEN push'i deploy'ni o'zi ishga tushirmaydi):
+# gen-video-seo.js /video/<nom>-<ID> sahifalari va sitemap'ni yangilaydi.
+# Oraliqda chiqqan video ham ochiladi: kanal sahifasi RSS'dan oxirgi 15 tasini ko'rsatadi, /video/… esa Worker'da oEmbed orqali.
+name: yt-channels
+
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Hammasini qaytadan o'qish (ko'rishlar soni yangilanadi, sekin)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 1-22/3 * * *'   # 06:23, 09:23 … (Toshkent) — kuniga 8 marta
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: yt-channels
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Yangi videolar
+        run: node tools/fetch-channel-all.js ${{ inputs.full && '--full' || '' }}
+
+      - name: Saqlash va saytga chiqarish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/yt
+          if git diff --cached --quiet; then echo "yangi video yo'q"; exit 0; fi
+          git commit -q -m "YouTube kanallari: yangi videolar"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          gh workflow run cf-site.yml --ref main
