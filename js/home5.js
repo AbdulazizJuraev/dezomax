@@ -512,6 +512,33 @@
     if (a && k) { a.hidden = !k[2]; if (k[2]) a.href = k[2]; }
   });
 
+  /* «Kino tahlillari» — alohida panel (2026-12-07, foydalanuvchi so'rovi: «Kino tahlillarga alohida bo'lim, Kino studiyalarda — kinolari»).
+     «Kino studiyalar» tagida turadi; tablar — kanallar (Hammasi, Mr. Moment Inc, FarZidGuy…), kartalar 16:9 (YouTube kadri) */
+  let khCur = '';
+  const khAll = () => MOVIES.filter(m => m.franchise === 'tahlil' && cardImg(m)).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  const khSrc = m => (m.source && m.source.name) || '';
+  const khCards = k => uniq(khAll().filter(m => !k || khSrc(m) === k)).slice(0, 24).map(m => posterHTML(m, '', true)).join('');
+  function kinoTahlilHTML() {
+    const list = khAll();
+    if (list.length < 4) return '';
+    const n = {};
+    list.forEach(m => { const s = khSrc(m); if (s) n[s] = (n[s] || 0) + 1; });
+    const chans = Object.keys(n).filter(s => n[s] >= 2).sort((a, b) => n[b] - n[a]);
+    const tabs = [['', L('Hammasi', 'Все')], ...chans.map(s => [s, s])];
+    return `<section class="h5-sec h5-wrap"><div class="h5-panel is-amber h5-kh" id="h5Kh">
+      ${headHTML(L('Kino tahlillari', 'Кинообзоры'), 'catalog.html?franchise=tahlil').replace('class="h5-all"', 'class="h5-all" style="color:#FFB648"')}
+      ${chans.length > 1 ? `<div class="h5-ks-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-kh="${esc(k)}"${k === khCur ? ' class="is-on" aria-selected="true"' : ''}>${esc(t)}</button>`).join('')}</div>` : ''}
+      <div class="h5-row is-sm is-land" id="h5KhRow">${khCards(khCur)}</div></div></section>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-kh]');
+    if (!b) return;
+    khCur = b.dataset.kh;
+    document.querySelectorAll('[data-kh]').forEach(x => { x.classList.toggle('is-on', x === b); x.toggleAttribute('aria-selected', x === b); });
+    const row = $('h5KhRow');
+    if (row) { row.innerHTML = khCards(khCur); row.scrollLeft = 0; }
+  });
+
   /* Jonli efir va sport paneli (js/channels.js → TV_CHANNELS) */
   const CAT = { general: ['Umumiy', 'Общий'], sports: ['Sport', 'Спорт'], music: ['Musiqa', 'Музыка'], kids: ['Bolalar', 'Детский'], movies: ['Kino', 'Кино'], news: ['Yangiliklar', 'Новости'] };
   function liveHTML() {
@@ -1001,6 +1028,7 @@
     // Kino studiyalar — teparoqda, janrlardan keyin (foydalanuvchi so'rovi, 2026-11-22)
     const marvelRow = take('marvel'), dcRow = take('dc');   // Marvel va DC qatorlari endi «Kino studiyalar» panelida
     if (marvelRow || dcRow || window.DZX_STUDIOS) push(kinoStudioHTML());
+    push(kinoTahlilHTML());   // Kino tahlillari — alohida panel, studiyalar tagida (2026-12-07)
     push(bentoHTML());
     if (popular) push(top10HTML(L('Bugungi TOP 10', 'ТОП-10 сегодня')));
     push(hoverHTML());
@@ -1032,7 +1060,7 @@
     if (cartoons) { const l = uniq(tallFirst(ROW_SOURCES.cartoons.list().filter(cardImg)).filter(m => hasTall(m) || !ytToons.includes(m))).slice(0, 12); if (l.length >= 4) push(gridSec(titleOf(cartoons), ROW_SOURCES.cartoons.all, l)); }
     push(mosaicHTML());
     push(studiosHTML(studios ? titleOf(studios) : t('row.studios')));
-    if (tahlil) { const l = listOf(tahlil); if (l.length >= 4) push(rowSec(titleOf(tahlil), ROW_SOURCES.tahlil.all, l, ' is-sm')); }
+    // eski «Kino tahlillari» qatori (sahifa oxirida) — endi yuqoridagi alohida panelda (kinoTahlilHTML)
     out.push(ctaHTML());
 
     const box = $('h5Rows');
