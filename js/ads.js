@@ -157,24 +157,19 @@ const Ads = (() => {
   }
 
   /* DezoMax intro'si — har bir video (film, serial qismi) oldidan; treylerda yo'q (2026-12-10).
-     Hamma joyda bitta video — Google Play ilovasi reklamasi (media/intro-play.mp4, 11.6 s, 2026-12-10).
-     Saytda (Android/kompyuter): o'tkazib yuborish yo'q, o'rnida «Google Play'dan yuklab olish».
-     Ilovaning o'zida va iPhone'da (ilova faqat Android uchun) yuklab olish o'rniga — o'tkazib yuborish. */
+     Hamma joyda (sayt, ilova, iPhone) bitta video — Google Play ilovasi reklamasi (media/intro-play.mp4,
+     11.6 s, 2026-12-10). O'tkazib yuborish tugmasi yo'q, o'rnida «Google Play'dan yuklab olish». */
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
-  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function brandIntro(box) {
     if (/[?&]nointro\b/.test(location.search)) return Promise.resolve();
-    const promo = !native() && !isIOS();
     return new Promise(resolve => {
       const layer = document.createElement('div');
-      layer.className = 'ad-preroll dz-film-intro' + (promo ? ' is-promo' : '');
+      layer.className = 'ad-preroll dz-film-intro is-promo';
       layer.innerHTML = `
         <video playsinline preload="auto" src="media/intro-play.mp4"></video>
-        ` + (promo ? `
         <a class="dz-intro-play" href="${PLAY_URL}" target="_blank" rel="noopener">
           <svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#00d7fe" d="M1.4.8C.9 1.3.6 2.1.6 3.1v37.8c0 1 .3 1.8.8 2.3l.1.1L22.7 22.2v-.5L1.5.7z"/><path fill="#ffce00" d="M29.7 29.3l-7-7.1v-.5l7.1-7.1.2.1 8.4 4.8c2.4 1.4 2.4 3.6 0 5l-8.4 4.8z"/><path fill="#ff3a44" d="M29.9 29.2L22.7 22 1.4 43.3c.8.8 2.1.9 3.6.1l24.9-14.2"/><path fill="#00f076" d="M29.9 14.8L5 .6C3.5-.3 2.2-.1 1.4.7L22.7 22z"/></svg>
-          <span><small>GOOGLE PLAY</small>${L('Yuklab olish', 'Скачать')}</span></a>` : `
-        <button class="ad-preroll-skip" type="button">${L('O‘tkazib yuborish ›', 'Пропустить ›')}</button>`);
+          <span><small>GOOGLE PLAY</small>${L('Yuklab olish', 'Скачать')}</span></a>`;
       box.appendChild(layer);
       const v = layer.querySelector('video');
       let done = false;
@@ -187,10 +182,7 @@ const Ads = (() => {
       };
       v.addEventListener('ended', finish);
       v.addEventListener('error', finish);
-      const skip = layer.querySelector('.ad-preroll-skip');
-      if (skip) skip.addEventListener('click', finish);
-      const play = layer.querySelector('.dz-intro-play');
-      if (play) play.addEventListener('click', () => { try { window.dzTrack && dzTrack.event('intro_play_click', { page: location.pathname }); } catch {} });
+      layer.querySelector('.dz-intro-play').addEventListener('click', () => { try { window.dzTrack && dzTrack.event('intro_play_click', { page: location.pathname }); } catch {} });
       v.play().catch(() => { v.muted = true; v.play().catch(finish); });
       setTimeout(() => { if (!done && v.currentTime === 0) finish(); }, 4000);   // sekin internetda kino kutib qolmasin
     });
