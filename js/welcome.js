@@ -16,6 +16,9 @@
   let done = false;
   try { done = localStorage.getItem(DONE_KEY) === '1'; } catch {}
   if (!force && (done || (typeof Auth !== 'undefined' && Auth.user()))) return;
+  // Qidiruvdan (Google, Yandex…) kelgan mehmon kino izlab kelgan — unga to'liq ekranli oyna ko'rsatilmaydi (2026-12-10).
+  // «done» yozilmaydi: keyinroq saytga to'g'ridan-to'g'ri kirsa, oyna bir marta chiqadi.
+  if (!force && /^https?:\/\/([^/]+\.)?(google|yandex|bing|duckduckgo|yahoo|mail)\.[a-z.]+\//i.test(document.referrer)) return;
 
   Object.assign(I18N.uz, {
     'wc.s1.title': 'Minglab <em>kino va seriallar</em>',
@@ -312,7 +315,9 @@
 
   function bind() {
     root.querySelector('#wcNext')?.addEventListener('click', () => go(step + 1));
-    root.querySelector('#wcSkip')?.addEventListener('click', () => go(SLIDES));   // slaydlarni o'tkazib — kirish oynasiga
+    // «O'tkazib yuborish» — oyna yopiladi va sayt ochiladi (2026-12-10). Avval kirish oynasiga o'tkazardi:
+    // kino ko'rish uchun mehmon yana «Keyinroq» ni topishi kerak edi. Kirish tugmasi tepadagi «Profil»da bor.
+    root.querySelector('#wcSkip')?.addEventListener('click', () => finish(false));
     root.querySelector('#wcLater')?.addEventListener('click', () => finish(false));
     if (step >= SLIDES) bindAuth();
   }

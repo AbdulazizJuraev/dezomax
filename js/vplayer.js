@@ -120,6 +120,13 @@ function mountVideo(box, url, opts = {}) {
   // video almashtirilgach (boshqa manba / tashqi pleyer) eski video hodisalari e'tiborsiz qoldiriladi
   const live = () => vpActive?.video === video;
   const onV = (ev, fn, o) => video.addEventListener(ev, e => { if (live()) fn(e); }, o);
+  // ko'rish voronkasi (js/common.js dzTrack)
+  window.dzTrack?.open('video', url.replace(/^https?:\/\/[^/]+/, '').slice(-80));
+  onV('playing', () => window.dzTrack?.playing(true));
+  onV('pause', () => window.dzTrack?.playing(false));
+  onV('waiting', () => window.dzTrack?.playing(false));
+  onV('ended', () => window.dzTrack?.ended());
+  onV('error', () => window.dzTrack?.error('video' + (video.error?.code || '')));
 
   // Sifatlar: .mp4 — asosiy havola + admin kiritgan qo'shimchalar
   const fileQualities = !isHls && extra.length

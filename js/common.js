@@ -1609,6 +1609,56 @@ function dzxLangDialog() {
   document.body.appendChild(d);
 }
 
+/* Ko'rish voronkasi (2026-12-10): GA4 va Yandex Metrika'ga hodisalar.
+   play_click — pleyer ochildi; play_start — video haqiqatan boshlandi; watch_1m/5m/15m/30m/60m/90m — shuncha daqiqa
+   ko'rildi (faqat ijro paytida va sahifa ko'rinib turganda sanaladi); video_complete — oxirigacha; player_error — xato.
+   Har bosqich bitta video uchun bir marta yuboriladi. Bosqich hodisalari Metrika tashrif vaqtini ham uzaytiradi:
+   iframe ichida video ko'rilganda Metrika hech narsa olmagani uchun tashrif ~3 daqiqada «tugardi». */
+window.dzTrack = (function () {
+  const YM = 113203097, MARKS = [1, 5, 15, 30, 60, 90];
+  let cur = null;                  // { key, src, sent:Set, sec, playing, t0 }
+  const send = (name, p) => {
+    try { if (window.gtag) gtag('event', name, p); } catch (e) {}
+    try { if (window.ym) ym(YM, 'reachGoal', name, p); } catch (e) {}
+  };
+  const once = (name, extra) => {
+    if (!cur || cur.sent.has(name)) return;
+    cur.sent.add(name);
+    send(name, Object.assign({ video_key: cur.key, video_src: cur.src, page: location.pathname }, extra));
+  };
+  const flush = () => {            // ijro vaqtini yig'ish
+    if (cur && cur.playing && cur.t0) { cur.sec += (Date.now() - cur.t0) / 1000; cur.t0 = Date.now(); }
+  };
+  const check = () => {
+    flush();
+    if (!cur) return;
+    MARKS.forEach(m => { if (cur.sec >= m * 60) once('watch_' + m + 'm'); });
+  };
+  setInterval(check, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!cur) return;
+    if (document.hidden) { flush(); cur.t0 = 0; } else if (cur.playing) cur.t0 = Date.now();
+  });
+  return {
+    // yangi video ochildi (src: yt | rutube | video)
+    open(src, key) {
+      check();
+      cur = { key: String(key || location.search || location.pathname).slice(0, 100), src, sent: new Set(), sec: 0, playing: false, t0: 0 };
+      once('play_click');
+    },
+    playing(on) {
+      if (!cur) return;
+      flush();
+      cur.playing = !!on;
+      cur.t0 = on && !document.hidden ? Date.now() : 0;
+      if (on) once('play_start');
+    },
+    ended() { if (!cur) return; this.playing(false); check(); once('video_complete'); },
+    error(code) { once('player_error', { error_code: String(code || '') }); },
+    event: send
+  };
+})();
+
 /* Yangi yil bezagi (js/newyear.js, css/newyear.css) — faqat 1-dekabr…14-yanvar; boshqa paytda hech narsa yuklanmaydi.
    ?ny=1 — sinov uchun har doim, ?ny=0 — o'chiq. 2026-12-03 */
 (function () {

@@ -335,6 +335,7 @@ async function ytStart(box, id) {
   const $ = s => box.querySelector(s);
   const cover = $('#ytpCover');
   cover.classList.add('is-loading');
+  window.dzTrack?.open('yt', id);
 
   try {
     await loadYouTubeApi();
@@ -369,6 +370,7 @@ async function ytStart(box, id) {
       onError: e => {
         // 101 / 150 — egasi saytlarda ko'rsatishni taqiqlagan
         const blocked = e.data === 101 || e.data === 150;
+        window.dzTrack?.error('yt' + e.data);
         ytShowMsg(box, id, blocked ? t('player.ytBlocked') : t('player.ytError'));
         // sahifa o'zi hal qilsin (masalan, Qiziqarli — keyingi videoga o'tadi)
         box.dispatchEvent(new CustomEvent('yterror', { detail: { id, code: e.data, blocked } }));
@@ -383,6 +385,8 @@ async function ytStart(box, id) {
 function ytOnState(box, id, st) {
   const $ = s => box.querySelector(s);
   const S = YT.PlayerState;
+  if (st === S.ENDED) window.dzTrack?.ended();
+  else if (st === S.PLAYING || st === S.PAUSED || st === S.BUFFERING) window.dzTrack?.playing(st === S.PLAYING);
   // Muqova video haqiqatan boshlanguncha turadi — yuklanish paytidagi YouTube ekrani ko'rinmasin
   if (st === S.PLAYING) {
     $('#ytpCover').hidden = true;

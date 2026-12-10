@@ -86,8 +86,10 @@ function rtPlay(box, v, title = '') {
   clearTimeout(rtWatch);
   box.classList.remove('ytp', 'vp', 'vp-paused', 'is-paused', 'ytp-idle', 'ytp-fill', 'rt-failed');
   box.classList.add('rt-box');
-  // saytdagi qoida bilan bir xil (js/movie.js): film ko'rish — faqat ro'yxatdan o'tganlarga
-  if (typeof Auth !== 'undefined' && typeof Auth.user === 'function' && !Auth.user()) {
+  // saytdagi qoida bilan bir xil (js/movie.js LOGIN_TO_WATCH): u yerda talab o'chirilgan, bu yerda qolib ketgan edi —
+  // Google'dan kelgan mehmonlar RuTube kinolarida faqat «Ro'yxatdan o'ting» oynasini ko'rardi (2026-12-10). Qayta yoqish: true
+  const LOGIN_TO_WATCH = false;
+  if (LOGIN_TO_WATCH && typeof Auth !== 'undefined' && typeof Auth.user === 'function' && !Auth.user()) {
     const ru = typeof LANG !== 'undefined' && LANG === 'ru';
     box.innerHTML = `
       <div class="player-placeholder player-gate rt-gate">
@@ -114,6 +116,7 @@ function rtPlay(box, v, title = '') {
     box.querySelector('.rt-slow').hidden = true;
   };
   box.querySelectorAll('.rt-retry').forEach(b => b.addEventListener('click', () => rtPlay(box, v, title)));
+  window.dzTrack?.open('rutube', (v && v.rt) || title);
   if (navigator.onLine === false) { fail(); return; }
   let ready = false;
   box._rtReady = () => { ready = true; clearTimeout(rtWatch); box.querySelector('.rt-slow')?.setAttribute('hidden', ''); };
@@ -132,7 +135,10 @@ window.addEventListener('message', e => {
   if (!box) return;
   // playOptionsLoaded + detail (masalan «default_does_not_exists_video») — video yo'q / yopiq / embed taqiqlangan
   const detail = type === 'player:playOptionsLoaded' && d.data && d.data.playOptions && d.data.playOptions.detail;
-  if (detail && detail.name) { box._rtReady?.(); box._rtFail?.(rtT('gone')); }
+  // ko'rish voronkasi (js/common.js dzTrack)
+  if (type === 'player:changeState') { const st = String(d.data && d.data.state || ''); if (st === 'playing' || st === 'paused' || st === 'stopped') window.dzTrack?.playing(st === 'playing'); }
+  else if (type === 'player:playComplete') window.dzTrack?.ended();
+  if (detail && detail.name) { box._rtReady?.(); box._rtFail?.(rtT('gone')); window.dzTrack?.error('rt-gone'); }
   else if (/error/i.test(type)) box._rtFail?.();
   else if (/^player:(ready|init|changeState|playComplete|durationChange|currentTime)/.test(type)) box._rtReady?.();
 });
