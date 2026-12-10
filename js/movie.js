@@ -231,7 +231,11 @@ function mountPlayer(url) {
   if (dcTok && typeof mountVideo === 'function') {
     const isFilm = movie && url === movie.video;
     const wide = wideCover(movie);
+    // qo'shimcha sifatlar (admin → «Boshqa sifatlar», m.videos): DezoCloud havolalari ham /v/ orqali; m.vq — asosiy videoning sifati
+    const dcFile = u => String(u || '').replace(/^https?:\/\/(?:www\.)?dezocloud\.uz\/s\/([\w-]+).*$/i, 'https://dezocloud.uz/v/$1');
     mountVideo(box, `https://dezocloud.uz/v/${dcTok}`, {
+      qualities: isFilm ? (movie.videos || []).map(v => ({ label: v.label, url: dcFile(v.url) })) : [],
+      mainLabel: isFilm ? movie.vq : '',
       recs: playerRecs(movie),
       end: playerEnd(movie),
       poster: wide || movie?.poster || null,
@@ -260,6 +264,7 @@ function mountPlayer(url) {
       wide: !!wide,
       title: movie ? title(movie) : '',
       qualities: isFilm ? (movie.videos || []) : [],
+      mainLabel: isFilm ? movie.vq : '',
       preroll: isFilm
     });
     ytThumbFix(box.querySelector('.vp-cover-img'));

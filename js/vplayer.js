@@ -130,7 +130,7 @@ function mountVideo(box, url, opts = {}) {
 
   // Sifatlar: .mp4 — asosiy havola + admin kiritgan qo'shimchalar
   const fileQualities = !isHls && extra.length
-    ? [{ label: LANG === 'ru' ? 'Основное' : 'Asosiy', url }, ...extra]
+    ? [{ label: opts.mainLabel || (LANG === 'ru' ? 'Основное' : 'Asosiy'), url }, ...extra]
     : null;
 
   const renderChips = (items, activeIdx) => {
