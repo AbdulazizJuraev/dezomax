@@ -613,6 +613,17 @@ function renderMovie() {
   if (partRedirect) return;
 
   if (!movie) {
+    // Telefon/brauzerda kinolar ro'yxatining eski nusxasi bo'lsa, yangi kino "topilmadi" chiqardi (sw.js darhol
+    // saqlangan nusxani beradi, 2026-12-10). Bir marta: saqlangan ro'yxatni o'chirib, sahifani qayta ochamiz.
+    const retryKey = 'dzx_nf_' + movieId;
+    let tried = true;
+    try { tried = !!sessionStorage.getItem(retryKey); sessionStorage.setItem(retryKey, '1'); } catch {}
+    if (!tried && movieId && navigator.onLine !== false && window.caches) {
+      caches.keys().then(names => Promise.all(names.map(n => caches.open(n).then(c => c.keys().then(reqs => Promise.all(
+        reqs.filter(r => /\/js\/data-(site|home|rutube|channels)/.test(r.url)).map(r => c.delete(r))
+      )))))).catch(() => {}).then(() => location.reload());
+      return;
+    }
     document.title = t('movie.notFound') + ' — DezoMax';
     page.innerHTML = `
       <div class="wrap" style="padding-top:calc(var(--header-h) + 80px)">
