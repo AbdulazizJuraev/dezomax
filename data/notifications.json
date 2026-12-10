@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27T11:57:18.632Z",
+  "updated": "2026-12-10T03:43:44.920Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -66,6 +66,16 @@
       "image": "",
       "cover": "",
       "created": "2026-11-27T11:57:18.632Z"
+    },
+    {
+      "id": "nmxh0iop5",
+      "title": "Yangi kino qo‘shildi 🎬 «O'yin» endi DezoMax’da",
+      "body": "DezoMax’da yangi sarguzashtni kashf eting! «O'yin» sizni ajoyib sahnalar, hayajonli syujet va unutilmas qahramonlar bilan kutmoqda. Hoziroq tomosha qiling!",
+      "at": null,
+      "url": "movie.html?id=24783",
+      "image": "https://dezocloud.uz/t/5iUl9tyWLIwK?s=4nDOlOuwpwqsiZbClHbdeAHJ",
+      "cover": "",
+      "created": "2026-12-10T03:43:44.015Z"
     }
   ]
 }
