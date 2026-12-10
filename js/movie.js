@@ -136,6 +136,7 @@ function ytThumbFix(img) {
 }
 
 function mountPlayer(url) {
+  const isFull = !!movie && url !== movie.trailer;   // film yoki serial qismi (treyler emas) — oldidan intro
   window.dzxNowUrl = url;              // «Davom ettirish» (pastda) — faqat to'liq film kuzatiladi, treyler emas
   const box = document.getElementById('playerBox');
   // RuTube til videosi ochiq turgan bo'lsa (js/rutube.js) — o'chiramiz, tugmalarda «Asosiy video» faol
@@ -241,7 +242,7 @@ function mountPlayer(url) {
       poster: wide || movie?.poster || null,
       wide: !!wide,
       title: movie ? title(movie) + (typeof partNo !== 'undefined' && partNo ? ` · ${partLabel(partNo)}` : '') : '',
-      preroll: isFilm,
+      preroll: isFull,
       onFail: () => {
         if (typeof destroyVideo === 'function') destroyVideo();
         box.classList.remove('ytp', 'vp', 'ytp-idle');
@@ -265,7 +266,7 @@ function mountPlayer(url) {
       title: movie ? title(movie) : '',
       qualities: isFilm ? (movie.videos || []) : [],
       mainLabel: isFilm ? movie.vq : '',
-      preroll: isFilm
+      preroll: isFull
     });
     ytThumbFix(box.querySelector('.vp-cover-img'));
     if (link) { link.href = external; link.hidden = false; }
@@ -276,7 +277,12 @@ function mountPlayer(url) {
   const rtv = typeof rtParse === 'function' ? rtParse(url) : null;
   if (rtv) {
     if (link) { link.href = rtWatchUrl(rtv); link.hidden = false; }
-    rtPlay(box, rtv, movie ? title(movie) : '');
+    const go = () => rtPlay(box, rtv, movie ? title(movie) : '');
+    if (!isFull) { go(); return; }
+    if (typeof destroyYouTube === 'function') destroyYouTube();
+    if (typeof destroyVideo === 'function') destroyVideo();
+    box.classList.remove('ytp', 'vp', 'ytp-idle', 'rt-box');
+    introCover(box, go);
     return;
   }
 
@@ -287,7 +293,7 @@ function mountPlayer(url) {
     // treylerdan oldin reklama yo'q — faqat to'liq film oldidan (js/ads.js)
     // qismli seriallarda (eps / parts) — har qismning o'z YouTube rasmi: qism almashganda rasm ham almashadi
     const epPoster = movie && ((movie.eps && movie.eps.length) || (Array.isArray(movie.parts) && movie.parts.length > 1));
-    mountYouTube(box, url, { recs: playerRecs(movie), end: playerEnd(movie), poster: epPoster ? null : wide, title: movie ? title(movie) : '', preroll: !!movie && url === movie.video });
+    mountYouTube(box, url, { recs: playerRecs(movie), end: playerEnd(movie), poster: epPoster ? null : wide, title: movie ? title(movie) : '', preroll: isFull });
     if (link) { link.href = external; link.hidden = false; }
     return;
   }
@@ -302,7 +308,12 @@ function mountPlayer(url) {
   };
   // Tashqi pleyer (iframe) — filmda avval o'z muqovamiz (albom rasm + play), bosilganda
   // (reklama bo'lsa — reklama, keyin) tashqi pleyer ochiladi
-  if (movie && url === movie.video) {
+  if (isFull) { introCover(box, embed); return; }
+  embed();
+}
+
+/* Tashqi pleyer (iframe) oldidan o'z muqovamiz: bosilganda — reklama (bo'lsa), intro, keyin go() */
+function introCover(box, go) {
     const wide = wideCover(movie);
     box.innerHTML = `
       <button class="ytp-cover" type="button" aria-label="${esc(t('player.play'))}">
@@ -317,11 +328,8 @@ function mountPlayer(url) {
     cover.addEventListener('click', async () => {
       cover.disabled = true;
       if (typeof Ads !== 'undefined') await Ads.preroll(box);
-      if (cover.isConnected) embed();
+      if (cover.isConnected) go();
     }, { once: true });
-    return;
-  }
-  embed();
 }
 
 /* ---------- Ovoz tili: bayroqli tugmalar ----------
@@ -1103,7 +1111,8 @@ if (window.dzxData && !dzxData.has(movieId)) {
     if (b) { e.preventDefault(); e.stopPropagation(); leave(b.dataset.mini); return; }
     if (shell || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href]');
-    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.closest('#playerBox')) return;
+    // [data-back] — haqiqiy «Ortga»: mini-pleyer ushlab olsa, pastdagi history.back() uni darrov yopib, sahifa joyida qolardi
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-back') || a.closest('#playerBox')) return;
     let u; try { u = new URL(a.href, location.href); } catch { return; }
     if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search) || isFilmPage(u)) return;
     if (!playing()) return;

@@ -156,16 +156,13 @@ const Ads = (() => {
     await playVast(box, ad);
   }
 
-  /* DezoMax intro'si — to'liq film oldidan. Seriya qismlarini ketma-ket ko'rganda
-     har safar chiqmasin: oxirgi marta INTRO_GAP daqiqa ichida ko'rsatilgan bo'lsa — o'tkaziladi.
+  /* DezoMax intro'si — har bir video (film, serial qismi) oldidan; treylerda yo'q (2026-12-10).
      Hamma joyda bitta video — Google Play ilovasi reklamasi (media/intro-play.mp4, 11.6 s, 2026-12-10).
      Saytda (Android/kompyuter): o'tkazib yuborish yo'q, o'rnida «Google Play'dan yuklab olish».
      Ilovaning o'zida va iPhone'da (ilova faqat Android uchun) yuklab olish o'rniga — o'tkazib yuborish. */
-  const INTRO_KEY = 'dezomax_film_intro', INTRO_GAP = 20;
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
   const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function brandIntro(box) {
-    try { if (Date.now() - (+localStorage.getItem(INTRO_KEY) || 0) < INTRO_GAP * 60000) return Promise.resolve(); } catch {}
     if (/[?&]nointro\b/.test(location.search)) return Promise.resolve();
     const promo = !native() && !isIOS();
     return new Promise(resolve => {
@@ -188,7 +185,6 @@ const Ads = (() => {
         layer.remove();
         resolve();
       };
-      v.addEventListener('playing', () => { try { localStorage.setItem(INTRO_KEY, String(Date.now())); } catch {} }, { once: true });
       v.addEventListener('ended', finish);
       v.addEventListener('error', finish);
       const skip = layer.querySelector('.ad-preroll-skip');
