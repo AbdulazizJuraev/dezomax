@@ -1525,7 +1525,8 @@ async function loadHealth() {
    Telegram'dan kelgan nomlar ko'pincha xom: emoji, «720p», «UZBEK TILIDA», «PREMYERA 2025-yil», kanal nomlari, bo'sh qavslar,
    hammasi katta harfda. Qoida bo'yicha toza nom taklif qilinadi (tahrirlash mumkin), belgilanganlari BITTA saqlashda yoziladi. */
 // «O‘zbek tilida» o'zi xom emas (ko'p rasmiy nomlarda bor) — faqat sifat/«kino»/«full» bilan birga kelsa
-const RAW_RE = /[\p{Extended_Pictographic}✓•►▶✅🎬]|\b(?:480|720|1080|2160)p\b|\bfull\s*hd\b|tarjima\s*kino|premyera|premiera|@\w|t\.me\/|#\p{L}|\(\s*\)|\bnomi\s*:|\bdrama\s+nomi\b|to['‘’]?liq\s+(?:kino|film)\b|(?:uzbek|o['‘’`]?zbek)\s*tilida\s*(?:\d{3,4}p|hd|kino|film|full)/iu;
+// 2026-12-10: + matematik qalin harflar (𝗨𝘆𝗱𝗮), ▷, 【360p】, «<original» qoldig'i
+const RAW_RE = /[\p{Extended_Pictographic}✓•►▶▷✅🎬【\u{1D400}-\u{1D7FF}]|<\s*orig|\b(?:240|360|480|720|1080|2160)p\b|\bfull\s*hd\b|tarjima\s*kino|premyera|premiera|@\w|t\.me\/|#\p{L}|\(\s*\)|\bnomi\s*:|\bdrama\s+nomi\b|to['‘’]?liq\s+(?:kino|film)\b|(?:uzbek|o['‘’`]?zbek)\s*tilida\s*(?:\d{3,4}p|hd|kino|film|full)/iu;
 const rawMemo = new Map();
 function isRawTitle(t) {
   const k = String(t || '');
@@ -1544,8 +1545,8 @@ function titleCase(s) {
   return s.toLowerCase().replace(/(^|[\s«"(—–-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 }
 function cleanRawTitle(t) {
-  let s = cleanTitle(t)
-    .replace(/[✓•►▶✅]/g, ' ')
+  let s = cleanTitle(typeof tidyTitle === 'function' ? tidyTitle(t) : t)
+    .replace(/[✓•►▶▷✅]/g, ' ')
     .replace(/\bsuper\s+premyera\b/gi, ' ')
     .replace(/\bqsim\b/gi, 'qism')
     .replace(/\b(?:480|720|1080|2160)p\b|\bfull\s*hd\b|\bhd\b/gi, ' ')

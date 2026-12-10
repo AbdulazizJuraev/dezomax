@@ -492,7 +492,17 @@ function playerRecs(m) {
   return similarOf(m).slice(0, 12).map(x => ({ href: movieHref(x), img: img(x), title: title(x) + (x.year ? ` (${x.year})` : ''), dur: dur(x) }));
 }
 
+/* Bir kinoning nusxalari (2026-12-10): katalogda bitta film bir necha yozuvda bo'ladi (turli manba, tahlil sahifasi) —
+   «Keyingi filmlar»da «Qasoskorlar: Abadiyat Jangi» ikki marta chiqardi. TMDB raqami va tozalangan nom bo'yicha bittasi qoladi;
+   ochiq turgan kinoning boshqa nusxalari ham chiqmaydi. */
+function dupKeys(x) {
+  const name = String(title(x) || '').normalize('NFKC').toLowerCase()
+    .replace(/\(.*?\)|\[.*?\]|【.*?】|<[^>]*>?/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return [x.tmdb && x.tmdb.id ? 't' + x.tmdb.id : '', name ? 'n' + name + '|' + (x.year || '') : ''].filter(Boolean);
+}
+
 function similarOf(m) {
+  const seen = new Set(dupKeys(m));
   return MOVIES
     // faqat to'liq film qo'shilganlar (movie.html'da MOVIES to'liq — o'xshashlar orasidan filtrlaymiz)
     .filter(x => x.id !== m.id && (typeof hasFilm !== 'function' || hasFilm(x)))
@@ -502,6 +512,7 @@ function similarOf(m) {
     .map(x => ({ x, score: x.genres.filter(g => m.genres.includes(g)).length + (m.franchise && x.franchise === m.franchise ? 3 : 0) }))
     .filter(o => o.score > 0)
     .sort((a, b) => b.score - a.score || (b.x.rating || 0) - (a.x.rating || 0))
+    .filter(o => { const k = dupKeys(o.x); if (k.some(s => seen.has(s))) return false; k.forEach(s => seen.add(s)); return true; })
     .slice(0, 12)
     .map(o => o.x);
 }

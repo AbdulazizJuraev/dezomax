@@ -362,7 +362,28 @@ function uzLatin(s) {
   LAT_CACHE.set(s, r);
   return r;
 }
-const title = m => { const t = m.title[LANG] || m.title.uz; return LANG === 'ru' ? t : uzLatin(t); };
+/* Ko'rsatishda nomni tozalash (2026-12-10): Telegram'dan kelgan ba'zi nomlar spamga o'xshardi —
+   «𝗨𝘆𝗱𝗮 𝗬𝗼𝗹𝗴'𝗶𝘇 𝟯» (matematik qalin harflar), «▷ "Qorbobo 1"【360p】<original». Ma'lumot o'zgarmaydi;
+   doimiy tozalash — admin → Nomlarni tozalash (u ham shu funksiyadan foydalanadi). */
+const tidyMemo = new Map();
+function tidyTitle(s) {
+  s = String(s || '');
+  if (!/[\u{1D400}-\u{1D7FF}▷►▶【】<]|\b\d{3,4}p\b/u.test(s)) return s;
+  let v = tidyMemo.get(s);
+  if (v !== undefined) return v;
+  v = s.replace(/[\u{1D400}-\u{1D7FF}]/gu, c => c.normalize('NFKC'))
+    .replace(/【[^】]*】|\[\s*\d{3,4}p\s*\]|\(\s*\d{3,4}p\s*\)|\b(?:240|360|480|720|1080|2160)p\b/gi, ' ')
+    .replace(/<\s*orig\w*\s*>?|<[^>]{0,20}>/gi, ' ')
+    .replace(/[▷►▶]/g, ' ')
+    .replace(/\s{2,}/g, ' ').trim()
+    .replace(/^[«“"']+([^«»“”"]+)[»”"']+$/, '$1')
+    .replace(/^["“«]+(?=[^"“”«»]*$)|["”»]+$(?<=^[^"“”«»]*["”»]+)/g, '').trim();   // juftsiz bitta qo'shtirnoq
+  if (v.replace(/[^\p{L}]/gu, '').length < 2) v = s;
+  if (tidyMemo.size > 20000) tidyMemo.clear();
+  tidyMemo.set(s, v);
+  return v;
+}
+const title = m => { const t = tidyTitle(m.title[LANG] || m.title.uz); return LANG === 'ru' ? t : uzLatin(t); };
 /* Tavsif: emoji/stikerlarsiz (Telegram'dan kelgan matnlarda ko'p bo'ladi), ortiqcha bo'sh joylarsiz */
 const stripEmoji = s => String(s || '')
   .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}]/gu, '')
