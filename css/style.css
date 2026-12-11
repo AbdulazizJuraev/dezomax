@@ -4741,6 +4741,19 @@ html body .ny-garland { display: none !important; }   /* yonib turadigan gulcham
   html body header.h5 .h5-tools:has(#h5Bell > i:not([hidden])) .h5-me::after { content: ''; position: absolute; top: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; border: 2px solid #0a0c0b; pointer-events: none; }
   html body header.h5 .h5-notif { position: fixed; top: calc(var(--header-h, 62px) + 6px); left: 8px; right: 8px; width: auto; max-height: 70vh; overflow-y: auto; }
 }
+/* Telefon: logo karusel posterining ichida; navbarda faqat skrolldan keyin (2026-12-11) */
+.h5-hero-logo { display: none; }
+@media (max-width: 860px) {
+  html body .h5-hero { position: relative; }
+  html body .h5-hero .h5-hero-logo { display: block; position: absolute; z-index: 6; top: 12px; left: 16px; line-height: 0; }
+  html body .h5-hero .h5-hero-logo img { height: 22px; width: auto; display: block; filter: drop-shadow(0 1px 6px rgba(0,0,0,.6)); }
+  html body:has(#h5HeroLogo) header.h5:not(.is-solid) .h5-logo { visibility: hidden; }
+  html body.d5 .h5-hero { margin-top: calc(-1 * var(--h5nav, 82px)); }
+  html body.d5 .h5-hero .h5-deck { margin-top: 0; height: calc(min(150vw, 84svh) + var(--h5nav, 82px)); }
+  html body .h5-hero .h5-hero-logo { top: 14px; }
+  html body:has(#h5HeroLogo) header.h5.h5-nav:not(.is-solid) { background: linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, 0) 100%) !important; }
+  html body.d5 .h5-hero .h5-deck::after { background: linear-gradient(180deg, rgba(0, 0, 0, .3) 0%, transparent 18%, transparent 45%, color-mix(in srgb, var(--bg, #0f0f0f) 70%, transparent) 75%, var(--bg, #0f0f0f) 100%); }
+}
 /* Like animatsiyasi (js/common.js) */
 .dzi.dz-pop { animation: dzPop .6s cubic-bezier(.2, .8, .3, 1); transform-origin: 30% 80%; overflow: visible; }
 .dzi.dz-nod { animation: dzNod .45s ease; }
