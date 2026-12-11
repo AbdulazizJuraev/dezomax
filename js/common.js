@@ -1696,3 +1696,69 @@ window.dzTrack = (function () {
   s.defer = true;
   document.head.appendChild(s);
 })();
+
+/* ---------- Ilova yangilanishi haqida eslatma (2026-12-11) ----------
+   Eski Android ilovada bosh sahifa ochilganda pastdan oyna chiqadi (ko'rinishi Google Play yangilanish oynasiga o'xshash).
+   Yangi versiya Play Marketda E'LON QILINGANDAN KEYIN build (versionCode) va version'ni yozing. build: 0 — hech kimga chiqmaydi.
+   Sinash: index.html?updtest=1 */
+const DZX_APP_LATEST = {
+  build: 0,
+  version: '',
+  uz: 'Yangi bayramona ikonka va xatolar tuzatildi.',
+  ru: 'Новая праздничная иконка и исправления в работе приложения.'
+};
+(async () => {
+  const test = /[?&]updtest=1/.test(location.search);
+  const home = !!document.getElementById('h5Chips') || /(\/|index\.html)$/.test(location.pathname);
+  if (!home) return;
+  if (!test) {
+    const app = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.App;
+    if (!app || !DZX_APP_LATEST.build) return;
+    try {
+      const info = await app.getInfo();
+      if (info.id !== 'uz.dezomax.app' || +info.build >= DZX_APP_LATEST.build) return;
+      if (Date.now() - +(localStorage.getItem('dzx_upd_later') || 0) < 864e5) return;
+    } catch { return; }
+  }
+  setTimeout(() => {
+    if (document.getElementById('dzxUpd')) return;
+    const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+    const T = (u, r) => (ru ? r : u);
+    const box = document.createElement('div');
+    box.id = 'dzxUpd';
+    box.innerHTML = `<style>
+      #dzxUpd{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);font-family:Roboto,'Manrope',sans-serif}
+      #dzxUpd .u-s{width:100%;max-width:480px;max-height:90vh;overflow:auto;box-sizing:border-box;padding:20px 24px calc(20px + var(--sab,0px));border-radius:26px 26px 0 0;background:#fff;color:#1f1f1f;text-align:left;animation:dzxUpd .28s ease-out}
+      @keyframes dzxUpd{from{transform:translateY(100%)}}
+      #dzxUpd .u-h{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;color:#444746}
+      #dzxUpd .u-h b::before{content:'▶';margin-right:8px;color:#01875f}
+      #dzxUpd button{border:0;background:none;font:inherit;cursor:pointer}
+      #dzxUpd .u-x{padding:4px 0 4px 12px;font-size:20px;color:#444746}
+      #dzxUpd h3{margin:16px 0 8px;font:500 22px/1.25 Roboto,'Manrope',sans-serif;color:#1f1f1f}
+      #dzxUpd p{margin:0;font-size:14px;line-height:1.5;color:#444746}
+      #dzxUpd .u-a{display:flex;gap:14px;align-items:center;margin:18px 0}
+      #dzxUpd .u-a img{width:52px;height:52px;border-radius:12px}
+      #dzxUpd .u-a b{display:block;font-size:15px;font-weight:600}
+      #dzxUpd .u-a span{font-size:12.5px;color:#5f6368}
+      #dzxUpd h4{margin:0 0 6px;font-size:15px;font-weight:600;color:#1f1f1f}
+      #dzxUpd .u-b{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:20px}
+      #dzxUpd .u-b button{padding:11px 22px;border-radius:99px;font-size:14px;font-weight:700;color:#01875f}
+      #dzxUpd .u-b .u-go{background:#01875f;color:#fff}
+    </style>
+    <div class="u-s" role="dialog" aria-modal="true" aria-labelledby="dzxUpdT">
+      <div class="u-h"><b>DezoMax</b><button type="button" class="u-x" aria-label="${T('Yopish', 'Закрыть')}">✕</button></div>
+      <h3 id="dzxUpdT">${T('Yangilanish mavjud', 'Доступно обновление')}</h3>
+      <p>${T('Ilovaning yangi versiyasi chiqdi. Yangilab oling.', 'Вышла новая версия приложения. Обновите его.')}</p>
+      <div class="u-a"><img src="images/logo/app-icon-2026.png" alt=""><div><b>Dezo Max: seriallar, kino, TV</b><span>Dezo Studio${DZX_APP_LATEST.version ? ' · ' + DZX_APP_LATEST.version : ''}</span></div></div>
+      <h4>${T('Yangiliklar', 'Что нового')}</h4>
+      <p>${T(DZX_APP_LATEST.uz, DZX_APP_LATEST.ru)}</p>
+      <div class="u-b"><button type="button" class="u-later">${T('Hozir emas', 'Не сейчас')}</button><button type="button" class="u-go">${T('Yangilash', 'Обновить')}</button></div>
+    </div>`;
+    const close = () => { try { localStorage.setItem('dzx_upd_later', String(Date.now())); } catch {} box.remove(); };
+    box.addEventListener('click', e => {
+      if (e.target === box || e.target.closest('.u-x, .u-later')) close();
+      else if (e.target.closest('.u-go')) { close(); location.href = 'https://play.google.com/store/apps/details?id=uz.dezomax.app'; }
+    });
+    document.body.appendChild(box);
+  }, test ? 800 : 2500);
+})();
