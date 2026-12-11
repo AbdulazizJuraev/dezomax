@@ -31,6 +31,7 @@ const SPORTS = [
   { id: 'f1',         limit: 1,  sources: [{ kind: 'f1' }] }
 ];
 
+let F1_CAL = [];               // Formula 1 kalendari (keyingi Gran-pri)
 const state = {};              // sport id -> { status: 'loading'|'ok'|'error', events: [] }
 
 /* ---------- Vaqt yordamchilari ---------- */
@@ -82,6 +83,8 @@ function side(c) {
     score: c.score ?? '',
     winner: !!c.winner,
     form: c.form || '',
+    abbr: c.abbreviation || team.abbreviation || '',
+    lines: (c.linescores || []).map(l => l.displayValue ?? l.value),   // davrlar bo'yicha hisob
     record: typeof c.record === 'string' ? c.record : (c.records?.[0]?.summary || ''),
     color: c.color || team.color || '',
     alt: c.alternateColor || team.alternateColor || ''
@@ -257,46 +260,39 @@ async function loadSport(sp) {
   renderSport(sp);
 }
 
-/* ---------- Chizish ---------- */
+/* ================= Chizish — Sport 2.0 (2026-12-11, Figma «V2» dizayni) =================
+   1) Katta ekranli slayder: surat, jamoa logolari, yirik hisob, davrlar bo'yicha natija; ostida boshqa o'yinlar lentasi
+   2) Sport turi va holat filtri
+   3) «Kunning asosiy o'yinlari» — suratli afishalar
+   4) O'yinlar markazi (ro'yxat) + turnir jadvali
+   5) Formula 1 banneri, 6) yangiliklar
+   Uslublar — css/sport.css */
+
+const SP_TXT = {
+  uz: { upcoming: 'Kutilmoqda', liveSt: 'Jonli', allSt: 'Barchasi', top: 'Kunning asosiy o‘yinlari', topEye: 'YAQIN SOATLARDA', centre: 'Natijalar va jadval', centreEye: 'O‘YINLAR MARKAZI',
+        table: 'Turnir jadvali', tableEye: 'REYTING', more: 'Yana {n} ta o‘yin', less: 'Yig‘ish', air: 'Efir', team: 'JAMOA', g: 'O', gd: 'TF', pts: 'OCH', w: 'G‘', l: 'M', pct: '%',
+        newsEye: 'YANGILIKLAR', days: 'KUN', hours: 'SOAT', mins: 'DAQIQA', total: 'JAMI', none: 'Bu filtr bo‘yicha o‘yin yo‘q', nextF1: 'FORMULA 1 · KEYINGI BOSQICH', nowF1: 'FORMULA 1' },
+  ru: { upcoming: 'Скоро', liveSt: 'Live', allSt: 'Все', top: 'Главные матчи дня', topEye: 'В БЛИЖАЙШИЕ ЧАСЫ', centre: 'Результаты и расписание', centreEye: 'МАТЧ-ЦЕНТР',
+        table: 'Турнирная таблица', tableEye: 'РЕЙТИНГ', more: 'Ещё матчей: {n}', less: 'Свернуть', air: 'Эфир', team: 'КОМАНДА', g: 'И', gd: 'РМ', pts: 'О', w: 'В', l: 'П', pct: '%',
+        newsEye: 'НОВОСТИ', days: 'ДНЕЙ', hours: 'ЧАСОВ', mins: 'МИНУТ', total: 'ИТОГ', none: 'По этому фильтру матчей нет', nextF1: 'ФОРМУЛА 1 · СЛЕДУЮЩИЙ ЭТАП', nowF1: 'ФОРМУЛА 1' }
+};
+const T = k => (SP_TXT[LANG] || SP_TXT.uz)[k];
+
+const PHOTOS = { soccer: 1, basketball: 1, hockey: 1, mma: 1, f1: 1 };
+const photo = (id, small) => (PHOTOS[id] ? `images/sport/photo/${id}${small ? '-s' : ''}.webp` : '');
+// slayderga birinchi chiqadigan ligalar (ESPN slug yoki nom bo'lagi)
+const TOP_LEAGUES = /uefa\.champions|uefa\.europa|eng\.1|esp\.1|ita\.1|ger\.1|fra\.1|fifa\.world|uefa\.nations|uzb|nba|ufc|euroleague|nhl|atp|wta/i;
+const SPORT_TILE = { soccer: '#1fb94a', mma: '#e3202d', basketball: '#f2661c', tennis: '#a9bd12', hockey: '#1f6fe0', f1: '#a3101f' };
+const hexOk = h => /^[0-9a-f]{6}$/i.test(h || '') && !/^(ffffff|000000)$/i.test(h);
+const teamColor = (s, fb) => '#' + (hexOk(s.color) ? s.color : hexOk(s.alt) ? s.alt : fb);
+
+let spFilter = 'all';   // sport turi
+let spStatus = 'all';   // all | in | pre | post
+const spOpen = new Set();   // «Yana …» ochilgan bo'limlar
 
 const logoHTML = s => s.logo
   ? `<img class="m-logo" src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.remove()">`
   : `<span class="m-logo m-logo-empty">${esc((s.name || '?').slice(0, 1))}</span>`;
-
-/* uzun hisob (tennis setlari) — kichikroq va qatorga o'tadigan */
-const scoreCls = e => (String(e.a.score).length + String(e.b.score).length > 9 ? ' m-score-long' : '');
-
-function matchHTML(e, sportId) {
-  const live = e.state === 'in';
-  const done = e.state === 'post';
-  const hasScore = String(e.a.score) !== '' || String(e.b.score) !== '';
-
-  let mid;
-  if (live) {
-    mid = `${hasScore ? `<span class="m-score is-live${scoreCls(e)}">${esc(e.a.score || 0)} : ${esc(e.b.score || 0)}</span>` : ''}
-           <span class="m-live"><i></i>${t('sport.live')}${e.clock && e.clock !== '0:00' ? ' ' + esc(e.clock) : ''}</span>`;
-  } else if (done) {
-    mid = `${hasScore ? `<span class="m-score${scoreCls(e)}">${esc(e.a.score)} : ${esc(e.b.score)}</span>` : ''}
-           <span class="m-status">${t('sport.finished')}</span>`;
-  } else {
-    mid = `<span class="m-day">${esc(dayLabel(e.date))}</span><span class="m-time">${timeFmt(e.date)}</span>`;
-  }
-
-  const evening = sportId === 'soccer' && e.state === 'pre' && dayDiff(e.date) === 0 && new Date(e.date).getHours() >= 17;
-
-  const key = `${sportId}:${e.id}`;
-  EVENT_INDEX.set(key, { e, sportId });
-
-  return `
-  <div class="match m-click${live ? ' is-live' : ''}${evening ? ' is-evening' : ''}" data-ev="${esc(key)}" role="button" tabindex="0">
-    <div class="m-league">${esc(e.league || '')}${live ? `<span class="m-watch">${ICONS.play}${t('sport.watchLive')}</span>` : `<span class="m-more">${t('sport.details')} ›</span>`}</div>
-    <div class="m-row">
-      <div class="m-team${e.a.winner ? ' m-win' : ''}">${logoHTML(e.a)}<span>${esc(e.a.name)}</span></div>
-      <div class="m-mid">${mid}</div>
-      <div class="m-team m-team-away${e.b.winner ? ' m-win' : ''}"><span>${esc(e.b.name)}</span>${logoHTML(e.b)}</div>
-    </div>
-  </div>`;
-}
 
 const SESSION_LABEL = type => {
   if (/^FP/.test(type)) return `${t('sport.practice')} ${type.slice(2)}`;
@@ -306,172 +302,10 @@ const SESSION_LABEL = type => {
   return type;
 };
 
-function f1HTML(e) {
-  const race = e.sessions.find(s => /^Race/i.test(s.type));
-  const podium = race && race.state === 'post' && race.top.length ? race.top : null;
-
-  return `
-  <div class="match f1-card${e.state === 'in' ? ' is-live' : ''}">
-    <div class="m-league">Formula 1</div>
-    <div class="f1-name">${esc(e.name)}</div>
-
-    ${podium ? `
-      <div class="f1-podium">
-        <span class="f1-podium-title">${t('sport.podium')}</span>
-        ${podium.map((p, i) => `
-          <span class="f1-pos"><b>${i + 1}</b>${p.flag ? `<img src="${esc(p.flag)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${esc(p.name)}</span>`).join('')}
-      </div>` : ''}
-
-    <div class="f1-sessions">
-      ${e.sessions.map(s => `
-        <div class="f1-session${s.state === 'in' ? ' is-live' : ''}${s.state === 'post' ? ' is-done' : ''}">
-          <span class="f1-s-name">${esc(SESSION_LABEL(s.type))}</span>
-          <span class="f1-s-time">${s.state === 'in'
-            ? `<span class="m-live"><i></i>${t('sport.live')}</span>`
-            : `${esc(dayLabel(s.date))}, ${timeFmt(s.date)}`}</span>
-        </div>`).join('')}
-    </div>
-  </div>`;
-}
-
-function sectionShell(sp) {
-  let el = document.getElementById('sp-' + sp.id);
-  if (!el) {
-    el = document.createElement('section');
-    el.className = 'sport-sec';
-    el.id = 'sp-' + sp.id;
-    document.getElementById('sports').appendChild(el);
-  }
-  return el;
-}
-
-function renderSport(sp) {
-  const el = sectionShell(sp);
-  const st = state[sp.id] || { status: 'loading', events: [] };
-  const liveN = st.events.filter(e => e.state === 'in').length;
-
-  const head = `
-    <div class="sport-sec-head">
-      <span class="sport-ico">${SPORT_ICONS[sp.id]}</span>
-      <h2>${t('sport.' + sp.id)}</h2>
-      ${liveN ? `<span class="sport-live-badge"><i></i>${liveN} ${t('sport.liveCount')}</span>` : ''}
-    </div>`;
-
-  let body;
-  if (st.status === 'loading') {
-    body = `<div class="sport-msg">${t('sport.loading')}</div>`;
-  } else if (st.status === 'error') {
-    body = `<div class="sport-msg">${t('sport.error')} <button class="chip" data-retry="${sp.id}">${t('sport.retry')}</button></div>`;
-  } else if (!st.events.length) {
-    body = `<div class="sport-msg">${t('sport.noEvents')}</div>`;
-  } else if (sp.id === 'f1') {
-    body = `<div class="m-list m-rail">${st.events.map(f1HTML).join('')}</div>`;
-  } else {
-    // o'yinlar — gorizontal karusel (sahifa pastga cho'zilib ketmaydi)
-    body = `<div class="m-list m-rail">${st.events.slice(0, 30).map(e => matchHTML(e, sp.id)).join('')}</div>`;
-  }
-
-  el.hidden = spFilter !== 'all' && spFilter !== sp.id;
-  scheduleTop();
-  // har 60 s yangilanish: o'zgarmagan bo'lsa qayta chizilmaydi; surilayotgan bo'lsa kutadi; surilgan joy saqlanadi
-  const html = head + body;
-  const rail = el.querySelector('.m-rail');
-  if (rail && (rail._busy || 0) > Date.now()) { clearTimeout(el._t); el._t = setTimeout(() => renderSport(sp), 800); return; }
-  if (el._html === html) return;
-  const keepX = rail ? rail.scrollLeft : 0;
-  el._html = html;
-  el.innerHTML = html;
-  const r2 = el.querySelector('.m-rail');
-  if (r2) {
-    r2.scrollLeft = keepX;
-    r2.addEventListener('scroll', () => { r2._busy = Date.now() + 600; }, { passive: true });
-    r2.addEventListener('touchstart', () => { r2._busy = Date.now() + 1500; }, { passive: true });
-  }
-
-  el.querySelectorAll('[data-ev]').forEach(card => {
-    const open = () => openMatch(EVENT_INDEX.get(card.dataset.ev));
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
-  });
-
-  el.querySelector('[data-retry]')?.addEventListener('click', () => loadSport(sp));
-}
-
-/* ---------- Futbol yangiliklari ---------- */
-
-function newsHTML(a) {
-  const img = a.images?.[0]?.url;
-  const link = a.links?.web?.href || a.links?.mobile?.href;
-  const date = a.published ? shortDate(a.published) : '';
-  return `
-  <a class="news-card" href="${esc(link || '#')}" target="_blank" rel="noopener">
-    <div class="news-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
-    <div class="news-body">
-      <h3>${esc(a.headline || '')}</h3>
-      <p>${esc(a.description || '')}</p>
-      <span class="news-meta">${esc(date)} · ${t('sport.readMore')} ↗</span>
-    </div>
-  </a>`;
-}
-
-let newsCache = null;
-
-/* O'zbekcha (ruscha) sport yangiliklari — Sports.uz RSS (tools/fetch-news-uz.js har 30 daqiqada yangilaydi;
-   dezomax.uz/_n/ orqali beriladi — cloudflare/worker.js). Faqat sarlavha, qisqa tavsif va rasm — bosilsa maqola Sports.uz'ning o'zida ochiladi. */
-const NEWS_UZ_URL = 'https://dezomax.uz/_n/news-uz.json';
-let newsUz = null;
-
-function newsUzHTML(x) {
-  return `
-  <a class="news-card" href="${esc(x.link)}" target="_blank" rel="noopener">
-    <div class="news-img">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</div>
-    <div class="news-body">
-      <h3>${esc(x.title)}</h3>
-      <p>${esc(x.desc || '')}</p>
-      <span class="news-meta">${esc(shortDate(x.date))} · Sports.uz ↗</span>
-    </div>
-  </a>`;
-}
-
-async function loadNews() {
-  const box = document.getElementById('news');
-  try {
-    if (!newsUz) newsUz = await getJSON(`${NEWS_UZ_URL}?t=${Math.floor(Date.now() / 600000)}`);
-    const list = (newsUz && (newsUz[LANG] || newsUz.uz)) || [];
-    if (list.length) {
-      box.innerHTML = `<div class="news-grid news-rail">${list.slice(0, 12).map(newsUzHTML).join('')}</div>`;
-      return;
-    }
-  } catch { newsUz = {}; }
-  // zaxira — ESPN (inglizcha)
-  try {
-    if (!newsCache) newsCache = (await getJSON(`${API}/site/v2/sports/soccer/eng.1/news`)).articles || [];
-    // yangiliklar — gorizontal karusel (sport bo'limlari kabi)
-    box.innerHTML = newsCache.length ? `<div class="news-grid news-rail">${newsCache.slice(0, 12).map(newsHTML).join('')}</div>` : '';
-  } catch {
-    box.innerHTML = '';
-  }
-}
-
-/* ================= Yuqori qism (Kinopoisk uslubi) =================
-   1) Katta slayder — eng muhim o'yinlar: jamoa ranglaridan fon, katta logolar, vaqt, liga, «Batafsil»
-   2) «Ligalar va chempionatlar» — sport turi bo'yicha filtr
-   3) Rangli sport plitkalari — bosilsa o'sha bo'limga
-   4) «Bugun sportda» — bugungi o'yinlar kartochkalari (hisob bilan)
-   O'yinchilar surati ochiq manbada yo'q — slayd foni jamoa ranglari va logolaridan yasaladi. */
-
-const SPORT_TILE = {
-  soccer: '#1fb94a', mma: '#e3202d', basketball: '#f2661c', tennis: '#a9bd12', hockey: '#1f6fe0', f1: '#a3101f'
-};
-// slayderga birinchi chiqadigan ligalar (ESPN slug yoki nom bo'lagi)
-const TOP_LEAGUES = /uefa\.champions|uefa\.europa|eng\.1|esp\.1|ita\.1|ger\.1|fra\.1|fifa\.world|uefa\.nations|uzb|nba|ufc|euroleague|nhl|atp|wta/i;
-
-let spFilter = 'all';
-let topT = null;
-const scheduleTop = () => { clearTimeout(topT); topT = setTimeout(renderTop, 120); };
-
-const hexOk = h => /^[0-9a-f]{6}$/i.test(h || '') && !/^(ffffff|000000)$/i.test(h);
-const teamColor = (s, fb) => '#' + (hexOk(s.color) ? s.color : hexOk(s.alt) ? s.alt : fb);
+const hasScore = e => e.state !== 'pre' && (String(e.a.score) !== '' || String(e.b.score) !== '');
+const evName = x => (x.e.path || '') + ' ' + (x.e.league || '');
+const lowTier = x => /ncaa|college|usl|friendly.w|liga de expansi/i.test(evName(x));
+const rankEv = x => (x.e.state === 'in' ? 0 : 10) + (TOP_LEAGUES.test(evName(x)) ? 0 : 5) + (x.sportId === 'soccer' ? 0 : 2) + (x.e.a.logo && x.e.b.logo ? 0 : 1) + (lowTier(x) ? 8 : 0);
 
 function allEvents() {
   return SPORTS.flatMap(sp => (state[sp.id]?.status === 'ok' && sp.id !== 'f1' ? state[sp.id].events : [])
@@ -479,367 +313,347 @@ function allEvents() {
     .filter(x => spFilter === 'all' || x.sportId === spFilter);
 }
 
-function whenLabel(e) {
-  if (e.state === 'in') return `<span class="sph-time is-live"><i></i>${t('sport.live')}</span>`;
-  if (e.state === 'post') return `<span class="sph-time">${t('sport.finished')}</span>`;
-  const n = dayDiff(e.date);
-  return `<span class="sph-time">${n === 0 ? '' : esc(dayLabel(e.date)) + ', '}${timeFmt(e.date)}</span>`;
+const keyOf = ({ e, sportId }) => { const key = `${sportId}:${e.id}`; EVENT_INDEX.set(key, { e, sportId }); return esc(key); };
+
+function whenText(e) {
+  if (e.state === 'in') return t('sport.live');
+  if (e.state === 'post') return t('sport.finished');
+  return `${dayLabel(e.date)}, ${timeFmt(e.date)}`;
 }
 
-/* ---- Slayd suratlari (ESPN) ----
-   Jamoa o'yinlari: har jamoadan bitta o'yinchining foni olib tashlangan haqiqiy surati (roster headshot).
-   Yakkalik sportlar (tennis, MMA): sportchining o'z surati. Surat yo'q bo'lsa — jamoa yangiligining fotosurati fon bo'ladi.
-   Natija 6 soat saqlanadi (har safar qayta so'ralmaydi). */
-const PHOTO = new Map();            // event key -> { a, b, bg } | 'loading'
-const SOLO = { tennis: 'tennis', mma: 'mma' };
-
-function photoCache(k, v, ttlH = 6) {
-  try {
-    const all = JSON.parse(localStorage.getItem('dzxSpPhoto') || '{}');
-    if (v === undefined) { const x = all[k]; return x && Date.now() - x.t < (x.h || 6) * 3600e3 ? x.v : undefined; }
-    all[k] = { v, t: Date.now(), h: ttlH };
-    const keys = Object.keys(all); if (keys.length > 300) keys.slice(0, 100).forEach(x => delete all[x]);
-    localStorage.setItem('dzxSpPhoto', JSON.stringify(all));
-  } catch {}
-  return v;
+/* o'zgarmagan bo'lsa qayta chizilmaydi (rasmlar miltillamasin; har 60 s yangilanish) */
+function setHTML(el, html) {
+  if (!el || el._html === html) return false;
+  el._html = html;
+  el.innerHTML = html;
+  return true;
 }
 
-async function teamHeadshot(path, teamId) {
-  if (!path || !teamId) return null;
-  const ck = 'h:' + path + ':' + teamId;
-  const c = photoCache(ck); if (c !== undefined) return c;
-  try {
-    const j = await getJSON(`${API}/site/v2/sports/${path}/teams/${teamId}/roster`);
-    const list = (j.athletes || []).flatMap(g => g.items || [g]).filter(x => x.headshot?.href);
-    return photoCache(ck, espnPhoto(list[0]?.headshot.href) || null);
-  } catch { return null; }
+/* ---------- 1. Slayder ---------- */
+function periodsHTML(e) {
+  const a = e.a.lines || [], b = e.b.lines || [];
+  if (!a.length || a.length !== b.length || a.length > 5) return '';
+  const row = (n, l, s, head) => `<tr${head ? ' class="is-head"' : ''}><th>${esc(n)}</th>${l.map(v => `<td>${esc(v)}</td>`).join('')}<td class="sum">${esc(s)}</td></tr>`;
+  const ab = s => String(s.abbr || s.name || '').slice(0, 4).toUpperCase();
+  return `<table class="s2-periods">${row('', a.map((_, i) => i + 1), T('total'), true)}${row(ab(e.a), a, e.a.score)}${row(ab(e.b), b, e.b.score)}</table>`;
 }
 
-async function teamNewsPhoto(path, teamId) {
-  if (!path) return null;
-  const ck = 'n2:' + path + ':' + (teamId || '');
-  const c = photoCache(ck); if (c !== undefined) return c;
-  try {
-    const j = await getJSON(`${API}/site/v2/sports/${path}/news?limit=8${teamId ? '&team=' + teamId : ''}`);
-    const imgs = (j.articles || []).map(a => a.images?.[0]?.url).filter(Boolean);
-    return photoCache(ck, imgs.length ? imgs : null);
-  } catch { return null; }
-}
-
-/* TheSportsDB — o'yinchilarning fonsiz, butun gavdali suratlari (render; yo'q bo'lsa — beligacha «cutout»).
-   Bepul ochiq kalit (123): daqiqasiga ~30 so'rov — navbat bilan, bittadan, 2.1 s oraliq; chegaraga urilsa 25 s kutib bir marta qayta;
-   natija 7 kun saqlanadi. */
-const TSDB = 'https://www.thesportsdb.com/api/v1/json/123';
-const TSDB_SPORT = { soccer: /soccer/i, basketball: /basketball/i, hockey: /hockey/i, mma: /fight|mma/i, tennis: /tennis/i, f1: /motorsport|formula/i };
-let tsdbBusy = 0; const tsdbQ = [];
-function tsdb(path) {
-  return new Promise((res, rej) => {
-    const run = (retry) => getJSON(TSDB + path).then(res, err => retry ? setTimeout(() => { tsdbQ.push(() => run(false)); tsdbNext(); }, 25000) : rej(err))
-      .finally(() => { tsdbBusy--; setTimeout(tsdbNext, 2100); });
-    tsdbQ.push(() => run(true));
-    tsdbNext();
-  });
-}
-function tsdbNext() { while (tsdbBusy < 1 && tsdbQ.length) { tsdbBusy++; tsdbQ.shift()(); } }
-
-const bodyOf = p => p && (p.strRender || p.strCutout) ? { src: p.strRender || p.strCutout, body: !!p.strRender } : null;
-
-async function tsdbPersonBody(name, sportId) {
-  if (!name) return null;
-  const ck = 'pb:' + sportId + ':' + name;
-  const c = photoCache(ck); if (c !== undefined) return c;
-  try {
-    const ps = (await tsdb('/searchplayers.php?p=' + encodeURIComponent(name))).player || [];
-    let p = ps.find(x => TSDB_SPORT[sportId]?.test(x.strSport || '')) || null;
-    // qidiruv natijasida butun gavdali «render» bo'lmaydi — alohida so'raymiz; bo'lmasa beligacha surat qoladi
-    if (p && !p.strRender) { try { p = ((await tsdb('/lookupplayer.php?id=' + p.idPlayer)).players || [])[0] || p; } catch {} }
-    return photoCache(ck, bodyOf(p), 168);
-  } catch { return null; }
-}
-
-const imgOk = src => !src ? Promise.resolve(null) : new Promise(res => {
-  const i = new Image();
-  i.onload = () => res(i.naturalWidth > 40 ? src : null);
-  i.onerror = () => res(null);
-  i.src = src;
-});
-
-function loadPhotos(key, e, sportId) {
-  if (PHOTO.has(key)) return;
-  PHOTO.set(key, 'loading');
-  (async () => {
-    // butun gavdali surat — faqat yakkalik sportda (tennis, MMA). Jamoa o'yinlarida TheSportsDB suratlari ko'pincha
-    // o'yinchining OLDINGI klubi formasida (Capitals o'yinida Dallas formasi chiqdi) — shuning uchun u yerda ESPN surati:
-    // u doim hozirgi jamoa formasida (ko'kragigacha).
-    const body = x => SOLO[sportId] ? tsdbPersonBody(x.full || x.name, sportId) : Promise.resolve(null);
-    const head = x => SOLO[sportId]
-      ? (x.id ? espnPhoto(`https://a.espncdn.com/i/headshots/${SOLO[sportId]}/players/full/${x.id}.png`) : null)
-      : teamHeadshot(e.path, x.id);
-    // 1) butun gavdali surat (TheSportsDB)  2) ESPN portreti (yelkagacha); ochilishi tekshiriladi (404 bo'lishi mumkin)
-    const one = async x => {
-      const bd = await body(x);
-      if (bd && await imgOk(bd.src)) return bd;
-      const h = await imgOk(await head(x));
-      return h ? { src: h, body: false } : null;
-    };
-    let [a, b] = await Promise.all([one(e.a), one(e.b)]);
-    // biri butun gavdali, ikkinchisi faqat portret bo'lsa — g'alati ko'rinadi: butun gavdalisi yolg'iz qoladi
-    if (a && b && a.body !== b.body) { if (a.body) b = null; else a = null; }
-    // surat yo'q — jamoa (yoki liga) yangiligining fotosurati; har o'yinga boshqasi (bir xil rasm takrorlanmasin)
-    let bg = null;
-    if (!a && !b) {
-      const list = (await teamNewsPhoto(e.path, SOLO[sportId] ? null : e.a.id)) || (await teamNewsPhoto(e.path, null)) || [];
-      const h = [...String(e.id)].reduce((n, ch) => n * 31 + ch.charCodeAt(0) >>> 0, 7);
-      bg = await imgOk(list[h % (list.length || 1)]);
-    }
-    PHOTO.set(key, { a, b, bg });
-    scheduleTop();
-  })();
-}
-
-function slideHTML({ e, sportId }) {
-  const key = `${sportId}:${e.id}`;
-  EVENT_INDEX.set(key, { e, sportId });
-  const ca = teamColor(e.a, SPORT_TILE[sportId].slice(1)), cb = teamColor(e.b, '0b2a6b');
-  const score = e.state !== 'pre' && (String(e.a.score) !== '' || String(e.b.score) !== '');
-  const big = x => x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-  loadPhotos(key, e, sportId);
-  const ph = PHOTO.get(key);
-  const pic = ph && ph !== 'loading' ? ph : {};
-  const player = (p, cls) => p && p.src ? `<img class="sph-pl ${cls}${p.body ? ' is-body' : ''}" src="${esc(p.src)}" alt="" decoding="async" onerror="this.remove()">` : '';
-  const hasPl = !!(pic.a || pic.b);
+function slideHTML(x) {
+  const { e, sportId } = x;
+  const live = e.state === 'in';
+  const pic = photo(sportId), small = photo(sportId, true);
+  const team = (s, cls) => `<div class="s2-team ${cls}">${logoHTML(s)}<b>${esc(s.name)}</b></div>`;
+  const score = hasScore(e)
+    ? `<div class="s2-score${String(e.a.score).length + String(e.b.score).length > 6 ? ' is-long' : ''}"><span>${esc(e.a.score)}</span><i></i><span>${esc(e.b.score)}</span></div>`
+    : `<div class="s2-score is-time"><span>${timeFmt(e.date)}</span></div>`;
   return `
-  <article class="sph-slide${hasPl ? ' has-pl' : ''}${pic.bg ? ' has-bg' : ''}" data-ev="${esc(key)}" style="--ca:${ca};--cb:${cb}">
-    <div class="sph-art" aria-hidden="true">
-      ${pic.bg ? `<img class="sph-photo" src="${esc(pic.bg)}" alt="" decoding="async" onerror="this.remove()">` : ''}
-      <span class="sph-ico">${SPORT_ICONS[sportId]}</span>
-      <span class="sph-big sph-big-a">${big(e.a)}</span>
-      <span class="sph-big sph-big-b">${big(e.b)}</span>
-      ${player(pic.a, 'sph-pl-a')}${player(pic.b, 'sph-pl-b')}
-    </div>
-    <div class="sph-body">
-      <div class="sph-meta">${whenLabel(e)}<span>${esc(t('sport.' + sportId))}${e.league ? ', ' + esc(e.league) : ''}</span></div>
-      <div class="sph-team">${logoHTML(e.a)}<b>${esc(e.a.name)}</b>${score ? `<em>${esc(e.a.score)}</em>` : ''}</div>
-      <div class="sph-team">${logoHTML(e.b)}<b>${esc(e.b.name)}</b>${score ? `<em>${esc(e.b.score)}</em>` : ''}</div>
-      ${e.detail && e.state !== 'pre' ? `<p class="sph-desc">${esc(e.detail)}</p>` : ''}
-      <button class="sph-btn" type="button">${e.state === 'in' ? ICONS.play + t('sport.watchLive') : t('sport.details')}</button>
+  <article class="s2-slide" style="--ca:${teamColor(e.a, SPORT_TILE[sportId].slice(1))};--cb:${teamColor(e.b, '0b2a6b')}">
+    ${pic ? `<picture class="s2-bg"><source media="(max-width: 700px)" srcset="${small}"><img src="${pic}" alt="" decoding="async"></picture>` : ''}
+    <div class="s2-in">
+      <div class="s2-tag">${live ? `<span class="s2-live"><i></i>${t('sport.live')}</span>` : ''}<span>${esc(t('sport.' + sportId))}${e.league ? ' · ' + esc(e.league) : ''}</span></div>
+      <div class="s2-board">${team(e.a, 'is-a')}<div class="s2-mid">${score}<small>${esc(live ? (e.detail || e.clock || '') : whenText(e))}</small></div>${team(e.b, 'is-b')}</div>
+      ${periodsHTML(e)}
+      <button class="s2-btn${live ? ' is-main' : ''}" type="button" data-ev="${keyOf(x)}">${live ? ICONS.play + t('sport.watchLive') : t('sport.details')}</button>
     </div>
   </article>`;
 }
 
-/* ---- Formula 1 — alohida slayd ----
-   Navbatdagi Gran-pri: keyingi (yoki jonli) bosqich vaqti, chempionat yetakchilari — haqiqiy, butun gavdali suratlari bilan */
+function tickHTML(x) {
+  const { e } = x;
+  const row = (s, o) => `<span class="s2-tr${hasScore(e) && +s.score < +o.score ? ' is-low' : ''}"><b>${esc(s.name)}</b>${hasScore(e) ? `<em>${esc(s.score)}</em>` : ''}</span>`;
+  return `
+  <button type="button" class="s2-tick${e.state === 'in' ? ' is-live' : ''}" data-ev="${keyOf(x)}">
+    <span class="s2-th"><small>${esc(e.league || '')}</small><small class="w">${esc(e.state === 'in' ? (e.detail || t('sport.live')) : whenText(e))}</small></span>
+    ${row(e.a, e.b)}${row(e.b, e.a)}
+  </button>`;
+}
+
+let heroKeys = '';
+function renderHero(evs) {
+  const box = document.getElementById('spHero');
+  const now = Date.now();
+  const soon = evs.filter(x => x.e.a.logo && x.e.b.logo)
+    .filter(x => x.e.state === 'in' || (x.e.state === 'pre' && new Date(x.e.date) - now < 3 * 86400e3))
+    .sort((x, y) => rankEv(x) - rankEv(y) || new Date(x.e.date) - new Date(y.e.date));
+  const hero = soon.slice(0, 5);
+  box.hidden = !hero.length;
+  document.body.classList.toggle('s2-nohero', !hero.length);
+  setHTML(document.getElementById('spTicker'), soon.slice(1, 5).map(tickHTML).join(''));
+
+  const track = box.querySelector('.s2-track');
+  if (!hero.length) { heroKeys = ''; setHTML(track, ''); return; }
+  if ((track._busy || 0) > Date.now()) { scheduleTop(900); return; }   // surilayotganda tegmaymiz
+  const keys = hero.map(x => x.sportId + x.e.id).join('|');
+  const keep = keys === heroKeys ? track.scrollLeft : 0;
+  heroKeys = keys;
+  if (setHTML(track, hero.map(slideHTML).join(''))) track.scrollLeft = keep;
+  setHTML(box.querySelector('.s2-dots'), hero.length > 1 ? hero.map((_, i) => `<button type="button" data-dot="${i}" aria-label="${i + 1}"></button>`).join('') : '');
+  markDot();
+}
+
+function slideNo() { const tr = document.querySelector('.s2-track'); return tr && tr.clientWidth ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; }
+function goSlide(i) { const tr = document.querySelector('.s2-track'); if (tr) tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); }
+function markDot() { const n = slideNo(); document.querySelectorAll('.s2-dots [data-dot]').forEach((d, i) => d.classList.toggle('is-on', i === n)); }
+
+/* ---------- 2. Filtr ---------- */
+function renderBar() {
+  const ids = ['all', ...SPORTS.map(x => x.id)];
+  const n = id => (state[id]?.events || []).filter(e => e.state === 'in').length;
+  setHTML(document.getElementById('spBar'), `
+    <div class="s2-sports">${ids.map(id => `<button type="button" class="${spFilter === id ? 'is-on' : ''}" data-f="${id}">${SPORT_ICONS[id] || ''}<span>${id === 'all' ? t('sport.all') : esc(t('sport.' + id))}</span>${id !== 'all' && id !== 'f1' && n(id) ? `<em>${n(id)}</em>` : ''}</button>`).join('')}</div>
+    <div class="s2-status">${[['all', T('allSt')], ['in', T('liveSt')], ['pre', T('upcoming')], ['post', t('sport.finished')]].map(([k, l]) => `<button type="button" class="${spStatus === k ? 'is-on' : ''}" data-st="${k}">${esc(l)}</button>`).join('')}</div>`);
+}
+
+const headHTML = (eye, title) => `<div class="s2-h"><small>${esc(eye)}</small><h2>${esc(title)}</h2></div>`;
+
+/* ---------- 3. Afishalar ---------- */
+function renderPosters(evs) {
+  const now = Date.now();
+  const pool = evs.filter(x => x.e.state === 'pre' && new Date(x.e.date) > now && new Date(x.e.date) - now < 48 * 3600e3)
+    .sort((x, y) => (!photo(x.sportId) - !photo(y.sportId)) || (rankEv(x) - rankEv(y)) || new Date(x.e.date) - new Date(y.e.date));
+  // avval har xil sport turidan bittadan
+  const pick = [], seen = new Set();
+  for (const x of pool) if (pick.length < 3 && !seen.has(x.sportId)) { pick.push(x); seen.add(x.sportId); }
+  for (const x of pool) if (pick.length < 3 && !pick.includes(x)) pick.push(x);
+  const show = pick.length === 3 && spStatus !== 'post' && spStatus !== 'in';
+  setHTML(document.getElementById('spPosters'), !show ? '' : `
+    ${headHTML(T('topEye'), T('top'))}
+    <div class="s2-posters">${pick.map(x => {
+      const { e, sportId } = x, pic = photo(sportId, true);
+      return `<button type="button" class="s2-poster" data-ev="${keyOf(x)}" style="--tc:${SPORT_TILE[sportId]}">
+        ${pic ? `<img class="bg" src="${pic}" alt="" loading="lazy">` : ''}
+        <span class="top"><small>${esc(t('sport.' + sportId))}${e.league ? ' · ' + esc(e.league) : ''}</small><b>${timeFmt(e.date)}</b></span>
+        <span class="bot">
+          <span class="tm">${logoHTML(e.a)}<b>${esc(e.a.name)}</b></span>
+          <span class="tm">${logoHTML(e.b)}<b>${esc(e.b.name)}</b></span>
+          <span class="go"><span>${esc(dayLabel(e.date))} · ${t('sport.details')}</span><span>→</span></span>
+        </span>
+      </button>`;
+    }).join('')}</div>`);
+}
+
+/* ---------- 4. O'yinlar markazi ---------- */
+function rowHTML(e, sportId) {
+  const live = e.state === 'in';
+  const sc = hasScore(e);
+  const team = (s, o) => `<span class="s2-rt${sc && !live && o.winner && !s.winner ? ' is-low' : ''}">${logoHTML(s)}<b>${esc(s.name)}</b><em>${sc ? esc(s.score) : '–'}</em></span>`;
+  const when = live ? (e.clock && e.clock !== '0:00' ? e.clock : '●')
+    : e.state === 'post' ? shortDate(e.date) : timeFmt(e.date);
+  const sub = live ? t('sport.live') : e.state === 'post' ? t('sport.finished') : dayLabel(e.date);
+  return `
+  <button type="button" class="s2-row${live ? ' is-live' : ''}" data-ev="${keyOf({ e, sportId })}">
+    <span class="s2-when"><b>${esc(when)}</b><small>${esc(sub)}</small></span>
+    <span class="s2-teams"><small>${esc(e.league || '')}</small>${team(e.a, e.b)}${team(e.b, e.a)}</span>
+    <span class="s2-act">${live ? ICONS.play + `<span>${T('air')}</span>` : `<span>${t('sport.details')}</span>`}</span>
+  </button>`;
+}
+
+function groupHTML(sp) {
+  const st = state[sp.id] || { status: 'loading', events: [] };
+  const order = { in: 0, pre: 1, post: 2 };
+  const imp = e => rankEv({ e: { ...e, state: 'pre' }, sportId: sp.id });
+  const list = st.events.filter(e => spStatus === 'all' || e.state === spStatus)
+    .sort((x, y) => order[x.state] - order[y.state] || (dayDiff(x.date) > 1) - (dayDiff(y.date) > 1) || imp(x) - imp(y));   // bir xil holatda — katta ligalar tepada
+  const liveN = st.events.filter(e => e.state === 'in').length;
+  let body;
+  if (st.status === 'loading') body = `<p class="s2-msg">${t('sport.loading')}</p>`;
+  else if (st.status === 'error') body = `<p class="s2-msg">${t('sport.error')} <button type="button" data-retry="${sp.id}">${t('sport.retry')}</button></p>`;
+  else if (!list.length) {
+    if (spFilter === 'all') return '';
+    body = `<p class="s2-msg">${spStatus === 'all' ? t('sport.noEvents') : T('none')}</p>`;
+  } else {
+    const max = spFilter === 'all' ? 4 : 10, open = spOpen.has(sp.id);
+    body = list.slice(0, open ? 40 : max).map(e => rowHTML(e, sp.id)).join('')
+      + (list.length > max ? `<button type="button" class="s2-more" data-more="${sp.id}">${open ? T('less') : T('more').replace('{n}', Math.min(list.length, 40) - max)}</button>` : '');
+  }
+  return `<section class="s2-group" id="sp-${sp.id}"><header>${SPORT_ICONS[sp.id]}<h3>${t('sport.' + sp.id)}</h3>${liveN ? `<span class="s2-live"><i></i>${liveN}</span>` : ''}</header>${body}</section>`;
+}
+
+function renderCentre() {
+  const box = document.getElementById('spCentre');
+  const sports = SPORTS.filter(sp => sp.id !== 'f1' && (spFilter === 'all' || spFilter === sp.id));
+  box.hidden = !sports.length;
+  setHTML(box.querySelector('.s2-list-h'), headHTML(T('centreEye'), T('centre')));
+  setHTML(box.querySelector('.s2-list'), sports.map(groupHTML).join('') || `<p class="s2-msg">${T('none')}</p>`);
+}
+
+/* ---------- Turnir jadvali (ESPN) ---------- */
+const TABLES = [['eng', 'APL', 'soccer/eng.1'], ['esp', 'La Liga', 'soccer/esp.1'], ['ita', 'Seriya A', 'soccer/ita.1'], ['nba', 'NBA', 'basketball/nba']];
+let tableId = 'eng';
+const tableData = {}, tableBusy = new Set();
+
+async function loadTable(id) {
+  const c = tableData[id];
+  if (tableBusy.has(id) || (c && Date.now() - c.at < 3600e3)) return;
+  tableBusy.add(id);
+  const def = TABLES.find(x => x[0] === id);
+  try {
+    const j = await getJSON(`${API}/v2/sports/${def[2]}/standings`);
+    const stat = (r, n) => (r.stats || []).find(s => s.name === n)?.displayValue ?? '';
+    const rows = (j.children || []).flatMap(ch => ch.standings?.entries || []).map(r => ({
+      name: r.team?.shortDisplayName || r.team?.displayName || '?',
+      logo: espnSmall(r.team?.logos?.[0]?.href || null, 64),
+      rank: +stat(r, 'rank') || 0,
+      cols: id === 'nba' ? [stat(r, 'wins'), stat(r, 'losses'), stat(r, 'winPercent')] : [stat(r, 'gamesPlayed'), stat(r, 'pointDifferential'), stat(r, 'points')]
+    }));
+    rows.sort(id === 'nba' ? (x, y) => parseFloat(y.cols[2]) - parseFloat(x.cols[2]) : (x, y) => x.rank - y.rank);
+    tableData[id] = { at: Date.now(), rows };
+  } catch { tableData[id] = { at: Date.now() - 3540e3, rows: [] }; }   // 1 daqiqadan keyin qayta urinadi
+  tableBusy.delete(id);
+  renderTable();
+}
+
+function renderTable() {
+  const box = document.getElementById('spTable');
+  if (spFilter === 'basketball') tableId = 'nba';
+  else if (spFilter === 'soccer' && tableId === 'nba') tableId = 'eng';
+  box.hidden = !['all', 'soccer', 'basketball'].includes(spFilter);
+  if (box.hidden) return;
+  loadTable(tableId);
+  const d = tableData[tableId];
+  const cols = tableId === 'nba' ? [T('w'), T('l'), T('pct')] : [T('g'), T('gd'), T('pts')];
+  setHTML(box, `
+    ${headHTML(T('tableEye'), T('table'))}
+    <div class="s2-table">
+      <div class="s2-tabs">${TABLES.map(x => `<button type="button" class="${x[0] === tableId ? 'is-on' : ''}" data-tb="${x[0]}">${x[1]}</button>`).join('')}</div>
+      ${!d ? `<p class="s2-msg">${t('sport.loading')}</p>` : !d.rows.length ? `<p class="s2-msg">${t('sport.error')}</p>` : `
+      <table><thead><tr><th>#</th><th>${T('team')}</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>${d.rows.slice(0, 10).map((r, i) => `<tr><td>${i + 1}</td><td><span>${logoHTML(r)}<b>${esc(r.name)}</b></span></td>${r.cols.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+    </div>`);
+}
+
+/* ---------- 5. Formula 1 ---------- */
 let f1Leaders = null;
-let F1_CAL = [];
 async function loadF1Leaders() {
   if (f1Leaders) return;
   f1Leaders = [];
-  const c = photoCache('f1lead');
-  if (c !== undefined) { f1Leaders = c; scheduleTop(); return; }
   try {
-    const j = await getJSON('https://site.api.espn.com/apis/v2/sports/racing/f1/standings');
-    const rows = j.children?.[0]?.standings?.entries || [];
-    const top = rows.slice(0, 2).map(r => ({
+    const j = await getJSON(`${API}/v2/sports/racing/f1/standings`);
+    f1Leaders = (j.children?.[0]?.standings?.entries || []).slice(0, 3).map(r => ({
       name: r.athlete?.displayName || '',
       pts: (r.stats || []).find(x => x.name === 'championshipPts')?.displayValue || ''
     })).filter(x => x.name);
-    const bodies = await Promise.all(top.map(x => tsdbPersonBody(x.name, 'f1')));
-    f1Leaders = await Promise.all(top.map(async (x, i) => ({ ...x, src: (bodies[i] && await imgOk(bodies[i].src)) || null })));
-    if (f1Leaders.every(x => x.src)) photoCache('f1lead', f1Leaders);
-    else setTimeout(() => { f1Leaders = null; scheduleTop(); }, 60000);   // surat kelmadi — 1 daqiqadan keyin qayta
-  } catch { f1Leaders = []; setTimeout(() => { f1Leaders = null; scheduleTop(); }, 60000); }
-  scheduleTop();
+    scheduleTop();
+  } catch { /* yetakchilarsiz ham banner chiqadi */ }
 }
 
-function f1SlideHTML() {
-  const st = state.f1;
-  const ev = st?.status === 'ok' ? st.events[0] : null;
-  if (!ev || (spFilter !== 'all' && spFilter !== 'f1')) return '';
+function countdownHTML(date) {
+  const left = Math.max(0, new Date(date) - Date.now());
+  const parts = [[Math.floor(left / 86400e3), T('days')], [Math.floor(left / 3600e3) % 24, T('hours')], [Math.floor(left / 60e3) % 60, T('mins')]];
+  return `<div class="s2-count">${parts.map(([v, l]) => `<span><b>${String(v).padStart(2, '0')}</b><small>${l}</small></span>`).join('')}</div>`;
+}
+
+function renderF1() {
+  const box = document.getElementById('sp-f1');
+  const ev = state.f1?.status === 'ok' ? state.f1.events[0] : null;
+  box.hidden = !ev || (spFilter !== 'all' && spFilter !== 'f1');
+  if (box.hidden) return;
   loadF1Leaders();
   const live = ev.sessions.find(x => x.state === 'in');
   const next = live || ev.sessions.find(x => x.state === 'pre');
-  // bu bosqich tugagan — keyingi Gran-pri (ESPN kalendari)
   const nextGp = !next ? F1_CAL.find(c => new Date(c.startDate) > Date.now()) : null;
-  const when = nextGp ? `<span class="sph-time">${esc(dayLabel(nextGp.startDate))}, ${timeFmt(nextGp.startDate)}</span>`
-    : !next ? `<span class="sph-time">${t('sport.finished')}</span>`
-    : live ? `<span class="sph-time is-live"><i></i>${t('sport.live')}</span>`
-    : `<span class="sph-time">${dayDiff(next.date) === 0 ? '' : esc(dayLabel(next.date)) + ', '}${timeFmt(next.date)}</span>`;
+  const name = nextGp ? nextGp.label : ev.name;
+  const target = live ? null : next ? next.date : nextGp?.startDate;
+  const race = ev.sessions.find(s => /^Race/i.test(s.type));
+  const podium = !next && !nextGp && race?.top?.length ? race.top : null;
   const lead = f1Leaders || [];
-  const pics = lead.filter(x => x.src);
-  return `
-  <article class="sph-slide sph-f1${pics.length ? ' has-pl' : ''}" data-f1="1" style="--ca:#e10600;--cb:#15151e">
-    <div class="sph-art" aria-hidden="true">
-      <span class="sph-ico">${SPORT_ICONS.f1}</span>
-      <span class="sph-f1-stripes"></span>
-      ${pics.map((x, i) => `<img class="sph-pl is-body ${i ? 'sph-pl-b' : 'sph-pl-a'}" src="${esc(x.src)}" alt="" decoding="async" onerror="this.remove()">`).join('')}
+  setHTML(box, `
+    <img class="bg" src="${photo('f1')}" alt="" loading="lazy">
+    <div class="s2-f1-l">
+      <small>${live ? `<span class="s2-live"><i></i>${t('sport.live')}</span> ${T('nowF1')}` : podium ? `${T('nowF1')} · ${t('sport.finished')}` : T('nextF1')}</small>
+      <h2>${esc(name)}</h2>
+      ${target ? countdownHTML(target) : ''}
+      ${lead.length ? `<p>${t('sport.f1Leaders')}: ${lead.map(x => esc(x.name) + (x.pts ? ` (${esc(x.pts)})` : '')).join(' · ')}</p>` : ''}
     </div>
-    <div class="sph-body">
-      <div class="sph-meta">${when}<span>Formula 1${next ? ', ' + esc(SESSION_LABEL(next.type)) : nextGp ? ', ' + t('sport.nextGp') : ''}</span></div>
-      <h3 class="sph-f1-name">${esc(nextGp ? nextGp.label : ev.name)}</h3>
-      ${lead.length ? `<p class="sph-desc">${t('sport.f1Leaders')}: ${lead.map(x => esc(x.name) + (x.pts ? ` (${esc(x.pts)})` : '')).join(' · ')}</p>` : ''}
-      <button class="sph-btn" type="button">${t('sport.details')}</button>
-    </div>
-  </article>`;
+    <div class="s2-f1-r">${podium
+      ? `<h3>${t('sport.podium')}</h3>${podium.map((p, i) => `<div><b>${i + 1}</b><span>${esc(p.name)}</span></div>`).join('')}`
+      : nextGp ? `<div class="is-next"><b>${esc(dayLabel(nextGp.startDate))}</b><span>${timeFmt(nextGp.startDate)}</span></div>`
+      : ev.sessions.map(s => `<div class="${s === next ? 'is-next' : ''}${s.state === 'post' ? ' is-done' : ''}"><b>${esc(SESSION_LABEL(s.type))}</b><span>${s.state === 'in' ? t('sport.live') : `${esc(dayLabel(s.date))} · ${timeFmt(s.date)}`}</span></div>`).join('')}</div>`);
 }
 
-function todayCardHTML({ e, sportId }) {
-  const key = `${sportId}:${e.id}`;
-  EVENT_INDEX.set(key, { e, sportId });
-  const sc = x => (e.state !== 'pre' ? `<em>${esc(x.score)}</em>` : '');
-  return `
-  <div class="spt-card${e.state === 'in' ? ' is-live' : ''}" data-ev="${esc(key)}" role="button" tabindex="0">
-    <small>${esc(t('sport.' + sportId))}</small>
-    <b class="spt-lg">${esc(e.league || '')}</b>
-    <div class="spt-when">${whenLabel(e)}</div>
-    <div class="spt-team">${logoHTML(e.a)}<span>${esc(e.a.name)}</span>${sc(e.a)}</div>
-    <div class="spt-team">${logoHTML(e.b)}<span>${esc(e.b.name)}</span>${sc(e.b)}</div>
-  </div>`;
-}
-
-/* Slayder — oddiy: kartochkalar barmoq bilan suriladi; 8 s da o'zi keyingisiga o'tadi.
-   (Fon almashishi, kichraygan qo'shnilar va xira orqa fon zaif telefonlarni qotirgani uchun olib tashlandi.) */
-function bindHeroTrack(track) {
-  if (!track) return;
-  const slides = () => [...track.querySelectorAll('.sph-slide')];
-  const current = () => {
-    const list = slides(); if (!list.length) return 0;
-    const step = list.length > 1 ? list[1].offsetLeft - list[0].offsetLeft : 1;
-    return Math.max(0, Math.min(list.length - 1, Math.round(track.scrollLeft / step)));
-  };
-  // surilayotganda slayder qayta chizilmaydi (renderTop kutadi)
-  track.addEventListener('scroll', () => { track._busy = Date.now() + 600; }, { passive: true });
-
-  clearInterval(bindHeroTrack.timer);
-  let hold = 0;
-  const pause = () => { hold = Date.now() + 10000; track._busy = Date.now() + 1500; };
-  track.addEventListener('pointerdown', pause, { passive: true });
-  track.addEventListener('touchstart', pause, { passive: true });
-  track.addEventListener('mouseenter', pause);
-  bindHeroTrack.timer = setInterval(() => {
-    if (document.hidden || Date.now() < hold || !track.isConnected) return;
-    const list = slides(); if (list.length < 2) return;
-    const i = (current() + 1) % list.length;
-    track.scrollTo({ left: list[i].offsetLeft - list[0].offsetLeft, behavior: 'smooth' });
-  }, 8000);
-}
-
-function renderTop() {
-  const box = document.getElementById('spTop');
-  if (!box) return;
+/* ---------- Hammasini yig'ish ---------- */
+let topT = null;
+function scheduleTop(ms = 120) { clearTimeout(topT); topT = setTimeout(renderAll, ms); }
+function renderAll() {
   const evs = allEvents();
-  const now = Date.now();
-  // jonli → katta liga → futbol → ikkala logosi bor; AQSh talabalar ligalari (NCAA) — eng oxirida
-  const lowTier = x => /ncaa|college|usl|friendly.w|liga de expansi/i.test((x.e.path || '') + ' ' + (x.e.league || ''));
-  const rank = x => (x.e.state === 'in' ? 0 : 10) + (TOP_LEAGUES.test((x.e.path || '') + ' ' + (x.e.league || '')) ? 0 : 5)
-    + (x.sportId === 'soccer' ? 0 : 2) + (x.e.a.logo && x.e.b.logo ? 0 : 1) + (lowTier(x) ? 8 : 0);
-  // bugun: jonli → boshlanadigan → tugagan; talabalar ligalari oxirida
-  const todayRank = x => ({ in: 0, pre: 1, post: 2 }[x.e.state] ?? 1) + (lowTier(x) ? 3 : 0);
-  const hero = evs.filter(x => x.e.a.logo && x.e.b.logo).filter(x => x.e.state === 'in' || (x.e.state === 'pre' && new Date(x.e.date) - now < 3 * 86400e3))
-    .sort((x, y) => rank(x) - rank(y) || new Date(x.e.date) - new Date(y.e.date)).slice(0, 8);
-  const today = evs.filter(x => x.e.state === 'in' || dayDiff(x.e.date) === 0)
-    .sort((x, y) => todayRank(x) - todayRank(y) || new Date(x.e.date) - new Date(y.e.date)).slice(0, 20);
+  renderHero(evs);
+  renderBar();
+  renderPosters(evs);
+  renderCentre();
+  renderTable();
+  renderF1();
+}
+function renderSport() { scheduleTop(); }
 
-  // qayta chizilganda slayder joyidan sakramasin
-  const keepHero = box.querySelector('.sph-track')?.scrollLeft || 0;
-  const keepToday = box.querySelector('.spt-track')?.scrollLeft || 0;
-  const ids = ['all', ...SPORTS.map(x => x.id)];
-  const f1Html = f1SlideHTML();
-  const f1Ev = state.f1?.events?.[0];
-  const f1Soon = (f1Ev && f1Ev.sessions.some(x => x.state === 'in' || (x.state === 'pre' && new Date(x.date) - now < 3 * 86400e3)))
-    || F1_CAL.some(c => new Date(c.startDate) > now && new Date(c.startDate) - now < 3 * 86400e3);
-  const heroParts = hero.map(slideHTML);
-  heroParts.splice(f1Soon || spFilter === 'f1' ? 0 : Math.min(1, heroParts.length), 0, f1Html);
-  const heroSlides = heroParts.join('');
+/* ---------- 6. Yangiliklar ---------- */
+/* O'zbekcha (ruscha) sport yangiliklari — Sports.uz RSS (tools/fetch-news-uz.js har 30 daqiqada yangilaydi;
+   dezomax.uz/_n/ orqali beriladi — cloudflare/worker.js). Faqat sarlavha, qisqa tavsif va rasm — bosilsa maqola Sports.uz'ning o'zida ochiladi. */
+const NEWS_UZ_URL = 'https://dezomax.uz/_n/news-uz.json';
+let newsUz = null, newsEn = null;
 
-  /* Slayder: o'yinchi rasmlari bittalab keladi, hisob har daqiqa yangilanadi — butun slayderni qayta chizish
-     surishni uzib, qotirib qo'yardi. Endi: barmoq tegib turganda kutadi; o'yinlar o'sha bo'lsa — faqat o'zgargan
-     slaydning ichi yangilanadi (slayder, fon va surish joyida qoladi) */
-  const oldTrack = box.querySelector('.sph-track');
-  if (oldTrack && oldTrack.isConnected && (oldTrack._busy || 0) > Date.now()) { clearTimeout(topT); topT = setTimeout(renderTop, 700); return; }
-  const restHtml = restTopHTML(ids, today);
-  // o'zgarmagan bo'lsa hech narsa qilinmaydi (rasmlar miltillamasin; har 60 s yangilanish)
-  if (box._hero === heroSlides && box._rest === restHtml) return;
+const newsCard = (x, cls) => `
+  <a class="s2-news ${cls}" href="${esc(x.link || '#')}" target="_blank" rel="noopener">
+    <span class="img">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
+    <span class="txt"><small>${esc(x.src)}</small><b>${esc(x.title)}</b><span>${esc(x.date ? shortDate(x.date) : '')}</span></span>
+  </a>`;
 
-  // slayder: o'sha o'yinlar — joyida yangilanadi
-  let heroDone = false;
-  if (oldTrack && box._hero === heroSlides) heroDone = true;
-  else if (oldTrack) {
-    const tpl = document.createElement('div');
-    tpl.innerHTML = heroSlides;
-    const fresh = [...tpl.children], old = [...oldTrack.children];
-    const key = el => el.dataset.ev || el.dataset.f1 || '';
-    if (fresh.length === old.length && fresh.every((el, i) => key(el) === key(old[i]))) {
-      fresh.forEach((el, i) => {
-        const o = old[i];
-        if (o._src === el.outerHTML) return;
-        o._src = el.outerHTML;
-        o.className = el.className;
-        o.setAttribute('style', el.getAttribute('style') || '');
-        if (o.innerHTML !== el.innerHTML) o.innerHTML = el.innerHTML;
-      });
-      box._hero = heroSlides;
-      heroDone = true;
-    }
-  }
+function drawNews(list) {
+  const box = document.getElementById('news');
+  box.closest('.s2-sec').hidden = !list.length;
+  box.innerHTML = !list.length ? '' : `
+    <div class="s2-newsgrid">${newsCard(list[0], 'is-big')}<div class="s2-newslist">${list.slice(1, 4).map(x => newsCard(x, 'is-row')).join('')}</div></div>
+    ${list.length > 4 ? `<div class="s2-newsrail">${list.slice(4, 12).map(x => newsCard(x, 'is-card')).join('')}</div>` : ''}`;
+}
 
-  // pastki qism (ligalar, plitkalar, «bugun sportda») — alohida; slayderga tegmaydi
-  const restEl = box.querySelector('.sp-rest');
-  if (heroDone && restEl) {
-    if (box._rest !== restHtml) {
-      box._rest = restHtml;
-      restEl.innerHTML = restHtml;
-      const d = restEl.querySelector('.spt-track'); if (d) d.scrollLeft = keepToday;
-      bindTop(restEl);
-    }
+async function loadNews() {
+  document.getElementById('spNewsH').innerHTML = headHTML(T('newsEye'), t('sport.news'));
+  try {
+    if (!newsUz) newsUz = await getJSON(`${NEWS_UZ_URL}?t=${Math.floor(Date.now() / 600000)}`);
+    const list = (newsUz && (newsUz[LANG] || newsUz.uz)) || [];
+    if (list.length) return drawNews(list.map(x => ({ ...x, src: 'Sports.uz' })));
+  } catch { newsUz = {}; }
+  // zaxira — ESPN (inglizcha)
+  try {
+    if (!newsEn) newsEn = (await getJSON(`${API}/site/v2/sports/soccer/eng.1/news`)).articles || [];
+    drawNews(newsEn.map(a => ({ link: a.links?.web?.href || a.links?.mobile?.href, img: a.images?.[0]?.url, title: a.headline || '', date: a.published, src: 'ESPN' })));
+  } catch { drawNews([]); }
+}
+
+/* ---------- Bosishlar ---------- */
+document.addEventListener('click', e => {
+  const q = s => e.target.closest('.s2 ' + s);
+  let b;
+  if ((b = q('[data-ev]'))) return openMatch(EVENT_INDEX.get(b.dataset.ev));
+  if ((b = q('[data-f]'))) {
+    spFilter = b.dataset.f;
+    const tr = document.querySelector('.s2-track'); if (tr) { tr.scrollLeft = 0; tr._busy = 0; }
+    renderAll();
+    if (spFilter === 'f1') document.getElementById('sp-f1').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-
-  box._hero = heroSlides; box._rest = restHtml;
-  box.innerHTML = `
-    ${hero.length || f1Html ? `<div class="sph-track">${heroSlides}</div>` : ''}
-    <div class="sp-rest">${restHtml}</div>`;
-  const h = box.querySelector('.sph-track'); if (h) h.scrollLeft = keepHero;
-  if (h) [...h.children].forEach(el => { el._src = el.outerHTML; });
-  bindHeroTrack(h);
-  const d = box.querySelector('.spt-track'); if (d) d.scrollLeft = keepToday;
-  bindTop(box);
-}
-
-function restTopHTML(ids, today) {
-  return `
-    <h2 class="spx-title">${t('sport.leagues')}</h2>
-    <div class="spx-chips">${ids.map(id => `<button type="button" class="spx-chip${spFilter === id ? ' is-on' : ''}" data-f="${id}">${id === 'all' ? t('sport.all') : esc(t('sport.' + id))}</button>`).join('')}</div>
-    <div class="spx-tiles">${SPORTS.map(x => `
-      <a class="spx-tile" href="#sp-${x.id}" data-tile="${x.id}" style="--tc:${SPORT_TILE[x.id]}">
-        <img class="spx-tile-img is-${x.id}" src="images/sport/${x.id}.webp" alt="" decoding="async" onerror="this.outerHTML='<span class=spx-tile-ico>'+(SPORT_ICONS['${x.id}']||'')+'</span>'"><b>${esc(t('sport.' + x.id))}</b>
-      </a>`).join('')}</div>
-    <a class="spx-credit" href="images/sport/CREDITS.txt" target="_blank" rel="noopener">Suratlar: Wikimedia Commons (CC BY-SA)</a>
-    ${today.length ? `<h2 class="spx-title">${t('sport.todayIn')}</h2><div class="spt-track">${today.map(todayCardHTML).join('')}</div>` : ''}`;
-}
-
-function bindTop(box) {
-  box.querySelectorAll('[data-ev]').forEach(card => {
-    const open = () => openMatch(EVENT_INDEX.get(card.dataset.ev));
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
-  });
-  box.querySelector('[data-f1]')?.addEventListener('click', () => document.getElementById('sp-f1')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  box.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
-    spFilter = b.dataset.f;
-    const tr = document.querySelector('#spTop .sph-track'); if (tr) { tr.scrollLeft = 0; tr._busy = 0; }   // yangi filtr — slayder boshidan
-    SPORTS.forEach(x => { const el = document.getElementById('sp-' + x.id); if (el) el.hidden = spFilter !== 'all' && spFilter !== x.id; });
-    renderTop();
-  }));
-  box.querySelectorAll('[data-tile]').forEach(a => a.addEventListener('click', ev => {
-    ev.preventDefault();
-    if (spFilter !== 'all' && spFilter !== a.dataset.tile) box.querySelector('[data-f="all"]')?.click();
-    document.getElementById('sp-' + a.dataset.tile)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }));
-}
+  if ((b = q('[data-st]'))) { spStatus = b.dataset.st; return renderAll(); }
+  if ((b = q('[data-tb]'))) { tableId = b.dataset.tb; return renderTable(); }
+  if ((b = q('[data-more]'))) { spOpen.has(b.dataset.more) ? spOpen.delete(b.dataset.more) : spOpen.add(b.dataset.more); return renderCentre(); }
+  if ((b = q('[data-retry]'))) return loadSport(SPORTS.find(x => x.id === b.dataset.retry));
+  if ((b = q('[data-dot]'))) goSlide(+b.dataset.dot);
+});
 
 /* ---------- Ishga tushirish ---------- */
 
 initLayout();
+(() => {
+  const tr = document.querySelector('.s2-track');
+  let hold = 0;
+  const pause = () => { hold = Date.now() + 10000; tr._busy = Date.now() + 1500; };
+  tr.addEventListener('scroll', () => { tr._busy = Date.now() + 600; markDot(); }, { passive: true });
+  tr.addEventListener('pointerdown', pause, { passive: true });
+  tr.addEventListener('touchstart', pause, { passive: true });
+  tr.addEventListener('mouseenter', pause);
+  setInterval(() => {
+    const n = tr.children.length;
+    if (!document.hidden && Date.now() >= hold && n > 1) goSlide((slideNo() + 1) % n);
+  }, 8000);
+})();
 SPORTS.forEach(loadSport);
 loadNews();
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -858,12 +672,12 @@ async function loadSportQuiet(sp) {
     if (!ok.length) return;
     const all = ok.flatMap(p => p.value);
     state[sp.id] = { status: 'ok', events: sp.id === 'f1' ? all : arrange(all) };
-    renderSport(sp);
+    renderSport();
   } catch { /* keyingi safar */ }
 }
 
 document.addEventListener('langchange', () => {
-  SPORTS.forEach(renderSport);
+  scheduleTop();
   loadNews();
   applyI18n();
 });

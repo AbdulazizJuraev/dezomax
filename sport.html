@@ -40,6 +40,7 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" href="https://fonts.gstatic.com/s/tiltwarp/v18/AlZc_zVDs5XpmO7yn3w7flUoytXJp3z29uEwmEMLEJljLXvT8UJSZQB2C1buG_Pa.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=202612110506">
+<link rel="stylesheet" href="css/sport.css?v=202612110506">
 <!-- Google AdSense (reklama: js/ads.js) -->
 <meta name="google-adsense-account" content="ca-pub-3356248514435871">
 <script>(window.dzLate=window.dzLate||[]).push('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3356248514435871')</script>
@@ -59,7 +60,7 @@
 </script>
 <!-- /Yandex.Metrika counter -->
 </head>
-<body>
+<body class="sp2">
 <noscript><div><img src="https://mc.yandex.ru/watch/113203097" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <script src="js/logo.js?v=202612110506"></script>
 
@@ -86,25 +87,34 @@
   </div>
 </header>
 
-<main class="wrap sport-page" style="padding-top:calc(var(--header-h) + 14px)">
+<main class="s2">
+  <h1 class="s2-sr" data-i18n="sport.title">Sport</h1>
+  <p class="s2-sr" data-i18n="sport.subtitle"></p>
 
-  <div class="sport-head">
-    <h1 data-i18n="sport.title">Sport</h1>
-    <p data-i18n="sport.subtitle"></p>
+  <div class="s2-hero" id="spHero">
+    <div class="s2-track"></div>
+    <div class="s2-dots"></div>
   </div>
+  <div class="s2-ticker" id="spTicker"></div>
+  <nav class="s2-bar" id="spBar" aria-label="Sport"></nav>
 
-  <div id="spTop" class="sp-top"></div>
+  <div class="s2-wrap">
+    <section class="s2-sec" id="spPosters"></section>
 
-  <div id="sports"></div>
+    <section class="s2-centre" id="spCentre">
+      <div class="s2-col"><div class="s2-list-h"></div><div class="s2-list"></div></div>
+      <aside class="s2-side" id="spTable"></aside>
+    </section>
 
-  <section class="section">
-    <div class="section-head">
-      <i class="bar"></i><h2 data-i18n="sport.news">Sport yangiliklari</h2>
-    </div>
-    <div id="news"></div>
-  </section>
+    <section class="s2-f1" id="sp-f1" hidden></section>
 
-  <p class="player-note" style="margin:8px 0 0" data-i18n="sport.source"></p>
+    <section class="s2-sec">
+      <div id="spNewsH"></div>
+      <div id="news"></div>
+    </section>
+
+    <p class="player-note" data-i18n="sport.source"></p>
+  </div>
 </main>
 
 <footer class="footer">

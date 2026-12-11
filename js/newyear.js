@@ -26,12 +26,6 @@
   const L = (uz, r) => (ru ? r : uz);
 
   /* ---------- SVG rasmlar ---------- */
-  const HAT = `<svg class="ny-hat" viewBox="0 0 64 56" aria-hidden="true">
-    <path d="M8 40 C14 18 30 4 50 8 C58 10 60 20 54 28 C48 20 40 22 36 30 L30 42 Z" fill="#E3262F"/>
-    <path d="M30 14 C38 9 47 9 50 8 C40 12 34 18 30 28 Z" fill="#B5121E" opacity=".55"/>
-    <rect x="2" y="36" width="40" height="12" rx="6" fill="#fff"/>
-    <circle cx="55" cy="30" r="7" fill="#fff"/></svg>`;
-
   const SANTA = `<svg class="ny-santa" viewBox="0 0 140 160" aria-hidden="true">
     <ellipse cx="70" cy="152" rx="44" ry="6" fill="#000" opacity=".25"/>
     <path d="M30 150 C26 112 40 92 70 92 C100 92 114 112 110 150 Z" fill="#E3262F"/>
@@ -77,8 +71,6 @@
     g.className = 'ny-garland';
     g.innerHTML = `<svg viewBox="0 0 1000 22" preserveAspectRatio="none" aria-hidden="true"><path class="ny-wire" d="${wire}" vector-effect="non-scaling-stroke"/></svg>${bulbs}`;
     h.appendChild(g);
-    const logo = h.querySelector('.h5-logo, .logo');
-    if (logo && !logo.querySelector('.ny-hat')) logo.insertAdjacentHTML('afterbegin', HAT);
   }
 
   /* ---------- Bayram banneri (bosh sahifa) ---------- */
