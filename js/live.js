@@ -198,9 +198,9 @@
      YouTube ID'dan barqaror raqam (8 000 000 000 + xesh). Shikoyat — /api/report: 3 ta shikoyat (yoki admin) — efir
      hammaga chiqmaydi; shikoyat qilgan odamda darhol yashiriladi. */
   const IC = {
-    like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg>',
-    dislike: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3zM17 14l-4 8a3 3 0 0 1-3-3v-4H4.5a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.9 3H17"/></svg>',
-    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>',
+    like: DZ_IC.like,
+    dislike: DZ_IC.dislike,
+    share: DZ_IC.share,
     flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4h12l-2 4 2 4H4"/></svg>',
     yt: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>'
   };
@@ -234,14 +234,13 @@
   function loadSocial(yid) {
     if (soc[yid]) return paintSocial(yid);
     soc[yid] = { likes: 0, dislikes: 0, mine: 0 };
-    req('GET', `/social?movie=${sid(yid)}`).then(j => { Object.assign(soc[yid], j); paintSocial(yid); }).catch(() => {});
+    req('GET', `/social?movie=${sid(yid)}`).then(j => { Object.assign(soc[yid], j); if (!token()) soc[yid].mine = dzxGuestMine(sid(yid)); paintSocial(yid); }).catch(() => {});
   }
   async function react(value) {
     const x = items[cur]; if (!x) return;
-    if (!token()) return needLogin();
     const s = soc[x.id] || (soc[x.id] = { likes: 0, dislikes: 0, mine: 0 });
-    const v = s.mine === value ? 0 : value;
-    try { Object.assign(s, await req('POST', '/api/react', { movie: sid(x.id), value: v })); paintSocial(x.id); }
+    const v = s.mine === value ? 0 : value, guest = !token();
+    try { Object.assign(s, await req('POST', '/api/react', { movie: sid(x.id), value: v, ...(guest ? { guest: dzxGuest() } : {}) })); if (guest) dzxGuestMine(sid(x.id), v); paintSocial(x.id); }
     catch (e) { toast(e.status === 401 ? L('Qayta kiring', 'Войдите снова') : L('Vaqtincha ishlamayapti', 'Временно недоступно')); }
   }
   /* Ulashish — o'z oynamiz (Windows/brauzer oynasi o'rniga): havola + «Nusxalash», messenjerlar, «Boshqa» (tizim oynasi) */

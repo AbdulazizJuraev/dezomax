@@ -23,6 +23,8 @@ function destroyVideo() {
 
 /* Ovoz tilini almashtirish (js/movie.js bayroqlari): video ko'rilayotgan bo'lsa — havola almashadi,
    vaqt, tezlik va holat saqlanadi (reklama ham, muqova ham qayta chiqmaydi). Hali boshlanmagan bo'lsa — false */
+const DZ_CROP = { 'qEk-ptg2E661FWe7NMJmO5wv': 2.427, 'FWTrX8OAF2Er9dmgQHzCYg3u': 2.415 };
+
 function vpSwapSrc(url) {
   const a = vpActive;
   if (!a || a.hls || !a.video.currentSrc || a.video.readyState < 1) return false;
@@ -94,7 +96,7 @@ function mountVideo(box, url, opts = {}) {
   box.innerHTML = `
     <div class="ytp-stage vp-stage">
       <video class="vp-video" playsinline preload="metadata" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
-      <span class="vp-brand" aria-hidden="true">${window.dezoLogoSVG ? window.dezoLogoSVG() : '<img src="images/logo/dezomax-name.webp" alt="" draggable="false">'}</span>   <!-- DezoMax belgisi — pleyer ustida (videoga yopishtirilmaydi) -->
+      <span class="vp-brand" aria-hidden="true">${window.dezoLogoSVG ? window.dezoLogoSVG() : '<img src="images/logo/dezomax-logo-2027.webp" alt="" draggable="false">'}</span>   <!-- DezoMax belgisi — pleyer ustida (videoga yopishtirilmaydi) -->
 
       <div class="ytp-click" id="vpClick" hidden></div>
       <div class="vp-spinner" id="vpSpin" hidden><i></i></div>
@@ -120,6 +122,14 @@ function mountVideo(box, url, opts = {}) {
   // video almashtirilgach (boshqa manba / tashqi pleyer) eski video hodisalari e'tiborsiz qoldiriladi
   const live = () => vpActive?.video === video;
   const onV = (ev, fn, o) => video.addEventListener(ev, e => { if (live()) fn(e); }, o);
+  // keng (kinoformat) video — pleyer videoning o'z nisbatiga keladi, tepa-pastdagi qora joy qolmaydi (css: .vp-crop).
+  // DZ_CROP — qora chiziq videoning o'ziga yozilgan fayllar (ffmpeg cropdetect bilan o'lchangan): token → haqiqiy kadr nisbati
+  onV('loadedmetadata', () => {
+    const tok = (String(video.currentSrc || url).match(/dezocloud\.uz\/(?:s|v|f)\/([\w-]+)/) || [])[1];
+    const ar = DZ_CROP[tok] || video.videoWidth / video.videoHeight;
+    box.classList.toggle('vp-crop', ar > 1.9);
+    if (ar > 1.9) box.style.setProperty('--vpar', Math.min(ar, 2.45));
+  });
   // ko'rish voronkasi (js/common.js dzTrack)
   window.dzTrack?.open('video', url.replace(/^https?:\/\/[^/]+/, '').slice(-80));
   onV('playing', () => window.dzTrack?.playing(true));

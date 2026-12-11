@@ -46,14 +46,7 @@
     <rect x="38" y="40" width="64" height="12" rx="6" fill="#fff"/>
     <circle cx="106" cy="44" r="8" fill="#fff"/></svg>`;
 
-  const TREE = `<svg class="ny-tree" viewBox="0 0 100 130" aria-hidden="true">
-    <rect x="44" y="108" width="12" height="18" fill="#6B3E1F"/>
-    <path d="M50 20 L84 62 H66 L90 92 H68 L96 112 H4 L32 92 H10 L34 62 H16 Z" fill="#1E7A3C"/>
-    <path d="M50 20 L84 62 H66 L90 92 H68 L96 112 H50 Z" fill="#165E2E"/>
-    <path d="M50 4 L54 14 L64 14 L56 20 L59 30 L50 24 L41 30 L44 20 L36 14 L46 14 Z" fill="#FFC94A"/>
-    <circle cx="40" cy="58" r="4" fill="#E3262F"/><circle cx="60" cy="74" r="4" fill="#FFC94A"/>
-    <circle cx="34" cy="88" r="4" fill="#7CC4FF"/><circle cx="66" cy="98" r="4" fill="#E3262F"/>
-    <circle cx="48" cy="102" r="3.5" fill="#fff"/><circle cx="56" cy="46" r="3.5" fill="#7CC4FF"/></svg>`;
+  const TREE = `<img class="ny-tree ny-archa" src="images/ny/archa.webp" alt="" width="350" height="519" loading="lazy">`;
 
   /* ---------- Gulchambar va qalpoqcha ---------- */
   function garland() {
@@ -87,7 +80,7 @@
         <div class="ny-countbox"><div class="ny-count-l">⏳ ${L('Yangi yilgacha qoldi', 'До Нового года осталось')}</div>
         <div class="ny-count" id="nyCount" aria-live="off"></div></div></div>
       <p class="ny-p">${L('Qorbobo siz uchun oilaviy kinolar, multfilmlar va kulgili konsertlarni tayyorlab qo‘ydi — bayram kechalarini DezoMax bilan o‘tkazing.', 'Дед Мороз приготовил для вас семейные фильмы, мультфильмы и юмористические концерты — проведите праздники с DezoMax.')}</p>
-      <div class="ny-row"><a class="ny-cta" href="maqola/oilaviy-kino-kechasi.html">🎄 ${L('Bayram uchun kinolar', 'Фильмы на праздники')}</a></div></div><div class="ny-trees" aria-hidden="true">${TREE}${TREE}${TREE}</div>`;
+      <div class="ny-row"><a class="ny-cta" href="maqola/oilaviy-kino-kechasi.html">🎄 ${L('Bayram uchun kinolar', 'Фильмы на праздники')}</a></div></div><div class="ny-trees" aria-hidden="true">${TREE}</div>`;
     const wrap = document.createElement('div');
     wrap.className = 'h5-wrap';
     wrap.appendChild(b);

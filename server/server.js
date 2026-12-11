@@ -59,6 +59,10 @@ function openDb(file) {
     CREATE TABLE IF NOT EXISTS reactions (
       movie_id INTEGER NOT NULL, uid TEXT NOT NULL REFERENCES users(uid), value INTEGER NOT NULL CHECK (value IN (-1, 1)),
       at INTEGER NOT NULL, PRIMARY KEY (movie_id, uid));
+    -- mehmon (akkauntsiz) baholari: gid — brauzerdagi tasodifiy 32 belgili ID (2026-12-11)
+    CREATE TABLE IF NOT EXISTS guest_reactions (
+      movie_id INTEGER NOT NULL, gid TEXT NOT NULL, value INTEGER NOT NULL CHECK (value IN (-1, 1)),
+      at INTEGER NOT NULL, PRIMARY KEY (movie_id, gid));
     CREATE TABLE IF NOT EXISTS comments (
       id INTEGER PRIMARY KEY AUTOINCREMENT, movie_id INTEGER NOT NULL, uid TEXT NOT NULL REFERENCES users(uid),
       name TEXT, text TEXT NOT NULL, at INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0);
@@ -397,7 +401,10 @@ function createApp(cfg, deps = {}) {
     ticketTry: db.prepare('UPDATE tg_tickets SET tries = tries + 1 WHERE ticket = ?'),
     ticketUsed: db.prepare("UPDATE tg_tickets SET used = 1 WHERE ticket = ?"),
     dropTickets: db.prepare('DELETE FROM tg_tickets WHERE expires_at <= ?'),
-    reactCounts: db.prepare('SELECT SUM(value = 1) AS likes, SUM(value = -1) AS dislikes FROM reactions WHERE movie_id = ?'),
+    reactCounts: db.prepare('SELECT SUM(value = 1) AS likes, SUM(value = -1) AS dislikes FROM (SELECT value FROM reactions WHERE movie_id = ? UNION ALL SELECT value FROM guest_reactions WHERE movie_id = ?)'),
+    myGuest: db.prepare('SELECT value FROM guest_reactions WHERE movie_id = ? AND gid = ?'),
+    setGuest: db.prepare('INSERT INTO guest_reactions (movie_id, gid, value, at) VALUES (?, ?, ?, ?) ON CONFLICT(movie_id, gid) DO UPDATE SET value = excluded.value, at = excluded.at'),
+    delGuest: db.prepare('DELETE FROM guest_reactions WHERE movie_id = ? AND gid = ?'),
     myReaction: db.prepare('SELECT value FROM reactions WHERE movie_id = ? AND uid = ?'),
     setReaction: db.prepare(`INSERT INTO reactions (movie_id, uid, value, at) VALUES (?, ?, ?, ?)
                              ON CONFLICT(movie_id, uid) DO UPDATE SET value = excluded.value, at = excluded.at`),
@@ -451,7 +458,7 @@ function createApp(cfg, deps = {}) {
   }
   const movieIdOf = v => { const n = Number(v); return Number.isInteger(n) && n > 0 && n < 1e12 ? n : 0; };
   function socialOf(movie, user) {
-    const c = q.reactCounts.get(movie) || {};
+    const c = q.reactCounts.get(movie, movie) || {};
     return {
       views: q.views.get(movie)?.n || 0,
       likes: Number(c.likes) || 0,
@@ -718,6 +725,12 @@ function createApp(cfg, deps = {}) {
     return ++h.n > max;
   };
 
+  const guestHits = new Map();
+  const guestFlood = (req, movie) => {
+    const k = ipOf(req) + '|' + movie, t = Math.floor(now() / 3600000), h = guestHits.get(k);
+    if (!h || h.t !== t) { guestHits.set(k, { t, n: 1 }); if (guestHits.size > 5000) guestHits.clear(); return false; }
+    return ++h.n > 20;
+  };
   const origins = new Set(cfg.origins || []);
   const cors = (req, res) => {
     const o = req.headers.origin;
@@ -951,6 +964,22 @@ function createApp(cfg, deps = {}) {
       }
 
       if (path.startsWith('/api/')) {
+        // mehmon ham baho qo'ya oladi (izoh, shikoyat va boshqalar — faqat akkaunt bilan)
+        if (!user && path === '/api/react' && req.method === 'POST') {
+          if (limited(req, 'react', 60)) return send(res, 429, { error: 'Ko‘p urinish' });
+          const b = await readBody(req);
+          const movie = movieIdOf(b.movie), v = Number(b.value), gid = String(b.guest || '');
+          if (!/^[a-f0-9]{32}$/.test(gid)) return send(res, 401, { error: 'Qayta kiring' });
+          if (!movie || ![1, -1, 0].includes(v)) return send(res, 400, { error: 'Noto‘g‘ri so‘rov' });
+          if (v === 0) q.delGuest.run(movie, gid);
+          else {
+            // bitta IP'dan bitta filmga yangi mehmon baholari soatiga 20 tadan oshmaydi (ID almashtirib shishirmaslik uchun)
+            if (!q.myGuest.get(movie, gid) && guestFlood(req, movie)) return send(res, 429, { error: 'Ko‘p urinish' });
+            q.setGuest.run(movie, gid, v, now());
+          }
+          const c = q.reactCounts.get(movie, movie) || {};
+          return send(res, 200, { likes: Number(c.likes) || 0, dislikes: Number(c.dislikes) || 0, mine: v });
+        }
         if (!user) return send(res, 401, { error: 'Qayta kiring' });
 
         if (path === '/api/report' && req.method === 'POST') {
@@ -967,7 +996,7 @@ function createApp(cfg, deps = {}) {
           const movie = movieIdOf(b.movie), v = Number(b.value);
           if (!movie || ![1, -1, 0].includes(v)) return send(res, 400, { error: 'Noto‘g‘ri so‘rov' });
           if (v === 0) q.delReaction.run(movie, user.uid); else q.setReaction.run(movie, user.uid, v, now());
-          const c = q.reactCounts.get(movie) || {};
+          const c = q.reactCounts.get(movie, movie) || {};
           return send(res, 200, { likes: Number(c.likes) || 0, dislikes: Number(c.dislikes) || 0, mine: v });
         }
         if (path === '/api/comment' && req.method === 'POST') {

@@ -28,16 +28,16 @@ const YT_ICONS = {
   pause: '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></svg>',
   vol:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
   mute:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
-  fs:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  fs:    DZ_IC.fs,
   back:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a7 7 0 1 1-6.6 4.7"/><path d="M5 4v5h5"/><text x="12" y="15.5" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif" font-weight="700">10</text></svg>',
   fwd:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a7 7 0 1 0 6.6 4.7"/><path d="M19 4v5h-5"/><text x="12" y="15.5" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif" font-weight="700">10</text></svg>',
-  gear:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  gear:  DZ_IC.gear,
   // katta ekranda: videoni ekran bo'yicha to'ldirish / to'liq sig'dirish
   fill:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2"/></svg>',
   fit:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 10l2 2-2 2M18 10l-2 2 2 2"/></svg>',
-  replay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
+  replay:DZ_IC.replay,
   // Televizorga ulash (Chromecast)
-  cast:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v2h2a2 2 0 0 0-2-2z"/><path d="M3 14v2a4 4 0 0 1 4 4h2a6 6 0 0 0-6-6z"/><rect x="3" y="4" width="18" height="13" rx="2"/></svg>'
+  cast:  DZ_IC.cast
 };
 
 /* ---------- Umumiy panel (YouTube va o'z pleyerimiz uchun bir xil) ----------
@@ -51,18 +51,20 @@ const VP_ICONS = {
 };
 
 /* o: { title, qualities: sifat tugmalari HTML (bo'lmasa bo'lim yashirin, keyin to'ldiriladi), cast: true — Chromecast tugmasi } */
+const vpPhone = () => matchMedia('(max-width: 900px)').matches;   // telefonda «televizorga» tugmasi tepada (YouTube kabi)
 function vpUiHTML(o = {}) {
   return `
       <div class="vp-flash" id="vpFlash" aria-hidden="true"></div>
       <div class="vp-ui" id="vpBar" hidden>
         <div class="vp-top">
           <span class="vp-title">${esc(o.title || '')}</span>
+          ${o.cast && vpPhone() ? `<button class="vp-ico" id="vpCast" type="button" hidden aria-label="${esc(t('player.cast'))}">${YT_ICONS.cast}</button>` : ''}
           <button class="vp-ico" id="vpGear" type="button" aria-label="${esc(t('player.quality'))}" aria-expanded="false">${YT_ICONS.gear}</button>
         </div>
         <div class="vp-menu" id="vpMenu" hidden>
-          <div class="vp-menu-sec"><small>${LANG === 'ru' ? 'Скорость' : 'Tezlik'}</small>
+          <div class="vp-menu-sec"><small>${DZ_IC.speed}${LANG === 'ru' ? 'Скорость' : 'Tezlik'}</small>
             <div class="vp-menu-chips" id="vpSpeeds">${VP_SPEEDS.map(s => `<button type="button" data-speed="${s}" class="${s === 1 ? 'is-active' : ''}">${s === 1 ? (LANG === 'ru' ? 'Обычная' : 'Oddiy') : s + 'x'}</button>`).join('')}</div></div>
-          <div class="vp-menu-sec" id="vpQRow"${o.qualities ? '' : ' hidden'}><small>${esc(t('player.quality'))} <span id="vpQNow"></span></small>
+          <div class="vp-menu-sec" id="vpQRow"${o.qualities ? '' : ' hidden'}><small>${DZ_IC.hd}${esc(t('player.quality'))} <span id="vpQNow"></span></small>
             <div class="vp-menu-chips" id="vpQChips">${o.qualities || ''}</div></div>
           <button class="vp-menu-row" id="vpFit" type="button">${YT_ICONS.fill}<span>${LANG === 'ru' ? 'Заполнить экран' : 'Ekranni to‘ldirish'}</span></button>
         </div>
@@ -84,7 +86,7 @@ function vpUiHTML(o = {}) {
             <span class="vp-gap"></span>
             <span class="vp-pill vp-right">
               <span class="vp-rate" id="vpRate"></span>
-              ${o.cast ? `<button class="vp-ico" id="vpCast" type="button" hidden aria-label="${esc(t('player.cast'))}">${YT_ICONS.cast}</button>` : ''}
+              ${o.cast && !vpPhone() ? `<button class="vp-ico" id="vpCast" type="button" hidden aria-label="${esc(t('player.cast'))}">${YT_ICONS.cast}</button>` : ''}
               <button class="vp-ico" id="vpTheater" type="button" aria-pressed="false" aria-label="${LANG === 'ru' ? 'Режим кинотеатра' : 'Kinoteatr rejimi'}" title="${LANG === 'ru' ? 'Режим кинотеатра' : 'Kinoteatr rejimi'}">${YT_ICONS.theater}</button>
               <button class="vp-ico" id="vpFs" type="button" aria-label="${esc(t('tv.fullscreen'))}">${YT_ICONS.fs}</button>
             </span>

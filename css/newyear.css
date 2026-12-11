@@ -157,3 +157,7 @@ html.ny .h5-links a[aria-current="page"]::after { background: var(--ny-red) !imp
 @media (max-width: 640px) { .ny-offer .ny-list { --nyw: min(72vw, 300px); } }
 html body .ny-offer .ny-list .h5-poster.is-land { width: var(--nyw) !important; aspect-ratio: 16 / 9 !important; }
 html body .ny-offer .ny-list .h5-poster:not(.is-land) { width: calc(var(--nyw) * .5) !important; aspect-ratio: 2 / 3 !important; }
+
+/* Archa — foydalanuvchi rasmi (2026-12-11) */
+.ny-trees .ny-tree.ny-archa { width: clamp(92px, 12vw, 160px); height: auto; margin: 0; }
+@media (max-width: 640px) { .ny-trees .ny-tree.ny-archa { width: 72px; } .ny-banner .ny-p { padding-right: 66px; } }

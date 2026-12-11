@@ -42,10 +42,10 @@ try { var dzxD = document.documentElement, dzxT = localStorage.getItem('dzx_them
 })();
 
 (function () {
-  /* Yangi logotip (2026-10-20, foydalanuvchi tayyorlagan «DezoSite Name.svg» → images/logo/dezomax-name.webp).
+  /* Yangi logotip (2026-10-20, foydalanuvchi tayyorlagan «DezoSite Name.svg» → images/logo/dezomax-logo-2027.webp).
      Asl CorelDRAW fayli juda og'ir (~2 MB, 300+ tashqi rasm) — saytda tayyor yengil rasm ishlatiladi. */
   function dezoLogoSVG() {
-    return '<img class="logo-svg-el" src="images/logo/dezomax-name-560.webp" alt="DezoMax" width="980" height="160" decoding="async">';
+    return '<img class="logo-svg-el" src="images/logo/dezomax-logo-2027-560.webp" alt="DezoMax" width="980" height="160" decoding="async">';
   }
 
   /* .logo-img rasmlarini ichki SVG bilan almashtirish */

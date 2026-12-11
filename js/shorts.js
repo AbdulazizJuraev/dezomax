@@ -117,11 +117,11 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
   const ICON = {
     muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',
     sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
-    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+    share: DZ_IC.share,
     play: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',
-    like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg>',
-    dislike: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3zM17 14l-4 8a3 3 0 0 1-3-3v-4H4.5a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.9 3H17"/></svg>',
-    comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.2L4 21l1.8-5.1A8 8 0 1 1 21 12z"/></svg>',
+    like: DZ_IC.like,
+    dislike: DZ_IC.dislike,
+    comment: DZ_IC.comment,
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>',
   };
@@ -151,11 +151,11 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
   /* Reels uslubi (2026-11-19): o'ngda doirasiz oq belgilar (yoqdi, izoh, ulashish, saqlash, yana), pastda kanal + «Obuna», bir qatorli tavsif,
      eng pastda — ko'rilgan qism chizig'i */
   const IG = {
-    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.3s-7.4-4.5-9.2-9.1C1.5 7.8 3.7 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.4 0 5.6 3.3 4.3 6.7-1.8 4.6-9.2 9.1-9.2 9.1z"/></svg>',
-    comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20.6 12a8.6 8.6 0 0 1-12.8 7.5l-4.3 1.1 1.2-4.1A8.6 8.6 0 1 1 20.6 12z"/></svg>',
-    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21.6 3.3 10.4 13.6M21.6 3.3 15.2 20.6l-4.8-7-7.6-4.3z"/></svg>',
-    save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M5.8 3.5h12.4v17l-6.2-4.6-6.2 4.6z"/></svg>',
-    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9.5h14M9.5 15h9.5"/></svg>'
+    heart: DZ_IC.like,
+    comment: DZ_IC.comment,
+    send: DZ_IC.share,
+    save: DZ_IC.save,
+    more: DZ_IC.more
   };
   const SAVE_KEY = 'dzxShortsSaved';
   const saved = new Set((() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch (e) { return []; } })());
@@ -240,16 +240,15 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
     const yid = list[i].id;
     if (social[yid]) { paintSocial(i); return; }
     social[yid] = { likes: 0, dislikes: 0, mine: 0, total: 0, comments: [], yt: null };
-    if (API) req('GET', `/social?movie=${sid(yid)}`).then(j => { Object.assign(social[yid], j); paintSocial(i); if (sheetFor === i) drawSheet(); }).catch(() => { social[yid].down = true; });
+    if (API) req('GET', `/social?movie=${sid(yid)}`).then(j => { Object.assign(social[yid], j); if (!token()) social[yid].mine = dzxGuestMine(sid(yid)); paintSocial(i); if (sheetFor === i) drawSheet(); }).catch(() => { social[yid].down = true; });
     fetch((API ? API + '/api/yt/info?v=' : 'https://dezocloud.uz/api/yt/info?v=') + yid).then(r => r.ok ? r.json() : null)
       .then(j => { if (j && typeof j.views === 'number') { social[yid].yt = j; paintSocial(i); if (sheetFor === i) drawSheet(); } }).catch(() => {});
   }
   async function react(i, value) {
     const yid = list[i].id, s = social[yid];
     if (!API || !s || s.down) return toastMsg(T.off);
-    if (!token()) return openSheet(i);                        // kirish taklifi — izohlar panelida
-    const v = s.mine === value ? 0 : value;
-    try { Object.assign(s, await req('POST', '/api/react', { movie: sid(yid), value: v })); paintSocial(i); }
+    const v = s.mine === value ? 0 : value, guest = !token();
+    try { Object.assign(s, await req('POST', '/api/react', { movie: sid(yid), value: v, ...(guest ? { guest: dzxGuest() } : {}) })); if (guest) dzxGuestMine(sid(yid), v); paintSocial(i); }
     catch (e) { toastMsg(e.status === 401 ? T.login : (e.message || T.off)); }
   }
   const toastMsg = m => { if (typeof toast === 'function') toast(m); else alert(m); };

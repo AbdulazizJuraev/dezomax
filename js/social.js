@@ -76,16 +76,16 @@ Object.assign(I18N.ru, {
 
 /* ⋯ menyusi ikonkalari (2026-11-30) */
 const MORE_IC = {
-  dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>',
-  save: '<svg viewBox="0 0 24 24" aria-hidden="true" class="mi"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>',
+  dots: DZ_IC.more,
+  save: DZ_IC.save,
   dl: '<svg viewBox="0 0 24 24" aria-hidden="true" class="mi"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>',
   flag: '<svg viewBox="0 0 24 24" aria-hidden="true" class="mi"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'
 };
 const SOC_ICONS = {
   yt: '<svg class="soc-yt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/><path fill="#fff" d="M9.6 15.6V8.4l6.2 3.6z"/></svg>',
-  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H7z"/><path d="M7 10l4.2-7.4a1.9 1.9 0 0 1 3.5 1.3L13.8 9H19a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/></svg>',
-  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3h3.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H17z"/><path d="M17 14l-4.2 7.4a1.9 1.9 0 0 1-3.5-1.3l.9-5.1H5a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 6.4 3H17"/></svg>',
-  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l6 6-6 6"/><path d="M21 11H11a7 7 0 0 0-7 7v1"/></svg>',
+  up: DZ_IC.like,
+  down: DZ_IC.dislike,
+  share: DZ_IC.share,
   tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.6L2.9 11.7c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4zM8.3 14.4l9.6-6.1c.5-.3.9-.1.5.2l-8.1 7.3-.3 3.4-1.7-4.8z"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>',
   fb: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3A22 22 0 0 0 14.6 2C12.3 2 10.7 3.4 10.7 6v2.5H8V12h2.7v10H14V12h2.7l.4-3.5H14z"/></svg>',
@@ -250,6 +250,9 @@ function initSocial(m, part, opts = {}) {
           <button type="button" id="socCopy">${SOC_ICONS.link}<span>${esc(t('soc.copy'))}</span></button>
         </div>
       </div>
+      <button type="button" class="soc-btn soc-pill yt-x${favOn() ? ' is-on' : ''}" data-yt="fav">${MORE_IC.save}<b>${favOn() ? (LANG === 'ru' ? 'Сохранено' : 'Saqlangan') : (LANG === 'ru' ? 'Сохранить' : 'Saqlash')}</b></button>
+      <button type="button" class="soc-btn soc-pill yt-x" data-yt="dl">${MORE_IC.dl}<b>${LANG === 'ru' ? 'Скачать' : 'Yuklab olish'}</b></button>
+      <button type="button" class="soc-btn soc-pill yt-x" data-yt="report">${MORE_IC.flag}<b>${LANG === 'ru' ? 'Пожаловаться' : 'Shikoyat'}</b></button>
       <div class="soc-share-wrap soc-more-wrap">
         <button type="button" class="soc-btn soc-dots" id="socMore" aria-label="${LANG === 'ru' ? 'Ещё' : 'Yana'}" aria-haspopup="menu">${MORE_IC.dots}</button>
         <div class="soc-menu soc-more-menu" id="socMoreMenu" role="menu" hidden>
@@ -259,6 +262,8 @@ function initSocial(m, part, opts = {}) {
         </div>
       </div>`;
     const more = bar.querySelector('#socMoreMenu');
+    // telefondagi alohida tugmalar — «⋯» menyusidagi amalning o'zi
+    bar.querySelectorAll('[data-yt]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); more.querySelector(`[data-more="${b.dataset.yt}"]`).click(); }));
     bar.querySelector('#socMore').addEventListener('click', e => { e.stopPropagation(); bar.querySelector('#socMenu').hidden = true; more.hidden = !more.hidden; });
     more.addEventListener('click', e => {
       const b = e.target.closest('[data-more]');
@@ -390,15 +395,14 @@ function initSocial(m, part, opts = {}) {
   async function rate(v) {
     if (!api || busy) return;
     if (down) return socToast(t('soc.rateOff'));
-    if (!socLoggedIn()) return needLogin();
-    const next = state.mine === v ? 0 : v;
+    const next = state.mine === v ? 0 : v, guest = !socLoggedIn();
     // darhol ko'rsatamiz, server javobi bilan tuzatamiz
     const prev = { ...state };
     if (state.mine === 1) state.likes--; if (state.mine === -1) state.dislikes--;
     if (next === 1) state.likes++; if (next === -1) state.dislikes++;
     state.mine = next; if (next === 1) popAt = Date.now(); drawBar();
     busy = true;
-    try { Object.assign(state, await socReq('POST', '/api/react', { movie: m.id, value: next })); }
+    try { Object.assign(state, await socReq('POST', '/api/react', { movie: m.id, value: next, ...(guest ? { guest: dzxGuest() } : {}) })); if (guest) dzxGuestMine(m.id, next); }
     catch (er) { state = prev; if (er.status === 401) needLogin(); else if (er.status === 404) { down = true; socToast(t('soc.rateOff')); } else socToast(er.message); }
     finally { busy = false; drawBar(); }
   }
@@ -416,6 +420,12 @@ function initSocial(m, part, opts = {}) {
 
   const drawComments = () => {
     const list = state.comments.slice(0, shown);
+    const card = document.getElementById('ytCom');
+    if (card) {
+      const first = state.comments[0] || (typeof yt !== 'undefined' && yt && yt.comments && yt.comments[0]);
+      card.querySelector('small').textContent = socFmt((state.total || 0) + ((typeof yt !== 'undefined' && yt && yt.commentCount) || 0)).replace(/^0$/, '');
+      if (first && first.text) card.querySelector('span').textContent = first.text;
+    }
     box.innerHTML = `
       <div class="section-head"><i class="bar"></i><h2>${esc(t('soc.comments'))}</h2><span class="soc-count">${state.total || ''}</span></div>
       ${!api ? `<p class="acc-muted">${esc(t('soc.off'))}</p>` : socLoggedIn() ? `
@@ -492,6 +502,6 @@ function initSocial(m, part, opts = {}) {
   }
   if (!api) return;
   socReq('GET', `/social?movie=${m.id}`)
-    .then(j => { state = { ...state, ...j }; if (typeof j.views !== 'number') state.views = null; drawStats(); drawBar(); drawComments(); })
+    .then(j => { state = { ...state, ...j }; if (!socLoggedIn()) state.mine = dzxGuestMine(m.id); if (typeof j.views !== 'number') state.views = null; drawStats(); drawBar(); drawComments(); })
     .catch(() => { down = true; box.querySelector('.soc-list').innerHTML = `<p class="acc-muted">${esc(t('soc.off'))}</p>`; });
 }

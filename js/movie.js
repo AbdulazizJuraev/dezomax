@@ -104,10 +104,12 @@ function sourcesOf(m) {
    rasmiy treylerning YouTube rasmi (bosh sahifa slayderidagi kabi). Topilmasa — null (tik poster) */
 function wideCover(m) {
   if (!m) return null;
+  if (m.hposter && !/dezocloud\.uz/.test(m.hposter)) return m.hposter;
   if (m.cover) return m.cover;                     // admin'da qo'lda qo'yilgan muqova
-  if (m.poster && m.poster.startsWith('images/uz/')) return m.poster;
+  if (dzxArt(m)) return dzxArt(m);
+  if (m.poster && (m.poster.startsWith('images/uz/') || landPoster(m) && !/image\.tmdb\.org/.test(m.poster))) return m.poster;
   const id = m.trailer && typeof youTubeId === 'function' ? youTubeId(m.trailer) : null;
-  return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : null;
+  return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : dzxTwinWide(m);
 }
 
 /* maxresdefault bo'lmagan eski videolarda YouTube 120×90 kulrang rasm beradi — kattarog'iga o'tamiz */
@@ -289,7 +291,7 @@ function mountPlayer(url) {
   // YouTube — o'z pleyerimiz (js/ytplayer.js): o'z posterimiz, tugmalarimiz
   if (typeof mountYouTube === 'function' && youTubeId(url)) {
     // tik poster keng ekranga sig'maydi — faqat keng muqovali (o'zbek filmlari) rasmini beramiz
-    const wide = movie ? movie.cover || (movie.poster && movie.poster.startsWith('images/uz/') ? movie.poster : null) : null;
+    const wide = movie ? movie.cover || dzxArt(movie) || (movie.poster && movie.poster.startsWith('images/uz/') ? movie.poster : null) : null;
     // treylerdan oldin reklama yo'q — faqat to'liq film oldidan (js/ads.js)
     // qismli seriallarda (eps / parts) — har qismning o'z YouTube rasmi: qism almashganda rasm ham almashadi
     const epPoster = movie && ((movie.eps && movie.eps.length) || (Array.isArray(movie.parts) && movie.parts.length > 1));
@@ -731,7 +733,9 @@ function renderMovie() {
         <div class="m5-info" style="--ic:${esc((movie.colors || ['#17402B'])[0])}">
         <h2 class="m5-vt">${langTag(movie)}${esc(title(movie))}${partNo ? ` <span>· ${partLabel(partNo)}</span>` : ''}</h2>
         <div class="mv-stats" id="mvStats"></div>
+        <!-- telefon, YouTube ko'rinishi (2026-12-11): tugmalar, «Fikrlar» kartasi -->
         <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>
+        <button type="button" class="yt-com" id="ytCom" aria-expanded="false"><b>${ru ? 'Комментарии' : 'Fikrlar'} <small></small></b><span>${ru ? 'Оставьте комментарий' : 'Fikr qoldiring'}</span></button>
         </div>
         ${partNo && partNo < PARTS.length ? `<div class="mv-next-wrap"><a class="btn btn-primary mv-next" href="${partUrl(partNo + 1)}"><span>${ru ? 'Следующая серия' : 'Keyingi qism'}: ${partLabel(partNo + 1)}</span>${ICONS.right}</a></div>` : ''}
         ${partsBarHTML()}
@@ -761,6 +765,13 @@ function renderMovie() {
     </section>
   </div>`;
 
+  // «Fikrlar» kartasi bosilsa — izohlar shu karta ostida ochiladi
+  page.querySelector('#ytCom')?.addEventListener('click', e => {
+    const c = document.getElementById('comments'), b = e.currentTarget;
+    if (!c) return;
+    b.closest('.m5-info').after(c);
+    b.setAttribute('aria-expanded', c.classList.toggle('is-open'));
+  });
   const sideEl = page.querySelector('.m5-side');
   if (sideEl) sideEl._html = sideBox;
   bindStills(page);
@@ -1244,9 +1255,9 @@ document.addEventListener('click', e => {
   const IC = {
     down: svg('<path d="M6 9l6 6 6-6"/>'),
     up: SI.up || '', dis: SI.down || '', share: SI.share || '',
-    com: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'),
-    save: svg('<path d="M6 3.5h12v17l-6-4-6 4z"/>'),
-    dots: svg('<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>'),
+    com: DZ_IC.comment,
+    save: DZ_IC.save,
+    dots: DZ_IC.more,
     dl: svg('<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>'),
     flag: svg('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>')
   };
@@ -1289,7 +1300,7 @@ document.addEventListener('click', e => {
     else if (k === 'like') $('#mvSocial [data-rate="1"]')?.click();
     else if (k === 'dislike') $('#mvSocial [data-rate="-1"]')?.click();
     else if (k === 'save') $('#socMoreMenu [data-more="fav"]')?.click();
-    else if (k === 'com') { exitImm(); setTimeout(() => $('#comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }
+    else if (k === 'com') { exitImm(); if (!$('#comments.is-open')) $('#ytCom')?.click(); setTimeout(() => $('#comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); }
     else if (k === 'more') {
       pop.innerHTML =
         `<button type="button" data-pv="share">${IC.share}<span>${T('Ulashish', 'Поделиться')}</span></button>` +

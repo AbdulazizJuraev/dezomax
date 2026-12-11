@@ -1608,6 +1608,9 @@ a.tag:hover { background: var(--accent-soft); border-color: var(--accent); color
 
 .ytp-stage { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
 .ytp-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* keng video (js/vplayer.js): ko'rish boshlangach pleyer pastlashadi, qora chiziqlar kesiladi; to'liq ekranda o'zgarmaydi */
+html:not(.pv-imm) .player-wrap.vp-crop.vp-started:not(:fullscreen):not(.ytp-pseudo-fs) .vp-stage { aspect-ratio: var(--vpar) !important; }
+html:not(.pv-imm) .player-wrap.vp-crop.vp-started:not(:fullscreen):not(.ytp-pseudo-fs) .vp-video { object-fit: cover; }
 
 /* Boshlanishdan oldingi ekran — butunlay bizniki */
 .ytp-cover {
@@ -3662,6 +3665,8 @@ img, video, iframe { max-width: 100%; }
 .player-wrap.ytp.ytp-fill .vp-video { object-fit: cover; }
 .vp-cover-bg { position: absolute; inset: -20px; background-size: cover; background-position: center; filter: blur(24px) brightness(.55); transform: scale(1.1); }
 .ytp-cover .vp-cover-img { position: absolute; inset: auto; left: 50%; top: 50%; width: auto; height: 86%; transform: translate(-50%, -50%); object-fit: contain; border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); }
+.ytp-cover .vp-cover-img:not(.is-wide) { display: none; }   /* yotiq pleyerda tik poster ko'rsatilmaydi (xira fon va nom qoladi) */
+@media (max-width: 900px) { .ytp-cover:has(.vp-cover-img.is-wide) .ytp-cover-title { display: none !important; } }   /* nom pastda yozilgan — poster yozuvini yopmasin */
 .ytp-cover .vp-cover-img.is-wide { inset: 0; left: 0; top: 0; width: 100%; height: 100%; transform: none; object-fit: cover; border-radius: 0; box-shadow: none; }
 .vp-spinner { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; }
 .vp-spinner i { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: #c6ff3d; animation: vpSpin .8s linear infinite; }
@@ -4671,6 +4676,51 @@ html[data-fitw] .tabbar { right: auto; width: calc(var(--fit-w) - 2 * max(10px, 
 .soc-btn svg { width: 20px; height: 20px; }
 .soc-btn.is-on { color: #c6ff3d; }
 .soc-btn.is-on svg { fill: rgba(198, 255, 61,.25); }
+/* O‘zimiz chizgan ikonkalar (DZ_IC, js/common.js): faol holatda to‘ldirilgan varianti */
+.dzi .dz-f { display: none; }
+:is(.is-on, [aria-pressed="true"]) > .dzi .dz-o, :is(.is-on, [aria-pressed="true"]) > * > .dzi .dz-o, :fullscreen #vpFs .dz-o { display: none; }
+:is(.is-on, [aria-pressed="true"]) > .dzi .dz-f, :is(.is-on, [aria-pressed="true"]) > * > .dzi .dz-f, :fullscreen #vpFs .dz-f { display: inline; }
+.vp-menu-sec small .dzi { width: 18px; height: 18px; margin-right: 6px; vertical-align: middle; }
+/* Sahifa tayyor bo'lguncha eski HTML qismlari bir lahza ko'rinib qolmasin (2026-12-11). JS ishlamasa — 4 s dan keyin chiqadi */
+html:not(.dz-ready) body :is(header.header > *, footer, main > .section-head, .seo-text) { visibility: hidden; animation: dzShow 0s 4s forwards; }
+@keyframes dzShow { to { visibility: visible; } }
+/* ---------- Kino sahifasi telefonda — YouTube ko'rinishi (2026-12-11). Ikonkalar o'zimizniki, «Keyingi filmlar» 2 ustun ---------- */
+.yt-com, .m5-info .yt-x { display: none; }
+@media (max-width: 900px) {
+  .m5 .m5-info .m5-vt { font-size: 19px; line-height: 1.28; }
+  .m5 .m5-info .m5-acts { margin: 12px 0 0; }
+  .m5 .m5-info .m5-acts .mv-social { flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0; padding-bottom: 2px; width: 100%; }
+  .m5 .m5-info .m5-acts .mv-social::-webkit-scrollbar { display: none; }
+  .m5 .m5-info .m5-acts { min-width: 0; } .m5 .m5-info .mv-social > * { flex: none; }
+  .m5 .m5-info .soc-rate, .m5 .m5-info .soc-share-wrap > .soc-pill, .m5 .m5-info .soc-btn.yt-x { background: rgba(255,255,255,.1) !important; border-radius: 999px; height: 36px; }
+  .m5 .m5-info .soc-rate { display: flex; align-items: center; }
+  .m5 .m5-info .soc-sep { display: block; width: 1px; height: 20px; background: rgba(255,255,255,.2); margin: 0; }
+  .m5 .m5-info .soc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; min-width: 0; padding: 0 14px; }
+  .m5 .m5-info .soc-btn svg { width: 20px; height: 20px; }
+  .m5 .m5-info .soc-btn svg.mi { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .m5 .m5-info .soc-btn > b { display: inline; font: 700 13px 'Manrope', sans-serif; white-space: nowrap; }
+  .m5 .m5-info [data-rate="-1"] > b, .m5 .m5-info .soc-more-wrap { display: none; }
+  .yt-com { display: block; width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 12px; background: rgba(255,255,255,.09); color: #fff; text-align: left; }
+  .yt-com b { display: block; font: 800 14px 'Manrope', sans-serif; }
+  .yt-com b small { margin-left: 6px; font-size: 13px; color: rgba(255,255,255,.55); }
+  .yt-com span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 7px; font: 500 13px/1.4 'Manrope', sans-serif; color: rgba(255,255,255,.85); }
+  .m5 .mv-comments:not(.is-open) { display: none !important; }
+  /* pleyer paneli: pastda faqat vaqt (chapda) va to'liq ekran (o'ngda), chiziq — eng pastki chetda */
+  html:not(.pv-imm) .m5 .player-wrap.ytp .vp-bottom { flex-direction: column-reverse; gap: 2px; }
+  html:not(.pv-imm) .m5 .player-wrap.ytp :is(#vpPlay2, .vp-volwrap, #vpRate, #vpTheater, #vpLeft) { display: none !important; }
+  html:not(.pv-imm) .m5 .player-wrap.ytp .vp-pill { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+}
+/* Like animatsiyasi (js/common.js) */
+.dzi.dz-pop { animation: dzPop .6s cubic-bezier(.2, .8, .3, 1); transform-origin: 30% 80%; overflow: visible; }
+.dzi.dz-nod { animation: dzNod .45s ease; }
+@keyframes dzPop { 0% { transform: scale(1) rotate(0); } 18% { transform: scale(.75) rotate(8deg); } 50% { transform: scale(1.4) rotate(-18deg); } 75% { transform: scale(.95) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes dzNod { 40% { transform: translateY(5px) rotate(-10deg); } 70% { transform: translateY(-2px); } }
+.dz-sparks { position: fixed; width: 0; height: 0; z-index: 2147483600; pointer-events: none; }
+.dz-sparks i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #B6F24A; opacity: 0; animation: dzSpark .6s .1s ease-out forwards; }
+.dz-sparks i:nth-child(even) { background: #fff; }
+.dz-sparks i:nth-child(2) { --a: 45deg; } .dz-sparks i:nth-child(3) { --a: 90deg; } .dz-sparks i:nth-child(4) { --a: 135deg; } .dz-sparks i:nth-child(5) { --a: 180deg; } .dz-sparks i:nth-child(6) { --a: 225deg; } .dz-sparks i:nth-child(7) { --a: 270deg; } .dz-sparks i:nth-child(8) { --a: 315deg; }
+@keyframes dzSpark { 0% { opacity: 1; transform: rotate(var(--a, 0deg)) translateY(-10px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a, 0deg)) translateY(-28px) scale(.2); } }
+@media (prefers-reduced-motion: reduce) { .dzi.dz-pop, .dzi.dz-nod { animation: none; } .dz-sparks { display: none; } }
 .soc-pill { border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line); }
 .soc-share-wrap { position: relative; }
 .soc-menu {

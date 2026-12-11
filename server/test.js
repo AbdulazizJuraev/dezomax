@@ -133,6 +133,13 @@ const comp = (o, prepId, amount, extra = {}) => {
   assert.deepEqual([s0.likes, s0.dislikes, s0.mine, s0.total, s0.comments.length], [0, 0, 0, 0, 0]); ok('ijtimoiy: bo‘sh holat, tokensiz ochiq');
   assert.equal((await call('GET', '/social?movie=abc')).status, 400); ok('ijtimoiy: noto‘g‘ri kino ID rad etildi');
   assert.equal((await call('POST', '/api/react', { body: { movie: 42, value: 1 } })).status, 401); ok('like: tokensiz rad etildi');
+  const gid = 'a'.repeat(32);
+  let g = (await call('POST', '/api/react', { body: { movie: 77, value: 1, guest: gid } }));
+  assert.equal(g.status, 200); assert.equal(g.json.likes, 1);
+  g = (await call('POST', '/api/react', { body: { movie: 77, value: 1, guest: gid } })); assert.equal(g.json.likes, 1);
+  g = (await call('POST', '/api/react', { body: { movie: 77, value: 0, guest: gid } })); assert.equal(g.json.likes, 0);
+  assert.equal((await call('POST', '/api/comment', { body: { movie: 77, text: 'salom', guest: gid } })).status, 401);
+  ok('like: mehmon qo‘ydi va bekor qildi, izoh yoza olmaydi');
   assert.equal((await call('POST', '/api/react', { token: tk, body: { movie: 42, value: 5 } })).status, 400); ok('like: noto‘g‘ri qiymat rad etildi');
   let rr = (await call('POST', '/api/react', { token: tk, body: { movie: 42, value: 1 } })).json;
   assert.deepEqual([rr.likes, rr.dislikes, rr.mine], [1, 0, 1]); ok('like qo‘yildi');
