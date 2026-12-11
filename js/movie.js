@@ -688,7 +688,11 @@ function renderMovie() {
     const yt = typeof youTubeId === 'function' ? youTubeId(x.video || x.trailer || '') : null;
     if (x.hposter) return [tmW(x.hposter, 'w500'), 0];
     if (x.cover) return [tmW(x.cover, 'w500'), 0];
+    if (dzxArt(x)) return [tmW(dzxArt(x), 'w500'), 0];
     if (yt) return [`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, 0];
+    const twin = dzxTwinWide(x);
+    if (twin) return [tmW(twin, 'w500'), 0];
+    // yotiq rasmi yo'q: tik poster ko'rsatilmaydi — xira fon ustida kino nomi
     return x.poster ? [imgSmall(x.poster) || x.poster, 1] : [null, 0];
   };
   const sideHTML = x => {
@@ -697,7 +701,7 @@ function renderMovie() {
     // TMDB rasmi — retina ekranda xira ko'rinmasin: brauzer w500 / w780 dan mosini oladi
     const set = img && /image\.tmdb\.org/.test(img) && !window.DZX_SLOW ? ` srcset="${esc(tmW(img, 'w500'))} 500w, ${esc(tmW(img, 'w780'))} 780w" sizes="(max-width: 900px) 50vw, 280px"` : '';
     const dur = durShort(x);
-    return `<a class="m5-item" href="${movieHref(x)}"><span class="m5-thumb${tall ? ' is-tall' : ''}" style="background:linear-gradient(160deg,${esc(a1)},${esc(a2)})">${img ? `<img src="${esc(img)}"${set} alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${x.rating ? `<span class="m5-badge">★ ${x.rating.toFixed(1)}</span>` : ''}${dur ? `<span class="m5-dur">${dur}</span>` : ''}</span>
+    return `<a class="m5-item" href="${movieHref(x)}"><span class="m5-thumb${tall ? ' is-tall' : ''}" style="background:linear-gradient(160deg,${esc(a1)},${esc(a2)})">${img && tall ? `<i class="m5-bg" style="background-image:url('${esc(img)}')"></i>` : ''}${img && !tall ? `<img src="${esc(img)}"${set} alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${tall ? `<b class="m5-ttl">${esc(title(x))}</b>` : ''}${x.rating ? `<span class="m5-badge">★ ${x.rating.toFixed(1)}</span>` : ''}${dur ? `<span class="m5-dur">${dur}</span>` : ''}</span>
       <span class="m5-it"><b>${langTag(x)}${esc(title(x))}</b><small>${[x.year, typeName(x.type), x.genres[0] ? genreName(x.genres[0]) : ''].filter(Boolean).map(esc).join(' · ')}</small></span></a>`;
   };
   const sideBox = list => `<h3>${ru ? 'Смотрите также' : 'Keyingi filmlar'}</h3>${list.map(sideHTML).join('')}`;

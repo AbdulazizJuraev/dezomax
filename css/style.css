@@ -7960,7 +7960,10 @@ html:root { --display: 'Tilt Warp', 'Manrope', system-ui, sans-serif; --body: 'T
 html body, html body *:not(svg):not(svg *):not(code):not(kbd):not(pre) { font-family: var(--body) !important; font-synthesis-weight: none; }
 
 /* Keng kartadagi tik poster — kartani to'liq to'ldiradi (yonlarida bo'sh joy qolmaydi), yuqori qismi ko'rinadi */
-.v4-card-im.is-tall img, .m5-thumb.is-tall img { object-fit: cover; object-position: 50% 20%; }
+.v4-card-im.is-tall img { object-fit: cover; object-position: 50% 20%; }   /* «Keyingi filmlar»da tik poster kesilmaydi (.m5-thumb.is-tall — contain, yuqorida) */
+.m5-thumb .m5-bg { position: absolute; inset: -12%; background: center / cover; filter: blur(14px) brightness(.55); }
+.m5-thumb .m5-ttl { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 10px 14px; text-align: center; font: 800 14px/1.25 'Manrope', sans-serif; color: #fff; text-shadow: 0 2px 8px #000; }
+.m5-thumb.is-tall > span { z-index: 2; }
 /* «Seriallar» va keng qatorlar: tik poster 16:9 kartada endi o'rtada kichik + xira chetlar emas — butun kartani to'ldiradi (2026-11-22) */
 .is-serials .grid .card:not(.is-wide) .card-poster .poster-img,
 .grid .card.is-wide .card-poster .poster-img,

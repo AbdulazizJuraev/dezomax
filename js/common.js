@@ -494,6 +494,10 @@ function dzxTwinWide(m) {
   return null;
 }
 
+/* TMDB yotiq rasmlari (saytdagi id → backdrop): tools/fetch-wide-art.js to'ldiradi. Yotiq katakka tik poster solinmaydi (2026-12-11) */
+const DZ_WIDE = /*WIDE*/{"4817":"/zuYEvft5fuzBDOeq4ClYpiu9LlO.jpg","4818":"/lvOLivVeX3DVVcwfVkxKf0R22D8.jpg","10372":"/eKUk4oN4ucwnLJml7wRnjuB9AQH.jpg","10373":"/slW0M2G9txC0aUbftCTm1nYX1K8.jpg","10374":"/mITJS77BV4TSqdFB5FPGBc7JKXj.jpg","10375":"/9svsJni0pNROt53QBEj9JqZMuEK.jpg","10376":"/8f9dnOtpArDrOMEylpSN9Sc6fuz.jpg","10377":"/htmYEfH7TQgzsXHCnNXxmoYKQtL.jpg","59329":"/mITJS77BV4TSqdFB5FPGBc7JKXj.jpg"}/*END*/;
+const dzxArt = m => DZ_WIDE[m.id] ? 'https://image.tmdb.org/t/p/w780' + DZ_WIDE[m.id] : null;
+
 function posterHTML(m) {
   const [c1, c2] = m.colors || ['#2a3142', '#0d1018'];
 
@@ -504,6 +508,8 @@ function posterHTML(m) {
     </div>`;
 
   if (!m.poster) return fallback;
+  // «keng» deb belgilangan, lekin posteri tik (TMDB) — yotiq kartaga gorizontal rasmi qo'yiladi
+  if (m.wide && /image\.tmdb\.org/.test(m.poster) && (m.hposter || m.cover)) m = { ...m, poster: m.hposter || m.cover };
   // saytdagi katta poster fayllari o'rniga kichik WebP nusxa (js/thumbs.js, tools/make-thumbs.js) — sahifa tez ochiladi
   const thumb = imgSmall(m.poster);
   if (thumb !== m.poster) m = { ...m, poster: thumb };
@@ -517,7 +523,7 @@ function posterHTML(m) {
   const yt = !m.wide && (String(m.video || '').match(/(?:[?&]v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
   // 16:9 rasm: admin/TMDB gorizontal posteri birinchi (kino nomi yozilgan), keyin muqova, keyin kinoning o'z YouTube rasmi
   const hp = m.hposter && !/dezocloud\.uz/.test(m.hposter) ? m.hposter : null;
-  const land = m.wide ? null : hp || (m.cover ? imgBig(m.cover) : yt ? imgBig(`https://i.ytimg.com/vi/${yt}/hq720.jpg`) : dzxTwinWide(m));
+  const land = m.wide ? null : hp || dzxArt(m) || (m.cover ? imgBig(m.cover) : yt ? imgBig(`https://i.ytimg.com/vi/${yt}/hq720.jpg`) : dzxTwinWide(m));
   // TMDB posteri — ekranga mos o'lcham (kompyuter/retina'da w342 xira ko'rinardi): brauzer o'zi tanlaydi
   const tm = String(m.poster).match(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+(\/.+)$/);
   const srcset = tm ? ` srcset="${tm[1]}w342${tm[2]} 342w, ${tm[1]}w500${tm[2]} 500w, ${tm[1]}w780${tm[2]} 780w" sizes="(min-width: 901px) 280px, 46vw"` : '';
@@ -653,7 +659,7 @@ const DZX_MIX = typeof matchMedia === 'function' && matchMedia('(min-width: 901p
 function hasWideArt(m) {
   if (m.wide || landPoster(m)) return true;
   if (m.hposter && !/dezocloud\.uz/.test(m.hposter)) return true;
-  if (m.cover) return true;
+  if (m.cover || DZ_WIDE[m.id]) return true;
   if (/(?:[?&]v=|youtu\.be\/|embed\/)[\w-]{11}/.test(String(m.video || ''))) return true;
   return !!dzxTwinWide(m);
 }
@@ -662,7 +668,10 @@ function shapeRows(container, items, final) {
   // til sahifasi (catalog.html?lang=…) — hamma karta bir xil 16:9, tartib saralash bo'yicha (js/catalog.js)
   if (container.classList.contains('is-uni')) return items.map(cardHTML).join('');
   if (DZX_MIX) { container.classList.add('is-mix'); return items.map(cardHTML).join(''); }
-  const cols = gridCols(container), span = cols >= 4 ? 2 : 1, per = Math.max(1, Math.floor(cols / span));
+  // telefon katalogi (css/find.css, 6 bo'lakli to'r): tik posterlar 3 tadan, yotiq rasmlar 2 tadan qatorda
+  const phone = container.id === 'grid' && document.body.classList.contains('page-catalog'), tiny = phone && innerWidth <= 340;
+  const cols = phone ? (tiny ? 2 : 3) : gridCols(container), span = phone ? (tiny ? 4 : 3) : cols >= 4 ? 2 : 1;
+  const per = phone ? (tiny ? 1 : 2) : Math.max(1, Math.floor(cols / span));
   container.style.setProperty('--ws', span);
   const b = container._sb || (container._sb = { t: [], w: [] });
   const out = [];
@@ -1215,15 +1224,14 @@ function enhanceHeader(header, page) {
 }
 
 /* ---------- Telefon uchun pastki navbar ----------
-   Beshta asosiy bo'lim. Multfilmlar katalog filtri orqali ochiladi.
+   To'rtta asosiy bo'lim. Multfilmlar katalog filtri orqali ochiladi.
    Markup shu yerda yasaladi — har bir HTML faylga nusxalash shart emas. */
 
-// DezoMax 5.0 (2026-11-18): Bosh sahifa, Filmlar, Shorts, Jonli, Kutubxona; qidiruv — yuqori paneldagi belgi
+// qidiruv — yuqori paneldagi belgi
 const TABS = [
-  // DezoMax 5.0 telefon paneli (foydalanuvchi maketi, 2026-11-18): faqat belgilar — Bosh sahifa, Filmlar, Shorts, TV, Jonli efir
+  // Telefon paneli: faqat belgilar — Bosh sahifa, Filmlar, TV, Jonli efir. Shorts bosh sahifadagi qatorga ko'chdi (2026-12-11)
   { key: 'home',   href: 'index.html',             icon: 'tbHome',   label: 'nav.home' },
   { key: 'films',  href: 'catalog.html?type=film', icon: 'tbFilm',   label: 'nav.films' },
-  { key: 'shorts', href: 'shorts.html',            icon: 'tbShorts', label: 'nav.shorts' },
   { key: 'tvset',  href: 'tv.html',                icon: 'tbTv',     label: 'nav.tv' },
   { key: 'live',   href: 'live.html',              icon: 'tbLive',   label: 'nav.live' }
   // Kutubxona, profil — yuqoridagi avatar menyusida

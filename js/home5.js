@@ -997,6 +997,27 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // karusel yengil — sekin internetda ham aylanadi
     setInterval(() => { if (!document.hidden && vis && Date.now() > hold) go(cur + 1); }, 4000);
   }
+  /* Katak shakli rasmga mos kelmasa (tik katakda yotiq rasm yoki aksincha) — kesilmaydi (css/home5.css: .dz-fit) */
+  document.addEventListener('load', e => {
+    const i = e.target;
+    if (!i.naturalWidth || !i.closest?.('.h5-short-v, .h5-ch-pics, .h5-mq-c, .h5-aio-t')) return;
+    const r = i.naturalWidth / i.naturalHeight, c = i.offsetWidth / (i.offsetHeight || 1);
+    if (!i.classList.contains('dz-fit') && ((r > 1.15 && c < .85) || (r < .85 && c > 1.15))) i.classList.add('dz-fit');
+  }, true);
+  /* Shorts ro'yxati katta (~560 KB) — sahifa ochilishini sekinlatmasligi uchun keyin yuklanadi */
+  let shortsAsked = false;
+  function fillShorts() {
+    const box = document.getElementById('dzxShorts');
+    if (!box) return;
+    if (typeof SHORTS !== 'undefined') { box.outerHTML = shortsHTML(); return; }
+    if (shortsAsked) return;
+    shortsAsked = true;
+    const s = document.createElement('script');
+    s.src = 'js/data-shorts.js?d=' + new Date().toISOString().slice(0, 10);
+    s.onload = fillShorts;
+    s.onerror = () => { shortsAsked = false; };
+    document.head.appendChild(s);
+  }
   function renderRows() {
     // faqat treylerlar — bosh sahifada yo'q (ular «Treylerlar» bo'limida); MOVIES joyida qisqartiriladi
     { let w = 0; for (let i = 0; i < MOVIES.length; i++) if (!isTrailerOnly(MOVIES[i])) MOVIES[w++] = MOVIES[i]; MOVIES.length = w; }
@@ -1010,6 +1031,7 @@
 
     out.push(nyHTML());   // Yangi yil «Maxsus taklif» — banner ostida, faqat mavsumda
     out.push(continueHTML());
+    out.push('<div id="dzxShorts"></div>');   // Shorts — pastki menyudan shu yerga ko'chdi (2026-12-11), fillShorts() to'ldiradi
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
     out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
     out.push(playHTML());   // Android ilova → Google Play (foydalanuvchi so'rovi, 2026-11-29)
@@ -1018,7 +1040,6 @@
     const series = take('series'), cartoons = take('cartoons'), tahlil = take('tahlil'), studios = take('studios');
     take('top');
     if (trending) { const l = listOf(trending); if (l.length >= 4) push(rowSec(L('Hozir trendda', 'Сейчас в тренде'), ROW_SOURCES.trending.all, l)); }
-    // push(shortsHTML());  // 2026-11-23: olib tashlandi — foydalanuvchi: «navbarda Shorts bor, yetadi»
     // «Siz uchun Qiziqarli» va «Janr bo'yicha» — bitta qatorda yonma-yon (telefonda 2 ustun; foydalanuvchi so'rovi, 2026-12-05).
     // Kompyuterda .h5-duo «display: contents» — bo'limlar avvalgidek alohida, keng ko'rinishda.
     { const f = funHTML(), g = genresHTML(); push(f && g ? `<div class="h5-duo">${f}${g}</div>` : f || g); }
@@ -1068,6 +1089,7 @@
 
     const box = $('h5Rows');
     box.innerHTML = out.join('');
+    fillShorts();
     { const v = ((document.querySelector('script[src*="js/home5.js"]') || {}).src || '').split('?v=')[1] || '1';
       const go = () => { const k = document.createElement('script'); k.src = 'js/kunlik.js?v=' + v; k.async = true; document.body.appendChild(k); };
       'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 400); }

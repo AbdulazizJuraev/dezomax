@@ -248,8 +248,10 @@ function groupResults(list) {
 function rowHTML({ best: m, langs }) {
   const meta = [m.year, genreName(m.genres[0]) || typeName(m.type), durShort(m)].filter(Boolean).map(esc).join(' · ');
   const img = thumbOf(m);
-  return `<a class="fd-row" href="${movieHref(m)}">
-    <span class="fd-th">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
+  // yotiq rasmli kino (video kadri) — yotiq katakda; tik katakka yotiq rasm solinmaydi
+  const wide = !m.vposter && !/image\.tmdb\.org/.test(m.poster || '') && landPoster(m);
+  return `<a class="fd-row${wide ? ' is-wide' : ''}" href="${movieHref(m)}">
+    <span class="fd-th">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onload="this.classList.toggle('is-odd', ${wide} !== this.naturalWidth > this.naturalHeight * 1.05)" onerror="this.remove()">` : ''}</span>
     <span class="fd-tx"><b>${esc(title(m))}</b><small>${meta}</small>
       <span class="fd-tags">${['uz', 'ru', 'en', 'tr', 'hi'].filter(l => langs.has(l)).map(l => `<i class="dz-lg">${l.toUpperCase()}</i>`).join('')}${m.rating ? `<em>★ ${(+m.rating).toFixed(1)}</em>` : ''}</span></span></a>`;
 }

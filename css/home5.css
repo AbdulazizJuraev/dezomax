@@ -1034,3 +1034,8 @@ html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
 .h5-dur { display: none; }
 #h5Rows .h5-poster:not(.h5-cw *) .h5-dur { display: block; position: absolute; right: 8px; bottom: 8px; z-index: 2; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(0,0,0,.78); }
 @media (hover: hover) { #h5Rows .h5-poster:hover .h5-dur { opacity: 0; } }
+
+/* rasm shakli katakka mos kelmasa kesilmaydi (js/home5.js) */
+.h5-short-v img.dz-fit, .h5-mq-c img.dz-fit, .h5-aio-t img.dz-fit { object-fit: contain !important; background: #101010; }
+.h5-ch-pics img.dz-fit { width: 108px; height: auto; aspect-ratio: 16 / 9; margin-left: -76px; }
+.h5-ch-pics img.dz-fit:first-child { margin-left: 0; }

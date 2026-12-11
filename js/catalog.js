@@ -47,6 +47,9 @@ function activeFilters() {
    Hamma guruh bir joyda (til, tur, janr, yil, davomiylik, reyting); janrni bir nechta tanlash mumkin */
 const FSVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const F_X = FSVG('<path d="M6 6l12 12M18 6L6 18"/>'), F_ICON = FSVG('<path d="M4 6h16M7 12h10M10 18h4"/>');
+/* Filmlar | Seriallar tugmalari ko'rinadigan holat — bunda «tur» alohida filtr sanalmaydi */
+const tabsOn = () => (state.type === 'film' || state.type === 'serial') && !state.q && state.franchise === 'all' && !state.studio && !state.lang && state.watch === 'all';
+const sortList = () => [['rating', FL('Reyting', 'Рейтинг')], ['new', FL('Yangi', 'Новые')], ['old', FL('Eski', 'Старые')], ['name', FL('Nomi', 'Название')]];
 const genreList = () => state.genre === 'all' ? [] : state.genre.split(',');
 function filterGroups() {
   return [
@@ -73,6 +76,11 @@ function setFilter(k, v) {
   else state[k] = val;
 }
 function resetFilters() { Object.assign(state, { type: 'all', genre: 'all', year: '', rating: 0, dur: '', watch: 'all', lang: '', sort: '' }); }
+/* Rasm shakli kartaga mos kelmasa (tik kartada yotiq rasm yoki aksincha) — kesilmaydi, butun ko'rsatiladi (css: .is-odd) */
+document.getElementById('grid')?.addEventListener('load', e => {
+  const i = e.target, card = i.classList?.contains('poster-img') && i.closest('.card');
+  if (card && i.naturalWidth) card.classList.toggle('is-odd', card.classList.contains('is-wide') !== i.naturalWidth > i.naturalHeight * 1.05);
+}, true);
 const groupsHTML = () => filterGroups().map(g => `<div class="fd-g"><h4>${esc(g.name)}</h4><div class="fd-cs">${g.opts.map(([v, l]) =>
   `<button type="button" class="fd-chip${g.sel.includes(v) ? ' is-on' : ''}" aria-pressed="${g.sel.includes(v)}" data-k="${g.k}" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`).join('');
 const filterHead = () => `<div class="fd-fh"><b>${FL('Filtr', 'Фильтр')}</b>${activeFilters() ? `<button type="button" data-freset>${FL('Tozalash', 'Сбросить')}</button>` : ''}</div>`;
@@ -85,7 +93,8 @@ function onFilterClick(e) {
   if (c) setFilter(c.dataset.k, c.dataset.v);
   else if (x) setFilter(x.dataset.fx, x.dataset.val);
   else if (so) state.sort = so.dataset.so;
-  else if (e.target.closest('[data-freset]')) resetFilters();
+  else if (e.target.closest('[data-gall]')) state.genre = 'all';
+  else if (e.target.closest('[data-freset]')) { const keep = tabsOn() ? state.type : 'all'; resetFilters(); state.type = keep; }
   else if (e.target.closest('[data-fopen]')) { sheetOpen = true; renderFilters(); return; }
   else if (e.target.closest('[data-fclose]') || e.target.classList.contains('fd-sheet')) { sheetOpen = false; renderFilters(); return; }
   else return;
@@ -103,12 +112,20 @@ function renderFilters() {
     [bar, side, sheet].forEach(el => el.addEventListener('click', onFilterClick));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) { sheetOpen = false; renderFilters(); } });
   }
-  const n = activeFilters();
-  const on = filterGroups().flatMap(g => g.opts.filter(([v]) => g.sel.includes(v)).map(([v, l]) => ({ k: g.k, v, l })));
-  const sorts = [['rating', FL('Reyting', 'Рейтинг')], ['new', FL('Yangi', 'Новые')], ['old', FL('Eski', 'Старые')], ['name', FL('Nomi', 'Название')]];
+  const tabbed = tabsOn();
+  const n = activeFilters() - (tabbed ? 1 : 0);
+  const on = filterGroups().filter(g => !(tabbed && g.k === 'type')).flatMap(g => g.opts.filter(([v]) => g.sel.includes(v)).map(([v, l]) => ({ k: g.k, v, l })));
+  const sorts = sortList();
+  const gsel = genreList();
+  // telefonda bir qatorli janrlar; tanlangani oldinga chiqadi
+  const genres = [...GENRES].sort((a, b) => gsel.includes(b.id) - gsel.includes(a.id));
+  const keepX = bar.querySelector('.fd-genres')?.scrollLeft || 0;
   bar.innerHTML = `<button type="button" class="fd-open${n ? ' is-on' : ''}" data-fopen>${F_ICON}${FL('Filtr', 'Фильтр')}${n ? ` <i>${n}</i>` : ''}</button>`
-    + on.map(o => `<button type="button" class="fd-chip fd-act" data-fx="${o.k}" data-val="${o.v}">${esc(o.l)}${F_X}</button>`).join('')
+    + `<div class="fd-genres"><button type="button" class="fd-chip${gsel.length ? '' : ' is-on'}" data-gall>${FL('Hammasi', 'Все')}</button>${genres.map(g => `<button type="button" class="fd-chip${gsel.includes(g.id) ? ' is-on' : ''}" aria-pressed="${gsel.includes(g.id)}" data-k="genre" data-v="${g.id}">${esc(RU() ? g.ru : g.uz)}</button>`).join('')}</div>`
+    + on.map(o => `<button type="button" class="fd-chip fd-act${o.k === 'genre' ? ' fd-act-g' : ''}" data-fx="${o.k}" data-val="${o.v}">${esc(o.l)}${F_X}</button>`).join('')
+    + `<button type="button" class="fd-sortbtn" data-fopen>${FSVG('<path d="M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4"/>')}${esc((sorts.find(([v]) => v === sortOf()) || sorts[0])[1])}</button>`
     + `<span class="fd-sorts">${sorts.map(([v, l]) => `<button type="button" class="fd-chip${sortOf() === v ? ' is-on' : ''}" data-so="${v}">${esc(l)}</button>`).join('')}</span>`;
+  bar.querySelector('.fd-genres').scrollLeft = keepX;
   side.innerHTML = filterHead() + groupsHTML();
   const wide = matchMedia('(min-width: 1100px)').matches;
   const show = sheetOpen && !wide;
@@ -116,7 +133,7 @@ function renderFilters() {
   sheet.hidden = !show;
   document.documentElement.classList.toggle('fd-lock', show);
   if (show) {
-    sheet.innerHTML = `<div class="fd-sheet-p" role="dialog" aria-label="${FL('Filtr', 'Фильтр')}">${filterHead()}<div class="fd-sheet-b">${groupsHTML()}</div>
+    sheet.innerHTML = `<div class="fd-sheet-p" role="dialog" aria-label="${FL('Filtr', 'Фильтр')}">${filterHead()}<div class="fd-sheet-b"><div class="fd-g"><h4>${FL('Saralash', 'Сортировка')}</h4><div class="fd-cs">${sorts.map(([v, l]) => `<button type="button" class="fd-chip${sortOf() === v ? ' is-on' : ''}" data-so="${v}">${esc(l)}</button>`).join('')}</div></div>${groupsHTML()}</div>
       <button type="button" class="fd-show" data-fclose>${resultsText(filtered().length)} — ${FL('ko‘rsatish', 'показать')}</button></div>`;
     sheet.querySelector('.fd-sheet-b').scrollTop = scroll;
   }
@@ -223,7 +240,8 @@ function posterQ(m) {
 /* Film | Serial tugmalari — tepada (2026-11-20) */
 function renderTabs() {
   let el = document.getElementById('catTabs');
-  const show = (state.type === 'film' || state.type === 'serial') && !state.q && state.franchise === 'all' && !state.studio && !state.lang && state.watch === 'all';
+  const show = tabsOn();
+  document.body.classList.toggle('has-cat-tabs', show);
   if (!show) { el?.remove(); return; }
   if (!el) {
     el = document.createElement('div');
@@ -236,6 +254,7 @@ function renderTabs() {
       if (!b || b.dataset.type === state.type) return;
       state.type = b.dataset.type;
       renderTabs();
+      renderFilters();
       update();
       window.scrollTo({ top: 0 });
     });
