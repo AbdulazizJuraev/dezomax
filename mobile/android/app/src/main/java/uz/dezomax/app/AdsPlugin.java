@@ -3,9 +3,13 @@ package uz.dezomax.app;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import android.webkit.WebView;
+
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.WebViewListener;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -24,16 +28,23 @@ import com.yandex.mobile.ads.interstitial.InterstitialAdEventListener;
 import com.yandex.mobile.ads.interstitial.InterstitialAdLoadListener;
 import com.yandex.mobile.ads.interstitial.InterstitialAdLoader;
 
-/* Reklama: kino oldidan to'liq ekranli (js/ads.js → Ads.preroll) va ilova ochilganda (Ads.appOpen).
+/* Reklama: kino oldidan to'liq ekranli (js/ads.js → Ads.preroll), ilova ochilganda (Ads.appOpen),
+   pastki banner, sahifa ichidagi nativ va lenta (AdViews.java — 1.12.0 dan).
    Yandex (blok ID 'R-M-…', yandexUnitId) birinchi; berilmasa — AdMob (adUnitId, 'ca-app-pub-…').
    Blok ID'lar sayt tomonidan beriladi (ADS_CONFIG), shuning uchun ularni o'zgartirish uchun ilovani yangilash shart emas.
    Yandex SDK o'zi ishga tushadi (manifest provider), AdMob — load() da. */
 @CapacitorPlugin(name = "DezoAds")
 public class AdsPlugin extends Plugin {
     private boolean busy;
+    private AdViews views;
 
     @Override
     public void load() {
+        // yangi sahifa ochilganda eski sahifadagi nativ/lenta reklamalar olib tashlanadi
+        getBridge().addWebViewListener(new WebViewListener() {
+            @Override
+            public void onPageStarted(WebView webView) { if (views != null) views.clearInline(); }
+        });
         new Thread(() -> {
             try { MobileAds.initialize(getContext(), status -> {}); } catch (Exception ignored) {}
         }).start();
@@ -98,6 +109,76 @@ public class AdsPlugin extends Plugin {
                 public void onAdFailedToLoad(@NonNull AdRequestError e) { done(call, e.getDescription()); }
             });
         });
+    }
+
+    /* ---------- Banner, nativ, lenta ---------- */
+
+    @PluginMethod
+    public void caps(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("inline", true);
+        call.resolve(out);
+    }
+
+    private interface Job { void run(AdViews v); }
+
+    private void ui(PluginCall call, Job job) {
+        if (noActivity()) { call.reject("no_activity"); return; }
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (views == null) views = new AdViews(getActivity(), getBridge().getWebView());
+                job.run(views);
+            } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+        });
+    }
+
+    private AdViews.Result answer(PluginCall call) {
+        return new AdViews.Result() {
+            @Override public void ok(int cssHeight) {
+                JSObject out = new JSObject();
+                out.put("height", cssHeight);
+                call.resolve(out);
+            }
+            @Override public void fail(String why) { call.reject(why == null ? "no_fill" : why); }
+        };
+    }
+
+    private float num(PluginCall call, String name) {
+        Double v = call.getDouble(name);
+        return v == null ? 0f : v.floatValue();
+    }
+
+    @PluginMethod
+    public void banner(PluginCall call) {
+        ui(call, v -> v.banner(call.getString("unit", ""), answer(call)));
+    }
+
+    @PluginMethod
+    public void bannerVisible(PluginCall call) {
+        ui(call, v -> { v.bannerVisible(Boolean.TRUE.equals(call.getBoolean("on", true))); call.resolve(); });
+    }
+
+    @PluginMethod
+    public void inline(PluginCall call) {
+        ui(call, v -> {
+            v.insets(num(call, "top"), num(call, "bottom"));
+            v.inline(call.getString("key", ""), call.getString("type", "native"), call.getString("unit", ""),
+                num(call, "x"), num(call, "y"), num(call, "w"), num(call, "h"), num(call, "vw"), answer(call));
+        });
+    }
+
+    @PluginMethod
+    public void move(PluginCall call) {
+        ui(call, v -> {
+            v.insets(num(call, "top"), num(call, "bottom"));
+            v.move(call.getString("key", ""), num(call, "x"), num(call, "y"), Boolean.TRUE.equals(call.getBoolean("visible", true)));
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void remove(PluginCall call) {
+        ui(call, v -> { v.remove(call.getString("key", "")); call.resolve(); });
     }
 
     /* Ilova ochilganda reklama (Yandex App Open) */

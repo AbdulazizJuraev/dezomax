@@ -4,7 +4,7 @@
    - Bannerlar: sahifadagi <div class="ad-slot" data-ad-slot="..."> joylariga chiziladi
      (bosh sahifa qatorlari orasida, katalog, kino sahifasi). ID yo'q bo'lsa — joy ko'rinmaydi.
    - Kino oldidan reklama: saytda — VAST video (masalan Yandex InStream havolasi),
-     Android ilovada — AdMob interstitial (DezoAds plagini, MainActivity).
+     Android ilovada — Yandex: to'liq ekranli, ochilishdagi, banner, nativ va lenta (DezoAds plagini).
    - Pullik/sinov obunasi faol foydalanuvchilar reklama ko'rmaydi ("Reklamasiz ko'rish").
    ID'larni reklama tarmoqlari tasdiqlagach ADS_CONFIG ga yozing.
    ============================================================ */
@@ -28,7 +28,15 @@ const ADS_CONFIG = {
   admob: { interstitial: '' },
   // Android ilova (Yandex Mobile Ads, ilova ID 20536005): AdMob'dan oldin ishlatiladi.
   // Ilova 1.11.0 dan boshlab ishlaydi (eski versiyalarda shunchaki chiqmaydi)
-  yandexApp: { interstitial: 'R-M-20536005-1', appOpen: 'R-M-20536005-2' },
+  yandexApp: {
+    interstitial: 'R-M-20536005-1',   // kino oldidan to'liq ekranli
+    appOpen: 'R-M-20536005-4',        // ilova ochilganda («Реклама при открытии» bloki; -2 banner bo'lgani uchun chiqmasdi)
+    // quyidagilar — ilova 1.12.0 dan:
+    banner: 'R-M-20536005-6',         // pastki banner
+    bannerMovie: 'R-M-20536005-2',    // kino sahifasidagi pastki banner
+    native: 'R-M-20536005-3',         // sahifa qatorlari orasida
+    feed: 'R-M-20536005-5'            // bosh sahifa va kino sahifasi oxirida
+  },
   appOpenEveryMin: 30     // ilova ochilganda reklama — kamida shuncha daqiqada bir marta
 };
 
@@ -36,7 +44,8 @@ const Ads = (() => {
   const C = ADS_CONFIG;
   // ?adtest=1 — ilovada reklamani sinash: Yandex demo bloklari, chastota cheklovisiz (faqat shu manzil bilan ochilganda)
   const AD_TEST = /[?&]adtest=1/.test(location.search);
-  if (AD_TEST) C.yandexApp = { interstitial: 'demo-interstitial-yandex', appOpen: 'demo-appopenad-yandex' };
+  if (AD_TEST) C.yandexApp = { interstitial: 'demo-interstitial-yandex', appOpen: 'demo-appopenad-yandex', banner: 'demo-banner-yandex',
+    bannerMovie: 'demo-banner-yandex', native: 'demo-native-app-yandex', feed: 'demo-feed-yandex' };
   const LAST_KEY = 'dezomax_ad_last';
   const native = () => !!(window.Capacitor?.isNativePlatform?.());
   const L = (uz, ru) => (typeof LANG !== 'undefined' && LANG === 'ru' ? ru : uz);
@@ -76,6 +85,11 @@ const Ads = (() => {
   function fill(root = document) {
     const slots = [...root.querySelectorAll('.ad-slot:not([data-ad-done])')];
     if (!slots.length) return;
+    if (native() && plug() && !(adFree() && !AD_TEST)) {
+      slots.forEach(s => { s.dataset.adDone = '1'; });
+      fillApp(slots);
+      return;
+    }
     const net = bannerNet();
     if (!net || adFree()) { slots.forEach(s => s.remove()); return; }
 
@@ -308,8 +322,127 @@ const Ads = (() => {
     }, 1200);
   }
 
-  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); });
-  if (document.readyState !== 'loading') { fill(); appOpen(); }
+  /* ---------- Android ilova: banner, nativ, lenta (Yandex, ilova 1.12.0 dan — AdViews.java) ----------
+     Banner — WebView ostidagi alohida qator. Nativ va lenta — sahifada qoldirilgan bo'sh joy ustida turadi:
+     joy o'zgarsa yoki ustiga oyna/menyu chiqsa, ilovaga xabar beriladi. Eski ilovada caps() yo'q — hech narsa o'zgarmaydi. */
+  const plug = () => window.Capacitor?.Plugins?.DezoAds;
+  let capsP = null;
+  function caps() {
+    if (!capsP) capsP = native() && plug() ? Promise.resolve().then(() => plug().caps()).then(r => !!r?.inline).catch(() => false) : Promise.resolve(false);
+    return capsP;
+  }
+  const page = () => (/\/kino\//.test(location.pathname) || /\/film\//.test(location.pathname) ? 'movie'
+    : (location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index');
+  const NO_BANNER = /^(shorts|tv|live|account|admin|plans|downloads|search)$/;
+
+  function safeArea() {
+    const bar = document.querySelector('.h5-nav, header.header');
+    const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    const tab = document.querySelector('nav.tabbar');
+    const r = tab && tab.getBoundingClientRect();
+    const bottom = r && r.height && r.top < innerHeight ? Math.max(0, innerHeight - r.top) : 0;
+    return { top: Math.round(top), bottom: Math.round(bottom) };
+  }
+  const fullView = () => !!document.fullscreenElement || document.documentElement.classList.contains('pv-imm') || innerWidth > innerHeight;
+
+  const live = new Map();     // kalit -> { el, last }
+  const MARK = '<div style="height:1px"></div>';   // bo'sh .ad-slot yashirin bo'ladi (css :empty) — kuzatuvchi ko'ra olsin
+  let inlineN = 0, nativeN = 0, ticking = false;
+
+  /* joy ustida boshqa narsa (menyu, qidiruv oynasi, mini-pleyer) turgan bo'lsa — reklama yashiriladi */
+  function covered(el, r, safe) {
+    const y1 = Math.max(r.top, safe.top) + 4, y2 = Math.min(r.bottom, innerHeight - safe.bottom) - 4;
+    if (y2 <= y1) return false;
+    return [[r.left + 8, y1], [r.right - 8, y1], [r.left + r.width / 2, (y1 + y2) / 2], [r.left + 8, y2], [r.right - 8, y2]]
+      .some(([x, y]) => { const hit = document.elementFromPoint(x, y); return hit && hit !== el && !el.contains(hit); });
+  }
+
+  function tick() {
+    const safe = safeArea();
+    for (const [key, s] of live) {
+      if (!s.el.isConnected) { live.delete(key); plug().remove({ key }).catch(() => {}); continue; }
+      const r = s.el.getBoundingClientRect();
+      const msg = { key, x: Math.round(r.left), y: Math.round(r.top + scrollY), visible: !!r.height && !fullView() && !covered(s.el, r, safe), ...safe };
+      const sig = [msg.x, msg.y, msg.visible, msg.top, msg.bottom].join();
+      if (sig !== s.last) { s.last = sig; plug().move(msg).catch(() => {}); }
+    }
+    plug().bannerVisible({ on: !fullView() }).catch(() => {});
+  }
+  function startTick() {
+    if (ticking) return;
+    ticking = true;
+    setInterval(tick, 400);
+    document.addEventListener('fullscreenchange', tick);
+    addEventListener('resize', tick);
+  }
+
+  async function placeInline(slot, type) {
+    const key = type + (++inlineN) + '-' + Date.now();
+    const height = type === 'feed' ? Math.round(Math.min(520, innerHeight * 0.62)) : 360;
+    slot.innerHTML = `<div class="ad-app" style="height:0"></div>`;
+    const box = slot.firstElementChild;
+    const width = box.getBoundingClientRect().width;
+    if (width < 280) { slot.remove(); return; }
+    box.style.height = height + 'px';
+    const r = box.getBoundingClientRect();
+    try {
+      const res = await plug().inline({ key, type, unit: type === 'feed' ? C.yandexApp.feed : C.yandexApp.native,
+        x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(width), h: height, vw: innerWidth, ...safeArea() });
+      if (!box.isConnected) { plug().remove({ key }).catch(() => {}); return; }
+      if (res?.height) box.style.height = res.height + 'px';
+      live.set(key, { el: box, last: '' });
+      startTick();
+    } catch { slot.remove(); }   // reklama berilmadi — bo'sh joy qolmaydi
+  }
+
+  /* joy ekranga yaqinlashganda yuklanadi */
+  function whenNear(el, run) {
+    if (!('IntersectionObserver' in window)) return run();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { rootMargin: '500px 0px' });
+    io.observe(el);
+  }
+
+  async function fillApp(slots) {
+    const ok = await caps();
+    slots.forEach(slot => {
+      if (!slot.isConnected) return;
+      if (!ok || nativeN >= 2) return slot.remove();
+      nativeN++;
+      slot.innerHTML = MARK;
+      whenNear(slot, () => placeInline(slot, 'native'));
+    });
+  }
+
+  async function appDock() {
+    if (!native() || !plug() || !(await caps())) return;
+    if (adFree() && !AD_TEST) { plug().banner({ unit: '' }).catch(() => {}); return; }
+    const p = page();
+    const unit = NO_BANNER.test(p) ? '' : p === 'movie' ? C.yandexApp.bannerMovie : C.yandexApp.banner;
+    plug().banner({ unit }).then(() => {
+      if (!unit) return;
+      // pastki tizim paneli o'rnini banner egallaydi — sahifa unga joy qoldirmasin
+      document.documentElement.style.setProperty('--app-sab', '0px');
+      startTick();
+    }).catch(() => {});
+
+    // lenta — bosh sahifa va kino sahifasining oxirida
+    if ((p === 'index' || p === 'movie') && C.yandexApp.feed) {
+      setTimeout(() => {
+        const foot = document.querySelector('footer');
+        if (!foot || document.querySelector('[data-ad-feed]')) return;
+        const slot = document.createElement('div');
+        slot.className = 'ad-slot ad-feed';
+        slot.dataset.adFeed = slot.dataset.adDone = '1';
+        slot.style.cssText = 'padding:0 12px';
+        slot.innerHTML = MARK;
+        foot.before(slot);
+        whenNear(slot, () => placeInline(slot, 'feed'));
+      }, 2500);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); });
+  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); }
   // obuna olinganda — sahifadagi reklamalar darhol yo'qoladi
   document.addEventListener('profilechange', () => { if (adFree()) document.querySelectorAll('.ad-slot').forEach(s => s.remove()); });
 
