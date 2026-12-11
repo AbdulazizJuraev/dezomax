@@ -70,7 +70,8 @@
   }
   const subOf = m => {
     const parts = partsOf(m).length;
-    return [m.year, parts > 1 ? `${parts} ${L('qism', 'серий')}` : genreName((m.genres || [])[0]) || typeName(m.type)].filter(Boolean).join(' · ');
+    if (parts > 1) return [m.year, `${parts} ${L('qism', 'серий')}`].filter(Boolean).join(' · ');
+    return [m.year, durShort(m), genreName((m.genres || [])[0]) || typeName(m.type)].filter(Boolean).join(' · ');
   };
   const fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -133,11 +134,13 @@
     const fill = KP_ON && land && !wide && img;   // faqat tik poster: kesilmaydi — o'z nisbatida, orqasida xira fon
     const [c1, c2] = colorsOf(m);
     const st = watchStatus(m);
+    const dur = durShort(m);
     return `<a class="h5-poster${land ? ' is-land' : ''}${fill ? ' is-tfill' : ''}" data-id="${m.id}" href="${movieHref(m)}" style="--c1:${esc(c1)};--c2:${esc(c2)}" aria-label="${esc(title(m))}">
       ${fill ? `<img class="h5-tbg" src="${esc(img)}" alt="" loading="lazy" decoding="async" aria-hidden="true">` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onload="h5Fit(this)" onerror="this.remove()">` : ''}
       ${m.rating ? `<span class="h5-badge">★ ${(+m.rating).toFixed(1)}</span>` : ''}
       ${st === 'uz' ? `<span class="h5-badge is-uz">UZ</span>` : ''}
-      <span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${esc(title(m))}</span><span class="h5-m">${esc(subOf(m))}</span></span>${extra}</a>`;
+      ${dur ? `<span class="h5-dur">${dur}</span>` : ''}
+      <span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${langTag(m)}${esc(title(m))}</span><span class="h5-m">${esc(subOf(m))}</span></span>${extra}</a>`;
   }
   // bitta serialning alohida qo'shilgan qismlari — qatorda bir marta
   const baseTitle = m => norm(title(m)).replace(/[\s.,:–—-]*\d+\s*-?\s*(qism|seriya|серия|bolim|bo‘lim)(\s.*)?$/i, '').trim();
@@ -1121,7 +1124,7 @@
       res.innerHTML = items.length ? `<div class="h5-pal-h">${q ? L('NATIJALAR', 'РЕЗУЛЬТАТЫ') : L('MASHHUR', 'ПОПУЛЯРНОЕ')}</div>` + items.map((m, k) => {
         const img = (matchMedia('(min-width: 861px)').matches && tallOf(m, 'w185')) || wideOf(m, 'w300') || cardImg(m);   // kompyuterda — tik poster
         return `<a class="h5-pal-it${k ? '' : ' is-on'}" role="option" href="${movieHref(m)}" data-k="${k}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="h5-pal-ph"></span>'}
-          <span><b>${esc(title(m))}</b><small>${m.rating ? `<i class="h5-pal-rt">★ ${(+m.rating).toFixed(1)}</i>` : ''}${esc(subOf(m))}</small>${m.cast && m.cast.length ? `<small>${esc(m.cast.slice(0, 3).join(', '))}</small>` : ''}</span><span class="h5-go">${L('Ochish', 'Открыть')} ↵</span></a>`;
+          <span><b>${langTag(m)}${esc(title(m))}</b><small>${m.rating ? `<i class="h5-pal-rt">★ ${(+m.rating).toFixed(1)}</i>` : ''}${esc(subOf(m))}</small>${m.cast && m.cast.length ? `<small>${esc(m.cast.slice(0, 3).join(', '))}</small>` : ''}</span><span class="h5-go">${L('Ochish', 'Открыть')} ↵</span></a>`;
       }).join('') : `<div class="h5-pal-empty">«${esc(inp.value)}» ${L('bo‘yicha hech narsa topilmadi.', '— ничего не найдено.')}</div>`;
       $('h5PalAll').href = 'search.html' + (inp.value.trim() ? '?q=' + encodeURIComponent(inp.value.trim()) : '');
     };

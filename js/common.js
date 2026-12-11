@@ -146,6 +146,8 @@ const isExtraVideo = m => !!m && m.franchise === 'tahlil';
 const isTrailerOnly = m => !!m && !m.video && !!m.trailer && !(Array.isArray(m.parts) && m.parts.length) && !(Array.isArray(m.eps) && m.eps.length);
 /* Kinoning tili (ovozi): audio (YouTube kanallar, Telegram), lang (RuTube), o'zbek kinolari — 'uz' */
 const audioLang = m => (m && (m.audio || m.lang || (m.franchise === 'uzbek' ? 'uz' : ''))) || '';
+/* Film nomi yonidagi kichik til belgisi: UZ, RU, EN, TR, HI (2026-12-10). Tili noma'lum bo'lsa — hech narsa */
+const langTag = m => { const l = audioLang(m); return /^(uz|ru|en|tr|hi)$/.test(l) ? `<i class="dz-lg">${l.toUpperCase()}</i>` : ''; };
 /* «Rus tilidagi kinolar», «Ingliz tilidagi kinolar» (bosh sahifa qatori, catalog.html?lang=ru|en): to'liq kino, tahlil emas */
 const LANG_ROWS = { ru: ['Rus tilidagi kinolar', 'Фильмы на русском'], en: ['Ingliz tilidagi kinolar', 'Фильмы на английском'] };
 const langFilms = (list, l) => list.filter(m => audioLang(m) === l && m.video && !isExtraVideo(m) && m.type !== 'serial');
@@ -545,17 +547,22 @@ function watchStatus(m) {
   return m.trailer ? 'trailer' : 'none';
 }
 
-/* Davomiylik — YouTube kabi muqovaning o'ng pastki burchagida: «1:52:00», «45:00»; serial — «30 qism» */
+/* Davomiylik — YouTube kabi muqovaning o'ng pastki burchagida: «7:52», «5:08:33»; serial — «30 qism» */
 const fmtClock = sec => {
   sec = Math.max(0, Math.round(sec));
   const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, p = n => String(n).padStart(2, '0');
   return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`;
 };
-function durPillHTML(m) {
+function durShort(m) {
   const eps = (m.eps && m.eps.length) || (Array.isArray(m.parts) && m.parts.length > 1 ? m.parts.length : 0);
-  if (m.type === 'serial' && eps) return `<span class="card-dur">${eps} ${LANG === 'ru' ? 'серий' : 'qism'}</span>`;
-  const d = Math.round(+m.duration || 0);
-  return d && hasFilm(m) ? `<span class="card-dur">${fmtClock(d * 60)}</span>` : '';
+  if (m.type === 'serial' && eps) return `${eps} ${LANG === 'ru' ? 'серий' : 'qism'}`;
+  // aniq soniya (sec) bo'lsa — o'sha; bo'lmasa bazadagi daqiqa. 5 daqiqadan qisqa «daqiqa» — bazadagi xato, ko'rsatilmaydi
+  const sec = Math.round(+m.sec || 0), min = Math.round(+m.duration || 0);
+  return (sec || min >= 5) && hasFilm(m) ? fmtClock(sec || min * 60) : '';
+}
+function durPillHTML(m) {
+  const s = durShort(m);
+  return s ? `<span class="card-dur">${s}</span>` : '';
 }
 
 function watchBadgeHTML(m) {
@@ -685,7 +692,7 @@ function cardHTML(m) {
       ${m.rating ? `<div class="badge-rating${m.rating >= 7 ? ' is-hi' : m.rating < 5 ? ' is-lo' : ''}">${ICONS.star}${m.rating.toFixed(1)}</div>` : ''}
     </div>
     <div class="card-body">
-      <h3 class="card-title">${esc(title(m))}</h3>
+      <h3 class="card-title">${langTag(m)}${esc(title(m))}</h3>
       <div class="card-meta">${meta}</div>
       <div class="card-tags"><span class="badge-type">${typeName(m.type)}</span>${watchBadgeHTML(m)}${durPillHTML(m)}</div>
     </div>
@@ -702,7 +709,7 @@ function cardHTML(m) {
       ${durPillHTML(m)}
     </div>
     <div class="card-body">
-      <h3 class="card-title">${esc(title(m))}</h3>
+      <h3 class="card-title">${langTag(m)}${esc(title(m))}</h3>
       <div class="card-meta">${meta}</div>
     </div>
   </a>`;

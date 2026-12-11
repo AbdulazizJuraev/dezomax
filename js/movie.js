@@ -683,18 +683,22 @@ function renderMovie() {
   const c1 = (movie.colors || ['#2FA84A'])[0];
   const cast = (movie.cast || []).slice(0, 14);
   const side = similarOf(movie);
+  const tmW = (u, w) => String(u).replace(/(image\.tmdb\.org\/t\/p\/)(w\d+|original)\//, `$1${w}/`);
   const sideImg = x => {
     const yt = typeof youTubeId === 'function' ? youTubeId(x.video || x.trailer || '') : null;
-    if (x.hposter) return [String(x.hposter).replace(/(image\.tmdb\.org\/t\/p\/)(w\d+|original)\//, '$1w500/'), 0];
-    if (x.cover) return [x.cover, 0];
-    if (yt) return [`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`, 0];
+    if (x.hposter) return [tmW(x.hposter, 'w500'), 0];
+    if (x.cover) return [tmW(x.cover, 'w500'), 0];
+    if (yt) return [`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, 0];
     return x.poster ? [imgSmall(x.poster) || x.poster, 1] : [null, 0];
   };
   const sideHTML = x => {
     const [img, tall] = sideImg(x);
     const [a1, a2] = x.colors || ['#17402B', '#06140C'];
-    return `<a class="m5-item" href="${movieHref(x)}"><span class="m5-thumb${tall ? ' is-tall' : ''}" style="background:linear-gradient(160deg,${esc(a1)},${esc(a2)})">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${x.rating ? `<span class="m5-badge">★ ${x.rating.toFixed(1)}</span>` : ''}</span>
-      <span class="m5-it"><b>${esc(title(x))}</b><small>${[x.year, typeName(x.type), x.genres[0] ? genreName(x.genres[0]) : ''].filter(Boolean).map(esc).join(' · ')}</small></span></a>`;
+    // TMDB rasmi — retina ekranda xira ko'rinmasin: brauzer w500 / w780 dan mosini oladi
+    const set = img && /image\.tmdb\.org/.test(img) && !window.DZX_SLOW ? ` srcset="${esc(tmW(img, 'w500'))} 500w, ${esc(tmW(img, 'w780'))} 780w" sizes="(max-width: 900px) 50vw, 280px"` : '';
+    const dur = durShort(x);
+    return `<a class="m5-item" href="${movieHref(x)}"><span class="m5-thumb${tall ? ' is-tall' : ''}" style="background:linear-gradient(160deg,${esc(a1)},${esc(a2)})">${img ? `<img src="${esc(img)}"${set} alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${x.rating ? `<span class="m5-badge">★ ${x.rating.toFixed(1)}</span>` : ''}${dur ? `<span class="m5-dur">${dur}</span>` : ''}</span>
+      <span class="m5-it"><b>${langTag(x)}${esc(title(x))}</b><small>${[x.year, typeName(x.type), x.genres[0] ? genreName(x.genres[0]) : ''].filter(Boolean).map(esc).join(' · ')}</small></span></a>`;
   };
   const sideBox = list => `<h3>${ru ? 'Смотрите также' : 'Keyingi filmlar'}</h3>${list.map(sideHTML).join('')}`;
   const desc = descOf(movie);
@@ -705,7 +709,7 @@ function renderMovie() {
     <div class="m5-head">
       <div class="m5-poster">${posterHTML(movie)}</div>
       <div class="m5-t">
-        <h1 class="mv-title">${esc(title(movie))}</h1>
+        <h1 class="mv-title">${langTag(movie)}${esc(title(movie))}</h1>
         ${altTitle ? `<div class="mv-sub">${esc(altTitle)}</div>` : ''}
         ${akaOf(movie).length ? `<div class="mv-aka">${ru ? 'Также известен как' : 'Boshqa nomlari'}: ${esc(akaOf(movie).join(' · '))}</div>` : ''}
         <div class="m5-meta">${pills}</div>
@@ -721,7 +725,7 @@ function renderMovie() {
         ${playerSectionHTML(movie)}
         <!-- Pleyer ostida (YouTube uslubi, 2026-11-30): nom → kichik statistika (ko'rishlar · layklar · sana) → chapda tugmalar (like/dislike, ulashish, ⋯) -->
         <div class="m5-info" style="--ic:${esc((movie.colors || ['#17402B'])[0])}">
-        <h2 class="m5-vt">${esc(title(movie))}${partNo ? ` <span>· ${partLabel(partNo)}</span>` : ''}</h2>
+        <h2 class="m5-vt">${langTag(movie)}${esc(title(movie))}${partNo ? ` <span>· ${partLabel(partNo)}</span>` : ''}</h2>
         <div class="mv-stats" id="mvStats"></div>
         <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>
         </div>

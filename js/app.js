@@ -681,7 +681,7 @@ function continueHTML() {
               <div class="cw-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
             </div>
             <div class="card-body">
-              <h3 class="card-title">${esc(title(m))}</h3>
+              <h3 class="card-title">${langTag(m)}${esc(title(m))}</h3>
               <div class="card-meta">${[part, `${left(x.dur - x.t)} ${ru ? 'осталось' : 'qoldi'}`].filter(Boolean).join('<i class="dot"></i>')}</div>
             </div>
           </a>
@@ -825,7 +825,7 @@ function t10CardsHTML(list) {
         ${i === 0 ? `<em class="t10-badge">TOP 1</em>` : ''}
         <span class="badge-type">${typeName(m.type)}</span>
       </span>
-      <span class="t10-title">${esc(title(m))}</span>
+      <span class="t10-title">${langTag(m)}${esc(title(m))}</span>
     </a>`).join('');
 }
 

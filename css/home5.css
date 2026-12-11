@@ -1029,3 +1029,8 @@ html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
   html body.d5 .h5-duo .h5-fun.is-stack .h5-fn { border-radius: 18px; }
   html body.d5 .h5-duo .h5-fun.is-stack .h5-fn b { font-size: 1.05rem; left: 12px; right: 12px; bottom: 12px; }
 }
+
+/* Davomiylik belgisi — qatorlardagi karta burchagida (matn yashirin yoki faqat hover'da chiqadigan joyda) */
+.h5-dur { display: none; }
+#h5Rows .h5-poster:not(.h5-cw *) .h5-dur { display: block; position: absolute; right: 8px; bottom: 8px; z-index: 2; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(0,0,0,.78); }
+@media (hover: hover) { #h5Rows .h5-poster:hover .h5-dur { opacity: 0; } }
