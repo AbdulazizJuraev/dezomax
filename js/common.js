@@ -1000,6 +1000,13 @@ function dzxAcctMenu(menu) {
   const av = u && u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : u ? esc((nm[0] || 'D').toUpperCase()) : '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
   menu.innerHTML = `<div class="h5-menu-h" id="h5MenuH"><span class="h5-mh-av">${av}</span><span class="h5-mh-tx"><b>${esc(nm)}</b><small>${u && u.email ? esc(u.email) : L('Kirmagansiz', 'Вы не вошли')}</small>
       <a class="h5-mh-link" href="${pg('account.html')}">${u ? L('Profilni ko‘rish', 'Посмотреть профиль') : L('Kirish', 'Войти')}</a></span></div>
+    <div class="h5-mg h5-mg-nav">${[
+      ['#', 'bell', L('Bildirishnomalar', 'Уведомления'), ' data-acc-bell'],
+      ['catalog.html?type=serial', 'serial', L('Seriallar', 'Сериалы'), ''],
+      ['catalog.html?type=multfilm', 'multfilm', L('Multfilmlar', 'Мультфильмы'), ''],
+      ['sport.html', 'sport', L('Sport', 'Спорт'), ''],
+      ['qiziqarli.html', 'fun', L('Siz uchun Qiziqarli', 'Интересное'), '']
+    ].map(([h, k, label, attr]) => `<a class="h5-mi" href="${h}"${attr}><svg viewBox="0 0 24 24" aria-hidden="true">${k === 'bell' ? '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>' : (typeof NAV5_IC !== 'undefined' && NAV5_IC[k]) || ''}</svg><span>${label}</span></a>`).join('')}</div>
     ${u ? `<div class="h5-mg">${u.method === 'google' ? it('g', L('Google akkaunt', 'Аккаунт Google'), 'https://myaccount.google.com/', ' target="_blank" rel="noopener"') : ''}${it('sw', L('Akkauntni almashtirish', 'Сменить аккаунт'), pg('account.html'), ' data-acc-switch', true)}${it('out', L('Chiqish', 'Выйти'), '#', ' data-acc-out')}</div>`
     : `<div class="h5-mg">${it('in', L('Kirish', 'Войти'), pg('account.html'))}</div>`}
     <div class="h5-mg">${it('lib', L('Kutubxona', 'Библиотека'), pg('favorites.html'))}${it('dl', L('Yuklab olinganlar', 'Загрузки'), pg('downloads.html'))}${SUBS_LINKS() ? it('pay', L('Obuna va to‘lovlar', 'Подписка и платежи'), pg('plans.html')) : ''}</div>
@@ -1010,9 +1017,11 @@ function dzxAcctMenu(menu) {
 }
 // menyu tugmalari: chiqish / almashtirish / tezkor tugmalar
 document.addEventListener('click', async e => {
-  const a = e.target.closest('[data-acc-out], [data-acc-switch], [data-acc-keys], [data-acc-look], [data-acc-langs]');
+  const a = e.target.closest('[data-acc-out], [data-acc-switch], [data-acc-keys], [data-acc-look], [data-acc-langs], [data-acc-bell]');
   if (!a) return;
   e.preventDefault();
+  // bildirishnomalar oynasi — telefonda qo'ng'iroq tugmasi yashirin, shu yerdan ochiladi
+  if (a.hasAttribute('data-acc-bell')) { a.closest('.h5-menu')?.classList.remove('is-open'); setTimeout(() => document.getElementById('h5Bell')?.click(), 0); return; }
   const ru = typeof LANG !== 'undefined' && LANG === 'ru';
   if (a.hasAttribute('data-acc-langs')) { a.closest('.h5-menu')?.classList.remove('is-open'); dzxLangDialog(); return; }
   if (a.hasAttribute('data-acc-look')) { a.closest('.h5-menu')?.classList.remove('is-open'); dzxLookDialog(); return; }
