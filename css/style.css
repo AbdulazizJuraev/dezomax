@@ -4751,6 +4751,9 @@ html body .ny-garland { display: none !important; }   /* yonib turadigan gulcham
   html body.d5 .h5-hero { margin-top: calc(-1 * var(--h5nav, 82px)); }
   html body.d5 .h5-hero .h5-deck { margin-top: 0; height: calc(min(150vw, 84svh) + var(--h5nav, 82px)); }
   html body .h5-hero .h5-hero-logo { top: 14px; }
+  /* tepa navbar hamma sahifada bir xil (bosh sahifa bilan Jonli/Filmlar/... farqi bo'lmasin) */
+  html body header.h5.h5-nav { padding: 10px 10px 14px !important; }
+  html body header.h5.h5-nav .h5-nav-in { padding: 0 !important; }
   html body:has(#h5HeroLogo) header.h5.h5-nav:not(.is-solid) { background: linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, 0) 100%) !important; }
   html body.d5 .h5-hero .h5-deck::after { background: linear-gradient(180deg, rgba(0, 0, 0, .3) 0%, transparent 18%, transparent 45%, color-mix(in srgb, var(--bg, #0f0f0f) 70%, transparent) 75%, var(--bg, #0f0f0f) 100%); }
 }
