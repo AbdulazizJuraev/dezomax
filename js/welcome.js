@@ -150,7 +150,7 @@
   /* Telegram orqali tasdiqlash: bot 6 xonali kod yuboradi (server/server.js → /api/tg/*).
      TG_BOT (js/firebase-config.js) va to'lov serveri sozlanmagan bo'lsa — bu bo'lim ko'rinmaydi. */
   const Tg = {
-    enabled: () => true,                     // tugma doim ko'rinadi
+    enabled: () => false,                    // Telegram orqali kirish olib tashlandi (2026-12-11)
     ready: () => typeof TG_BOT !== 'undefined' && !!TG_BOT && typeof Pay !== 'undefined' && Pay.enabled(),   // bot va server sozlanganmi
     async start() {
       const r = await fetch(String(PAY_API).replace(/\/+$/, '') + '/api/tg/start', { method: 'POST' });
@@ -258,13 +258,12 @@
         <section class="wc-auth">
           ${SUBS ? `<span class="wc-trial">${ICON.gift}<b>${t('wc.trial')}</b></span>` : ''}
           <h1>${t('wc.auth.title')}</h1>
-          <p>${text(paid ? 'wc.auth.sub' : 'wc.auth.subFree')}</p>
-          <ul class="wc-perks">${[].concat(I18N[LANG]?.['wc.perks'] || I18N.uz['wc.perks']).map(x => `<li><i>${ICON.check}</i>${x}</li>`).join('')}</ul>
+          ${paid ? `<p>${text('wc.auth.sub')}</p>` : ''}
           <p class="wc-err" id="wcErr" hidden></p>
           <div class="wc-gwrap">
             <button class="wc-google" id="wcGoogle" type="button">
               <span class="wc-g-icon">${ICON.google}</span>
-              <span class="wc-g-text"><b>${t('wc.googleBtn')}</b><small>${t('wc.googleSub')}</small></span>
+              <span class="wc-g-text"><b>${t('wc.googleBtn')}</b></span>
             </button>
             <div class="wc-gsi" id="wcGsi" hidden></div>
           </div>
