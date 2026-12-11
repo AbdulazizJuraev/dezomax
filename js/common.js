@@ -1309,7 +1309,8 @@ const TABS = [
   { key: 'home',   href: 'index.html',             icon: 'tbHome',   label: 'nav.home' },
   { key: 'films',  href: 'catalog.html?type=film', icon: 'tbFilm',   label: 'nav.films' },
   { key: 'tvset',  href: 'tv.html',                icon: 'tbTv',     label: 'nav.tv' },
-  { key: 'live',   href: 'live.html',              icon: 'tbLive',   label: 'nav.live' }
+  { key: 'live',   href: 'live.html',              icon: 'tbLive',   label: 'nav.live' },
+  { key: 'search', href: 'search.html',            icon: 'search',   label: 'nav.search' }   // o'ng chetda (2026-12-11)
   // Kutubxona, profil — yuqoridagi avatar menyusida
 ];
 

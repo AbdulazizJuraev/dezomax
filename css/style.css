@@ -4722,15 +4722,15 @@ html:not(.dz-ready) body :is(header.header > *, footer, main > .section-head, .s
 html body .ny-garland { display: none !important; }   /* yonib turadigan gulchambar olib tashlandi (2026-12-11) */
 .h5-menu .h5-mg-nav { display: none; }
 @media (max-width: 860px) {
-  /* 3-variant (2026-12-11): akkaunt chapda, logo markazda, qidiruv o'ngda; tepadan pastga singib ketadigan shaffof fon */
+  /* 3-variant (2026-12-11): logo markazda, akkaunt o'ngda (qidiruv pastki menyuda); tepadan pastga singib ketadigan shaffof fon */
   html body header.h5.h5-nav { background: linear-gradient(180deg, rgba(0, 0, 0, .95) 0%, rgba(0, 0, 0, .72) 55%, rgba(0, 0, 0, 0) 100%) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding-bottom: 14px; }
   html body header.h5.h5-nav.is-solid { background: rgba(0, 0, 0, .94) !important; padding-bottom: 0; }
   html body header.h5.h5-nav .h5-nav-in { display: grid !important; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   html body header.h5 .h5-tools { display: contents !important; }
-  html body header.h5 .h5-me { grid-column: 1; grid-row: 1; justify-self: start; position: relative; }
+  html body header.h5 .h5-me { grid-column: 3; grid-row: 1; justify-self: end; position: relative; }
   html body header.h5 .h5-logo { grid-column: 2; grid-row: 1; justify-self: center; margin: 0 !important; }
-  html body header.h5 .h5-tools > .h5-ib:not(#h5Bell) { grid-column: 3; grid-row: 1; justify-self: end; background: rgba(255, 255, 255, .14); }
-  html body header.h5 .h5-menu { left: 0; right: auto; }
+  html body header.h5 .h5-tools > .h5-ib { display: none !important; }   /* qidiruv pastki menyuda */
+  html body header.h5 .h5-menu { left: auto; right: 0; }
   html body header.h5 .h5-bw, html body header.h5 #h5Bell { display: none !important; }
   html body header.h5 .h5-logo { margin-right: auto; }
   html body header.h5 .h5-menu .h5-mg-nav { display: block; }
