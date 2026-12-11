@@ -1,0 +1,92 @@
+/* ============================================================
+   «Film topish» (2026-12-11): qidiruv sahifasi va katalog filtri
+   ============================================================ */
+.fd-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #2a2a2a; background: #1a1a1a; color: #fff; font: 600 13px/1 'Manrope', sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.fd-chip:hover { border-color: rgba(184,236,74,.55); }
+.fd-chip.is-on { background: #B8EC4A; border-color: #B8EC4A; color: #0b0d0c; font-weight: 800; }
+.fd-chip svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.fd-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 20px; }
+.fd-quick::-webkit-scrollbar { display: none; }
+
+/* qidiruv maydoni yonidagi filtr tugmasi */
+.s-field .fd-fbtn { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin-right: 4px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.07); }
+.s-field .fd-fbtn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+/* kayfiyat */
+.fd-moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fd-mood { position: relative; display: flex; align-items: flex-end; min-height: 124px; overflow: hidden; border-radius: 16px; background: var(--mc); color: #fff; text-decoration: none; isolation: isolate; }
+.fd-mood img { position: absolute; right: -6px; top: 10px; width: 50%; max-width: 110px; height: 118%; object-fit: cover; border-radius: 10px; transform: rotate(-8deg); z-index: -2; }
+.fd-mood::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--mc) 42%, transparent); }
+.fd-mood span { display: block; padding: 12px 14px; max-width: 74%; }
+.fd-mood b { display: block; font-size: 15px; line-height: 1.2; }
+.fd-mood small { display: block; margin-top: 4px; font-size: 11px; opacity: .85; }
+.fd-random { display: block; width: 100%; max-width: 460px; margin: 14px auto 0; height: 52px; border: 0; border-radius: 999px; background: #B8EC4A; color: #0b0d0c; font: 800 15px 'Manrope', sans-serif; cursor: pointer; }
+
+.fd-recent button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px; border: 0; border-bottom: 1px solid #242424; background: none; color: #fff; font: 600 15px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
+.fd-recent svg { width: 17px; height: 17px; color: var(--text-faint); }
+
+.fd-pop { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 14px; }
+.fd-pop::-webkit-scrollbar { display: none; }
+.fd-pop a { position: relative; flex: none; width: 104px; aspect-ratio: 2/3; border-radius: 12px; background: #1a1a1a; }
+.fd-pop img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
+.fd-pop b { position: absolute; left: 4px; bottom: -12px; font: 800 30px 'Unbounded', 'Manrope', sans-serif; color: #B8EC4A; text-shadow: 0 2px 8px #000; }
+
+/* natijalar */
+.fd-fix { display: block; margin-bottom: 4px; color: #B8EC4A; font-weight: 700; }
+.fd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px 20px; margin-bottom: 20px; }
+.fd-row { display: flex; gap: 14px; padding: 4px; border-radius: 14px; color: #fff; text-decoration: none; }
+.fd-row:hover { background: rgba(255,255,255,.05); }
+.fd-th { flex: none; width: 82px; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; background: #1a1a1a; }
+.fd-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fd-tx { min-width: 0; align-self: center; }
+.fd-tx b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 1.25; }
+.fd-tx small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--text-dim); }
+.fd-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.fd-tags .dz-lg { margin: 0; }
+.fd-tags em { font-style: normal; font-weight: 800; font-size: 12.5px; color: #F5C518; }
+.fd-more { display: block; margin: 0 auto 24px; padding: 12px 28px; border: 0; border-radius: 999px; background: #1a1a1a; color: #fff; font: 700 14px 'Manrope', sans-serif; cursor: pointer; }
+.fd-actors { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.fd-actors button { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border: 0; border-radius: 999px; background: #1a1a1a; color: #fff; font-family: 'Manrope', sans-serif; text-align: left; cursor: pointer; }
+.fd-actors i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #2b3322; color: #B8EC4A; font: 800 14px 'Manrope', sans-serif; }
+.fd-actors b { display: block; font-size: 14px; }
+.fd-actors small { display: block; font-size: 12px; color: var(--text-dim); }
+.fd-miss { display: block; max-width: 520px; margin-bottom: 24px; padding: 14px 16px; border-radius: 16px; background: #1a1a1a; color: #fff; text-decoration: none; }
+.fd-miss small { display: block; margin-top: 4px; color: var(--text-dim); }
+
+/* ---------- Katalog filtri ---------- */
+.fd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.fd-open { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #2a2a2a; background: #1a1a1a; color: #fff; font: 700 14px 'Manrope', sans-serif; cursor: pointer; }
+.fd-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.fd-open.is-on { border-color: #B8EC4A; }
+.fd-open i { min-width: 20px; height: 20px; border-radius: 999px; background: #B8EC4A; color: #0b0d0c; font: 800 12px/20px 'Manrope', sans-serif; text-align: center; }
+.fd-sorts { display: inline-flex; gap: 6px; margin-left: auto; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.fd-fh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.fd-fh b { font: 800 17px 'Unbounded', 'Manrope', sans-serif; }
+.fd-fh button { border: 0; background: none; color: #B8EC4A; font: 700 13px 'Manrope', sans-serif; cursor: pointer; }
+.fd-g { margin-bottom: 18px; }
+.fd-g h4 { margin: 0 0 9px; font-size: 13px; font-weight: 800; }
+.fd-cs { display: flex; flex-wrap: wrap; gap: 7px; }
+.fd-side { display: none; }
+.fd-sheet { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; background: rgba(0,0,0,.65); }
+.fd-sheet[hidden] { display: none; }
+.fd-sheet-p { display: flex; flex-direction: column; width: 100%; max-width: 620px; max-height: 88vh; max-height: 88dvh; margin: 0 auto; padding: 18px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #141414; }
+.fd-sheet-b { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.fd-show { flex: none; height: 52px; margin-top: 10px; border: 0; border-radius: 999px; background: #B8EC4A; color: #0b0d0c; font: 800 15px 'Manrope', sans-serif; cursor: pointer; }
+html.fd-lock { overflow: hidden; }
+
+@media (min-width: 1100px) {
+  body.page-catalog main.wrap { display: grid; grid-template-columns: 256px minmax(0, 1fr); column-gap: 26px; align-content: start; align-items: start; }
+  body.page-catalog main.wrap > * { grid-column: 2; min-width: 0; }
+  body.page-catalog main.wrap > .fd-side { display: block; grid-column: 1; grid-row: 1 / span 40; position: sticky; top: calc(var(--header-h) + 14px); max-height: calc(100vh - var(--header-h) - 28px); overflow-y: auto; padding: 18px 16px; border-radius: 18px; background: #141414; scrollbar-width: thin; }
+  .fd-side .fd-chip { min-height: 32px; padding: 0 11px; font-size: 12.5px; }
+  .fd-open { display: none; }
+}
+@media (max-width: 900px) {
+  .fd-moods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fd-sorts { margin-left: 0; }
+  /* telefonda ham poster tagida film nomi ko'rinsin */
+  html body.page-catalog .grid .card .card-body { display: block; padding: 7px 2px 0; }
+  html body.page-catalog .grid .card .card-body .card-tags { display: none; }
+  html body.page-catalog .grid .card .card-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; font-size: 13.5px; line-height: 1.25; }
+  html body.page-catalog .grid .card .card-meta { font-size: 11.5px; }
+}

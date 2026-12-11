@@ -18,7 +18,8 @@ const state = {
   ch:        params.get('ch') || '',               // YouTube kanali (js/data-channels.js CHANNELS[].key) — faqat shu kanaldagi videolar
   studio:    params.get('studio') || '',           // kinostudiya — faqat rasmiy kanaldan kelgan treylerlar (js/common.js STUDIOS)
   year:      params.get('year') || '',             // filtr: '2020-' | '2010-2019' | '-1989'
-  rating:    +params.get('rating') || 0            // filtr: 6 | 7 | 8 (va yuqori)
+  rating:    +params.get('rating') || 0,           // filtr: 6 | 7 | 8 (va yuqori)
+  dur:       params.get('dur') || ''               // davomiyligi: 's' (<90 daq) | 'm' (90–120) | 'l' (>120)
 };
 
 /* Filmlar / Seriallar / Multfilmlar sahifalarida standart tartib — reyting bo'yicha: bali yuqorilar tepada (2026-11-30, foydalanuvchi so'rovi).
@@ -36,70 +37,89 @@ const SORTS = ['new', 'old', 'rating', 'name'];
    Tanlov darhol qo'llanadi va URL'da saqlanadi (?type=&genre=&year=&rating=&watch=&lang=&sort=) */
 const RU = () => LANG === 'ru';
 const FL = (uz, ru) => RU() ? ru : uz;
-const YEARS = [['2020-', '2020+'], ['2010-2019', '2010–2019'], ['2000-2009', '2000–2009'], ['1990-1999', '1990–1999'], ['-1989', FL('1990 gacha', 'до 1990')]];
+const YEARS = [['2026-2026', '2026'], ['2020-', '2020+'], ['2010-2019', '2010–2019'], ['2000-2009', '2000–2009'], ['1990-1999', '1990–1999'], ['-1989', FL('1990 gacha', 'до 1990')]];
 const inYear = (m, y) => { if (!y) return true; const [a, b] = y.split('-'); const v = +m.year || 0; return !!v && (!a || v >= +a) && (!b || v <= +b); };
 function langKey() { return state.watch === 'uz' ? 'uz' : state.lang || ''; }
 function activeFilters() {
-  return [state.type !== 'all', state.genre !== 'all', !!state.year, !!state.rating, !!langKey(), sortOf() !== defSort()].filter(Boolean).length;
+  return [state.type !== 'all', state.genre !== 'all', !!state.year, !!state.rating, !!state.dur, !!langKey()].filter(Boolean).length;
 }
-/* Filtr qatori (v2, 2026-11-30): qidiruv ostida ochiladigan tugmalar — Turi · Janr · Yil · Reyting · Til · Saralash.
-   Tanlangan qiymat tugmaning o'zida (yashil) va × bilan bekor qilinadi; kompyuterda — tugma ostida ro'yxat, telefonda — pastki oyna. */
-const GENRE_IC = { action: '💥', drama: '🎭', comedy: '😂', scifi: '🚀', thriller: '🔪', crime: '🕵', fantasy: '🐉', horror: '👻', animation: '🎨',
-  adventure: '🧭', romance: '💞', biography: '📜', war: '🎖', detective: '🔎', family: '👨‍👩‍👧', history: '🏛' };
+/* Filtr (v3, 2026-12-11, «Film topish» maketi): kompyuterda — chapda doimiy panel, telefonda — bitta pastki oyna.
+   Hamma guruh bir joyda (til, tur, janr, yil, davomiylik, reyting); janrni bir nechta tanlash mumkin */
 const FSVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const F_CHEV = FSVG('<path d="M6 9l6 6 6-6"/>'), F_X = FSVG('<path d="M6 6l12 12M18 6L6 18"/>'), F_OK = FSVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
-function filterDefs() {
-  const all = FL('Hammasi', 'Все');
+const F_X = FSVG('<path d="M6 6l12 12M18 6L6 18"/>'), F_ICON = FSVG('<path d="M4 6h16M7 12h10M10 18h4"/>');
+const genreList = () => state.genre === 'all' ? [] : state.genre.split(',');
+function filterGroups() {
   return [
-    { k: 'type', name: FL('Turi', 'Тип'), val: state.type === 'all' ? '' : state.type, opts: [['all', all], ...TYPES.map(x => [x, typeName(x)])] },
-    { k: 'genre', name: FL('Janr', 'Жанр'), val: state.genre === 'all' ? '' : state.genre, wide: true,
-      opts: [['all', all], ...GENRES.map(g => [g.id, RU() ? g.ru : g.uz, GENRE_IC[g.id]])] },
-    { k: 'year', name: FL('Yil', 'Год'), val: state.year, opts: [['', all], ...YEARS] },
-    { k: 'rating', name: FL('Reyting', 'Рейтинг'), val: state.rating ? String(state.rating) : '', opts: [['', all], ['8', FL('8 va yuqori', '8 и выше'), '★'], ['7', FL('7 va yuqori', '7 и выше'), '★'], ['6', FL('6 va yuqori', '6 и выше'), '★']] },
-    { k: 'lang', name: FL('Til', 'Язык'), val: langKey(), opts: [['', all], ['uz', FL('O‘zbek tilida', 'На узбекском')], ['ru', FL('Rus tilida', 'На русском')], ['en', FL('Ingliz tilida', 'На английском')]] },
-    { k: 'sort', name: FL('Saralash', 'Сортировка'), val: sortOf() === defSort() ? '' : sortOf(), isSort: true,
-      opts: [['rating', FL('Reyting bo‘yicha', 'По рейтингу')], ['new', FL('Avval yangilari', 'Сначала новые')], ['old', FL('Avval eskilari', 'Сначала старые')], ['name', FL('Nomi bo‘yicha', 'По названию')]] }
+    { k: 'lang', name: FL('Til', 'Язык'), sel: [langKey()], opts: [['uz', FL('O‘zbek tilida', 'На узбекском')], ['ru', FL('Rus tilida', 'На русском')], ['en', FL('Ingliz tilida', 'На английском')]] },
+    { k: 'type', name: FL('Turi', 'Тип'), sel: [state.type], opts: TYPES.map(x => [x, typeName(x)]) },
+    { k: 'genre', name: FL('Janr', 'Жанр'), sel: genreList(), opts: GENRES.map(g => [g.id, RU() ? g.ru : g.uz]) },
+    { k: 'year', name: FL('Yil', 'Год'), sel: [state.year], opts: YEARS },
+    { k: 'dur', name: FL('Davomiyligi', 'Длительность'), sel: [state.dur], opts: [['s', FL('90 daqiqagacha', 'до 90 минут')], ['m', FL('1,5–2 soat', '1,5–2 часа')], ['l', FL('2 soatdan uzun', 'дольше 2 часов')]] },
+    { k: 'rating', name: FL('Reyting', 'Рейтинг'), sel: [state.rating ? String(state.rating) : ''], opts: [['6', '6+'], ['7', '7+'], ['8', '8+']] }
   ];
 }
+/* Tanlangan chip qayta bosilsa — bekor bo'ladi; janrlar qo'shilib boradi */
 function setFilter(k, v) {
-  if (k === 'lang') { state.watch = v === 'uz' ? 'uz' : 'all'; state.lang = v === 'ru' || v === 'en' ? v : ''; }
-  else if (k === 'rating') state.rating = +v || 0;
-  else if (k === 'type' || k === 'genre') state[k] = v || 'all';
-  else state[k] = v;
+  if (k === 'genre') {
+    const cur = genreList(), next = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v];
+    state.genre = next.join(',') || 'all';
+    return;
+  }
+  const g = filterGroups().find(x => x.k === k);
+  const val = g && g.sel.includes(v) ? '' : v;
+  if (k === 'lang') { state.watch = val === 'uz' ? 'uz' : 'all'; state.lang = val === 'ru' || val === 'en' ? val : ''; }
+  else if (k === 'rating') state.rating = +val || 0;
+  else if (k === 'type') state.type = val || 'all';
+  else state[k] = val;
 }
-let fltOpen = '';
+function resetFilters() { Object.assign(state, { type: 'all', genre: 'all', year: '', rating: 0, dur: '', watch: 'all', lang: '', sort: '' }); }
+const groupsHTML = () => filterGroups().map(g => `<div class="fd-g"><h4>${esc(g.name)}</h4><div class="fd-cs">${g.opts.map(([v, l]) =>
+  `<button type="button" class="fd-chip${g.sel.includes(v) ? ' is-on' : ''}" aria-pressed="${g.sel.includes(v)}" data-k="${g.k}" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+const filterHead = () => `<div class="fd-fh"><b>${FL('Filtr', 'Фильтр')}</b>${activeFilters() ? `<button type="button" data-freset>${FL('Tozalash', 'Сбросить')}</button>` : ''}</div>`;
+
+let sheetOpen = params.get('filtr') === '1';
+function onFilterClick(e) {
+  const c = e.target.closest('[data-v]');
+  const x = e.target.closest('[data-fx]');
+  const so = e.target.closest('[data-so]');
+  if (c) setFilter(c.dataset.k, c.dataset.v);
+  else if (x) setFilter(x.dataset.fx, x.dataset.val);
+  else if (so) state.sort = so.dataset.so;
+  else if (e.target.closest('[data-freset]')) resetFilters();
+  else if (e.target.closest('[data-fopen]')) { sheetOpen = true; renderFilters(); return; }
+  else if (e.target.closest('[data-fclose]') || e.target.classList.contains('fd-sheet')) { sheetOpen = false; renderFilters(); return; }
+  else return;
+  renderFilters(); renderTabs(); update();
+}
 function renderFilters() {
   const box = document.querySelector('.cat-search');
   if (!box) return;
-  let bar = document.getElementById('fltBar');
+  let bar = document.getElementById('fltBar'), side = document.getElementById('fltSide'), sheet = document.getElementById('fltSheet');
   if (!bar) {
-    box.querySelector('.search').insertAdjacentHTML('afterend', '<div class="flt-bar" id="fltBar" role="toolbar"></div>');
-    bar = document.getElementById('fltBar');
-    bar.addEventListener('click', e => {
-      const x = e.target.closest('[data-fx]');
-      if (x) { e.stopPropagation(); setFilter(x.dataset.fx, ''); if (x.dataset.fx === 'sort') state.sort = ''; fltOpen = ''; renderFilters(); renderTabs(); update(); return; }
-      const o = e.target.closest('[data-fo]');
-      if (o) { setFilter(o.dataset.k, o.dataset.fo); fltOpen = ''; renderFilters(); renderTabs(); update(); return; }
-      if (e.target.closest('[data-freset]')) { Object.assign(state, { type: 'all', genre: 'all', year: '', rating: 0, watch: 'all', lang: '', sort: '' }); fltOpen = ''; renderFilters(); renderTabs(); update(); return; }
-      const t = e.target.closest('[data-ft]');
-      if (t) { fltOpen = fltOpen === t.dataset.ft ? '' : t.dataset.ft; renderFilters(); return; }
-      if (e.target.classList.contains('flt-scrim')) { fltOpen = ''; renderFilters(); }
-    });
-    document.addEventListener('click', e => { if (fltOpen && !e.composedPath().includes(bar)) { fltOpen = ''; renderFilters(); } });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && fltOpen) { fltOpen = ''; renderFilters(); } });
+    box.querySelector('.search').insertAdjacentHTML('afterend', '<div class="fd-bar" id="fltBar" role="toolbar"></div>');
+    box.closest('main').insertAdjacentHTML('afterbegin', '<aside class="fd-side" id="fltSide"></aside>');
+    document.body.insertAdjacentHTML('beforeend', '<div class="fd-sheet" id="fltSheet" hidden></div>');
+    bar = document.getElementById('fltBar'); side = document.getElementById('fltSide'); sheet = document.getElementById('fltSheet');
+    [bar, side, sheet].forEach(el => el.addEventListener('click', onFilterClick));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) { sheetOpen = false; renderFilters(); } });
   }
-  const defs = filterDefs();
   const n = activeFilters();
-  bar.innerHTML = defs.map(d => {
-    const on = !!d.val, cur = on ? (d.opts.find(o => o[0] === d.val) || [, d.val])[1] : '';
-    const open = fltOpen === d.k;
-    const label = on ? `<span class="flt-lbl">${esc(d.name)}:</span> <b>${esc(cur)}</b>` : `<span>${esc(d.name)}</span>`;
-    const pop = !open ? '' : `<div class="flt-scrim"></div><div class="flt-pop${d.wide ? ' is-wide' : ''}" role="listbox" aria-label="${esc(d.name)}">
-        <div class="flt-pop-h">${esc(d.name)}</div>
-        <div class="flt-pop-l">${d.opts.map(([v, l, ic]) => { const sel = d.isSort ? sortOf() === v : (d.val || (d.k === 'type' || d.k === 'genre' ? 'all' : '')) === v;
-          return `<button type="button" class="flt-o${sel ? ' is-on' : ''}" role="option" aria-selected="${sel}" data-k="${d.k}" data-fo="${v}">${ic ? `<i>${ic}</i>` : ''}<span>${esc(l)}</span>${sel ? F_OK : ''}</button>`; }).join('')}</div></div>`;
-    return `<div class="flt-dd${on ? ' is-on' : ''}${open ? ' is-open' : ''}"><button type="button" class="flt-t" data-ft="${d.k}" aria-expanded="${open}">${label}${on ? `<i class="flt-x" data-fx="${d.k}" role="button" aria-label="${FL('Bekor qilish', 'Сбросить')}">${F_X}</i>` : F_CHEV}</button>${pop}</div>`;
-  }).join('') + (n > 1 ? `<button type="button" class="flt-reset" data-freset>${FL('Tozalash', 'Сбросить всё')}</button>` : '');
+  const on = filterGroups().flatMap(g => g.opts.filter(([v]) => g.sel.includes(v)).map(([v, l]) => ({ k: g.k, v, l })));
+  const sorts = [['rating', FL('Reyting', 'Рейтинг')], ['new', FL('Yangi', 'Новые')], ['old', FL('Eski', 'Старые')], ['name', FL('Nomi', 'Название')]];
+  bar.innerHTML = `<button type="button" class="fd-open${n ? ' is-on' : ''}" data-fopen>${F_ICON}${FL('Filtr', 'Фильтр')}${n ? ` <i>${n}</i>` : ''}</button>`
+    + on.map(o => `<button type="button" class="fd-chip fd-act" data-fx="${o.k}" data-val="${o.v}">${esc(o.l)}${F_X}</button>`).join('')
+    + `<span class="fd-sorts">${sorts.map(([v, l]) => `<button type="button" class="fd-chip${sortOf() === v ? ' is-on' : ''}" data-so="${v}">${esc(l)}</button>`).join('')}</span>`;
+  side.innerHTML = filterHead() + groupsHTML();
+  const wide = matchMedia('(min-width: 1100px)').matches;
+  const show = sheetOpen && !wide;
+  const scroll = sheet.querySelector('.fd-sheet-b')?.scrollTop || 0;
+  sheet.hidden = !show;
+  document.documentElement.classList.toggle('fd-lock', show);
+  if (show) {
+    sheet.innerHTML = `<div class="fd-sheet-p" role="dialog" aria-label="${FL('Filtr', 'Фильтр')}">${filterHead()}<div class="fd-sheet-b">${groupsHTML()}</div>
+      <button type="button" class="fd-show" data-fclose>${resultsText(filtered().length)} — ${FL('ko‘rsatish', 'показать')}</button></div>`;
+    sheet.querySelector('.fd-sheet-b').scrollTop = scroll;
+  }
 }
 
 /* ---------- Filtrlash + saralash ---------- */
@@ -149,7 +169,11 @@ function filtered() {
 
   let list = MOVIES.filter(m => {
     if (state.type === 'multfilm' ? !isCartoon(m) : state.type !== 'all' && (m.type !== state.type || (state.type === 'film' && isCartoon(m)))) return false;
-    if (state.genre !== 'all' && !m.genres.includes(state.genre)) return false;
+    if (state.genre !== 'all' && !state.genre.split(',').some(g => m.genres.includes(g))) return false;
+    if (state.dur) {
+      const d = +m.duration || 0;
+      if (m.type === 'serial' || d < 5 || (state.dur === 's' ? d >= 90 : state.dur === 'm' ? d < 90 || d > 120 : d <= 120)) return false;
+    }
     if (state.franchise !== 'all' && m.franchise !== state.franchise) return false;
     if (state.franchise !== 'tahlil' && isExtraVideo(m)) return false;      // katalog — kinolar (tahlillar o'z bo'limida)
     if (!q && isDupCopy(m)) return false;                                     // bitta filmning takror yozuvlari — faqat eng yaxshisi (js/common.js); qidiruvda hammasi topiladi
@@ -179,7 +203,9 @@ function filtered() {
     : sorters[sk] || sorters.new;
   // sifatli posterlilar oldinda (2026-11-20): TMDB/Wikimedia/saytdagi rasm → YouTube → Telegram kichik rasmi → postersiz;
   // serialning alohida qo'yilgan qismlari («9-qism», «7 серия») — bir pog'ona pastroqda
-  return list.sort((a, b) => (posterQ(b) - posterQ(a)) || by(a, b));
+  // ma'lumoti bor (reyting yoki TMDB) kinolar oldinda — arxiv videolari birinchi sahifani egallamasin (2026-12-11)
+  const known = m => (m.rating || (m.tmdb && m.tmdb.id) ? 3 : 0);
+  return list.sort((a, b) => (posterQ(b) + known(b) - posterQ(a) - known(a)) || by(a, b));
 }
 
 const PQ = new WeakMap();
@@ -236,7 +262,7 @@ const GENRE_DESC = {
   history: ['Tarixning muhim voqealari va buyuk shaxslar haqida filmlar.', 'Фильмы о важных событиях истории и великих личностях.'],
   animation: ['Bolalar va kattalar uchun eng yaxshi multfilmlar.', 'Лучшие мультфильмы для детей и взрослых.']
 };
-const isGenrePage = () => state.genre !== 'all' && !state.q && state.type === 'all' && state.franchise === 'all' && !state.studio && !state.lang && state.watch === 'all' && !state.year && !state.rating;
+const isGenrePage = () => state.genre !== 'all' && !state.q && state.type === 'all' && state.franchise === 'all' && !state.studio && !state.lang && state.watch === 'all' && !state.year && !state.rating && !state.dur && !state.genre.includes(',');
 const ghPoster = m => { const p = String(m.vposter || m.poster || ''); return /image\.tmdb\.org/.test(p) ? p.replace(/\/w\d+\//, '/w342/') : /^images\//.test(p) ? p : ''; };
 
 function renderGenreHero(list) {
@@ -395,7 +421,7 @@ function update(pushUrl = true, keep = 0) {
   else if (state.studio && typeof studioOf === 'function' && studioOf(state.studio)) h.textContent = studioOf(state.studio).name + (LANG === 'ru' ? ' — официальные трейлеры' : ' — rasmiy treylerlar');
   else if (state.franchise !== 'all') h.textContent = t('row.' + state.franchise);
   else if (state.type !== 'all')    h.textContent = typeName(state.type);
-  else if (state.genre !== 'all')   h.textContent = genreName(state.genre);
+  else if (state.genre !== 'all')   h.textContent = state.genre.split(',').map(genreName).join(', ');
   else                              h.textContent = t('catalog.title');
   // kanal ko'rinishi: kanalning BARCHA videolari (kino/serial bo'lmaganlari, Shorts, jonli efirlar ham) — qiziqarli.html#yt&c=UC… (2026-12-06)
   {
@@ -421,6 +447,7 @@ function update(pushUrl = true, keep = 0) {
     if (state.sort && state.sort !== defSort()) p.set('sort', state.sort);
     if (state.year) p.set('year', state.year);
     if (state.rating) p.set('rating', state.rating);
+    if (state.dur) p.set('dur', state.dur);
     const url = p.toString() ? '?' + p : location.pathname;
     history.replaceState(null, '', url);
   }
@@ -446,7 +473,7 @@ update(false);
 document.getElementById('year').textContent = new Date().getFullYear();
 
 // kinolarning qolgan bo'laklari yuklandi (js/data-site.js) — ro'yxat to'liq, ko'rilgan joy saqlanadi
-document.addEventListener('dzx:full', () => update(false, document.querySelectorAll('#grid > .card, #grid > *').length));
+document.addEventListener('dzx:full', () => { update(false, document.querySelectorAll('#grid > .card, #grid > *').length); if (sheetOpen) renderFilters(); });
 
 document.addEventListener('langchange', () => {
   renderFilters();
