@@ -1001,6 +1001,8 @@
   document.addEventListener('load', e => {
     const i = e.target;
     if (!i.naturalWidth || !i.closest?.('.h5-short-v, .h5-ch-pics, .h5-mq-c, .h5-aio-t')) return;
+    // Shorts qatorida faqat tik rasmlilar: yotiq rasmli video qatordan olib tashlanadi (2026-12-11)
+    if (i.naturalWidth > i.naturalHeight && i.closest('.h5-short-v')) { i.closest('a')?.remove(); return; }
     const r = i.naturalWidth / i.naturalHeight, c = i.offsetWidth / (i.offsetHeight || 1);
     if (!i.classList.contains('dz-fit') && ((r > 1.15 && c < .85) || (r < .85 && c > 1.15))) i.classList.add('dz-fit');
   }, true);
