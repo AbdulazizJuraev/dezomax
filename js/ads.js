@@ -422,6 +422,7 @@ const Ads = (() => {
       if (!unit) return;
       // pastki tizim paneli o'rnini banner egallaydi — sahifa unga joy qoldirmasin
       document.documentElement.style.setProperty('--app-sab', '0px');
+      document.documentElement.classList.add('has-app-banner');   // pastki menyu bannerga yaqinroq tushadi (style.css)
       startTick();
     }).catch(() => {});
 
