@@ -192,9 +192,9 @@
 }
 @media (max-width: 700px) {
   .s2-slide { min-height: 540px; align-items: flex-end; }
-  .s2-bg { bottom: auto; top: calc(var(--header-h, 60px) - 4px); height: 250px; }
+  .s2-bg { bottom: auto; top: 0; height: 300px; }   /* slayder menyu ostidan boshlanadi — surat darhol tepadan */
   .s2-bg img { object-position: center; }
-  .s2-slide::after { background: linear-gradient(180deg, var(--s2-bg) 6%, transparent 22%, transparent 40%, var(--s2-bg) 58%); }
+  .s2-slide::after { background: linear-gradient(180deg, rgba(7,9,10,.35), transparent 9%, transparent 36%, var(--s2-bg) 56%); }
   .s2-in { padding-bottom: 42px; gap: 14px; }
   .s2-board { gap: 8px; align-items: start; }
   .s2-team, .s2-team.is-a, .s2-team.is-b { flex-direction: column; text-align: center; gap: 8px; }
