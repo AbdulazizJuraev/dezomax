@@ -417,7 +417,8 @@ const Ads = (() => {
     if (!native() || !plug() || !(await caps())) return;
     if (adFree() && !AD_TEST) { plug().banner({ unit: '' }).catch(() => {}); return; }
     const p = page();
-    const unit = NO_BANNER.test(p) ? '' : p === 'movie' ? C.yandexApp.bannerMovie : C.yandexApp.banner;
+    const BANNER_OFF = true;   // pastki banner vaqtincha o'chirilgan (2026-12-11, foydalanuvchi so'rovi) — yoqish: false
+    const unit = BANNER_OFF || NO_BANNER.test(p) ? '' : p === 'movie' ? C.yandexApp.bannerMovie : C.yandexApp.banner;
     plug().banner({ unit }).then(() => {
       if (!unit) return;
       // pastki tizim paneli o'rnini banner egallaydi — sahifa unga joy qoldirmasin
