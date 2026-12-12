@@ -1119,7 +1119,6 @@ function mountNav5() {
   </div>`;
   dzxNavSec(hd);
   old.replaceWith(hd);
-  { const a = tn.querySelector('[aria-current]'); if (a) tn.scrollLeft = Math.max(0, a.offsetLeft - 16); }
   dzxAcctMenu(hd.querySelector('#h5Menu'));
   document.documentElement.classList.add('has-nav5');
   mountBurger();
