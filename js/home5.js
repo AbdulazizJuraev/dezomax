@@ -941,7 +941,7 @@
     if (films.length + toons.length < 4) return '';
     const tab = (k, n, c, on) => `<button type="button" class="ny-tab${on ? ' is-on' : ''}" data-ny="${k}" aria-pressed="${on}">${n} <small>${c}</small></button>`;
     // tik (9:16) poster — tepada, keng (16:9) — pastda; har bir qator alohida suriladi
-    const guessTall = m => { const t = tallOf(m); return !!t && !/images\/uz\//.test(t); };
+    const guessTall = m => { if (m.wideCard) return false;   /* 16:9 rasmli kartalar — keng qatorda */ const t = tallOf(m); return !!t && !/images\/uz\//.test(t); };
     const row = (k, l, on) => {
       const tall = l.filter(guessTall), wide = l.filter(m => !guessTall(m));
       return `<div class="ny-pair" data-ny="${k}" data-order="${l.map(m => m.id).join(',')}"${on ? '' : ' hidden'}>
