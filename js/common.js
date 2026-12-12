@@ -134,11 +134,19 @@ function partsOf(m) {
     return m.eps.map(([yt, min, sec]) => ({ id: m.id, title: m.title, sec, video: 'https://www.youtube.com/watch?v=' + yt, cover: 'https://i.ytimg.com/vi/' + yt + '/maxresdefault.jpg', duration: min || undefined, source: m.source, audio: m.audio }));
   }
   if (!m || !Array.isArray(m.parts) || m.parts.length < 2) return [];
-  const list = m.parts.map(id => id === m.id ? m : PART_MOVIES.get(id) || MOVIES.find(x => x.id === id)).filter(Boolean);
+  const sig = MOVIES.length + ':' + PART_MOVIES.size;
+  const memo = DZX_PO.get(m);
+  if (memo && memo.sig === sig) return memo.out;
+  const list = m.parts.map(id => id === m.id ? m : PART_MOVIES.get(id) || dzxById(id)).filter(Boolean);
   // guruh kartasining o'zida video bo'lmasa (masalan, faqat treylerli asl kino) — u qism emas, faqat muqova
   const real = list.filter(p => p !== m || hasFilm(m));
-  return dzxFilmParts(m, real.length ? real : list);
+  const out = dzxFilmParts(m, real.length ? real : list);
+  DZX_PO.set(m, { sig, out });
+  return out;
 }
+const DZX_PO = new WeakMap();
+let DZX_IDX = null, DZX_IDXN = -1;
+function dzxById(id) { if (!DZX_IDX || DZX_IDXN !== MOVIES.length) { DZX_IDX = new Map(MOVIES.map(x => [x.id, x])); DZX_IDXN = MOVIES.length; } return DZX_IDX.get(id); }
 
 /* Davomli filmlar va takroriy nusxalar (2026-12-12): guruhdagi «qismlar» aslida bitta filmning nusxalari (Interstellar ×5) yoki
    alohida filmlar (Tor 1, 2, 3, 4 — har birining bir necha nusxasi) bo'lsa, «1-qism, 2-qism» emas: har film bitta, nusxalar yig'iladi.
