@@ -371,7 +371,11 @@ const Ads = (() => {
   function startTick() {
     if (ticking) return;
     ticking = true;
-    setInterval(tick, 400);
+    setInterval(tick, 150);   // sahifa joylashuvi o'zgarsa (rasmlar, bo'limlar chizilishi) reklama tez ergashsin
+    let raf = 0; const soon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; tick(); }); };
+    addEventListener('scroll', soon, { passive: true });
+    addEventListener('load', soon);
+    try { new ResizeObserver(soon).observe(document.body); } catch {}
     document.addEventListener('fullscreenchange', tick);
     addEventListener('resize', tick);
   }
