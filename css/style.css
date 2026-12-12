@@ -4751,12 +4751,14 @@ html body .ny-garland { display: none !important; }   /* yonib turadigan gulcham
   html body.d5 .h5-hero { margin-top: calc(-1 * var(--h5nav, 82px)); }
   html body.d5 .h5-hero .h5-deck { margin-top: 0; height: calc(min(150vw, 84svh) + var(--h5nav, 82px)); }
   html body .h5-hero .h5-hero-logo { top: 14px; }
+  /* navbar skrollda qotib turadi (Kinopoisk kabi): Yangi yil bezagi uchun qo'yilgan "relative" uni sahifa bilan ketkazib yuborardi */
+  html.ny body header.h5.h5-nav, html body header.h5.h5-nav { position: sticky; top: 0; z-index: 60; }
   /* tepa navbar hamma sahifada bir xil (bosh sahifa bilan Jonli/Filmlar/... farqi bo'lmasin) */
   html body header.h5.h5-nav { padding: max(var(--sat, 0px), 10px) 10px 14px !important; }
   html.dzx-app body header.h5.h5-nav { padding-top: max(var(--sat, 0px), 30px) !important; }  /* ilovada soat qatori --app-sat bermasa ham ustiga chiqmasin */
   html body header.h5.h5-nav .h5-nav-in { padding: 10px 0 !important; }
-  /* navbar oqimda turadi — eski "fixed navbar" uchun qolgan katta tepa bo'shliq kerak emas */
-  html body main.wrap.lv-page, html body main.wrap.s-page, html body:has(.tvx-bar) main.wrap { padding-top: 14px !important; }  /* telefon status-bar (soat/batareya) ostida qolishi uchun */
+  /* navbar oqimda turadi (sticky) — eski "fixed navbar" uchun qolgan katta tepa bo'shliq kerak emas */
+  html body main.wrap.lv-page, html body main.wrap.s-page, html body:has(.tvx-bar) main.wrap { padding-top: 14px !important; }
   html body:has(#h5HeroLogo) header.h5.h5-nav:not(.is-solid) { background: linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, 0) 100%) !important; }
   html body.d5 .h5-hero .h5-deck::after { background: linear-gradient(180deg, rgba(0, 0, 0, .3) 0%, transparent 18%, transparent 45%, color-mix(in srgb, var(--bg, #0f0f0f) 70%, transparent) 75%, var(--bg, #0f0f0f) 100%); }
 }
