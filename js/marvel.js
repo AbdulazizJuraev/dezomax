@@ -13,7 +13,7 @@ const MX_TXT = {
     films: 'film', total: 'Jami kassa', soon: 'Tez orada', out: 'Kinoteatrlarda chiqqan', all: 'Barcha filmlar',
     back: 'Barcha Marvel filmlari', trailer: 'Rasmiy treyler', cast: 'Aktyorlar', director: 'Rejissyor',
     release: 'Premyera', runtime: 'Davomiyligi', min: 'daq.', budget: 'Byudjet', gross: 'Kassa (butun dunyo)',
-    ratio: 'byudjetdan', profit: 'Foyda', noData: 'Ma’lumot hali yo‘q', play: 'Treylerni ko‘rish', watch: 'Kinoni ko‘rish', video: 'Video', pickLang: 'Tilni tanlang — video shu yerda ochiladi',
+    ratio: 'byudjetdan', profit: 'Foyda', noData: 'Ma’lumot hali yo‘q', play: 'Treylerni ko‘rish', watch: 'Kinoni ko‘rish', watchShort: 'Kino', video: 'Video', pickLang: 'Tilni tanlang — video shu yerda ochiladi',
     src: 'Byudjet, kassa va aktyorlar: Wikidata (ochiq ma’lumotlar), yangi filmlar kassasi — Box Office Mojo. Aktyor suratlari: Wikimedia Commons.', srcYt: 'Treyler: {ch} rasmiy kanali.', trailerPlain: 'Treyler',
     mln: 'mln', mlrd: 'mlrd', notFound: 'Film topilmadi', live: 'Jonli efir', soundOn: 'Ovozni yoqish', soundOff: 'Ovozni o‘chirish'
   },
@@ -22,7 +22,7 @@ const MX_TXT = {
     films: 'фильмов', total: 'Общие сборы', soon: 'Скоро', out: 'Вышли в кинотеатрах', all: 'Все фильмы',
     back: 'Все фильмы Marvel', trailer: 'Официальный трейлер', cast: 'Актёры', director: 'Режиссёр',
     release: 'Премьера', runtime: 'Длительность', min: 'мин.', budget: 'Бюджет', gross: 'Сборы (мир)',
-    ratio: 'от бюджета', profit: 'Прибыль', noData: 'Данных пока нет', play: 'Смотреть трейлер', watch: 'Смотреть фильм', video: 'Видео', pickLang: 'Выберите язык — видео откроется здесь',
+    ratio: 'от бюджета', profit: 'Прибыль', noData: 'Данных пока нет', play: 'Смотреть трейлер', watch: 'Смотреть фильм', watchShort: 'Фильм', video: 'Видео', pickLang: 'Выберите язык — видео откроется здесь',
     src: 'Бюджет, сборы и актёры: Wikidata (открытые данные), сборы новых фильмов — Box Office Mojo. Фото актёров: Wikimedia Commons.', srcYt: 'Трейлер: официальный канал {ch}.', trailerPlain: 'Трейлер',
     mln: 'млн', mlrd: 'млрд', notFound: 'Фильм не найден', live: 'Прямой эфир', soundOn: 'Включить звук', soundOff: 'Выключить звук'
   }
@@ -132,7 +132,7 @@ function mxListHTML() {
   const total = out.reduce((s, f) => s + (f.info.gross || 0), 0);
   const card = f => `
     <a class="mx-card" href="${mxHref(f)}">
-      <span class="mx-poster">${posterHTML(f.m)}</span>
+      <span class="mx-poster">${posterHTML(f.m)}${MX_SITE[f.m.id] ? `<span class="mx-watch" role="link" data-watch="${MX_SITE[f.m.id]}">▶ ${mx('watchShort')}</span>` : ''}</span>
       <b>${esc(title(f.m))}</b>
       <small>${esc(mxDate(f, true))}${f.info.gross ? ` · <em class="mx-card-gross">${mxMoney(f.info.gross)}</em>` : ''}</small>
     </a>`;
@@ -237,6 +237,12 @@ function mxRender() {
     return;
   }
   root.innerHTML = f ? mxFilmHTML(f) : mxListHTML();
+  root.addEventListener('click', e => {
+    const w = e.target.closest('[data-watch]');
+    if (!w) return;
+    e.preventDefault(); e.stopPropagation();
+    location.href = 'movie.html?id=' + w.dataset.watch;
+  }, true);
   if (!f) mxMountLive(root);
   // tayyor sahifalarning sarlavhasi qidiruv uchun yozilgan — o'zbekchada o'zgartirmaymiz
   if (!(LANG === 'uz' && (window.MX_ID || (!f && !id)))) {
