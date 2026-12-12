@@ -282,6 +282,7 @@ function initSocial(m, part, opts = {}) {
       } else openReport();
     });
     drawStats();
+    if (typeof paintDlPills === 'function') paintDlPills();
 
     bar.querySelectorAll('[data-rate]').forEach(b => b.addEventListener('click', () => rate(+b.dataset.rate)));
     const menu = bar.querySelector('#socMenu');

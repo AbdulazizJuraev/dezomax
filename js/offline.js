@@ -136,6 +136,18 @@ const absUrl = u => { try { return u ? new URL(u, location.href).href : ''; } ca
 const offSize = b => !(b > 0) ? '' : b >= 1073741824 ? (b / 1073741824).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1048576)) + ' MB';
 const offPct = it => it.total > 0 ? Math.min(100, Math.floor(it.loaded / it.total * 100)) : 0;
 
+/* Ko‘rinadigan «Yuklab olish» tugmalari (ijtimoiy panel) yashirin #mvDl tugmasining holatini ko‘rsatadi: navbatda, foiz, tayyor */
+function paintDlPills() {
+  const from = document.querySelector('#mvDl button');
+  if (!from) return;
+  const label = from.querySelector('b').textContent;
+  document.querySelectorAll('[data-yt="dl"] b, [data-more="dl"] span').forEach(x => { x.textContent = label; });
+  document.querySelectorAll('[data-yt="dl"]').forEach(x => {
+    ['off-btn', 'is-run', 'is-done'].forEach(c => x.classList.toggle(c, from.classList.contains(c)));
+    x.style.setProperty('--p', from.style.getPropertyValue('--p') || '0%');
+  });
+}
+
 /* Kino sahifasidagi «Yuklab olish» tugmasi (faqat ilovada va yuklab bo'ladigan videoda) */
 function mountOfflineButton(box, m, part, src, partTitle) {
   if (!box) return;
@@ -158,6 +170,7 @@ function mountOfflineButton(box, m, part, src, partTitle) {
         : running ? (it.total > 0 ? `${esc(t('off.downloading'))} ${offPct(it)}%` : esc(t('off.queued')))
         : st === 'failed' || st === 'missing' ? esc(t('off.failed')) : esc(t('off.download'))}</b></button>`;
     box.querySelector('button').addEventListener('click', onClick);
+    paintDlPills();
     clearTimeout(timer);
     if (running) timer = setTimeout(async () => { await Offline.refresh(); if (box.isConnected) draw(); }, 1500);
   };
