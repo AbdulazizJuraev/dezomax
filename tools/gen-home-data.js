@@ -82,6 +82,10 @@ let NY = { films: [], toons: [] };
 try { NY = JSON.parse(fs.readFileSync(path.join(root, 'data', 'newyear.json'), 'utf8')); } catch (e) {}
 NY = { films: (NY.films || []).filter(id => ids.has(id)), toons: (NY.toons || []).filter(id => ids.has(id)) };
 [...NY.films, ...NY.toons].forEach(id => pick.add(id));
+// «Marvel filmlari» qatori (data/marvel-home.json, js/home5.js marvelHTML) — Yangi yil kinolaridan keyin
+let MARVEL = [];
+try { MARVEL = (JSON.parse(fs.readFileSync(path.join(root, 'data', 'marvel-home.json'), 'utf8')).ids || []).filter(id => ids.has(id)); } catch (e) {}
+MARVEL.forEach(id => pick.add(id));
 // «O'zbek YouTube kanallari» karuseli (js/home5.js chanHTML): har bir o'zbek kanalidan eng yangi 4 ta video (karta rasmlari uchun)
 const UZCH = [];
 for (const c of (ctx.CHANNELS || [])) {
@@ -176,6 +180,7 @@ window.DZX_TYPE_N = ${JSON.stringify(TYPE_N)};
 window.DZX_GONE = ${JSON.stringify(gone)};
 window.DZX_STUDIOS = ${JSON.stringify(STUDIOS)};
 window.DZX_NY = ${JSON.stringify(NY)};
+window.DZX_MARVEL = ${JSON.stringify(MARVEL)};
 window.DZX_UZCH = ${JSON.stringify(UZCH)};
 var HIDDEN_MOVIES = ${JSON.stringify(hidden)};
 if (typeof SEO_PAGES === 'undefined') var SEO_PAGES = ${JSON.stringify(SEO_SUB)};

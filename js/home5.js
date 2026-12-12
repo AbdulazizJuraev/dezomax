@@ -922,6 +922,14 @@
   /* ---------- barcha bloklar ---------- */
   /* Yangi yil «Maxsus taklif» (2026-12-03): kinolar va multfilmlar — ro'yxat data/newyear.json → js/data-home.js (DZX_NY).
      Faqat 1-dekabr – 14-yanvar (?ny=1 — sinov, ?ny=0 — o'chiq), js/newyear.js bilan bir xil. */
+  /* «Marvel filmlari» — Yangi yil kinolaridan keyin (2026-12-12): katalogdagi to'liq filmlar, chiqqan yili bo'yicha. «Barchasi» → marvel.html */
+  const MARVEL_HOME = [9320, 9318, 9319, 8109, 9322, 8216, 5347, 8116, 9313, 9312, 9310, 9309, 9308, 9304, 6318, 9311, 9305, 9303, 9306, 9301, 9302, 8581, 40, 9299, 9307, 9300, 9298, 4483, 9296, 8111, 9294, 9292, 9291, 9287, 9289, 9290, 147, 7482407];
+  function marvelHTML() {
+    const byId = new Map(MOVIES.map(m => [m.id, m]));
+    const list = (window.DZX_MARVEL && window.DZX_MARVEL.length ? window.DZX_MARVEL : MARVEL_HOME).map(id => byId.get(id)).filter(m => m && hasFilm(m) && cardImg(m));
+    if (list.length < 6) return '';
+    return rowSec(L('Marvel filmlari', 'Фильмы Marvel'), 'marvel.html', list);
+  }
   function nyHTML() {
     const q = new URLSearchParams(location.search).get('ny'), d = new Date();
     const season = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14);
@@ -1032,6 +1040,7 @@
     const push = html => { if (!html) return; out.push(html); if (++shown % 3 === 0) out.push('<div class="ad-slot h5-wrap" data-ad-slot="home"></div>'); };
 
     out.push(nyHTML());   // Yangi yil «Maxsus taklif» — banner ostida, faqat mavsumda
+    out.push(marvelHTML());   // Marvel filmlari — Yangi yil kinolaridan keyin
     out.push(continueHTML());
     out.push('<div id="dzxShorts"></div>');   // Shorts — pastki menyudan shu yerga ko'chdi (2026-12-11), fillShorts() to'ldiradi
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
