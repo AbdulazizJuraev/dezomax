@@ -4741,26 +4741,23 @@ html body .ny-garland { display: none !important; }   /* yonib turadigan gulcham
   html body header.h5 .h5-tools:has(#h5Bell > i:not([hidden])) .h5-me::after { content: ''; position: absolute; top: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; border: 2px solid #0a0c0b; pointer-events: none; }
   html body header.h5 .h5-notif { position: fixed; top: calc(var(--header-h, 62px) + 6px); left: 8px; right: 8px; width: auto; max-height: 70vh; overflow-y: auto; }
 }
-/* Telefon: logo karusel posterining ichida; navbarda faqat skrolldan keyin (2026-12-11) */
-.h5-hero-logo { display: none; }
+/* Telefon navbar — Kinopoisk uslubi (2026-12-12): orqasi qora, katta logo, ostida bo'lim so'zlari; skrollda tepada qotib turadi */
+.h5-hero-logo, .dzx-navsec { display: none; }
 @media (max-width: 860px) {
-  html body .h5-hero { position: relative; }
-  html body .h5-hero .h5-hero-logo { display: block; position: absolute; z-index: 6; top: 12px; left: 16px; line-height: 0; }
-  html body .h5-hero .h5-hero-logo img { height: 22px; width: auto; display: block; filter: drop-shadow(0 1px 6px rgba(0,0,0,.6)); }
-  html body:has(#h5HeroLogo) header.h5:not(.is-solid) .h5-logo { visibility: hidden; }
-  html body.d5 .h5-hero { margin-top: calc(-1 * var(--h5nav, 82px)); }
-  html body.d5 .h5-hero .h5-deck { margin-top: 0; height: calc(min(150vw, 84svh) + var(--h5nav, 82px)); }
-  html body .h5-hero .h5-hero-logo { top: 14px; }
-  /* navbar skrollda qotib turadi (Kinopoisk kabi): Yangi yil bezagi uchun qo'yilgan "relative" uni sahifa bilan ketkazib yuborardi */
-  html.ny body header.h5.h5-nav, html body header.h5.h5-nav { position: sticky; top: 0; z-index: 60; }
-  /* tepa navbar hamma sahifada bir xil (bosh sahifa bilan Jonli/Filmlar/... farqi bo'lmasin) */
-  html body header.h5.h5-nav { padding: max(var(--sat, 0px), 10px) 10px 14px !important; }
+  /* Yangi yil bezagi uchun qo'yilgan "relative" navbarni sahifa bilan ketkazib yuborardi */
+  html.ny body header.h5.h5-nav, html body header.h5.h5-nav { position: sticky; top: 0; z-index: 60; background: #000 !important; border-bottom: 1px solid rgba(255, 255, 255, .08) !important; }
+  html body header.h5.h5-nav { padding: max(var(--sat, 0px), 10px) 10px 0 !important; }
   html.dzx-app body header.h5.h5-nav { padding-top: max(var(--sat, 0px), 30px) !important; }  /* ilovada soat qatori --app-sat bermasa ham ustiga chiqmasin */
-  html body header.h5.h5-nav .h5-nav-in { padding: 10px 0 !important; }
+  html body header.h5.h5-nav .h5-nav-in { padding: 8px 0 4px !important; }
+  html body header.h5.h5-nav .h5-logo .logo-svg { width: min(150px, 42vw) !important; }
+  html body header.h5.h5-nav .h5-logo .logo-svg :is(svg, img), html body header.h5.h5-nav .h5-logo img { width: 100% !important; height: auto !important; }
+  html body header.h5.h5-nav .dzx-navsec { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding: 0 6px; margin: 0 -10px; padding-left: 16px; padding-right: 16px; -webkit-overflow-scrolling: touch; }
+  html body header.h5.h5-nav .dzx-navsec::-webkit-scrollbar { display: none; }
+  html body header.h5.h5-nav .dzx-navsec a { position: relative; flex: none; padding: 8px 0 11px; color: rgba(255, 255, 255, .6); font-weight: 700; font-size: 15px; white-space: nowrap; text-decoration: none; }
+  html body header.h5.h5-nav .dzx-navsec a[aria-current] { color: #fff; font-weight: 800; }
+  html body header.h5.h5-nav .dzx-navsec a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: #B8EC4A; }
   /* navbar oqimda turadi (sticky) — eski "fixed navbar" uchun qolgan katta tepa bo'shliq kerak emas */
   html body main.wrap.lv-page, html body main.wrap.s-page, html body:has(.tvx-bar) main.wrap { padding-top: 14px !important; }
-  html body:has(#h5HeroLogo) header.h5.h5-nav:not(.is-solid) { background: linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, 0) 100%) !important; }
-  html body.d5 .h5-hero .h5-deck::after { background: linear-gradient(180deg, rgba(0, 0, 0, .3) 0%, transparent 18%, transparent 45%, color-mix(in srgb, var(--bg, #0f0f0f) 70%, transparent) 75%, var(--bg, #0f0f0f) 100%); }
 }
 /* Like animatsiyasi (js/common.js) */
 .dzi.dz-pop { animation: dzPop .6s cubic-bezier(.2, .8, .3, 1); transform-origin: 30% 80%; overflow: visible; }

@@ -1057,7 +1057,34 @@ function dzxAppsRight() {
 }
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => setTimeout(dzxAppsRight, 0));
 
+/* Telefon: logo ostida bo'lim so'zlari (Kinopoisk uslubi, 2026-12-12) — CSS faqat telefonda ko'rsatadi */
+function dzxNavSec(hd) {
+  if (!hd || hd.querySelector('.dzx-navsec')) return;
+  const ru = LANG === 'ru';
+  const L = (uz, r) => (ru ? r : uz);
+  const file = /\/kino\//.test(location.pathname) ? 'kino' : location.pathname.split('/').pop() || 'index.html';
+  const type = new URLSearchParams(location.search).get('type');
+  const tabKey = file === 'index.html' || file === '' ? 'home' : file === 'tv.html' ? 'tvset' : file === 'live.html' ? 'live' : file === 'sport.html' ? 'sport' : file === 'catalog.html' ? (type === 'serial' ? 'serial' : type === 'multfilm' ? 'multfilm' : type === 'film' ? 'film' : '') : '';
+  const tabs = [
+    ['index.html', 'home', L('Bosh sahifa', 'Главная')],
+    ['catalog.html?type=film', 'film', L('Filmlar', 'Фильмы')],
+    ['catalog.html?type=serial', 'serial', L('Seriallar', 'Сериалы')],
+    ['catalog.html?type=multfilm', 'multfilm', L('Multfilmlar', 'Мультфильмы')],
+    ['tv.html', 'tvset', L('Telekanallar', 'Телеканалы')],
+    ['live.html', 'live', L('Jonli', 'Эфир')],
+    ['sport.html', 'sport', L('Sport', 'Спорт')],
+  ];
+  const tn = document.createElement('nav');
+  tn.className = 'dzx-navsec';
+  tn.setAttribute('aria-label', L('Bo‘limlar', 'Разделы'));
+  tn.innerHTML = tabs.map(([h, k, label]) => `<a href="${h}"${k === tabKey ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('');
+  hd.appendChild(tn);
+  requestAnimationFrame(() => { const a = tn.querySelector('[aria-current]'); if (a) tn.scrollLeft = Math.max(0, a.offsetLeft - 16); });
+}
+// bosh sahifada navbar index.html ichida tayyor turadi (initLayout ishlamaydi) — shu yerda ham qo'shamiz
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => dzxNavSec(document.querySelector('header.h5-nav')));
 function mountNav5() {
+  { const ex = document.querySelector('header.h5-nav'); if (ex) { dzxNavSec(ex); } }
   const old = document.querySelector('header.header');
   const file = /\/kino\//.test(location.pathname) ? 'kino' : location.pathname.split('/').pop() || 'index.html';
   if (!old || file === 'admin.html' || document.querySelector('.h5-nav')) return;
@@ -1090,7 +1117,9 @@ function mountNav5() {
       </div>
     </div>
   </div>`;
+  dzxNavSec(hd);
   old.replaceWith(hd);
+  { const a = tn.querySelector('[aria-current]'); if (a) tn.scrollLeft = Math.max(0, a.offsetLeft - 16); }
   dzxAcctMenu(hd.querySelector('#h5Menu'));
   document.documentElement.classList.add('has-nav5');
   mountBurger();

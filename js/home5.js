@@ -327,11 +327,6 @@
     let deck = $('h5Deck');
     if (!deck) { deck = document.createElement('div'); deck.className = 'h5-deck'; deck.id = 'h5Deck'; $('h5Hero').querySelector('.h5-hero-body').before(deck); }
     deck.innerHTML = deckHTML();
-    if (!$('h5HeroLogo')) { const lg = document.createElement('a'); lg.className = 'h5-hero-logo'; lg.id = 'h5HeroLogo'; lg.href = 'index.html'; lg.setAttribute('aria-label', 'DezoMax'); lg.innerHTML = '<img src="images/logo/dezomax-logo-2027-560.webp" alt="" width="560" height="91" decoding="async">'; $('h5Hero').appendChild(lg);
-      // navbardagi logo bilan bir joyga (status-bar / notch ostiga) — 2026-12-11
-      const place = () => { const hl = document.querySelector('header.h5 .h5-logo'); if (!hl) return; const r = hl.getBoundingClientRect(), hr = $('h5Hero').getBoundingClientRect(); if (!r.height) return; lg.style.top = Math.round(r.top + (r.height - lg.offsetHeight) / 2 - hr.top) + 'px'; lg.style.left = Math.round(r.left) + 'px'; };
-      place(); [300, 1000, 2500].forEach(t => setTimeout(place, t)); addEventListener('resize', place); addEventListener('load', place);
-    }
     if (!$('h5Dots') && picks.length > 1) { const dots = document.createElement('div'); dots.className = 'h5-dots'; dots.id = 'h5Dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = picks.map(() => '<i></i>').join(''); $('h5Hero').querySelector('.h5-hero-body').appendChild(dots); }
     deck.addEventListener('click', e => {
       const b = e.target.closest('[data-dk]');
