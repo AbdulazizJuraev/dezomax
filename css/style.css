@@ -4751,7 +4751,7 @@ html body .ny-garland { display: none !important; }   /* yonib turadigan gulcham
   html body header.h5.h5-nav .h5-nav-in { padding: 8px 0 4px !important; }
   html body header.h5.h5-nav .h5-logo .logo-svg { width: min(150px, 42vw) !important; }
   html body header.h5.h5-nav .h5-logo .logo-svg :is(svg, img), html body header.h5.h5-nav .h5-logo img { width: 100% !important; height: auto !important; }
-  html body header.h5.h5-nav .dzx-navsec { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding: 0 6px; margin: 0 -10px; padding-left: 16px; padding-right: 16px; -webkit-overflow-scrolling: touch; }
+  html body header.h5.h5-nav .dzx-navsec { pointer-events: auto; display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding: 0 6px; margin: 0 -10px; padding-left: 16px; padding-right: 16px; -webkit-overflow-scrolling: touch; }
   html body header.h5.h5-nav .dzx-navsec::-webkit-scrollbar { display: none; }
   html body header.h5.h5-nav .dzx-navsec a { position: relative; flex: none; padding: 8px 0 11px; color: rgba(255, 255, 255, .6); font-weight: 700; font-size: 15px; white-space: nowrap; text-decoration: none; }
   html body header.h5.h5-nav .dzx-navsec a[aria-current] { color: #fff; font-weight: 800; }
