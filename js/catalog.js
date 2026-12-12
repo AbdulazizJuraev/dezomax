@@ -418,7 +418,7 @@ function update(pushUrl = true, keep = 0) {
   const grid = document.getElementById('grid');
 
   if (list.length) {
-    grid.className = (isLangPage() ? 'grid is-uni' : 'grid') + (state.type === 'multfilm' || state.type === 'film' ? ' is-two' : '');
+    grid.className = (isLangPage() ? 'grid is-uni' : 'grid') + (state.type === 'multfilm' || state.type === 'film' || state.type === 'serial' ? ' is-two' : '');
     renderCards(grid, list, keep);
   } else {
     grid.className = '';

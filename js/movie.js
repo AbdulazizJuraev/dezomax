@@ -24,7 +24,9 @@ function groupPath(m, q) {
 const partRedirect = typeof PART_OF !== 'undefined' && PART_OF.get(movieId);
 if (partRedirect) {
   // qism raqami — saytda ko'rinadigan tartib bo'yicha (videosiz guruh kartasi sanalmaydi)
-  const idx = partsOf(MOVIES.find(m => m.id === partRedirect.parent)).findIndex(p => p.id === movieId);
+  const parentM = MOVIES.find(m => m.id === partRedirect.parent);
+  let idx = partsOf(parentM).findIndex(p => p.id === movieId);
+  if (idx < 0 && typeof dzxFilmPartIdx === 'function') idx = dzxFilmPartIdx(parentM, movieId);
   location.replace(groupPath(MOVIES.find(m => m.id === partRedirect.parent) || { id: partRedirect.parent }, `part=${idx > -1 ? idx + 1 : partRedirect.n}${qp.get('play') ? '&play=1' : ''}`));
 }
 const group = partRedirect ? null : MOVIES.find(m => m.id === movieId);
@@ -458,20 +460,22 @@ const secName = s => typeof s === 'number' ? (LANG === 'ru' ? `${s} сезон` 
   : ({ ep: LANG === 'ru' ? 'Серии' : 'Qismlar', sb: LANG === 'ru' ? 'Сборники' : 'To‘plamlar', etc: LANG === 'ru' ? 'Другие серии' : 'Boshqa qismlar' })[s] || String(s);
 const secNo = n => { const s = PARTS[n - 1].sec; let k = 0; for (let i = 0; i < n; i++) if (PARTS[i].sec === s) k++; return k; };
 // Davomli filmlar (Temir Odam 1, 2, 3 — har biri alohida film): «N-qism» o'rniga filmning o'z nomi va posteri
-const FILM_SERIES = PARTS.length > 1 && PARTS.every(p => p.type === 'film' && p.poster) && new Set(PARTS.map(p => title(p))).size === PARTS.length;
+const FILM_SERIES = PARTS.length > 1 && PARTS.every(p => p.poster && (p.type === 'film' || group._film)) && new Set(PARTS.map(p => title(p))).size === PARTS.length;
 const partLabel = n => {
   if (FILM_SERIES) return title(PARTS[n - 1]);
   const k = PART_SECS ? secNo(n) : n, one = LANG === 'ru' ? `${k} серия` : `${k}-qism`;
   return PART_SECS && PARTS[n - 1].sec != null ? `${secName(PARTS[n - 1].sec)}, ${one}` : one;
 };
-const partBtn = (p, i, label) => `<a class="mv-part${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><b>${label}</b>${p.duration ? `<small>${durationText({ duration: p.duration })}</small>` : ''}</a>`;
+// qism tugmasida ixcham davomiylik: «1:55 soat» / «50 daq.» (matn tugmadan chiqib ketmasin)
+const partDur = d => (d >= 60 ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')} ${LANG === 'ru' ? 'ч' : 'soat'}` : `${d} ${t('movie.min')}`);
+const partBtn = (p, i, label) => `<a class="mv-part${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><b>${label}</b>${p.duration ? `<small>${partDur(p.duration)}</small>` : ''}</a>`;
 
 function partsBarHTML() {
   if (!partNo) return '';
   if (FILM_SERIES) return `
     <div class="mv-parts is-films">
       <div class="mv-parts-head"><b>${LANG === 'ru' ? 'Все фильмы' : 'Barcha filmlar'}</b><span>${PARTS.length} ${LANG === 'ru' ? 'фильма' : 'ta film'}</span></div>
-      <div class="mv-films">${PARTS.map((p, i) => { const w = wideCover(p); const img = w ? String(imgBig(w)).replace(/\/w(?:1280|original)\//, '/w780/') : imgSmall(p.poster); return `<a class="mv-film${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><span class="mv-film-im"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span><b>${esc(title(p))}</b>${p.year ? `<small>${esc(p.year)}${p.duration ? ` · ${durationText({ duration: p.duration })}` : ''}</small>` : ''}</a>`; }).join('')}</div>
+      <div class="mv-films">${PARTS.map((p, i) => { const tw = [p.hposter, p.cover, (typeof dzxPartKey === 'function' && dzxPartKey(title(p)) === dzxPartKey(title(group))) ? group.hposter : null, typeof dzxArt === 'function' ? dzxArt(p) : null, typeof dzxTwinWide === 'function' ? dzxTwinWide(p) : null].find(u => /image\.tmdb\.org/.test(u || '')); const img = tw ? String(tw).replace(/\/t\/p\/(?:w\d+|original)\//, '/t/p/w780/') : ''; return `<a class="mv-film${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><span class="mv-film-im">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<em>${+p.year > 1900 && +p.year < 2026 ? esc(p.year) : esc(title(p))}</em>`}</span><b>${esc(title(p))}</b>${p.year ? `<small>${esc(p.year)}${p.duration ? ` · ${durationText({ duration: p.duration })}` : ''}</small>` : ''}</a>`; }).join('')}</div>
     </div>`;
   return `
     <div class="mv-parts">
@@ -745,7 +749,7 @@ function renderMovie() {
         <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>
         <button type="button" class="yt-com" id="ytCom" aria-expanded="false"><b>${ru ? 'Комментарии' : 'Fikrlar'} <small></small></b><span>${ru ? 'Оставьте комментарий' : 'Fikr qoldiring'}</span></button>
         </div>
-        ${partNo && partNo < PARTS.length ? `<div class="mv-next-wrap"><a class="btn btn-primary mv-next" href="${partUrl(partNo + 1)}"><span>${ru ? 'Следующая серия' : 'Keyingi qism'}: ${partLabel(partNo + 1)}</span>${ICONS.right}</a></div>` : ''}
+        ${partNo && partNo < PARTS.length ? `<div class="mv-next-wrap"><a class="btn btn-primary mv-next" href="${partUrl(partNo + 1)}"><span>${ru ? 'Следующая серия' : (typeof FILM_SERIES !== 'undefined' && FILM_SERIES ? 'Keyingi film' : 'Keyingi qism')}: ${partLabel(partNo + 1)}</span>${ICONS.right}</a></div>` : ''}
         ${partsBarHTML()}
         <!-- tavsif sahifada ko'rsatilmaydi — «…yana» oynasida (2026-11-30) -->
       </div>

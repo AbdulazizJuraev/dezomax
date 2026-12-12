@@ -118,6 +118,10 @@ function buildParts() {
       if (PART_OF.has(m.id)) PART_MOVIES.set(m.id, m); else MOVIES[w++] = m;
     }
     MOVIES.length = w;
+    // davomli film / nusxalar guruhi — «serial» emas, «film» (guruh asli film bo'lgan bo'lsa)
+    for (const m of MOVIES) {
+      if (Array.isArray(m.parts) && m.parts.length > 1 && !m.eps && m.type === 'serial' && m.groupOrig && m.groupOrig.type === 'film') { partsOf(m); if (m._film) m.type = 'film'; }
+    }
   } catch (e) {}
 }
 buildParts();
@@ -133,7 +137,47 @@ function partsOf(m) {
   const list = m.parts.map(id => id === m.id ? m : PART_MOVIES.get(id) || MOVIES.find(x => x.id === id)).filter(Boolean);
   // guruh kartasining o'zida video bo'lmasa (masalan, faqat treylerli asl kino) — u qism emas, faqat muqova
   const real = list.filter(p => p !== m || hasFilm(m));
-  return real.length ? real : list;
+  return dzxFilmParts(m, real.length ? real : list);
+}
+
+/* Davomli filmlar va takroriy nusxalar (2026-12-12): guruhdagi «qismlar» aslida bitta filmning nusxalari (Interstellar ×5) yoki
+   alohida filmlar (Tor 1, 2, 3, 4 — har birining bir necha nusxasi) bo'lsa, «1-qism, 2-qism» emas: har film bitta, nusxalar yig'iladi.
+   Haqiqiy seriallar (qism nomi/qisqa davomiylik) o'zgarmaydi. Natija m._film bilan belgilanadi. */
+const DZX_PTAG = /\b(uzbek|o'zbek|ozbek|tilida|tarjima|hd|fhd|uhd|1080p?|720p?|480p?|360p?|bdrip|bluray|web ?dl|asilmedia|net|mp4|film|kino|premyera|nomi|full|toliq|to'liq|ozbekcha|uzbekcha|fontastik|multfilm|uz)\b/g;
+const dzxPartKey = t => String(t || '').toLowerCase().replace(/\(\d{4}\)/g, ' ').replace(/[^a-z0-9а-яё ]/gi, ' ').replace(DZX_PTAG, ' ').replace(/\s+/g, ' ').trim().replace(/ 1( (qism|film|part|chast))?$/, '');
+const DZX_FP = new WeakMap();
+function dzxFilmParts(m, list) {
+  if (!m || !list || list.length < 2) return list;
+  const hit = DZX_FP.get(m);
+  if (hit && hit.src === list.length) return hit.out;
+  let out = list;
+  const durs = list.map(p => +p.duration || 0).filter(x => x > 0).sort((a, b) => a - b);
+  const med = durs.length ? durs[durs.length >> 1] : 0;
+  const epLike = list.filter(p => /qism|серия|\bep\b|fasl|sezon|mavsum|season/i.test((p.title && (p.title.uz || p.title.ru)) || '')).length;
+  if (med >= 80 && epLike < list.length / 2) {
+    const cl = new Map();
+    list.forEach((p, i) => { const k = dzxPartKey(p.title && (p.title.uz || p.title.ru)) || ('#' + p.id); (cl.get(k) || cl.set(k, []).get(k)).push([p, i]); });
+    if (cl.size <= 12) {
+      const score = p => (hasFilm(p) ? 4 : 0) + (/image\.tmdb\.org/.test(p.poster || '') ? 2 : 0) + (p.type === 'film' ? 1 : 0) + (p === m ? .5 : 0);
+      const reps = [...cl.entries()].map(([k, a]) => { const best = a.slice().sort((x, y) => score(y[0]) - score(x[0]) || x[1] - y[1])[0]; const nm = (k.match(/(?:^|\s)(\d{1,2})$/) || [])[1]; return { p: best[0], i: best[1], n: nm ? +nm : 1 }; });
+      { const rr = reps.filter(r => !(+r.p.duration > 0 && +r.p.duration < 30)); if (rr.length) reps.splice(0, reps.length, ...rr); }   // treylerlar (<30 daq.) film emas
+      if (reps.length < list.length) reps.sort((a, b) => a.n - b.n || a.i - b.i);   // nusxalari bor guruhda — raqam bo'yicha; hammasi alohida bo'lsa — berilgan tartibda
+      out = reps.map(r => r.p);
+      m._film = true;
+      if (out.length === 1) out = hasFilm(m) ? [] : out;
+    }
+  }
+  DZX_FP.set(m, { src: list.length, out });
+  return out;
+}
+/* Guruhga kirgan nusxa — qaysi filmga (qism raqamiga) tegishli: dzxFilmParts natijasidagi o'sha film indeksi (-1 — topilmadi) */
+function dzxFilmPartIdx(m, memberId) {
+  if (!m || !m._film) return -1;
+  const all = (m.parts || []).map(id => id === m.id ? m : PART_MOVIES.get(id) || MOVIES.find(x => x.id === id)).filter(Boolean);
+  const me = all.find(p => p.id === memberId);
+  if (!me) return -1;
+  const k = dzxPartKey(me.title && (me.title.uz || me.title.ru)) || ('#' + me.id);
+  return partsOf(m).findIndex(p => (dzxPartKey(p.title && (p.title.uz || p.title.ru)) || ('#' + p.id)) === k);
 }
 
 /* ---------- Saytda ko'rinadigan kinolar ----------
@@ -168,6 +212,7 @@ function kidsMode() {
   try {
     const u = JSON.parse(localStorage.getItem('dezomax_user') || 'null');
     const p = u && u.uid ? JSON.parse(localStorage.getItem('dezomax_profile_' + u.uid) || 'null') : null;
+    if (localStorage.getItem('dzx_kids') === '1') return true;   // profil oynasidagi «Bolalar rejimi» (2026-12-12)
     return false && !!p && (p.role === 'child' || (p.role === 'guest' && p.guestAge === '0'));   // rol tanlovi o'chirildi (2026-11-18)
   } catch { return false; }
 }
@@ -264,6 +309,7 @@ function dzxVisible() {
     dzxKeep(m => hasFilm(m) || !(page === 'index.html' || page === '' || !String(m.trailer || '').trim()) || partFilm(m));
 
     // "Bola" rolidagi foydalanuvchilar: katalog/qidiruv/bosh sahifada faqat multfilmlar ko'rinadi
+    if (kidsMode() && (page === 'index.html' || page === '' || page === 'catalog.html' || page === 'search.html' || page === 'favorites.html')) dzxKeep(m => m.type === 'multfilm');
     if (page === 'index.html' || page === 'catalog.html' || page === 'search.html') {
       const u = JSON.parse(localStorage.getItem('dezomax_user') || 'null');
       const p = null && u;   // rol tanlovi («Kim tomosha qiladi?») o'chirildi (2026-11-18) — hamma uchun to'liq katalog
@@ -485,7 +531,8 @@ const resultsText = n =>
 
 function durationText(m) {
   const np = Array.isArray(m.eps) && m.eps.length > 1 ? m.eps.length
-    : Array.isArray(m.parts) && m.parts.length > 1 ? (partsOf(m).length || m.parts.length) : 0;
+    : Array.isArray(m.parts) && m.parts.length > 1 ? (partsOf(m).length || (m._film ? 0 : m.parts.length)) : 0;
+  if (np && m._film) return LANG === 'ru' ? `${np} ${plural(np, ['фильм', 'фильма', 'фильмов'])}` : `${np} ta film`;
   if (np) return LANG === 'ru' ? `${np} ${plural(np, ['серия', 'серии', 'серий'])}` : `${np} qism`;
   if (m.type === 'serial' && m.seasons) return seasonsText(m.seasons);
   if (!m.duration) return '—';
@@ -627,7 +674,7 @@ const fmtClock = sec => {
   return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`;
 };
 function durShort(m) {
-  const eps = (m.eps && m.eps.length) || (Array.isArray(m.parts) && m.parts.length > 1 ? m.parts.length : 0);
+  const eps = (m.eps && m.eps.length) || (Array.isArray(m.parts) && m.parts.length > 1 && !m._film ? m.parts.length : 0);
   if (m.type === 'serial' && eps) return `${eps} ${LANG === 'ru' ? 'серий' : 'qism'}`;
   // aniq soniya (sec) bo'lsa — o'sha; bo'lmasa bazadagi daqiqa. 5 daqiqadan qisqa «daqiqa» — bazadagi xato, ko'rsatilmaydi
   const sec = Math.round(+m.sec || 0), min = Math.round(+m.duration || 0);
@@ -998,7 +1045,21 @@ function dzxAcctMenu(menu) {
   const it = (k, label, href, attr = '', more = false) => `<a class="h5-mi" href="${href}"${attr}>${ic(k)}<span>${label}</span>${more ? '<i class="h5-mi-ch" aria-hidden="true"></i>' : ''}</a>`;
   const nm = u ? (u.name || (u.email || '').split('@')[0] || 'DezoMax') : L('Mehmon', 'Гость');
   const av = u && u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : u ? esc((nm[0] || 'D').toUpperCase()) : '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
-  menu.innerHTML = `<div class="h5-menu-h" id="h5MenuH"><span class="h5-mh-av">${av}</span><span class="h5-mh-tx"><b>${esc(nm)}</b><small>${u && u.email ? esc(u.email) : L('Kirmagansiz', 'Вы не вошли')}</small>
+  // Telefon: to'liq ekranli profil oynasi (Kinopoisk uslubi, 2026-12-12) — kompyuterda yashirin, u yerda eski menyu
+  const kidsOn = (() => { try { return localStorage.getItem('dzx_kids') === '1'; } catch (e) { return false; } })();
+  const favN = typeof getFavs === 'function' ? (getFavs() || []).length : 0;
+  let cov = ''; try { cov = localStorage.getItem('dzx_cover') || ''; } catch (e) {}
+  const hero = `<div class="h5-pf"><div class="h5-pf-cover${cov ? ' has-img' : ''}"${cov ? ` style="background-image:url('${cov}')"` : ''}><button type="button" class="h5-pf-back" data-menu-back aria-label="${L('Orqaga', 'Назад')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="h5-pf-edit" data-pf-cover aria-label="${L('Muqovani o‘zgartirish', 'Изменить фон')}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+      <input type="file" accept="image/*" hidden data-pf-file></div>
+    <div class="h5-pf-top"><span class="h5-pf-ring"><span class="h5-mh-av">${av}</span></span><button type="button" class="h5-pf-pill" data-pf-cover>${L('Muqovani o‘zgartirish', 'Изменить фон')}</button></div>
+    <b class="h5-pf-name">${esc(nm)}</b><p class="h5-pf-sub">${u && u.email ? esc(u.email) : L('Kirib sevimlilar va tarixingizni saqlang', 'Войдите, чтобы сохранять избранное и историю')}</p>
+    <div class="h5-pf-stats"><span><b>${favN}</b><small>${L('sevimlilar', 'избранное')}</small></span></div>
+    <div class="h5-pf-btns"><a class="h5-pf-btn is-main" href="${pg('account.html')}">${u ? L('Profil', 'Профиль') : L('Kirish', 'Войти')}</a></div>
+    <div class="h5-pf-kids"><span class="h5-pf-kico" aria-hidden="true">${kidsOn ? '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg>' : '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5a4.2 4.2 0 0 0 7 0M9 9.5h.01M15 9.5h.01\"/></svg>'}</span><span class="h5-pf-ktx"><b>${L('Bolalar rejimi', 'Детский режим')}</b><small>${kidsOn ? L('Yoqilgan — faqat multfilmlar', 'Включён — только мультфильмы') : L('Faqat multfilmlar ko‘rinadi', 'Показываются только мультфильмы')}</small></span><button type="button" class="h5-pf-kbtn${kidsOn ? ' is-on' : ''}" data-pf-kids>${kidsOn ? L('O‘chirish', 'Выключить') : L('Yoqish', 'Включить')}</button></div>
+    <a class="h5-pf-card is-plus" href="${pg('plans.html')}"><span class="h5-pf-ct"><b>${L('DezoMax Plus obunasi', 'Подписка DezoMax Plus')}</b><small>${L('Reklamasiz va ko‘proq kinolar', 'Без рекламы и больше фильмов')}</small><i>${L('Batafsil', 'Подробнее')}</i></span><span class="h5-pf-cg" aria-hidden="true"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z\"/></svg></span></a>
+    <a class="h5-pf-card is-tv" href="ilovalar.html"><span class="h5-pf-ct"><b>${L('DezoMax televizoringizda', 'DezoMax на вашем телевизоре')}</b><small>${L('Katta ekranda tomosha qiling', 'Смотрите на большом экране')}</small><i>${L('Ulash', 'Подключить')}</i></span><span class="h5-pf-cg" aria-hidden="true"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 21h8M12 18v3M9 3l3 3 3-3\"/></svg></span></a></div>`;
+  menu.innerHTML = hero + `<div class="h5-menu-h" id="h5MenuH"><span class="h5-mh-av">${av}</span><span class="h5-mh-tx"><b>${esc(nm)}</b><small>${u && u.email ? esc(u.email) : L('Kirmagansiz', 'Вы не вошли')}</small>
       <a class="h5-mh-link" href="${pg('account.html')}">${u ? L('Profilni ko‘rish', 'Посмотреть профиль') : L('Kirish', 'Войти')}</a></span></div>
     <div class="h5-mg h5-mg-nav">${[
       ['#', 'bell', L('Bildirishnomalar', 'Уведомления'), ' data-acc-bell'],
@@ -1008,7 +1069,7 @@ function dzxAcctMenu(menu) {
       ['qiziqarli.html', 'fun', L('Siz uchun Qiziqarli', 'Интересное'), '']
     ].map(([h, k, label, attr]) => `<a class="h5-mi" href="${h}"${attr}><svg viewBox="0 0 24 24" aria-hidden="true">${k === 'bell' ? '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>' : (typeof NAV5_IC !== 'undefined' && NAV5_IC[k]) || ''}</svg><span>${label}</span></a>`).join('')}</div>
     ${u ? `<div class="h5-mg">${u.method === 'google' ? it('g', L('Google akkaunt', 'Аккаунт Google'), 'https://myaccount.google.com/', ' target="_blank" rel="noopener"') : ''}${it('sw', L('Akkauntni almashtirish', 'Сменить аккаунт'), pg('account.html'), ' data-acc-switch', true)}${it('out', L('Chiqish', 'Выйти'), '#', ' data-acc-out')}</div>`
-    : `<div class="h5-mg">${it('in', L('Kirish', 'Войти'), pg('account.html'))}</div>`}
+    : `<div class="h5-mg h5-mg-in">${it('in', L('Kirish', 'Войти'), pg('account.html'))}</div>`}
     <div class="h5-mg">${it('lib', L('Kutubxona', 'Библиотека'), pg('favorites.html'))}${it('dl', L('Yuklab olinganlar', 'Загрузки'), pg('downloads.html'))}${SUBS_LINKS() ? it('pay', L('Obuna va to‘lovlar', 'Подписка и платежи'), pg('plans.html')) : ''}</div>
     <div class="h5-mg">${it('wx', L('Ob-havo', 'Погода'), 'ob-havo.html')}${it('fx', L('Valyuta kursi', 'Курсы валют'), 'valyuta.html')}</div>
     <div class="h5-mg">${it('data', L('DezoMax’dagi ma’lumotlaringiz', 'Ваши данные на DezoMax'), pg('account.html#history'))}${it('lang', `${L('Interfeys tili', 'Язык интерфейса')}: ${typeof DZX_LANGS !== 'undefined' && dzxGtGet() ? (DZX_LANGS.find(x => x[0] === dzxGtGet()) || [, ''])[1] : ru ? 'Русский' : 'O‘zbekcha'}`, '#', ' data-acc-langs', true)}${it('look', L('Ko‘rinish va shrift', 'Тема и размер шрифта'), '#', ' data-acc-look', true)}${it('key', L('Tezkor tugmalar', 'Быстрые клавиши'), '#', ' data-acc-keys')}</div>
@@ -1016,6 +1077,63 @@ function dzxAcctMenu(menu) {
     <div class="h5-mg">${it('help', L('Yordam', 'Справка'), pg(u ? 'account.html#support' : 'about.html'))}${it('fb', L('Fikr bildirish', 'Отправить отзыв'), 'fikr.html')}</div>`;
 }
 // menyu tugmalari: chiqish / almashtirish / tezkor tugmalar
+/* Muqova tanlash oynasi: mashhur 15 ta filmning yotiq posteri (TMDB) + galereya + standart */
+function dzxCoverChoices() {
+  const tm = u => /image\.tmdb\.org/.test(u || '');
+  const seen = new Set(), out = [];
+  const list = (typeof MOVIES !== 'undefined' ? MOVIES : []).filter(m => m && m.type !== 'tahlil' && (tm(m.hposter) || tm(m.cover) || (typeof dzxArt === 'function' && dzxArt(m)))).sort((a, b) => (+b.rating || 0) - (+a.rating || 0));
+  for (const m of list) {
+    const u0 = tm(m.hposter) ? m.hposter : tm(m.cover) ? m.cover : dzxArt(m);
+    const u = String(u0).replace(/\/t\/p\/(?:w\d+|original)\//, '/t/p/w780/');
+    const key = u.split('/').pop();
+    if (seen.has(key)) continue;
+    seen.add(key); out.push([u, typeof title === 'function' ? title(m) : '']);
+    if (out.length >= 15) break;
+  }
+  return out;
+}
+function dzxCoverSheet() {
+  document.querySelector('.h5-cvs')?.remove();
+  const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+  const L = (uz, r) => (ru ? r : uz);
+  let cur = ''; try { cur = localStorage.getItem('dzx_cover') || ''; } catch (e) {}
+  const d = document.createElement('div');
+  d.className = 'h5-cvs';
+  d.innerHTML = `<div class="h5-cvs-p" role="dialog" aria-modal="true"><div class="h5-cvs-h"><b>${L('Muqovani tanlang', 'Выберите фон')}</b><button type="button" data-cvs-x aria-label="${L('Yopish', 'Закрыть')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="h5-cvs-g"><button type="button" class="h5-cvs-t is-act" data-cvs-file><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>${L('Galereyadan', 'Из галереи')}</span></button>
+    <button type="button" class="h5-cvs-t is-act${cur ? '' : ' is-on'}" data-cvs-pick=""><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span>${L('Standart', 'Стандартный')}</span></button>
+    ${dzxCoverChoices().map(([u, t]) => `<button type="button" class="h5-cvs-t${cur === u ? ' is-on' : ''}" data-cvs-pick="${u}" aria-label="${String(t).replace(/"/g, '')}"><img src="${u}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>`;
+  (document.querySelector('.h5-menu.is-open') || document.body).appendChild(d);
+}
+/* Profil muqovasi: qurilmadan rasm tanlanadi, 1000 px gacha kichraytirilib brauzerda saqlanadi */
+function dzxCoverApply(url) {
+  document.querySelectorAll('.h5-pf-cover').forEach(c => { c.classList.toggle('has-img', !!url); c.style.backgroundImage = url ? `url('${url}')` : ''; });
+}
+document.addEventListener('change', e => {
+  const f = e.target.closest && e.target.closest('[data-pf-file]');
+  const file = f && f.files && f.files[0];
+  if (!file) return;
+  const img = new Image(), rd = new FileReader();
+  rd.onload = () => { img.onload = () => {
+    const k = Math.min(1, 1000 / img.width), cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    const url = cv.toDataURL('image/jpeg', .82);
+    try { localStorage.setItem('dzx_cover', url); } catch (e2) {}
+    dzxCoverApply(url);
+  }; img.src = rd.result; };
+  rd.readAsDataURL(file);
+  f.value = '';
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-pf-cover]')) { e.stopPropagation(); dzxCoverSheet(); return; }
+  const pk = e.target.closest('[data-cvs-pick]');
+  if (pk) { e.stopPropagation(); const u = pk.dataset.cvsPick; try { if (u) localStorage.setItem('dzx_cover', u); else localStorage.removeItem('dzx_cover'); } catch (e2) {} dzxCoverApply(u); setTimeout(() => document.querySelector('.h5-cvs')?.remove(), 0); return; }
+  if (e.target.closest('[data-cvs-file]')) { e.stopPropagation(); document.querySelector('.h5-menu.is-open [data-pf-file]')?.click(); setTimeout(() => document.querySelector('.h5-cvs')?.remove(), 0); return; }
+  if (e.target.closest('[data-cvs-x]') || e.target.classList.contains('h5-cvs')) { e.stopPropagation(); setTimeout(() => document.querySelector('.h5-cvs')?.remove(), 0); return; }
+  if (e.target.closest('[data-menu-back]')) { e.stopPropagation(); document.querySelectorAll('.h5-menu.is-open').forEach(m => m.classList.remove('is-open')); document.getElementById('h5Ava')?.setAttribute('aria-expanded', 'false'); }
+  else if (e.target.closest('[data-pf-kids]')) { try { if (localStorage.getItem('dzx_kids') === '1') localStorage.removeItem('dzx_kids'); else localStorage.setItem('dzx_kids', '1'); } catch (e2) {} location.href = 'index.html'; }
+});
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-acc-out], [data-acc-switch], [data-acc-keys], [data-acc-look], [data-acc-langs], [data-acc-bell]');
   if (!a) return;
@@ -1087,7 +1205,16 @@ function dzxNavSec(hd) {
     setTimeout(() => document.documentElement.classList.remove('dzx-navbusy'), 8000);
   });
   hd.appendChild(tn);
-  requestAnimationFrame(() => { const a = tn.querySelector('[aria-current]'); if (a) tn.scrollLeft = Math.max(0, a.offsetLeft - 16); });
+  // qator o'z joyida turadi: sahifa almashganda surilib ketmaydi (oldingi surilish saqlanadi), odam o'zi suradi; faol bo'lim ko'rinmay qolsa — faqat shunda suriladi
+  const keep = () => { try { sessionStorage.setItem('dzx_navsec_x', String(Math.round(tn.scrollLeft))); } catch (e) {} };
+  tn.addEventListener('scroll', keep, { passive: true });
+  tn.addEventListener('click', keep, true);
+  requestAnimationFrame(() => {
+    let x = NaN; try { x = parseFloat(sessionStorage.getItem('dzx_navsec_x')); } catch (e) {}
+    if (!isNaN(x)) tn.scrollLeft = x;
+    const a = tn.querySelector('[aria-current]');
+    if (a && (a.offsetLeft < tn.scrollLeft || a.offsetLeft + a.offsetWidth > tn.scrollLeft + tn.clientWidth)) tn.scrollLeft = Math.max(0, a.offsetLeft - 16);
+  });
 }
 // bosh sahifada navbar index.html ichida tayyor turadi (initLayout ishlamaydi) — shu yerda ham qo'shamiz
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => dzxNavSec(document.querySelector('header.h5-nav')));

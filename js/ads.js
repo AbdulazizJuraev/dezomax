@@ -406,6 +406,20 @@ const Ads = (() => {
     io.observe(el);
   }
 
+  /* Katalogda kartalar keyin chiziladi: bo'sh ro'yxat ostidagi joy tepada turib, reklama posterlar ustiga tushib qolardi.
+     Shuning uchun joydan oldingi ro'yxat (#grid) to'lguncha va joylashuv tinchigunicha kutamiz */
+  function whenLaidOut(slot, run) {
+    const grid = slot.previousElementSibling && slot.previousElementSibling.id === 'grid' ? slot.previousElementSibling : null;
+    if (!grid) return run();
+    let n = 0;
+    const t0 = Date.now();
+    const t = setInterval(() => {
+      if (!slot.isConnected) return clearInterval(t);
+      if (grid.children.length > 0) n++;
+      if (n >= 3 || Date.now() - t0 > 8000) { clearInterval(t); run(); }
+    }, 300);
+  }
+
   async function fillApp(slots) {
     const ok = await caps();
     slots.forEach(slot => {
@@ -413,7 +427,7 @@ const Ads = (() => {
       if (!ok || nativeN >= 2) return slot.remove();
       nativeN++;
       slot.innerHTML = MARK;
-      whenNear(slot, () => placeInline(slot, 'native'));
+      whenNear(slot, () => whenLaidOut(slot, () => placeInline(slot, 'native')));
     });
   }
 
