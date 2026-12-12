@@ -39,10 +39,10 @@ const FUN_SECTIONS = [
     sub: ['Hayvonot olami haqida', 'Дикая природа'],
     icon: '<circle cx="6" cy="9.5" r="1.8"/><circle cx="10" cy="5.8" r="1.8"/><circle cx="14" cy="5.8" r="1.8"/><circle cx="18" cy="9.5" r="1.8"/><path d="M12 11c-3 0-5.5 3.6-5.5 6.2 0 1.6 1.3 2.3 2.8 2.3 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.5 0 2.8-.7 2.8-2.3C17.5 14.6 15 11 12 11z"/>',
     ch: [
-      { id: 'UCDPk9MG2RexnOMGTD-YnSnA', name: 'Nat Geo Animals' },
-      { id: 'UCwmZiChSryoWQCZMIQezgTg', name: 'BBC Earth' },
-      { id: 'UCXVCgDuD_QCkI7gTKU7-tpg', name: 'Nat Geo Kids' },
-      { id: 'UCO_DaPp4ifhMAmiyybSLx9w', name: 'BBC Earth Kids' }
+      { id: 'UCDPk9MG2RexnOMGTD-YnSnA', name: 'Nat Geo Animals', logo: 'images/fun/ch-UCDPk9MG2RexnOMGTD-YnSnA.webp' },
+      { id: 'UCwmZiChSryoWQCZMIQezgTg', name: 'BBC Earth', logo: 'images/fun/ch-UCwmZiChSryoWQCZMIQezgTg.webp' },
+      { id: 'UCXVCgDuD_QCkI7gTKU7-tpg', name: 'Nat Geo Kids', logo: 'images/fun/ch-UCXVCgDuD_QCkI7gTKU7-tpg.webp' },
+      { id: 'UCO_DaPp4ifhMAmiyybSLx9w', name: 'BBC Earth Kids', logo: 'images/fun/ch-UCO_DaPp4ifhMAmiyybSLx9w.webp' }
     ]
   },
   {
@@ -50,11 +50,11 @@ const FUN_SECTIONS = [
     sub: ['Yangi o‘zbek qo‘shiqlari', 'Новые узбекские песни'],
     icon: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
     ch: [
-      { id: 'UCkaUg9b9LplVoJdx1JwwyOg', name: 'NevoMusic' },
-      { id: 'UCrwGAQfaJhRapPETC-la2pQ', name: 'Yulduz Usmonova' },
-      { id: 'UCBTkFkZUXfuPKisU6kZdn5A', name: 'Ozoda' },
-      { id: 'UCh9shDtuxe5Wyp5W4E1715A', name: 'Jaloliddin Ahmadaliyev' },
-      { id: 'UC4O88FyMTPqFckXLhvdDeTg', name: 'Ulug‘bek Rahmatullayev' }
+      { id: 'UCkaUg9b9LplVoJdx1JwwyOg', name: 'NevoMusic', logo: 'images/fun/ch-UCkaUg9b9LplVoJdx1JwwyOg.webp' },
+      { id: 'UCrwGAQfaJhRapPETC-la2pQ', name: 'Yulduz Usmonova', logo: 'images/fun/ch-UCrwGAQfaJhRapPETC-la2pQ.webp' },
+      { id: 'UCBTkFkZUXfuPKisU6kZdn5A', name: 'Ozoda', logo: 'images/fun/ch-UCBTkFkZUXfuPKisU6kZdn5A.webp' },
+      { id: 'UCh9shDtuxe5Wyp5W4E1715A', name: 'Jaloliddin Ahmadaliyev', logo: 'images/fun/ch-UCh9shDtuxe5Wyp5W4E1715A.webp' },
+      { id: 'UC4O88FyMTPqFckXLhvdDeTg', name: 'Ulug‘bek Rahmatullayev', logo: 'images/fun/ch-UC4O88FyMTPqFckXLhvdDeTg.webp' }
     ]
   },
   {

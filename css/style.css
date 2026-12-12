@@ -4761,8 +4761,27 @@ html body .ny-garland { display: none !important; }   /* yonib turadigan gulcham
   html.dzx-navbusy body header.h5.h5-nav::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 2px; width: 40%; background: linear-gradient(90deg, transparent, #B8EC4A, transparent); animation: dzNavBusy .9s linear infinite; pointer-events: none; }
   @keyframes dzNavBusy { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
   /* navbar oqimda turadi (sticky) — eski "fixed navbar" uchun qolgan katta tepa bo'shliq kerak emas */
-  html body main.wrap.lv-page, html body main.wrap.s-page, html body:has(.tvx-bar) main.wrap { padding-top: 14px !important; }
+  html body main.wrap[style*="--header-h"], html body main.wrap.lv-page, html body main.wrap.s-page, html body:has(.tvx-bar) main.wrap { padding-top: 14px !important; }
 }
+.fun-dur { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.35; letter-spacing: .02em; }
+/* Akkaunt menyusi bo'limlar qatori ustida turadi (qator yashirinmaydi) */
+html body header.h5-nav .h5-menu { z-index: 80; }
+/* Kino sahifasi, «Keyingi filmlar» (telefon): ikki ustun, kvadrat burchakli yotiq posterlar */
+@media (max-width: 900px) {
+  html body .m5-side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
+  html body .m5-thumb { border-radius: 0 !important; }   /* nisbat o'zgarmaydi: yotiq 16:9 */
+  html body .m5-item { border-radius: 0; }
+}
+/* Davomli filmlar (Temir Odam 1, 2, 3): qism tugmalari o'rniga o'z posteri va nomi bilan kartalar */
+.mv-films { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -4px; padding: 0 4px 4px; }
+.mv-films::-webkit-scrollbar { display: none; }
+.mv-film { flex: none; width: min(78%, 320px); display: flex; flex-direction: column; gap: 6px; color: var(--text); min-width: 0; scroll-snap-align: start; }
+.mv-film-im { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #151816; border: 2px solid transparent; }
+.mv-film.is-on .mv-film-im { border-color: #B8EC4A; }
+.mv-film-im img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mv-film b { font-size: 13px; line-height: 1.25; }
+.mv-film small { font-size: 11.5px; color: var(--text-dim); }
+.mv-film.is-on b { color: #B8EC4A; }
 /* Like animatsiyasi (js/common.js) */
 .dzi.dz-pop { animation: dzPop .6s cubic-bezier(.2, .8, .3, 1); transform-origin: 30% 80%; overflow: visible; }
 .dzi.dz-nod { animation: dzNod .45s ease; }
@@ -7945,7 +7964,7 @@ svg .lv-w2 { animation: lvWave 1.6s ease-in-out .3s infinite; }
 .fun-sk { aspect-ratio: 16/9; border-radius: 12px; background: #151816; }
 .fun-empty { color: var(--muted, #9aa3a0); text-align: center; padding: 32px 0; }
 @media (max-width: 600px) {
-  .fun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .fun-grid { grid-template-columns: minmax(0, 1fr); gap: 14px 10px; }
   .fun-card b { font-size: .84rem; }
   .fun-info { flex-direction: column; }
 }
@@ -7991,7 +8010,7 @@ svg .lv-w2 { animation: lvWave 1.6s ease-in-out .3s infinite; }
 }
 .fun-chan-info p { margin: 0; color: var(--muted, #9aa3a0); font-size: .95rem; }
 @media (max-width: 600px) {
-  .fun-chan-ban { border-radius: 14px; aspect-ratio: 16 / 5; }
+  .fun-chan-ban { border-radius: 14px; aspect-ratio: 1400 / 231; }
   .fun-chan-row { gap: 12px; flex-wrap: wrap; padding-top: 12px; }
   .fun-av { width: 64px; height: 64px; }
 }
@@ -8002,7 +8021,7 @@ svg .lv-w2 { animation: lvWave 1.6s ease-in-out .3s infinite; }
 .fun-grid.is-chans { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
 .fun-cc { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; color: #fff; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .09); transition: transform .18s ease, border-color .18s ease; }
 .fun-cc:hover { transform: translateY(-3px); border-color: rgba(198, 255, 61, .55); }
-.fun-cc-ban { display: block; aspect-ratio: 16 / 5; background: #151816; }
+.fun-cc-ban { display: block; aspect-ratio: 1400 / 231; background: #151816; }
 .fun-cc-ban img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .fun-cc-body { display: flex; align-items: flex-start; gap: 14px; padding: 0 16px 16px; }
 .fun-cc-av { width: 76px; height: 76px; flex: none; margin-top: -30px; border-radius: 50%; object-fit: cover; background: #151816; border: 3px solid #0b0d0c; }
@@ -9079,10 +9098,10 @@ html.mv-play .m5 #playerBox { border-radius: 20px 20px 0 0; }
 /* Nom bloki foni pastga qarab sahifa foniga singib ketadi (2026-12-01) */
 .m5 .m5-info { border-radius: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--ic, #17402B) 55%, #0b0d0c) 0%, color-mix(in srgb, var(--ic, #17402B) 25%, #0b0d0c) 55%, transparent 100%); }
 .m5 .m5-info::before { display: none; }
-/* Telefon/planshet, «Ko'rish» orqali: tepadagi navbar yo'q — video ekranning eng tepasida (ortga tugmasi pleyer ichida) */
+/* Telefon/planshet, «Ko'rish» orqali: tepada navbar, uning ostida video (ortga tugmasi pleyer ichida) */
 @media (max-width: 900px) {
-  html.mv-play header.h5, html.mv-play .h5-nav { display: none !important; }
-  html.mv-play .m5 { padding-top: var(--sat, 0px) !important; }   /* ilovada status bar (soat) ostida — ‹ va bayroqlar unga tegmasin */
+  /* 2026-12-12: ko'rish rejimida ham tepada navbar turadi (foydalanuvchi so'rovi) */
+  html.mv-play .m5 { padding-top: 0 !important; }
 }
 /* to'liq ekranli tik rejimda ham tugmalar status bar ostida */
 html.pv-imm .pv-top { padding-top: calc(10px + var(--sat, 0px)); }

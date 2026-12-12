@@ -59,8 +59,23 @@
     cache[k] = fetch(FEED + ids.join(',') + (t === 'lf' ? '' : '&t=' + t))
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
       .then(j => { const it = j.items || []; try { localStorage.setItem(LS(k), JSON.stringify({ at: Date.now(), items: it })); } catch (e) {} return it; })
-      .catch(() => { delete cache[k]; return null; });
+      .catch(() => snap(ids, t).then(it => { if (!it) delete cache[k]; return it; }));   // Worker/YouTube ishlamasa — saytdagi oxirgi nusxa (data/fun-feed.json)
     return cache[k];
+  }
+  // YouTube RSS vaqtincha ishlamaganda (502) bo'sh qolmasin: kunlik yangilanadigan nusxa
+  let snapP = null;
+  function snap(ids, t) {
+    snapP = snapP || fetch('data/fun-feed.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+    return snapP.then(j => {
+      if (!j) return null;
+      const seen = new Set(), out = [];
+      for (const ch of ids) for (const key of (t === 'home' ? ['lf', 'lv'] : [t])) for (const [id, tt, v, d] of ((j[ch] || {})[key] || [])) {
+        if (seen.has(id)) continue; seen.add(id);
+        out.push({ id, t: tt, v, d, ch, cn: ((cur && cur.ch || []).find(c => c.id === ch) || {}).name || '' });
+      }
+      out.sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
+      return out.length ? out : null;
+    });
   }
 
   // Hozir jonli efirda bo'lgan kanallar (Worker /_yt/live, 2 daqiqa kesh) — kartada «JONLI», efir videosi ro'yxat boshida. 2026-11-23
@@ -103,9 +118,18 @@
     .replace(/[‘’'`ʻʼ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/, '');
   const videoUrl = x => `https://dezomax.uz/video/${videoSlug(x.t) ? videoSlug(x.t) + '-' : ''}${x.id}`;
 
+  // Davomiylik (data/fun-dur.json, tools/fetch-fun-dur.js): rasmning pastki burchagida «12:34». Fayl keyin kelsa — chizilgan kartalarga qo'shiladi
+  let DUR = null;
+  const fmtDur = sec => { sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+  const durB = id => (DUR && DUR[id] && tab !== 'sh' ? `<span class="fun-dur">${fmtDur(DUR[id])}</span>` : '');
+  fetch('data/fun-dur.json').then(r => (r.ok ? r.json() : null)).then(j => {
+    if (!j) return; DUR = j;
+    document.querySelectorAll('a.fun-card[data-v]').forEach(a => { const th = a.querySelector('.fun-th'); if (th && !th.querySelector('.fun-dur')) th.insertAdjacentHTML('beforeend', durB(a.dataset.v)); });
+  }).catch(() => {});
+
   // Shorts — tik karta (hqdefault'ning o'rtasi = vertikal kadr)
   const card = x => `<a class="fun-card" href="${videoUrl(x)}" data-v="${x.id}">
-    <span class="fun-th"><img src="https://i.ytimg.com/vi/${x.id}/${x.live ? 'mqdefault_live' : tab === 'sh' ? 'hqdefault' : 'mqdefault'}.jpg" alt="" loading="lazy" decoding="async"><i class="fun-play"></i>${x.live ? `<span class="fun-live-b">${L('JONLI', 'В ЭФИРЕ')}</span>` : ''}</span>
+    <span class="fun-th"><img src="https://i.ytimg.com/vi/${x.id}/${x.live ? 'mqdefault_live' : tab === 'sh' ? 'hqdefault' : 'mqdefault'}.jpg" alt="" loading="lazy" decoding="async"><i class="fun-play"></i>${x.live ? '' : durB(x.id)}${x.live ? `<span class="fun-live-b">${L('JONLI', 'В ЭФИРЕ')}</span>` : ''}</span>
     <b>${esc(x.t)}</b>${x.live ? `<small class="fun-live-s">${L('Hozir jonli efirda', 'Сейчас в эфире')}</small>` : ''}<small>${tab === 'sh' ? '' : esc(x.cn)}${x.v ? `${tab === 'sh' ? '' : ' · '}${fmtN(x.v)} ${L('ko‘rish', 'просм.')}` : ''}${x.d && tab !== 'sh' ? ` · ${ago(x.d)}` : ''}</small></a>`;
 
   // egasi saytlarda ko'rsatishni taqiqlagan videolar — eslab qolinadi, ro'yxatda chiqmaydi
@@ -172,7 +196,7 @@
     // 2026-11-25: kanal tugmalari — 1x1 karta, kanalning YouTube'dagi rasmi bilan (Worker /_yt/avatar)
     const AV = FEED.replace('/_yt/feed?ch=', '/_yt/avatar?u=');
     // «Hammasi» kartasi yo'q (foydalanuvchi so'rovi) — tanlangan kanalni qayta bossa, hamma kanal videolari qaytadi
-    $('funChs').innerHTML = chs.length > 1 ? chs.map(c => [c.id, c.name, c.av || AV + c.id])
+    $('funChs').innerHTML = chs.length > 1 ? chs.map(c => [c.id, c.name, c.logo || c.av || AV + c.id])
       .map(([id, n, img]) => `<button type="button" class="fun-ch is-sq${id === chSel ? ' is-on' : ''}" data-ch="${id}" aria-pressed="${id === chSel}"><span class="fun-ch-im"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span><b>${esc(n)}</b></button>`).join('') : '';
   }
 

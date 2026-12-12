@@ -457,14 +457,22 @@ const PART_SECS = PARTS.some(p => p.sec != null);
 const secName = s => typeof s === 'number' ? (LANG === 'ru' ? `${s} сезон` : `${s}-mavsum`)
   : ({ ep: LANG === 'ru' ? 'Серии' : 'Qismlar', sb: LANG === 'ru' ? 'Сборники' : 'To‘plamlar', etc: LANG === 'ru' ? 'Другие серии' : 'Boshqa qismlar' })[s] || String(s);
 const secNo = n => { const s = PARTS[n - 1].sec; let k = 0; for (let i = 0; i < n; i++) if (PARTS[i].sec === s) k++; return k; };
+// Davomli filmlar (Temir Odam 1, 2, 3 — har biri alohida film): «N-qism» o'rniga filmning o'z nomi va posteri
+const FILM_SERIES = PARTS.length > 1 && PARTS.every(p => p.type === 'film' && p.poster) && new Set(PARTS.map(p => title(p))).size === PARTS.length;
 const partLabel = n => {
+  if (FILM_SERIES) return title(PARTS[n - 1]);
   const k = PART_SECS ? secNo(n) : n, one = LANG === 'ru' ? `${k} серия` : `${k}-qism`;
   return PART_SECS && PARTS[n - 1].sec != null ? `${secName(PARTS[n - 1].sec)}, ${one}` : one;
 };
-const partBtn = (p, i, label) => `<a class="mv-part${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><b>${label}</b>${p.duration ? `<small>${p.duration} ${t('movie.min')}</small>` : ''}</a>`;
+const partBtn = (p, i, label) => `<a class="mv-part${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><b>${label}</b>${p.duration ? `<small>${durationText({ duration: p.duration })}</small>` : ''}</a>`;
 
 function partsBarHTML() {
   if (!partNo) return '';
+  if (FILM_SERIES) return `
+    <div class="mv-parts is-films">
+      <div class="mv-parts-head"><b>${LANG === 'ru' ? 'Все фильмы' : 'Barcha filmlar'}</b><span>${PARTS.length} ${LANG === 'ru' ? 'фильма' : 'ta film'}</span></div>
+      <div class="mv-films">${PARTS.map((p, i) => { const w = wideCover(p); const img = w ? String(imgBig(w)).replace(/\/w(?:1280|original)\//, '/w780/') : imgSmall(p.poster); return `<a class="mv-film${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><span class="mv-film-im"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span><b>${esc(title(p))}</b>${p.year ? `<small>${esc(p.year)}${p.duration ? ` · ${durationText({ duration: p.duration })}` : ''}</small>` : ''}</a>`; }).join('')}</div>
+    </div>`;
   return `
     <div class="mv-parts">
       <div class="mv-parts-head">
@@ -648,7 +656,7 @@ function renderMovie() {
 
   // kino/<slug>.html sarlavhasi qidiruv uchun yozilgan (tools/gen-pages.js) — o'zbekcha bo'lsa o'zgartirmaymiz
   if (!(window.DZX_ID && LANG === 'uz'))
-  document.title = `${title(movie)}${partNo ? ` · ${partLabel(partNo)}` : ''}${movie.year ? ` (${movie.year})` : ''} — DezoMax`;
+  document.title = `${FILM_SERIES ? title(PARTS[partNo - 1]) : title(movie)}${partNo && !FILM_SERIES ? ` · ${partLabel(partNo)}` : ''}${movie.year ? ` (${movie.year})` : ''} — DezoMax`;
   setMovieSeo(movie);
 
   // Noma'lum maydonlar (yil, rejissyor, reyting) umuman ko'rsatilmaydi
@@ -731,7 +739,7 @@ function renderMovie() {
         ${playerSectionHTML(movie)}
         <!-- Pleyer ostida (YouTube uslubi, 2026-11-30): nom → kichik statistika (ko'rishlar · layklar · sana) → chapda tugmalar (like/dislike, ulashish, ⋯) -->
         <div class="m5-info" style="--ic:${esc((movie.colors || ['#17402B'])[0])}">
-        <h2 class="m5-vt">${langTag(movie)}${esc(title(movie))}${partNo ? ` <span>· ${partLabel(partNo)}</span>` : ''}</h2>
+        <h2 class="m5-vt">${langTag(movie)}${FILM_SERIES ? esc(title(PARTS[partNo - 1])) : esc(title(movie))}${partNo && !FILM_SERIES ? ` <span>· ${partLabel(partNo)}</span>` : ''}</h2>
         <div class="mv-stats" id="mvStats"></div>
         <!-- telefon, YouTube ko'rinishi (2026-12-11): tugmalar, «Fikrlar» kartasi -->
         <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>

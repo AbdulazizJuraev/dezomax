@@ -418,7 +418,7 @@ function update(pushUrl = true, keep = 0) {
   const grid = document.getElementById('grid');
 
   if (list.length) {
-    grid.className = isLangPage() ? 'grid is-uni' : 'grid';
+    grid.className = (isLangPage() ? 'grid is-uni' : 'grid') + (state.type === 'multfilm' || state.type === 'film' ? ' is-two' : '');
     renderCards(grid, list, keep);
   } else {
     grid.className = '';
@@ -442,6 +442,8 @@ function update(pushUrl = true, keep = 0) {
   else if (state.type !== 'all')    h.textContent = typeName(state.type);
   else if (state.genre !== 'all')   h.textContent = state.genre.split(',').map(genreName).join(', ');
   else                              h.textContent = t('catalog.title');
+  // qidiruv matni tanlangan turga mos: «Multfilm qidirish...»
+  { const qi = document.getElementById('q'); if (qi) qi.placeholder = state.type !== 'all' ? (LANG === 'ru' ? 'Поиск: ' + typeName(state.type).toLowerCase() + '...' : typeName(state.type) + ' qidirish...') : t('search.placeholder'); }
   // kanal ko'rinishi: kanalning BARCHA videolari (kino/serial bo'lmaganlari, Shorts, jonli efirlar ham) — qiziqarli.html#yt&c=UC… (2026-12-06)
   {
     let a = document.getElementById('chAll');

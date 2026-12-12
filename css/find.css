@@ -97,9 +97,10 @@ html.fd-lock { overflow: hidden; }
    Tepada Filmlar | Seriallar, ostida qidiruv + filtr tugmasi, bir qatorli janrlar; saralash va qolgan filtrlar — ochiladigan oynada */
 @media (max-width: 900px) {
   html body.page-catalog main.wrap { padding-top: 24px !important; padding-left: 12px; padding-right: 12px; }
-  html body.page-catalog .section-head { margin: 0 0 10px !important; }
+  html body.page-catalog .section-head { margin: 0 0 10px !important; justify-content: center; text-align: center; }
   html body.page-catalog .section-head h2 { font-size: 19px !important; }
-  html body.page-catalog.has-cat-tabs .section-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Filmlar | Seriallar tugmalari telefonda kerak emas — sarlavha ko'rinadi (bo'limlar yuqoridagi navbarda) */
+  html body.page-catalog .cat-tabs { display: none !important; }
   html body.page-catalog .cat-tabs { gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 999px; background: #191b1d; }
   html body.page-catalog .cat-tabs button { height: 36px; border: 0; background: none; font-size: 14px; }
   html body.page-catalog .cat-tabs button.is-on { background: #B8EC4A; color: #0b0d0c; }
@@ -110,10 +111,10 @@ html.fd-lock { overflow: hidden; }
   html body.page-catalog .cat-search .fd-bar { display: contents; }
   html body.page-catalog .fd-open { grid-area: 1 / 2; position: relative; justify-content: center; width: 44px; height: 44px; padding: 0; font-size: 0; gap: 0; }
   html body.page-catalog .fd-open i { position: absolute; top: -4px; right: -4px; }
-  html body.page-catalog .fd-genres { grid-column: 1 / -1; display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  html body.page-catalog .fd-genres { grid-column: 1 / -1; display: none; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
   html body.page-catalog .fd-genres::-webkit-scrollbar { display: none; }
   html body.page-catalog .fd-genres .fd-chip { min-height: 32px; padding: 0 13px; font-size: 12.5px; }
-  html body.page-catalog .fd-sorts, html body.page-catalog .fd-act-g { display: none; }
+  html body.page-catalog .fd-sorts, html body.page-catalog .fd-act-g, html body.page-catalog .fd-act { display: none; }
   html body.page-catalog .fd-act { grid-column: 1 / -1; justify-self: start; min-height: 30px; font-size: 12px; }
   html body.page-catalog .cat-search .result-count { order: 1; grid-column: 1; margin: 0; justify-self: start; font-size: 12.5px; }
   html body.page-catalog .fd-sortbtn { order: 2; grid-column: 2; justify-self: end; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; padding: 4px 0; color: #B8EC4A; font: 700 12.5px 'Manrope', sans-serif; white-space: nowrap; cursor: pointer; }
@@ -123,6 +124,10 @@ html.fd-lock { overflow: hidden; }
   html body.page-catalog #grid.grid:not(.is-uni) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 14px 8px !important; }
   html body.page-catalog #grid:not(.is-uni) > .card { grid-column: span 2; min-width: 0; }
   html body.page-catalog #grid:not(.is-uni) > .card.is-wide { grid-column: span var(--ws, 3); }
+  /* Multfilmlar — ikki ustun */
+  html body.page-catalog #grid.grid.is-two:not(.is-uni) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px 10px !important; }
+  html body.page-catalog #grid.is-two:not(.is-uni) > .card, html body.page-catalog #grid.is-two:not(.is-uni) > .card.is-wide { grid-column: auto; }
+  html body.page-catalog .section-head .bar { display: none; }
   html body.page-catalog #grid.grid.is-uni { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 8px !important; }
   html body.page-catalog #grid .card .card-poster { border-radius: 12px; overflow: hidden; }
   html body.page-catalog #grid:not(.is-uni) .card:not(.is-wide) .card-poster { aspect-ratio: 2 / 3 !important; }
