@@ -380,6 +380,21 @@ const Ads = (() => {
     addEventListener('resize', tick);
   }
 
+  /* Ilova sahifa almashganda oldingi sahifaning reklamasini o'zi o'chirmaydi (telefonda tekshirilgan, 2026-12-12): u yangi
+     sahifada eski balandligida, kartalar ustida chiqib qolardi. Shuning uchun har bir so'ralgan reklama kalitini yozib
+     boramiz va sahifadan chiqishda (yana yangi sahifa ochilganda ham) hammasini o'chiramiz */
+  const KEYS = 'dzx_ad_keys';
+  const readKeys = () => { try { return JSON.parse(sessionStorage.getItem(KEYS)) || []; } catch { return []; } };
+  const rememberKey = k => { try { sessionStorage.setItem(KEYS, JSON.stringify([...readKeys(), k])); } catch {} };
+  function dropInline() {
+    if (!native() || !plug()) return;
+    for (const key of new Set([...readKeys(), ...live.keys()])) plug().remove({ key }).catch(() => {});
+    live.clear();
+    try { sessionStorage.removeItem(KEYS); } catch {}
+  }
+  dropInline();                              // oldingi sahifadan qolgani
+  addEventListener('pagehide', dropInline);
+
   async function placeInline(slot, type) {
     const key = type + (++inlineN) + '-' + Date.now();
     const height = type === 'feed' ? Math.round(Math.min(520, innerHeight * 0.62)) : 360;
@@ -388,6 +403,7 @@ const Ads = (() => {
     const width = box.getBoundingClientRect().width;
     if (width < 280) { slot.remove(); return; }
     box.style.height = height + 'px';
+    rememberKey(key);
     const r = box.getBoundingClientRect();
     try {
       const res = await plug().inline({ key, type, unit: type === 'feed' ? C.yandexApp.feed : C.yandexApp.native,
@@ -396,7 +412,7 @@ const Ads = (() => {
       if (res?.height) box.style.height = res.height + 'px';
       live.set(key, { el: box, last: '' });
       startTick();
-    } catch { slot.remove(); }   // reklama berilmadi — bo'sh joy qolmaydi
+    } catch { plug().remove({ key }).catch(() => {}); slot.remove(); }   // reklama berilmadi — bo'sh joy qolmaydi
   }
 
   /* joy ekranga yaqinlashganda yuklanadi */
