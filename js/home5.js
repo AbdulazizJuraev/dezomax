@@ -926,7 +926,7 @@
   const MARVEL_HOME = [9320, 9318, 9319, 8109, 9322, 8216, 5347, 8116, 9313, 9312, 9310, 9309, 9308, 9304, 6318, 9311, 9305, 9303, 9306, 9301, 9302, 8581, 40, 9299, 9307, 9300, 9298, 4483, 9296, 8111, 9294, 9292, 9291, 9287, 9289, 9290, 147, 7482407];
   function marvelHTML() {
     const byId = new Map(MOVIES.map(m => [m.id, m]));
-    const list = (window.DZX_MARVEL && window.DZX_MARVEL.length ? window.DZX_MARVEL : MARVEL_HOME).map(id => byId.get(id)).filter(m => m && hasFilm(m) && cardImg(m));
+    const list = (window.DZX_MARVEL && window.DZX_MARVEL.length ? window.DZX_MARVEL : MARVEL_HOME).map(id => byId.get(id)).filter(m => m && hasFilm(m) && wideAny(m, 'w500'));
     if (list.length < 6) return '';
     return rowSec(L('Marvel filmlari', 'Фильмы Marvel'), 'marvel.html', list);
   }
