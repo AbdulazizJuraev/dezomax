@@ -1064,15 +1064,14 @@ function dzxNavSec(hd) {
   const L = (uz, r) => (ru ? r : uz);
   const file = /\/kino\//.test(location.pathname) ? 'kino' : location.pathname.split('/').pop() || 'index.html';
   const type = new URLSearchParams(location.search).get('type');
-  const tabKey = file === 'index.html' || file === '' ? 'home' : file === 'tv.html' ? 'tvset' : file === 'live.html' ? 'live' : file === 'sport.html' ? 'sport' : file === 'catalog.html' ? (type === 'serial' ? 'serial' : type === 'multfilm' ? 'multfilm' : type === 'film' ? 'film' : '') : '';
+  const hash = (location.hash || '').replace(/^#/, '').split('&')[0];
+  const tabKey = file === 'catalog.html' ? (type === 'serial' ? 'serial' : type === 'multfilm' ? 'multfilm' : '') : file === 'favorites.html' ? 'saved' : file === 'qiziqarli.html' ? (hash === 'gameplay' ? 'game' : hash === 'animals' ? 'nature' : '') : '';
   const tabs = [
-    ['index.html', 'home', L('Bosh sahifa', 'Главная')],
-    ['catalog.html?type=film', 'film', L('Filmlar', 'Фильмы')],
     ['catalog.html?type=serial', 'serial', L('Seriallar', 'Сериалы')],
     ['catalog.html?type=multfilm', 'multfilm', L('Multfilmlar', 'Мультфильмы')],
-    ['tv.html', 'tvset', L('Telekanallar', 'Телеканалы')],
-    ['live.html', 'live', L('Jonli', 'Эфир')],
-    ['sport.html', 'sport', L('Sport', 'Спорт')],
+    ['qiziqarli.html#gameplay', 'game', 'GamePlay'],
+    ['favorites.html', 'saved', L('Saqlanganlar', 'Сохранённые')],
+    ['qiziqarli.html#animals', 'nature', L('Tabiat', 'Природа')],
   ];
   const tn = document.createElement('nav');
   tn.className = 'dzx-navsec';
