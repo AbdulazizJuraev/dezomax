@@ -161,3 +161,16 @@ html body .ny-offer .ny-list .h5-poster:not(.is-land) { width: calc(var(--nyw) *
 /* Archa — foydalanuvchi rasmi (2026-12-11) */
 .ny-trees .ny-tree.ny-archa { width: clamp(92px, 12vw, 160px); height: auto; margin: 0; }
 @media (max-width: 640px) { .ny-trees .ny-tree.ny-archa { width: 72px; } .ny-banner .ny-p { padding-right: 66px; } }
+
+/* ---------- Telefon: bir qatorli ixcham bayram chipi (Figma 2-variant, 2026-12-12) ---------- */
+.ny-chip { display: none; }
+@media (max-width: 640px) {
+  html body .ny-banner { padding: 0 !important; min-height: 0; border-radius: 16px; margin: 10px 0 4px; }
+  html body .ny-banner > .ny-santa, html body .ny-banner > .ny-txt, html body .ny-banner > .ny-trees { display: none !important; }
+  html body .ny-banner .ny-chip { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; position: relative; z-index: 2; }
+  .ny-chip-i { font-size: 24px; line-height: 1; flex: none; }
+  .ny-chip-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ny-chip-t small { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .75); }
+  .ny-chip-t b { font-size: 17px; font-weight: 800; color: var(--ny-gold, #F7C948); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ny-chip-cta { flex: none; display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px; background: #fff; color: #4A0510; font-weight: 800; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+}

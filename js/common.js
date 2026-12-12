@@ -1813,7 +1813,7 @@ window.dzTrack = (function () {
   if (q === '0' || (!(m === 11 || (m === 0 && d.getDate() <= 14)) && q !== '1')) return;
   if (document.querySelector('script[src*="newyear.js"]')) return;
   const s = document.createElement('script');
-  s.src = 'js/newyear.js?v=9';
+  s.src = 'js/newyear.js?v=10';
   s.defer = true;
   document.head.appendChild(s);
 })();

@@ -80,7 +80,8 @@
         <div class="ny-countbox"><div class="ny-count-l">⏳ ${L('Yangi yilgacha qoldi', 'До Нового года осталось')}</div>
         <div class="ny-count" id="nyCount" aria-live="off"></div></div></div>
       <p class="ny-p">${L('Qorbobo siz uchun oilaviy kinolar, multfilmlar va kulgili konsertlarni tayyorlab qo‘ydi — bayram kechalarini DezoMax bilan o‘tkazing.', 'Дед Мороз приготовил для вас семейные фильмы, мультфильмы и юмористические концерты — проведите праздники с DezoMax.')}</p>
-      <div class="ny-row"><a class="ny-cta" href="maqola/oilaviy-kino-kechasi.html">🎄 ${L('Bayram uchun kinolar', 'Фильмы на праздники')}</a></div></div><div class="ny-trees" aria-hidden="true">${TREE}</div>`;
+      <div class="ny-row"><a class="ny-cta" href="maqola/oilaviy-kino-kechasi.html">🎄 ${L('Bayram uchun kinolar', 'Фильмы на праздники')}</a></div></div><div class="ny-trees" aria-hidden="true">${TREE}</div>
+      <div class="ny-chip"><span class="ny-chip-i" aria-hidden="true">🎄</span><div class="ny-chip-t"><small>${L('Yangi yilgacha', 'До Нового года')}</small><b id="nyChipCount"></b></div><a class="ny-chip-cta" href="maqola/oilaviy-kino-kechasi.html">${L('Kinolar', 'Фильмы')} →</a></div>`;
     const wrap = document.createElement('div');
     wrap.className = 'h5-wrap';
     wrap.appendChild(b);
@@ -91,13 +92,15 @@
   function tick() {
     const el = document.getElementById('nyCount');
     if (!el) return;
+    const chipEl = document.getElementById('nyChipCount');
     const target = new Date(new Date().getFullYear() + (new Date().getMonth() === 0 ? 0 : 1), 0, 1);
     let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
-    if (!s || new Date().getMonth() === 0) { el.innerHTML = `<span style="min-width:auto;padding:8px 12px">🎉 ${L('Bayramingiz muborak!', 'С праздником!')}</span>`; return; }
+    if (!s || new Date().getMonth() === 0) { if (chipEl) chipEl.textContent = '🎉 ' + L('Bayramingiz muborak!', 'С праздником!'); el.innerHTML = `<span style="min-width:auto;padding:8px 12px">🎉 ${L('Bayramingiz muborak!', 'С праздником!')}</span>`; return; }
     const D = Math.floor(s / 86400); s %= 86400;
     const H = Math.floor(s / 3600); s %= 3600;
     const M = Math.floor(s / 60), S = s % 60;
     const p = v => String(v).padStart(2, '0');
+    if (chipEl) chipEl.textContent = `${D} ${L('kun', 'дн.')}  ${p(H)}:${p(M)}:${p(S)}`;
     el.innerHTML = [[D, L('kun', 'дней')], [p(H), L('soat', 'часов')], [p(M), L('daqiqa', 'минут')], [p(S), L('soniya', 'секунд')]]
       .map(([v, t]) => `<span><b>${v}</b><small>${t}</small></span>`).join('');
   }
