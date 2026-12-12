@@ -1078,6 +1078,15 @@ function dzxNavSec(hd) {
   tn.className = 'dzx-navsec';
   tn.setAttribute('aria-label', L('Bo‘limlar', 'Разделы'));
   tn.innerHTML = tabs.map(([h, k, label]) => `<a href="${h}"${k === tabKey ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('');
+  // bosganda darrov javob: bosilgan bo'lim faol bo'ladi va yuklanish chizig'i yuguradi (sahifa ochilguncha "qotib qolgandek" tuyulmasin)
+  tn.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a');
+    if (!a || a.hasAttribute('aria-current') || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    tn.querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
+    document.documentElement.classList.add('dzx-navbusy');
+    setTimeout(() => document.documentElement.classList.remove('dzx-navbusy'), 8000);
+  });
   hd.appendChild(tn);
   requestAnimationFrame(() => { const a = tn.querySelector('[aria-current]'); if (a) tn.scrollLeft = Math.max(0, a.offsetLeft - 16); });
 }

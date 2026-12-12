@@ -4756,6 +4756,10 @@ html body .ny-garland { display: none !important; }   /* yonib turadigan gulcham
   html body header.h5.h5-nav .dzx-navsec a { position: relative; flex: none; padding: 8px 0 11px; color: rgba(255, 255, 255, .6); font-weight: 700; font-size: 15px; white-space: nowrap; text-decoration: none; }
   html body header.h5.h5-nav .dzx-navsec a[aria-current] { color: #fff; font-weight: 800; }
   html body header.h5.h5-nav .dzx-navsec a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: #B8EC4A; }
+  html body header.h5.h5-nav .dzx-navsec a { -webkit-tap-highlight-color: transparent; transition: color .12s; }
+  html body header.h5.h5-nav .dzx-navsec a:active { color: #fff; }
+  html.dzx-navbusy body header.h5.h5-nav::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 2px; width: 40%; background: linear-gradient(90deg, transparent, #B8EC4A, transparent); animation: dzNavBusy .9s linear infinite; pointer-events: none; }
+  @keyframes dzNavBusy { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
   /* navbar oqimda turadi (sticky) — eski "fixed navbar" uchun qolgan katta tepa bo'shliq kerak emas */
   html body main.wrap.lv-page, html body main.wrap.s-page, html body:has(.tvx-bar) main.wrap { padding-top: 14px !important; }
 }
