@@ -66,6 +66,9 @@ function mxMoney(n) {
 const mxSlug = (m, info) => String((info && info.en) || m.slug || m.id).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // tayyor sahifa (marvel/<nom>.html) faqat rasmiy video/treyleri borlarga yasaladi (tools/gen-marvel-pages.js) —
 // qolganlari shu sahifaning o'zida ochiladi (marvel.html?id=N), aks holda 404 chiqardi
+// Marvel sahifasidagi film → katalogdagi to'liq film (o'zbekcha dublyaj) id'si — «Kinoni ko'rish» tugmasi shunga olib boradi (2026-12-12).
+// Katalogda yo'qlari (O'rgimchak-odam: Olamlar uzra, Butunlay yangi kun) ro'yxatda yo'q.
+const MX_SITE = {32:9320,33:8216,34:9312,35:9313,36:9304,37:9303,38:9306,39:9301,40:40,41:4483,42:6318,122:9318,123:9319,124:8109,125:9322,126:5347,127:8116,128:9310,129:9309,130:9308,131:9311,132:9305,133:9302,134:8581,135:9299,136:9307,137:9300,138:9298,139:9296,140:8111,141:9294,142:9292,143:9291,144:9287,145:9289,146:9290,147:147,148:7482407};
 const MX_OFFICIAL = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|upload\.wikimedia\.org)\//i;
 const mxHref = f => MX_OFFICIAL.test(String(f.m.video || f.m.trailer || '').trim()) ? `marvel/${mxSlug(f.m, f.info)}.html` : `marvel.html?id=${f.m.id}`;
 const mxYt = url => (String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/) || [])[1] || '';
@@ -194,6 +197,7 @@ function mxFilmHTML(f) {
             <div class="mx-btns">
               ${yt ? `<a class="mx-btn mx-play" href="#mxTrailer">${ICONS.play}<span>${mx('play')}</span></a>` : ''}
               ${watch ? `<a class="mx-btn" href="${esc(watch)}" target="_blank" rel="noopener">${ICONS.play}<span>${mx('watch')}</span></a>` : ''}
+              ${!watch && MX_SITE[m.id] ? `<a class="mx-btn" href="movie.html?id=${MX_SITE[m.id]}">${ICONS.play}<span>${mx('watch')}</span></a>` : ''}
             </div>
           </div>
         </div>
