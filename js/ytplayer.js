@@ -761,10 +761,12 @@ function vpEndClear(box) {
 })();
 
 /* Katta ekran va tik rejim: o'ng tomonda barmoqni yuqoriga/pastga surish — ovoz, chap tomonda — yorug'lik (2026-12-14).
-   Oddiy ko'rinishda ishlamaydi — u yerda surish sahifani aylantiradi. Yorug'lik videoning o'ziga qo'llanadi. */
+   Oddiy ko'rinishda ishlamaydi — u yerda surish sahifani aylantiradi.
+   Android ilovada (DezoScreen) telefonning o'z ovozi va ekran yorug'ligi o'zgaradi; saytda va eski ilovada — videoniki. */
 (function () {
   const root = document.documentElement;
-  let g = null, bright = 1, hideT = 0;
+  let g = null, bright = 1, hideT = 0, dimmed = false;
+  const phone = () => window.Capacitor?.isPluginAvailable?.('DezoScreen') ? window.Capacitor.Plugins.DezoScreen : null;
   const big = box => root.classList.contains('pv-imm') || box.classList.contains('ytp-pseudo-fs') || !!(document.fullscreenElement || document.webkitFullscreenElement);
   const paintBright = box => box.querySelectorAll('.vp-video, .ytp-stage iframe').forEach(v => { v.style.filter = bright === 1 ? '' : `brightness(${bright.toFixed(2)})`; });
   function hud(box, kind, value, max) {
@@ -788,7 +790,10 @@ function vpEndClear(box) {
     const side = turned ? (t.clientY > r.top + r.height / 2 ? 'vol' : 'light') : (t.clientX > r.left + r.width / 2 ? 'vol' : 'light');
     const vd = box.querySelector('video'), sl = box.querySelector('#vpVol');
     const vol = vd ? (vd.muted ? 0 : vd.volume) : +(sl?.value ?? 100) / 100;
-    g = { box, side, turned, x: t.clientX, y: t.clientY, span: (turned ? r.width : r.height) * 0.7 || 200, start: side === 'vol' ? vol : bright, armed: false };
+    const cur = { box, side, turned, x: t.clientX, y: t.clientY, span: (turned ? r.width : r.height) * 0.7 || 200, start: side === 'vol' ? vol : bright, armed: false, dev: phone() };
+    g = cur;
+    // telefonning hozirgi qiymati javob kelguncha surish kutadi — aks holda ovoz sakrab ketadi
+    if (cur.dev) { cur.wait = true; cur.dev.get().then(v => { cur.start = side === 'vol' ? v.volume : v.brightness; cur.wait = false; }).catch(() => { cur.dev = null; cur.wait = false; }); }
   }, { passive: true, capture: true });
   document.addEventListener('touchmove', e => {
     if (!g) return;
@@ -800,8 +805,17 @@ function vpEndClear(box) {
       g.armed = true;
     }
     if (e.cancelable) e.preventDefault();
+    if (g.wait) return;
     const delta = up / g.span;
-    if (g.side === 'vol') {
+    if (g.dev) {
+      const val = Math.min(1, Math.max(0, g.start + delta));
+      if (g.side === 'vol') {
+        const vd = g.box.querySelector('video');        // videoning o'z ovozi to'liq — balandlikni telefon boshqaradi
+        if (vd) { vd.muted = false; vd.volume = 1; }
+        g.dev.setVolume({ value: val }).catch(() => {});
+      } else { dimmed = true; g.dev.setBrightness({ value: val }).catch(() => {}); }
+      hud(g.box, g.side, val, 1);
+    } else if (g.side === 'vol') {
       const val = Math.min(1, Math.max(0, g.start + delta)), sl = g.box.querySelector('#vpVol');
       if (sl) { sl.value = Math.round(val * 100); sl.dispatchEvent(new Event('input', { bubbles: true })); }
       hud(g.box, 'vol', val, 1);
@@ -816,7 +830,13 @@ function vpEndClear(box) {
     g = null;
   }, { passive: false, capture: true }));
   // katta ekrandan chiqilganda yorug'lik asliga qaytadi
-  const reset = () => { const box = document.getElementById('playerBox'); if (box && bright !== 1 && !big(box)) { bright = 1; paintBright(box); } };
+  const restore = () => { if (dimmed) { dimmed = false; phone()?.setBrightness({ value: -1 }).catch(() => {}); } };
+  const reset = () => {
+    const box = document.getElementById('playerBox');
+    if (!box || !big(box)) restore();
+    if (box && bright !== 1 && !big(box)) { bright = 1; paintBright(box); }
+  };
+  window.addEventListener('pagehide', restore);
   document.addEventListener('fullscreenchange', reset);
   new MutationObserver(reset).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();
