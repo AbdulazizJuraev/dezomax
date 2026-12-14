@@ -35,7 +35,6 @@ const MARVEL = require('./gen-marvel-pages.js').pages;
 const ARTICLES = require('./gen-articles.js').pages;
 // ruscha nusxa — ru/… (tools/gen-ru.js; kino/, toplam/, marvel/ ning ruschasini generatorlarning o'zi yasaydi)
 require('./gen-ru.js');
-const { hasRu } = require('./ru-lib.js');
 
 const today = new Date().toISOString().slice(0, 10);
 const day = ts => ts ? new Date(ts).toISOString().slice(0, 10) : today;
@@ -58,9 +57,9 @@ const pages = [
   ['delete-account.html', 'yearly', '0.2']
 ].map(([p, freq, pr]) => ({ loc: SITE + p, lastmod: today, freq, pr }));
 
-const { moviePath, primaryMovies } = require('./movie-seo.js');
+const { moviePath, primaryMovies, sitemapMovies } = require('./movie-seo.js');
 
-const movies = primaryMovies([...byId.values()])   // takroriy nusxalar (avto-import) sitemap'ga kirmaydi
+const movies = sitemapMovies(primaryMovies([...byId.values()]))   // takroriy nusxalar va sifati past sahifalar kirmaydi
   .sort((a, b) => a.id - b.id)
   // to'liq filmi borlar muhimroq, faqat treylerlilar — pastroq
   .map(m => ({ loc: new URL(moviePath(m, SEO).slice(1), SITE).href, lastmod: day(m.updatedAt || m.addedAt), freq: 'weekly', pr: m.video ? '0.9' : '0.5' }));
@@ -77,16 +76,11 @@ const studios = (GEN.studios || []).map(k => ({ loc: `${SITE}studio/${k}.html`, 
 // mavzu to'plamlari — toplam/<key>.html (o'zbek seriallari, multfilmlar, konsertlar, premyeralar…)
 const collections = (GEN.collections || []).map(k => ({ loc: `${SITE}toplam/${k}.html`, lastmod: today, freq: 'daily', pr: '0.9' }));
 // teg sahifalari — teg/<key>.html (janr, yil, davlat, aktyor, rejissyor…)
-const tagUrls = [`${SITE}teg/index.html`, ...(GEN.tags || []).map(k => `${SITE}teg/${k}.html`)].map(loc => ({ loc, lastmod: today, freq: 'weekly', pr: '0.6' }));
-
-// ruscha manzillar: o'zbekchasining ruscha nusxasi bor bo'lsa — dezomax.uz/ru/…
-const ruUrls = [...pages, ...collections, ...marvel, ...movies]
-  .filter(u => hasRu(u.loc.slice(SITE.length) || 'index.html') && !/\?/.test(u.loc))
-  .map(u => ({ ...u, loc: SITE + 'ru/' + u.loc.slice(SITE.length) }));
+const tagUrls = [`${SITE}teg/index.html`].map(loc => ({ loc, lastmod: today, freq: 'weekly', pr: '0.6' }));
 
 // Google bitta sitemap faylida ko'pi bilan 50 000 manzil qabul qiladi — ko'p bo'lsa sitemap.xml indeks bo'ladi,
 // manzillar esa sitemap-1.xml, sitemap-2.xml … fayllariga bo'linadi
-const all = [...pages, ...articles, ...collections, ...tagUrls, ...studios, ...marvel, ...movies, ...ruUrls];
+const all = [...pages, ...articles, ...collections, ...tagUrls, ...studios, ...marvel, ...movies];
 const urlset = list => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${list.map(u => `  <url>
@@ -117,4 +111,4 @@ ${parts.map(name => `  <sitemap>
 `);
 }
 
-console.log(`sitemap.xml (${Math.ceil(all.length / PER_FILE)} fayl) — ${pages.length} sahifa + ${movies.length} kino + ${ruUrls.length} ruscha`);
+console.log(`sitemap.xml (${Math.ceil(all.length / PER_FILE)} fayl) — ${pages.length} sahifa + ${movies.length} kino`);

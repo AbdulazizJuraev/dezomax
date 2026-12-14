@@ -172,27 +172,9 @@ const added = addedDates(Object.keys(index));
   fs.writeFileSync(path.join(root, 'data', 'video-stats.json'), JSON.stringify(st));
 }
 
-// video sitemap
-const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-const urlOf = (id, e) => e.y === 'S' ? `${SITE}/shorts/${id}` : `${SITE}/video/${e.s ? e.s + '-' : ''}${id}`;
-const descOf = e => `${e.t} — ${e.n ? e.n + ' kanali' : 'DezoMax'} ${e.y === 'S' || e.y === 'sh' ? 'shortsi' : e.y === 'lv' ? 'jonli efiri' : 'videosi'}. DezoMax'da bepul tomosha qiling.`;
-const rows = Object.entries(index).map(([id, e]) => `<url><loc>${x(urlOf(id, e))}</loc><video:video>` +
-  `<video:thumbnail_loc>https://i.ytimg.com/vi/${id}/hqdefault.jpg</video:thumbnail_loc><video:title>${x(e.t)}</video:title>` +
-  `<video:description>${x(descOf(e))}</video:description><video:player_loc>https://www.youtube.com/embed/${id}</video:player_loc>` +
-  (/^\d{4}-\d\d-\d\d$/.test(e.d) ? `<video:publication_date>${e.d}</video:publication_date>` : '') +
-  `<video:family_friendly>yes</video:family_friendly></video:video></url>`);
-// Google: bitta sitemap'da ko'pi bilan 50 000 manzil; Cloudflare fayl chegarasi 25 MB — 20 000 tadan bo'laklar (2026-12-06):
-// sitemap-videos.xml, sitemap-videos-2.xml, … — hammasi robots.txt da
-const PER = 20000, parts = [];
-for (let i = 0; i < Math.max(1, rows.length); i += PER) parts.push(rows.slice(i, i + PER));
-const smName = i => i ? `sitemap-videos-${i + 1}.xml` : 'sitemap-videos.xml';
-for (const f of fs.readdirSync(root)) if (/^sitemap-videos-\d+\.xml$/.test(f)) fs.unlinkSync(path.join(root, f));
-parts.forEach((p, i) => fs.writeFileSync(path.join(root, smName(i)), '<?xml version="1.0" encoding="UTF-8"?>\n' +
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n' + p.join('\n') + '\n</urlset>\n'));
-// robots.txt da ko'rsatish (eski video sitemap qatorlari o'rniga joriy bo'laklar)
+// Video sitemap berilmaydi (2026-12-14): o'zga YouTube videolari sahifalari Google ro'yxatini to'ldirib yuborgan edi.
+// /video/… va /shorts/… sahifalari ishlayveradi; eski sitemap fayllari va robots.txt qatorlari o'chiriladi.
+for (const f of fs.readdirSync(root)) if (/^sitemap-videos(-\d+)?\.xml$/.test(f)) fs.unlinkSync(path.join(root, f));
 const rb = path.join(root, 'robots.txt');
-let robots = fs.readFileSync(rb, 'utf8').replace(/^Sitemap: https:\/\/dezomax\.uz\/sitemap-videos(?:-\d+)?\.xml\r?\n?/gm, '');
-const smLines = parts.map((p, i) => 'Sitemap: ' + SITE + '/' + smName(i)).join('\n');
-robots = robots.replace(/(Sitemap: https:\/\/dezomax\.uz\/sitemap\.xml)\r?\n?/, (m, x) => x + '\n' + smLines + '\n');
-fs.writeFileSync(rb, robots);
-console.log(`gen-video-seo: ${rows.length} video manzili, ${Object.keys(redir).length} kino yo'naltirish, ${ytChans.length} YouTube kanal (_vid/ ${Object.keys(shards).length} bo'lak, ${parts.length} sitemap)`);
+fs.writeFileSync(rb, fs.readFileSync(rb, 'utf8').replace(/^Sitemap: https:\/\/dezomax\.uz\/sitemap-videos(?:-\d+)?\.xml\r?\n?/gm, ''));
+console.log(`gen-video-seo: ${Object.keys(index).length} video manzili, ${Object.keys(redir).length} kino yo'naltirish, ${ytChans.length} YouTube kanal (_vid/ ${Object.keys(shards).length} bo'lak)`);

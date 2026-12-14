@@ -76,7 +76,8 @@ async function submit(urls) {
     const changed = [...now].filter(([u, d]) => old.get(u) !== d).map(([u]) => u);   // yangi yoki lastmod o'zgargan
     const removed = [...old.keys()].filter(u => !now.has(u));                        // sitemap'dan chiqqan (noindex/o'chirilgan)
     console.log(`IndexNow: ${changed.length} yangi/o‘zgargan, ${removed.length} chiqarilgan`);
-    await submit([...changed, ...removed]);
+    // ko'p sahifa birdan sitemap'dan chiqsa (saralash) ular o'chmagan — qayta ko'rishga yuborilmaydi
+    await submit([...changed, ...(removed.length > 1000 ? [] : removed)]);
   } else if (arg === '--all') {
     await submit([...(await liveSitemap()).keys()]);   // jonli sitemap — deploydan keyin u aynan yuklangan holat
   } else {

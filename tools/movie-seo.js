@@ -87,3 +87,14 @@ function episodeSkip(list) {
 }
 
 module.exports = { SITE, movieSlug, moviePath, dupKey, primaryMovies, seoName, episodeOf, episodeSkip };
+
+/* Sitemap'ga faqat sifatli kino sahifalari (2026-12-14: Google ~100 ming manzildan 198 tasini olgan edi):
+   to'liq filmi o'z serverimizda, posteri bor, tavsifi kamida 200 belgi va boshqa kinolarda takrorlanmaydi. */
+function sitemapMovies(list) {
+  const desc = m => String((m.desc && (m.desc.uz || m.desc)) || '').trim();
+  const shape = m => desc(m).replace(/«[^»]*»/g, '').replace(/\d+/g, '').toLowerCase().slice(0, 80);
+  const seen = new Map();
+  for (const m of list) seen.set(shape(m), (seen.get(shape(m)) || 0) + 1);
+  return list.filter(m => /dezocloud/.test(m.video || '') && m.poster && desc(m).length >= 200 && seen.get(shape(m)) < 3);
+}
+module.exports.sitemapMovies = sitemapMovies;
