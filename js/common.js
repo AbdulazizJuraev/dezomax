@@ -1226,6 +1226,19 @@ function dzxNavSec(hd) {
 }
 // bosh sahifada navbar index.html ichida tayyor turadi (initLayout ishlamaydi) — shu yerda ham qo'shamiz
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => dzxNavSec(document.querySelector('header.h5-nav')));
+/* Telefon, kino sahifasi: logo va bo'limlar o'rniga YouTube uslubidagi panel — ← · qidiruv · ⋮ (2026-12-14) */
+function dzxWatchBar(hd, L) {
+  const bar = document.createElement('div');
+  bar.className = 'dzx-wbar';
+  bar.innerHTML = `<button type="button" data-wb-back aria-label="${L('Orqaga', 'Назад')}"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+    <a href="search.html" aria-label="${L('Qidiruv', 'Поиск')}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+    <button type="button" data-wb-more aria-label="${L('Menyu', 'Меню')}"><svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button>`;
+  hd.querySelector('.h5-nav-in').prepend(bar);
+  hd.classList.add('dzx-watch');
+  bar.querySelector('[data-wb-back]').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'index.html'; });
+  // ⋮ — profil oynasi (bo'limlar, kutubxona, sozlamalar shu yerda)
+  bar.querySelector('[data-wb-more]').addEventListener('click', e => { e.stopPropagation(); hd.querySelector('#h5Ava')?.click(); });
+}
 function mountNav5() {
   { const ex = document.querySelector('header.h5-nav'); if (ex) { dzxNavSec(ex); } }
   const old = document.querySelector('header.header');
@@ -1265,6 +1278,7 @@ function mountNav5() {
   dzxAcctMenu(hd.querySelector('#h5Menu'));
   document.documentElement.classList.add('has-nav5');
   mountBurger();
+  if (file === 'movie.html' || file === 'kino') dzxWatchBar(hd, L);
 
   // aylantirganda (telefonda) — to'q fon, pastga — bo'limlar qatori yashirinadi, tepaga — qaytadi
   let lastY = scrollY;

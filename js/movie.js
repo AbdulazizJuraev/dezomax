@@ -30,7 +30,9 @@ if (partRedirect) {
   location.replace(groupPath(MOVIES.find(m => m.id === partRedirect.parent) || { id: partRedirect.parent }, `part=${idx > -1 ? idx + 1 : partRedirect.n}${qp.get('play') ? '&play=1' : ''}`));
 }
 const group = partRedirect ? null : MOVIES.find(m => m.id === movieId);
-const PARTS = typeof partsOf === 'function' ? partsOf(group) : [];
+// fasllarga bo'lingan qismli serial (seasonSizes: [20, 22]) — har qismga fasl raqami (sec) beriladi
+const withSeason = p => { let i = group.parts.indexOf(p.id), s = 0; while (s < group.seasonSizes.length && i >= group.seasonSizes[s]) i -= group.seasonSizes[s++]; return { ...p, sec: s + 1 }; };
+const PARTS = typeof partsOf !== 'function' ? [] : group && group.seasonSizes ? partsOf(group).map(withSeason) : partsOf(group);
 const partNo = PARTS.length ? Math.min(Math.max(1, Math.round(+qp.get('part') || 1)), PARTS.length) : 0;
 // sahifa ma'lumotlari — guruh kartasidan, pleyer videosi — tanlangan qismdan
 // qismning o'z muqovasi bo'lsa (YouTube seriallari) — o'shanisi, aks holda guruhniki
@@ -460,7 +462,7 @@ const secName = s => typeof s === 'number' ? (LANG === 'ru' ? `${s} сезон` 
   : ({ ep: LANG === 'ru' ? 'Серии' : 'Qismlar', sb: LANG === 'ru' ? 'Сборники' : 'To‘plamlar', etc: LANG === 'ru' ? 'Другие серии' : 'Boshqa qismlar' })[s] || String(s);
 const secNo = n => { const s = PARTS[n - 1].sec; let k = 0; for (let i = 0; i < n; i++) if (PARTS[i].sec === s) k++; return k; };
 // Davomli filmlar (Temir Odam 1, 2, 3 — har biri alohida film): «N-qism» o'rniga filmning o'z nomi va posteri
-const FILM_SERIES = PARTS.length > 1 && PARTS.every(p => p.poster && (p.type === 'film' || group._film)) && new Set(PARTS.map(p => title(p))).size === PARTS.length;
+const FILM_SERIES = !PART_SECS && PARTS.length > 1 &&PARTS.every(p => p.poster && (p.type === 'film' || group._film)) && new Set(PARTS.map(p => title(p))).size === PARTS.length;
 const partLabel = n => {
   if (FILM_SERIES) return title(PARTS[n - 1]);
   const k = PART_SECS ? secNo(n) : n, one = LANG === 'ru' ? `${k} серия` : `${k}-qism`;
@@ -743,7 +745,7 @@ function renderMovie() {
         ${playerSectionHTML(movie)}
         <!-- Pleyer ostida (YouTube uslubi, 2026-11-30): nom → kichik statistika (ko'rishlar · layklar · sana) → chapda tugmalar (like/dislike, ulashish, ⋯) -->
         <div class="m5-info" style="--ic:${esc((movie.colors || ['#17402B'])[0])}">
-        <h2 class="m5-vt">${langTag(movie)}${FILM_SERIES ? esc(title(PARTS[partNo - 1])) : esc(title(movie))}${partNo && !FILM_SERIES ? ` <span>· ${partLabel(partNo)}</span>` : ''}</h2>
+        <h2 class="m5-vt">${langTag(movie)}${FILM_SERIES ? esc(title(PARTS[partNo - 1])) : esc(title(movie))}${partNo && !FILM_SERIES ? ` <span><em class="vt-dot">· </em>${partLabel(partNo)}</span>` : ''}</h2>
         <div class="mv-stats" id="mvStats"></div>
         <!-- telefon, YouTube ko'rinishi (2026-12-11): tugmalar, «Fikrlar» kartasi -->
         <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>
@@ -1213,49 +1215,6 @@ document.addEventListener('click', e => {
   }, true);
 })();
 
-/* Tik rejim foni kinodan «ilhom oladi» (YouTube'dagi ambient kabi, 2026-12-01): videoning joriy kadri kichik
-   canvas'ga chiziladi va CSS bilan kuchli xiralashtiriladi — sahnaga qarab rang sekin o'zgarib turadi.
-   Har safar oldingi kadr ustiga yarim shaffof chiziladi — keskin sakrash yo'q. Faqat o'z pleyerimiz (<video>) bilan;
-   YouTube/Rutube iframe'ida kadrga kirish yo'q — u yerda avvalgidek kinoning xira rasmi (--pbg) qoladi.
-   Canvas'dan piksel o'qilmaydi, shuning uchun boshqa domendagi video ham bemalol chiziladi. */
-(function () {
-  const root = document.documentElement;
-  const W = 16, H = 9, STEP = 120;                  // juda kichik: cho'zilganda o'zi silliq rang to'lqiniga aylanadi; ~8 kadr/s
-  let cv = null, ctx = null, timer = 0;
-  function tick() {
-    const v = document.querySelector('#playerBox video');
-    if (!cv || !v || document.hidden || v.readyState < 2) return;
-    try {
-      ctx.globalAlpha = cv._fresh ? 1 : 0.12;
-      ctx.drawImage(v, 0, 0, W, H);
-      cv._fresh = false;
-      cv.classList.add('is-on');
-    } catch (_) { /* kadr hali tayyor emas */ }
-  }
-  function start() {
-    const box = document.querySelector('.pbox-in');
-    if (!box || timer) return;
-    cv = box.querySelector(':scope > .pv-amb');
-    if (!cv) {
-      cv = document.createElement('canvas');
-      cv.className = 'pv-amb';
-      cv.width = W; cv.height = H;
-      cv.setAttribute('aria-hidden', 'true');
-      box.prepend(cv);
-    }
-    ctx = cv.getContext('2d');
-    cv._fresh = true;
-    timer = setInterval(tick, matchMedia('(prefers-reduced-motion: reduce)').matches ? 2000 : STEP);
-    tick();
-  }
-  function stop() {
-    clearInterval(timer); timer = 0;
-    if (cv) cv.classList.remove('is-on');
-  }
-  new MutationObserver(() => (root.classList.contains('pv-imm') ? start() : stop()))
-    .observe(root, { attributes: true, attributeFilter: ['class'] });
-})();
-
 /* To'liq ekranli tik rejimdagi tugmalar (YouTube uslubi, 2026-11-30):
    tepada — ⌄ (chiqish), kino nomi; pastda — yoqdi, yoqmadi, izohlar, saqlash, ⋯ va o'ngda keyingi film.
    Hammasi sahifadagi asl tugmalarni bosadi (bitta mantiq — holat ham bir xil) */
@@ -1279,17 +1238,28 @@ document.addEventListener('click', e => {
     const box = $('.pbox-in');
     if (!box) return;
     if (!box.querySelector('.pv-top')) {
-      box.insertAdjacentHTML('beforeend', '<div class="pv-ui pv-top"></div><div class="pv-ui pv-bot"></div><div class="pv-ui pv-pop" hidden></div>');
+      box.insertAdjacentHTML('beforeend', '<div class="pv-ui pv-top"></div><div class="pv-ui pv-bot"></div><div class="pv-ui pv-mid"></div><div class="pv-ui pv-pop" hidden></div>');
       box.addEventListener('click', onClick);
     }
     const like = $('#mvSocial [data-rate="1"]'), dis = $('#mvSocial [data-rate="-1"]');
     const saved = typeof isFav === 'function' && typeof movieId !== 'undefined' ? isFav(movieId) : false;
+    // nom — til belgisisiz (aks holda «UZIztopar…» bo'lib yopishadi)
+    const vt = $('.m5-vt')?.cloneNode(true);
+    vt?.querySelector('.dz-lg')?.remove();
     const next = $('.m5-side .m5-item');
     const nextImg = next && next.querySelector('img');
     const on = el => (el && el.classList.contains('is-on') ? ' is-on' : '');
     box.querySelector('.pv-top').innerHTML =
       `<button type="button" class="pv-b pv-exit" data-pv="exit" aria-label="${T('Yig‘ish', 'Свернуть')}">${IC.down}</button>` +
-      `<div class="pv-t"><b>${esc(($('.m5-vt') || {}).textContent || '')}</b><small>DezoMax</small></div>`;
+      `<div class="pv-t"><b>${esc(vt?.textContent.trim() || '')}</b><small>DezoMax</small></div>`;
+    // o'rtadagi ⏮ ⏭: qismli serialda — oldingi/keyingi qism, kinoda — keyingi film
+    const parts = [...document.querySelectorAll('.mv-part, .mv-film')], cur = parts.findIndex(a => a.classList.contains('is-on'));
+    const prevUrl = cur > 0 ? parts[cur - 1].getAttribute('href') : '';
+    const nextUrl = cur > -1 && parts[cur + 1] ? parts[cur + 1].getAttribute('href') : next ? next.getAttribute('href') : '';
+    const skip = (url, cls, path, label) => url ? `<a class="pv-skip ${cls}" href="${url}" aria-label="${label}">${svg(path)}</a>` : `<span class="pv-skip ${cls} is-off" aria-hidden="true">${svg(path)}</span>`;
+    box.querySelector('.pv-mid').innerHTML =
+      skip(prevUrl, 'is-prev', '<path d="M6 5h2v14H6zM19 5v14L9 12z"/>', T('Oldingi', 'Предыдущее')) +
+      skip(nextUrl, 'is-next', '<path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/>', T('Keyingi', 'Следующее'));
     box.querySelector('.pv-bot').innerHTML =
       `<button type="button" class="pv-b${on(like)}" data-pv="like" aria-label="${T('Yoqdi', 'Нравится')}">${IC.up}</button>` +
       `<button type="button" class="pv-b${on(dis)}" data-pv="dislike" aria-label="${T('Yoqmadi', 'Не нравится')}">${IC.dis}</button>` +
@@ -1304,6 +1274,7 @@ document.addEventListener('click', e => {
   function onClick(e) {
     const pop = $('.pv-pop');
     const b = e.target.closest('[data-pv]');
+    if (document.querySelector('.player-wrap.vp-menu-open') && !e.target.closest('#vpMenu, #vpGear')) $('#vpGear')?.click();   // ⚙ oynasi: tashqarisi bosilsa yopiladi
     if (!b) { if (pop && !pop.hidden && !e.target.closest('.pv-pop')) pop.hidden = true; return; }
     e.stopPropagation();
     const k = b.dataset.pv;
@@ -1329,6 +1300,11 @@ document.addEventListener('click', e => {
     else if (k === 'report') $('#socMoreMenu [data-more="report"]')?.click();
     if (k === 'like' || k === 'dislike' || k === 'save') setTimeout(draw, 80);
   }
+  // tik rejimda pastki o'ng burchakdagi tugma — ekranni yig'ish (YouTube kabi)
+  document.addEventListener('click', e => {
+    if (!root.classList.contains('pv-imm') || !e.target.closest('#vpFs')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); exitImm();
+  }, true);
   new MutationObserver(() => {
     if (root.classList.contains('pv-imm')) draw();
     else { const p = $('.pv-pop'); if (p) p.hidden = true; }
@@ -1371,4 +1347,145 @@ document.addEventListener('click', e => {
     if (pb && pb.querySelector('#vpMenu') && !pb.querySelector('.vp-lang-sec')) inject();
   });
   mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* Telefon: ⚙ — YouTube uslubida pastdan chiqadigan oyna (2026-12-14). Kompyuterda eski kichik menyu qoladi.
+   Sifat, tezlik, til va to'ldirish — pleyer menyusidagi yashirin tugmalarni bosadi, holat bitta joyda turadi. */
+(function () {
+  const phone = matchMedia('(max-width: 860px), (pointer: coarse)');
+  const L = (uz, ru) => (LANG === 'ru' ? ru : uz);
+  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const I = {
+    q: svg('<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>'),
+    speed: svg('<path d="M10 8.5v7l5.5-3.5z"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.4 2.4"/>'),
+    lang: svg('<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.500 5.500 5 7M11 6c-.800 4-3.400 7-7 8.500M13 20l4-9 4 9M14.500 17h5"/>'),
+    fit: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    lock: svg('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.500v2.500"/>'),
+    more: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3l1.500 2.500 3-.200.800 2.900 2.700 1.400-1.200 2.400 1.200 2.400-2.700 1.400-.800 2.900-3-.200L12 21l-1.500-2.500-3 .200-.800-2.900L4 14.400 5.200 12 4 9.600l2.700-1.400.800-2.900 3 .200z"/>'),
+    loop: svg('<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4M11 10.500l1.500-1v5"/>'),
+    amb: svg('<rect x="7" y="8" width="10" height="8" rx="1"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M5 19l1.700-1.700M17.300 6.700 19 5"/>'),
+    moon: svg('<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>'),
+    help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.600 9.300a2.500 2.500 0 0 1 4.800.900c0 1.700-2.400 2.200-2.400 3.600M12 17h.010"/>'),
+    back: svg('<path d="M20 12H4M11 5l-7 7 7 7"/>'),
+    chev: svg('<path d="M9 5l7 7-7 7"/>'),
+    check: svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')
+  };
+  let box = null, el = null, view = 'main', sleepT = 0, sleepEnd = 0, ambT = 0;
+  const video = () => box && box.querySelector('video');
+  const q = s => (box ? [...box.querySelectorAll(s)] : []);
+  const rate = () => video()?.playbackRate || +(q('#vpSpeeds .is-active')[0]?.dataset.speed || 1);
+  const host = () => document.fullscreenElement || document.webkitFullscreenElement || document.body;
+
+  const row = (act, icon, label, val = '', chev = false, on = false) =>
+    `<button type="button" class="pst-row" data-act="${act}">${icon}<span>${label}</span>${val ? `<small>${val}</small>` : ''}${chev ? `<i class="pst-chev">${I.chev}</i>` : ''}${on ? `<i class="pst-chev">${I.check}</i>` : ''}</button>`;
+  const toggle = (act, icon, label, on) =>
+    `<button type="button" class="pst-row" data-act="${act}" role="switch" aria-checked="${on}">${icon}<span>${label}</span><i class="pst-sw${on ? ' is-on' : ''}"></i></button>`;
+  const head = (title, to) => `<button type="button" class="pst-head" data-act="go:${to}">${I.back}<b>${title}</b></button>`;
+  const sleepText = () => (sleepEnd > Date.now() ? L(`${Math.ceil((sleepEnd - Date.now()) / 60000)} daqiqa`, `${Math.ceil((sleepEnd - Date.now()) / 60000)} мин`) : L('O‘chiq', 'Выкл.'));
+
+  function body() {
+    const v = video(), qs = q('#vpQRow:not([hidden]) [data-vq]'), langs = [...document.querySelectorAll('.pbox-langs .player-lang')];
+    if (view === 'speed') return head(L('Ijro tezligi', 'Скорость'), 'main') + SPEEDS.map(s => row('speed:' + s, '<i class="pst-gap"></i>', s === 1 ? L('Oddiy', 'Обычная') : s + 'x', '', false, s === rate())).join('');
+    if (view === 'q') return head(L('Sifati', 'Качество'), 'main') + qs.map(b => row('vq:' + b.dataset.vq, '<i class="pst-gap"></i>', esc(b.textContent), '', false, b.classList.contains('is-active'))).join('');
+    if (view === 'lang') return head(L('Ovoz tili', 'Язык озвучки'), 'main') + langs.map(x => row('lang:' + x.dataset.lang, '<i class="pst-gap"></i>', esc(x.getAttribute('aria-label') || x.dataset.lang), '', false, x.classList.contains('is-active'))).join('');
+    if (view === 'sleep') return head(L('Uyqu rejimi taymeri', 'Таймер сна'), 'more') + [0, 10, 15, 30, 45, 60].map(m => row('sleep:' + m, '<i class="pst-gap"></i>', m ? L(`${m} daqiqa`, `${m} мин`) : L('O‘chiq', 'Выкл.'), '', false, !m && sleepEnd <= Date.now())).join('');
+    if (view === 'more') return head(L('Yana', 'Ещё'), 'main')
+      + (v ? toggle('loop', I.loop, L('Videoni takrorlash', 'Повтор видео'), v.loop) + toggle('amb', I.amb, L('Atrof-muhit rejimi', 'Фоновая подсветка'), ambOn()) : '')
+      + row('go:sleep', I.moon, L('Uyqu rejimi taymeri', 'Таймер сна'), sleepText(), true)
+      + '<hr>' + row('help', I.help, L('Yordam/fikr-mulohaza', 'Справка и отзывы'));
+    const qNow = qs.length > 1 ? esc(qs.find(b => b.classList.contains('is-active'))?.textContent || '') : v && v.videoHeight ? v.videoHeight + 'p' : '';
+    const lang = langs.find(x => x.classList.contains('is-active'));
+    return (qNow ? row(qs.length > 1 ? 'go:q' : 'none', I.q, L('Sifati', 'Качество'), qNow, qs.length > 1) : '')
+      + row('go:speed', I.speed, L('Ijro tezligi', 'Скорость'), rate() + 'x', true)
+      + (langs.length > 1 ? row('go:lang', I.lang, L('Ovoz tili', 'Язык озвучки'), esc(lang?.getAttribute('aria-label') || ''), true) : '')
+      + (q('#vpFit').length ? row('fit', I.fit, esc(q('#vpFit span')[0]?.textContent || L('Ekranni to‘ldirish', 'Заполнить экран'))) : '')
+      + row('lock', I.lock, L('Ekran qulfi', 'Блокировка экрана'))
+      + row('go:more', I.more, L('Yana', 'Ещё'), '', true);
+  }
+  const draw = () => { if (el) el.querySelector('.pst-body').innerHTML = body(); };
+  const close = () => { el?.remove(); el = null; };
+  function open(b) {
+    close();
+    box = b; view = 'main';
+    el = document.createElement('div');
+    el.className = 'pst';
+    el.innerHTML = '<div class="pst-card" role="dialog" aria-modal="true"><div class="pst-grab"></div><div class="pst-body"></div></div>';
+    host().appendChild(el);
+    draw();
+    let y0 = null;
+    const card = el.querySelector('.pst-card');
+    el.addEventListener('click', onClick);
+    ['touchstart', 'touchmove', 'touchend', 'pointerdown'].forEach(n => el.addEventListener(n, e => e.stopPropagation(), { passive: true }));
+    card.addEventListener('touchstart', e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    card.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 70) close(); }, { passive: true });
+  }
+  function onClick(e) {
+    e.stopPropagation();
+    if (e.target === el) return close();
+    const [k, v] = (e.target.closest('[data-act]')?.dataset.act || '').split(':');
+    if (!k || k === 'none') return;
+    if (k === 'go') { view = v; return draw(); }
+    if (k === 'speed') { q(`#vpSpeeds [data-speed="${v}"]`)[0]?.click(); view = 'main'; return close(); }
+    if (k === 'vq') { q(`#vpQChips [data-vq="${v}"]`)[0]?.click(); return close(); }
+    if (k === 'lang') { document.querySelector(`.pbox-langs .player-lang[data-lang="${v}"]`)?.click(); return close(); }
+    if (k === 'fit') { q('#vpFit')[0]?.click(); return close(); }
+    if (k === 'loop') { const vd = video(); if (vd) vd.loop = !vd.loop; return draw(); }
+    if (k === 'amb') { try { localStorage.setItem('dzx_ambient', ambOn() ? '0' : '1'); } catch (x) {} ambient(); return draw(); }
+    if (k === 'sleep') { sleep(+v); view = 'more'; return draw(); }
+    if (k === 'help') { location.href = 'fikr.html'; return; }
+    if (k === 'lock') { close(); lock(); }
+  }
+  function sleep(min) {
+    clearTimeout(sleepT);
+    sleepEnd = min ? Date.now() + min * 60000 : 0;
+    if (min) sleepT = setTimeout(() => {
+      sleepEnd = 0;
+      const vd = document.querySelector('#playerBox video');
+      if (vd) vd.pause();
+      else { const pb = document.getElementById('playerBox'); if (pb && !pb.classList.contains('vp-paused')) pb.querySelector('#vpPlay')?.click(); }
+    }, min * 60000);
+  }
+  /* Ekran qulfi: butun ekran ustida ko'rinmas qatlam — tasodifiy teginishlar o'tmaydi */
+  function lock() {
+    const d = document.createElement('div');
+    d.className = 'pst-lock';
+    d.innerHTML = `<button type="button">${I.lock}<span>${L('Qulfni ochish', 'Разблокировать')}</span></button>`;
+    host().appendChild(d);
+    let t = 0;
+    const peek = () => { d.classList.remove('is-idle'); clearTimeout(t); t = setTimeout(() => d.classList.add('is-idle'), 2500); };
+    const move = () => host().appendChild(d);
+    ['click', 'touchstart', 'touchmove', 'touchend', 'pointerdown', 'dblclick'].forEach(n => d.addEventListener(n, e => { e.stopPropagation(); peek(); }, { passive: true }));
+    d.querySelector('button').addEventListener('click', () => { if (d.classList.contains('was-idle')) return; document.removeEventListener('fullscreenchange', move); d.remove(); });
+    d.addEventListener('pointerdown', () => d.classList.toggle('was-idle', d.classList.contains('is-idle')), true);   // yashirin tugma birinchi teginishda faqat ko'rinadi
+    document.addEventListener('fullscreenchange', move);
+    peek();
+  }
+  /* Atrof-muhit rejimi: pleyer ortida videoning xira aksi (standart holatda o'chiq) */
+  function ambOn() { try { return localStorage.getItem('dzx_ambient') === '1'; } catch (x) { return false; } }
+  function ambient() {
+    clearInterval(ambT);
+    document.querySelector('.pst-amb')?.remove();
+    const pb = document.getElementById('playerBox');
+    if (!ambOn() || !pb) return;
+    const cv = document.createElement('canvas');
+    cv.className = 'pst-amb'; cv.width = 32; cv.height = 18;
+    pb.before(cv);
+    const cx = cv.getContext('2d');
+    const paint = () => {
+      const vd = pb.querySelector('video');
+      cv.style.cssText = `top:${pb.offsetTop}px;left:${pb.offsetLeft}px;width:${pb.offsetWidth}px;height:${pb.offsetHeight}px`;
+      if (vd && vd.readyState >= 2 && !document.hidden) { try { cx.drawImage(vd, 0, 0, 32, 18); } catch (x) {} }
+    };
+    paint();
+    ambT = setInterval(paint, 700);
+  }
+  document.addEventListener('playing', e => { if (ambOn() && e.target.closest?.('#playerBox') && !document.querySelector('.pst-amb')) ambient(); }, true);
+  // ⚙ bosilishi pleyerning o'z menyusidan oldin ushlanadi
+  document.addEventListener('click', e => {
+    const g = e.target.closest?.('#vpGear');
+    if (!g || !phone.matches) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    open(g.closest('.player-wrap'));
+  }, true);
 })();

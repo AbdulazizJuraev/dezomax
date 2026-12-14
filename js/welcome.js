@@ -231,13 +231,21 @@
       <div class="wc-shade"></div>
       <header class="wc-top">
         <span class="wc-logo logo-svg" role="img" aria-label="DezoMax">${window.dezoLogoSVG ? window.dezoLogoSVG() : ''}</span>
-        <div class="wc-lang" role="group" aria-label="Language">
-          <button type="button" data-lang="uz">UZ</button>
-          <button type="button" data-lang="ru">RU</button>
+        <div class="wc-lang">
+          <button type="button" class="wc-gear" aria-label="Sozlamalar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.5 1.6.9 2.4-.8 1.7 3-1.9 1.700v1.800l1.9 1.700-1.700 3-2.400-.8-1.600.9-.5 2.500h-3.400l-.5-2.500-1.600-.9-2.400.8-1.700-3L6 12.900v-1.800L4.100 9.400l1.700-3 2.400.8 1.600-.9z"/></svg></button>
+          <div class="wc-lang-menu" role="group" aria-label="Language" hidden>
+            <button type="button" data-lang="uz">O‘zbekcha</button>
+            <button type="button" data-lang="ru">Русский</button>
+          </div>
         </div>
       </header>
       <div class="wc-dyn" id="wcDyn"></div>`;
-    root.querySelectorAll('.wc-lang [data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+    // ⚙ — til tanlash oynachasi
+    const gear = root.querySelector('.wc-gear'), lm = root.querySelector('.wc-lang-menu');
+    const openLang = on => { lm.hidden = !on; gear.setAttribute('aria-expanded', String(on)); };
+    gear.addEventListener('click', e => { e.stopPropagation(); openLang(lm.hidden); });
+    root.addEventListener('click', e => { if (!lm.hidden && !lm.contains(e.target)) openLang(false); });
+    root.querySelectorAll('.wc-lang [data-lang]').forEach(b => b.addEventListener('click', () => { openLang(false); setLang(b.dataset.lang); }));
   }
 
   function render() {

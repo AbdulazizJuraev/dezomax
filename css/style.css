@@ -9199,12 +9199,38 @@ html.pv-imm .player-wrap.ytp .vp-ui > :not(.vp-top) { transition: opacity .25s; 
 html.pv-imm .player-wrap.ytp.ytp-idle .vp-ui > :not(.vp-top) { opacity: 0; }
 html.pv-imm .player-wrap.ytp.ytp-idle #vpGear { pointer-events: auto; }
 /* Tik rejim: vaqt chizig'i, ovoz, vaqt va to'liq ekran — pastdagi layk/dizlayk qatorining ustida (YouTube kabi) */
-/* Tik rejim foni videoning joriy kadridan (js/movie.js .pv-amb canvas) — sahnaga qarab rang o'zgarib turadi */
-.pv-amb { display: none; }
-html.pv-imm .pbox-in > .pv-amb { display: block; position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); z-index: 0; pointer-events: none;
-  filter: blur(40px) brightness(.85) saturate(1.8); transform: scale(1.15); opacity: 0; transition: opacity .8s; }
-html.pv-imm .pbox-in > .pv-amb.is-on { opacity: 1; }
 html.pv-imm .player-wrap.ytp .vp-bottom { position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); padding: 0 14px; }
+/* Tik rejim — YouTube ko'rinishi (2026-12-14): qora fon; tepada ⌄ va ⚙, ostida nom; o'rtada ⏮ ▶ ⏭;
+   pastda «0:00 / 5:38» va yig'ish tugmasi, ostida vaqt chizig'i, keyin layk qatori */
+html.pv-imm .pbox-in { background: #000; }
+html.pv-imm .pbox-in::before, html.pv-imm .pbox-in::after { display: none; }
+html.pv-imm .pbox-in #playerBox { box-shadow: none; }
+html.pv-imm .pv-top { flex-direction: column; align-items: flex-start; gap: 14px; padding: calc(10px + var(--sat, 0px)) 16px 0; }
+html.pv-imm .pv-t { width: 100%; }
+/* nom qatlami pleyerdagi ⚙ / uzatish tugmalari ustini yopmasin — faqat o'zining tugmalari bosiladi */
+html.pv-imm .pv-top { pointer-events: none; }
+html.pv-imm .pv-top > * { pointer-events: auto; }
+/* ⚙ oynasi: tugma ostida, hamma qatlam ustida */
+html.pv-imm .pbox-in:has(.vp-menu-open) #playerBox { z-index: 6; }
+html.pv-imm .player-wrap.ytp .vp-menu { position: fixed; z-index: 7; top: calc(62px + var(--sat, 0px)); right: 12px; bottom: auto; max-height: 60vh; overflow-y: auto; background: #101412; }
+html.pv-imm .pv-t b { white-space: nowrap; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+html.pv-imm .player-wrap.ytp .vp-top #vpCast:not([hidden]) { position: fixed; z-index: 5; top: calc(10px + var(--sat, 0px)); right: 62px; width: 46px; height: 46px; display: grid; place-items: center; }
+html.pv-imm .pv-mid { top: 50%; height: 0; justify-content: center; align-items: center; gap: 132px; }
+.pv-skip { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 50%; background: rgba(0,0,0,.42); color: #fff; }
+.pv-skip svg { width: 28px; height: 28px; fill: currentColor; }
+.pv-skip.is-off { opacity: .4; }
+html.pv-imm .pbox-in:has(.player-wrap.ytp-idle) .pv-mid { opacity: 0; pointer-events: none; }
+html.pv-imm .player-wrap.ytp .vp-mid .vp-center { color: #fff; background: rgba(0,0,0,.45); box-shadow: none; }
+html.pv-imm .player-wrap.ytp .vp-bottom .vp-row { order: -1; }
+html.pv-imm .player-wrap.ytp :is(.vp-volwrap, #vpLeft) { display: none; }   /* #vpLeft — davomiylikni ikkinchi marta yozardi */
+html.pv-imm .player-wrap.ytp .vp-times { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 2px; gap: 5px; font-size: 14px; }
+html.pv-imm .player-wrap.ytp .vp-times i { width: auto; height: auto; background: none; font-style: normal; }
+html.pv-imm .player-wrap.ytp .vp-times i::before { content: '/'; }
+html.pv-imm .player-wrap.ytp .vp-right { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.pv-imm .player-wrap.ytp #vpFs svg { display: none; }
+html.pv-imm .player-wrap.ytp #vpFs::after { content: ''; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.pv-imm .player-wrap.ytp .vp-seek::-webkit-slider-thumb { transform: scale(1); }
+
 /* Pleyer ichidagi ‹ ortga tugmasi pleyer panelidagi nom ustiga tushardi — nom tugmadan o'ngdan boshlanadi (2026-12-01) */
 .pbox-in:has(.m5-back.is-in-player) .player-wrap.ytp .vp-top .vp-title { padding-left: 44px; }
 @media (max-width: 600px) { .pbox-in:has(.m5-back.is-in-player) .player-wrap.ytp .vp-top .vp-title { padding-left: 36px; } }
@@ -9469,7 +9495,7 @@ body .grid.is-uni > .card .card-poster::after { content: ''; position: absolute;
   html body header.h5 .h5-logo .logo-svg { width: 90px !important; }
   html body header.h5 .h5-logo .logo-svg :is(svg, img) { width: 100% !important; height: auto !important; }
   html body header.h5 .h5-tools { width: auto; gap: 4px; padding-right: 0; margin-left: 0; }
-  html body header.h5 .h5-tools :is(.h5-ib, .h5-me, .h5-me > *) { width: 30px; height: 30px; min-width: 0; }
+  html body header.h5 .h5-tools :is(.h5-ib, .h5-me, .h5-me > :not(.h5-menu)) { width: 30px; height: 30px; min-width: 0; }
   html body .header .logo, html body .header .logo-svg { width: auto !important; max-width: none !important; flex: 0 0 auto !important; overflow: visible; }
   html body .header .logo-svg { height: auto !important; }
   html body .header .logo-svg .logo-svg-el { width: 100px !important; height: auto !important; }
@@ -9548,6 +9574,98 @@ body .grid.is-uni > .card .card-poster::after { content: ''; position: absolute;
   html body header.h5 .h5-burger { width: 28px; }
   html body header.h5 .h5-logo .logo-svg { width: 62px !important; }
   html body header.h5 .h5-tools { gap: 3px; }
-  html body header.h5 .h5-tools :is(.h5-ib, .h5-me, .h5-me > *) { width: 26px; height: 26px; }
+  html body header.h5 .h5-tools :is(.h5-ib, .h5-me, .h5-me > :not(.h5-menu)) { width: 26px; height: 26px; }
   html body header.h5 .h5-tools svg { width: 15px; height: 15px; }
 }
+
+
+/* Telefon, kino sahifasi tepasi: ← · qidiruv · ⋮ (2026-12-14) */
+.dzx-wbar { display: none; }
+@media (max-width: 860px) {
+  html body header.h5.h5-nav.dzx-watch { background: #0f0f0f !important; border-bottom: 0 !important; }
+  html body header.h5.h5-nav.dzx-watch .h5-nav-in { display: flex !important; padding: 2px 0 !important; }
+  html body header.h5.h5-nav.dzx-watch :is(.h5-bw, .h5-logo, .h5-ava, .h5-tools > :not(.h5-me), .dzx-navsec) { display: none !important; }
+  html body header.h5.h5-nav.dzx-watch .h5-tools { position: static; width: 0; margin: 0; }
+  html body header.h5.h5-nav.dzx-watch .h5-me::after { display: none !important; }
+  html body header.h5.h5-nav.dzx-watch .dzx-wbar { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 6px; }
+  .dzx-wbar > * { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+  .dzx-wbar > [data-wb-back] { margin-right: auto; }
+  .dzx-wbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dzx-wbar [data-wb-more] svg { stroke-width: 3.2; }
+}
+
+/* Telefon: pleyer sozlamalari — pastdan chiqadigan oyna (YouTube kabi, 2026-12-14) */
+.pst { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .55); }
+.pst-card { width: min(520px, calc(100% - 16px)); max-height: 80vh; overflow-y: auto; margin-bottom: calc(8px + var(--sab, 0px)); padding: 0 0 8px; border-radius: 16px; background: #212121; color: #f1f1f1; text-align: left; animation: pstUp .2s ease-out; }
+@keyframes pstUp { from { transform: translateY(40%); opacity: 0; } }
+.pst-grab { width: 42px; height: 4px; margin: 10px auto 8px; border-radius: 2px; background: #6b6b6b; }
+html body .pst button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 52px; margin: 0; padding: 8px 18px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #f1f1f1; font: 500 15px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
+html body .pst button:active { background: rgba(255, 255, 255, .09); }
+.pst svg, .pst-lock svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pst-row span { flex: 1; min-width: 0; }
+.pst-row small { color: #aaa; font-size: 14px; max-width: 46%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pst-chev { display: flex; margin-left: -10px; color: #aaa; }
+.pst-chev svg { width: 18px; height: 18px; }
+.pst-gap { flex: none; width: 24px; }
+html body .pst .pst-head { border-bottom: 1px solid rgba(255, 255, 255, .12); margin-bottom: 4px; }
+.pst hr { margin: 6px 18px; border: 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+.pst-sw { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: #5a5a5a; }
+.pst-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #212121; transition: transform .15s; }
+.pst-sw.is-on { background: #f1f1f1; }
+.pst-sw.is-on::after { transform: translateX(18px); }
+.pst-lock { position: fixed; inset: 0; z-index: 2147482500; display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(36px + var(--sab, 0px)); touch-action: none; }
+html body .pst-lock button { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border: 0; border-radius: 24px; background: rgba(0, 0, 0, .8); color: #fff; font: 700 14px 'Manrope', sans-serif; cursor: pointer; transition: opacity .25s; }
+.pst-lock.is-idle button { opacity: 0; }
+.pst-amb { position: absolute; z-index: 0; transform: scale(1.08, 1.45); filter: blur(34px) saturate(1.4); opacity: .45; pointer-events: none; }
+html body .pbox-in:has(.pst-amb) { position: relative; z-index: 3; }
+html body .pbox-in:has(.pst-amb) > #playerBox { position: relative; z-index: 1; }
+.pst-amb { mix-blend-mode: screen; }
+
+/* Telefon: like · ulashish · saqlash qatori ekran chetigacha suriladi (2026-12-14) */
+@media (max-width: 860px) {
+  html body .m5-info #mvSocial.mv-social { margin-left: -16px !important; margin-right: -16px !important; padding-left: 16px !important; padding-right: 16px !important; max-width: none !important; width: auto !important; scroll-padding: 0 16px; }
+}
+
+/* Tor telefon ekrani: tugmalar faqat belgi bilan bir qatorga sig'adi, qism raqami alohida qatorda (2026-12-14) */
+.vt-dot { font-style: normal; }
+@media (max-width: 430px) {
+  html body .m5-info #mvSocial.mv-social { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 4px !important; }
+  html body #mvSocial .soc-rate { flex: none; }
+  html body #mvSocial .soc-rate .soc-btn { padding: 0 9px !important; }
+  html body #mvSocial > :is(.soc-share-wrap, .yt-x) { flex: 1 1 0 !important; min-width: 0 !important; }
+  html body #mvSocial .soc-share-wrap .soc-pill, html body #mvSocial > .soc-pill.yt-x { width: 100% !important; min-width: 0 !important; justify-content: center; padding: 0 !important; margin: 0 !important; }
+  html body #mvSocial .soc-pill b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html body .m5-info h2.m5-vt > span { display: block; margin: 4px 0 0; font-size: .82em; }
+  html body .m5-info h2.m5-vt .vt-dot { display: none; }
+}
+@media (max-width: 359px) {
+  html body .mv-parts-list { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
+}
+@media (max-width: 430px) {
+  html body .m5-info #mvSocial.mv-social { width: calc(100% + 32px) !important; flex: none !important; box-sizing: border-box !important; }
+}
+/* .h5-tools tor ekranda display:contents bo'ladi — yashirin profil o'rami joy egallab, belgilarni o'ng chetdan surardi */
+@media (max-width: 860px) {
+  html body header.h5.h5-nav.dzx-watch .h5-me { display: contents !important; }
+}
+
+/* Kirish oynasi, tor ekran: nuqtalar tepada, «O‘tkazib yuborish» va «Keyingi» ikki chetda — tugma kesilib qolmaydi (2026-12-14) */
+@media (max-width: 380px) {
+  html body .wc-bar { left: 14px; right: 14px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 12px 10px; align-items: center; bottom: calc(16px + var(--sab, 0px)); }
+  html body .wc-dots { grid-column: 1 / -1; grid-row: 1; justify-content: center; width: 100%; }
+  html body .wc-dots i { max-width: 40px; }
+  html body .wc-skip { grid-column: 1; grid-row: 2; min-width: 0; justify-self: start; }
+  html body .wc-next { grid-column: 2; grid-row: 2; height: 48px; padding: 0 16px 0 20px; font-size: 14.5px; }
+  html body .wc-text { bottom: calc(100px + var(--sab, 0px)); }
+}
+/* Kirish oynasi logosi: eni toraysa balandligi ham kichrayadi — siqilib qolmaydi (2026-12-14) */
+html body .wc-top .wc-logo { width: min(170px, 50vw) !important; height: auto !important; min-width: 0 !important; }
+html body .wc-top .wc-logo :is(img, svg) { width: 100% !important; height: auto !important; max-width: 100% !important; object-fit: contain; }
+/* Kirish oynasi: UZ/RU o'rniga ⚙ — bosilsa til tanlanadi (2026-12-14) */
+html body .wc-top .wc-lang { position: relative; display: block; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html body .wc-top .wc-lang .wc-gear { display: grid; place-items: center; width: 42px; height: 42px; min-width: 0; padding: 0; border: 1px solid rgba(255, 255, 255, .14); border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; }
+.wc-gear svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.wc-lang-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; display: flex; flex-direction: column; gap: 4px; min-width: 150px; padding: 6px; border-radius: 14px; background: #212121; box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
+.wc-lang-menu[hidden] { display: none; }
+html body .wc-top .wc-lang .wc-lang-menu button { display: block; width: 100%; height: auto; padding: 11px 12px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #f1f1f1; font: 600 14px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
+html body .wc-top .wc-lang .wc-lang-menu button.is-active { background: #c6ff3d; color: #0a0d04; }
