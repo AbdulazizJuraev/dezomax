@@ -1278,7 +1278,7 @@ function mountNav5() {
   dzxAcctMenu(hd.querySelector('#h5Menu'));
   document.documentElement.classList.add('has-nav5');
   mountBurger();
-  if (file === 'movie.html' || file === 'kino') dzxWatchBar(hd, L);
+  if (file === 'movie.html' || file === 'kino' || /\/film\//.test(location.pathname)) dzxWatchBar(hd, L);   // dezomax.uz'da manzil film/<nom>.html
 
   // aylantirganda (telefonda) — to'q fon, pastga — bo'limlar qatori yashirinadi, tepaga — qaytadi
   let lastY = scrollY;
