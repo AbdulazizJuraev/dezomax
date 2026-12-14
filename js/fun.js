@@ -21,6 +21,11 @@
       : s < 2592000 ? [Math.round(s / 86400), L('kun', 'дн.')] : s < 31536000 ? [Math.round(s / 2592000), L('oy', 'мес.')] : [Math.round(s / 31536000), L('yil', 'г.')];
     return `${n} ${u} ${L('oldin', 'назад')}`;
   };
+  // ko'rishlar soni — «ko'rish» so'zi o'rniga ko'z belgisi
+  const vw = n => `<span class="fun-views" title="${L('Ko‘rishlar', 'Просмотры')}"><svg viewBox="0 0 24 24" aria-label="${L('Ko‘rishlar', 'Просмотры')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0')}</span>`;
+  // aniq sonlar (data/fun-views.json, tools/fetch-fun-views.js); RSS'dagi yangiroq son kattaroq bo'lsa — o'sha
+  let VIEWS = null;
+  const vn = x => Math.max(+x.v || 0, (VIEWS && VIEWS[x.id]) || 0);
   const nameOf = s => (ru ? s.ru : s.uz);
 
   main.innerHTML = `
@@ -127,10 +132,21 @@
     document.querySelectorAll('a.fun-card[data-v]').forEach(a => { const th = a.querySelector('.fun-th'); if (th && !th.querySelector('.fun-dur')) th.insertAdjacentHTML('beforeend', durB(a.dataset.v)); });
   }).catch(() => {});
 
+  fetch('data/fun-views.json').then(r => (r.ok ? r.json() : null)).then(j => {
+    if (!j) return; VIEWS = j;
+    // fayl kech kelsa — chizilgan karta va video ostidagi qatorga qo'shiladi
+    document.querySelectorAll('a.fun-card[data-v]').forEach(a => { const n = j[a.dataset.v], sm = a.querySelector('small:last-of-type'); if (n && sm && !sm.querySelector('.fun-views')) sm.insertAdjacentHTML('beforeend', ` · ${vw(n)}`); });
+    const id = (location.hash.match(/&v=([\w-]{11})/) || [])[1], sm = document.querySelector('.fun-info > div:first-child small');
+    if (id && j[id] && sm && !sm.querySelector('.fun-views')) sm.insertAdjacentHTML('afterbegin', vw(j[id]));
+  }).catch(() => {});
+
+  const chOf = id => (cur && cur.ch.find(c => c.id === id)) || null;
+  const chAv = id => (chOf(id) || {}).av || '';
+
   // Shorts — tik karta (hqdefault'ning o'rtasi = vertikal kadr)
   const card = x => `<a class="fun-card" href="${videoUrl(x)}" data-v="${x.id}">
     <span class="fun-th"><img src="https://i.ytimg.com/vi/${x.id}/${x.live ? 'mqdefault_live' : tab === 'sh' ? 'hqdefault' : 'mqdefault'}.jpg" alt="" loading="lazy" decoding="async"><i class="fun-play"></i>${x.live ? '' : durB(x.id)}${x.live ? `<span class="fun-live-b">${L('JONLI', 'В ЭФИРЕ')}</span>` : ''}</span>
-    <b>${esc(x.t)}</b>${x.live ? `<small class="fun-live-s">${L('Hozir jonli efirda', 'Сейчас в эфире')}</small>` : ''}<small>${tab === 'sh' ? '' : esc(x.cn)}${x.v ? `${tab === 'sh' ? '' : ' · '}${fmtN(x.v)} ${L('ko‘rish', 'просм.')}` : ''}${x.d && tab !== 'sh' ? ` · ${ago(x.d)}` : ''}</small></a>`;
+    ${chAv(x.ch) ? `<img class="fun-cav" src="${esc(chAv(x.ch))}" alt="" loading="lazy" decoding="async">` : ''}<b>${esc(x.t)}</b>${x.live ? `<small class="fun-live-s">${L('Hozir jonli efirda', 'Сейчас в эфире')}</small>` : ''}<small>${tab === 'sh' ? '' : esc(x.cn)}${vn(x) ? `${tab === 'sh' ? '' : ' · '}${vw(vn(x))}` : ''}${x.d && tab !== 'sh' ? ` · ${ago(x.d)}` : ''}</small></a>`;
 
   // egasi saytlarda ko'rsatishni taqiqlagan videolar — eslab qolinadi, ro'yxatda chiqmaydi
   const BL = 'dzxFunBlocked';
@@ -298,34 +314,38 @@
 
   function play(id) {
     const st = $('funStage');
-    if (!id) { if (typeof destroyYouTube === 'function') destroyYouTube(); st.hidden = true; st.innerHTML = ''; return; }
+    main.classList.toggle('is-watch', !!id);
+    if (!id) { document.documentElement.classList.remove('pv-imm'); if (typeof destroyYouTube === 'function') destroyYouTube(); st.hidden = true; st.innerHTML = ''; return; }
     const x = items.find(y => y.id === id) || liveItem(id) || { id, t: '', cn: '' };
     st.hidden = false;
     // DezoMax o'z pleyeri (js/ytplayer.js): bizning panel, sifat, katta ekran; u bo'lmasa — oddiy YouTube oynasi
     const own = typeof mountYouTube === 'function';
-    st.innerHTML = `<div class="fun-player">${own ? '<div class="player-wrap" id="funBox"></div>' : `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="${esc(x.t)}"
+    const ch = chOf(x.ch) || curChan();
+    st.innerHTML = `<button type="button" class="fun-vback" aria-label="${L('Orqaga', 'Назад')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fun-player pbox-in">${own ? '<div class="player-wrap" id="playerBox"></div>' : `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="${esc(x.t)}"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}</div>
-      <div class="fun-info"><div><h2>${esc(x.t)}</h2><small>${esc(x.cn)}${x.v ? ` · ${fmtN(x.v)} ${L('ko‘rish', 'просм.')}` : ''}${x.d ? ` · ${ago(x.d)}` : ''}</small></div>
-        <div class="fun-acts"><span class="fun-like" id="funLike" data-id="${id}"><button type="button" class="fl-up" data-r="1" aria-label="${L('Yoqdi', 'Нравится')}">${LIKE_IC}<span data-n="likes"></span></button><i class="fl-sep" aria-hidden="true"></i><button type="button" class="fl-down" data-r="-1" aria-label="${L('Yoqmadi', 'Не нравится')}">${LIKE_IC}</button></span>
-          <button type="button" class="fun-rb" id="funShare" aria-label="${L('Ulashish', 'Поделиться')}">${SHARE_IC}</button>
-          <button type="button" class="fun-rb${savedSet().has(id) ? ' is-on' : ''}" id="funSave" aria-label="${L('Saqlash', 'Сохранить')}">${SAVE_IC}</button>
-          <span class="fun-mm"><button type="button" class="fun-rb" id="funMoreBtn" aria-label="${L('Yana', 'Ещё')}" aria-expanded="false">${MORE_IC}</button>
+      <div class="fun-info"><div><h2>${esc(x.t)}</h2><small>${vn(x) ? vw(vn(x)) : ''}<span>${esc(x.cn)}${x.d ? ` · ${ago(x.d)}` : ''}</span></small></div>
+        ${ch ? `<div class="fun-chrow">${ch.av ? `<img src="${esc(ch.av)}" alt="">` : ''}<b>${esc(ch.name)}</b><small>${subsOf(ch).replace(/^@\S+ · /, '').replace(/ (obunachi|подписчик\S*)$/, '')}</small><a href="https://www.youtube.com/channel/${ch.id}?sub_confirmation=1" target="_blank" rel="noopener">${L('Obuna bo‘lish', 'Подписаться')}</a></div>` : ''}
+        <a class="fun-yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f00" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.2 3.6z"/></svg>${L('YouTube’da ko‘rish', 'Смотреть на YouTube')}</a>
+        <div class="fun-acts"><span class="fun-like" id="funLike" data-id="${id}"><button type="button" class="fl-up" data-r="1" aria-label="${L('Yoqdi', 'Нравится')}">${DZ_IC.like}<span data-n="likes"></span></button><i class="fl-sep" aria-hidden="true"></i><button type="button" class="fl-down" data-r="-1" aria-label="${L('Yoqmadi', 'Не нравится')}">${DZ_IC.dislike}</button></span>
+          <button type="button" class="fun-rb" id="funShare" aria-label="${L('Ulashish', 'Поделиться')}">${DZ_IC.share}<b>${L('Ulashish', 'Поделиться')}</b></button>
+          <button type="button" class="fun-rb${savedSet().has(id) ? ' is-on' : ''}" id="funSave" aria-label="${L('Saqlash', 'Сохранить')}">${DZ_IC.save}<b>${L('Saqlash', 'Сохранить')}</b></button>
+          <a class="fun-rb" href="fikr.html" aria-label="${L('Shikoyat', 'Жалоба')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><b>${L('Shikoyat', 'Жалоба')}</b></a>
+          <span class="fun-mm"><button type="button" class="fun-rb" id="funMoreBtn" aria-label="${L('Yana', 'Ещё')}" aria-expanded="false">${DZ_IC.more}</button>
             <span class="fun-menu" id="funMenu" hidden><button type="button" data-act="copy">${L('Havolani nusxalash', 'Копировать ссылку')}</button><button type="button" id="funClose">${L('Videoni yopish', 'Закрыть видео')}</button></span></span></div></div>`;
-    // Reklama — pleyerning USTIDA yoki OLDIDA emas, faqat yonida (keng ekran) yoki tagida (telefon). 2026-11-25
-    // YouTube qoidasi (Developer Policies III.F.3.b, III.G.1.c): videoni reklama bilan to'sish / pleyer ichiga reklama — taqiqlangan.
-    // Reklama tarmog'i sozlanmagan yoki obuna bor bo'lsa — Ads.fill joyni o'zi olib tashlaydi.
-    if (typeof Ads !== 'undefined') {
+    // YouTube videosi sahifasida reklama yo'q (Developer Policies III.G.1.d): reklama joyi qo'yilmaydi
+    {
       const main = document.createElement('div');
       main.className = 'fun-main';
       while (st.firstChild) main.appendChild(st.firstChild);
       st.appendChild(main);
-      st.insertAdjacentHTML('beforeend', '<aside class="ad-slot fun-ad" data-ad-slot="video"></aside>');
-      Ads.fill(st);
     }
     {
       const msg = m => (typeof toast === 'function' ? toast(m) : alert(m));
       const url = 'https://dezomax.uz/qiziqarli.html' + location.hash;
       const pop = b => { b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); };
+      // ochilgan video pastdagi ro'yxatda takrorlanmasin (id yuqorida 11 belgilik naqsh bilan tekshirilgan)
+      st.insertAdjacentHTML('beforeend', `<style>#fun.is-watch a.fun-card[data-v="${id}"] { display: none !important; }</style>`);
+      st.querySelector('.fun-vback').addEventListener('click', () => location.replace(location.pathname + location.search + hp()));
       $('funShare').addEventListener('click', e => {
         pop(e.currentTarget);
         if (navigator.share) navigator.share({ title: x.t + ' — DezoMax', url }).catch(() => {});
@@ -344,7 +364,7 @@
       document.addEventListener('click', () => { if (menu.isConnected) menu.hidden = true; });
     }
     if (own) {
-      const box = $('funBox');
+      const box = $('playerBox');
       mountYouTube(box, 'https://www.youtube.com/watch?v=' + id, { title: x.t, poster: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` });
       box.querySelector('#ytpCover')?.click();
       box.addEventListener('yterror', e => {
@@ -354,7 +374,7 @@
         const next = items.slice(i + 1).find(y => !blocked.has(y.id)) || list[0];
         renderGrid();
         box.querySelector('#ytpMsg .ytp-msg-inner')?.insertAdjacentHTML('beforeend', `<p>${L('Keyingi video ochilmoqda…', 'Открываем следующее видео…')}</p>`);
-        if (next) setTimeout(() => { if ($('funBox') === box) location.replace(location.pathname + location.search + hp() + '&v=' + next.id); }, 1500);
+        if (next) setTimeout(() => { if ($('playerBox') === box) location.replace(location.pathname + location.search + hp() + '&v=' + next.id); }, 1500);
       });
     }
     likeLoad(id);

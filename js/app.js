@@ -15,7 +15,7 @@ const featured = adminHeroIds && adminHeroIds.length
 // Slayder — faqat rasmlar (treyler videolari sahifani sekinlashtirardi), faqat to'liq filmlar (treylerlar chiqmaydi):
 // faqat admin tanlaganlari (25 tagacha).
 // Rasm faqat joriy va keyingi slayd uchun yuklanadi (heroLoadBg).
-const HERO_VIDEO = false;
+const HERO_VIDEO = false;   // YouTube fon treyleri yo\'q (2026-12-14, API qoidalari): ustiga matn/tugma qo\'yilgan pleyer taqiqlangan
 // kompyuter (keng ekran) — slayderda gorizontal rasmlar; telefon — rasmiy tik posterlar
 let HERO_DESKTOP = matchMedia('(min-width: 641px)').matches;
 // TMDB keng rasm o'lchami — ekranga yetarlisi (asl o'lcham 3840 px: har slaydda ochish og'ir, karusel qotardi)

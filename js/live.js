@@ -174,6 +174,7 @@
   function liveControl(box) {
     clearInterval(liveT);
     const btn = box.querySelector('.vp-live');
+    if (!btn) return;   // YouTube pleyeri: efir boshqaruvi YouTube'ning o'zida
     let fixed = false;
     const P = () => (typeof ytActive !== 'undefined' && ytActive && ytActive.box === box ? ytActive.player : null);
     const num = f => { try { return +f() || 0; } catch (e) { return 0; } };

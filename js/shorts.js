@@ -3,7 +3,7 @@
    Ruxsat berilgan kanallarning qisqa videolari (js/data-shorts.js → SHORTS).
    - Telefonda butun ekran, tepaga surilsa — keyingisi (scroll-snap); kompyuterda o'rtada tik ustun, ↑ ↓ tugmalari
    - Faqat ko'rinib turgan short uchun YouTube pleyeri yuklanadi (qolganlari — muqova), sahifa yengil
-   - Bir bosish — pauza / davom; ovoz tugmasi (birinchisi ovozsiz boshlanadi — brauzerlar talabi)
+   - Pauza/davom — YouTube'ning o'z tugmalari; ovoz tugmasi (birinchisi ovozsiz boshlanadi — brauzerlar talabi)
    - Kanalga «Obuna bo'lish» — kanal egasi uchun (ko'rishlar ham YouTube'da, egasida)
    shorts.html#VIDEO_ID — shu shortdan boshlanadi (bosh sahifadagi «Shorts» qatori)
    ============================================================ */
@@ -161,7 +161,6 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
   const saved = new Set((() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch (e) { return []; } })());
   const subUrl = u => /youtube\.com\//.test(u) ? u + (u.includes('?') ? '&' : '?') + 'sub_confirmation=1' : u;
   const fullHTML = (s, i) => `
-      <button class="sh-tap" type="button" aria-label="${ru ? 'Пауза / воспроизвести' : 'Pauza / davom ettirish'}"><span class="sh-paused">${ICON.play}</span></button>
       <div class="sh-info">
         <div class="sh-user">
           <a class="sh-ch" href="${esc(s.u)}" target="_blank" rel="noopener" aria-label="${esc(chName(s))}">${avatarHTML(s)}</a>
@@ -174,8 +173,7 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
         <button class="sh-act sh-comments" type="button" aria-label="${T.comments}"><span class="sh-btn">${IG.comment}</span><b data-n="comments"></b></button>
         <button class="sh-act sh-share" type="button" aria-label="${T.share}"><span class="sh-btn">${IG.send}</span></button>
         <button class="sh-act sh-save${saved.has(s.id) ? ' is-on' : ''}" type="button" aria-label="${ru ? 'Сохранить' : 'Saqlash'}"><span class="sh-btn">${IG.save}</span></button>
-      </div>
-      <div class="sh-prog"><i></i></div>`;
+      </div>`;
   const slideHTML = (s, i) => `<section class="sh-slide" data-i="${i}" data-id="${s.id}"><img class="sh-thumb" data-src="https://i.ytimg.com/vi/${s.id}/oardefault.jpg" alt="" decoding="async"><div class="sh-frame"></div></section>`;
   // shorts.html dagi tezkor boshlangan birinchi slayd (sh-early) — o'chirilmaydi (pleyeri allaqachon yuklanmoqda), qolganlari undan keyin
   const early = feed.querySelector('.sh-early');
@@ -321,8 +319,8 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
   function mountFrame(k, play) {
     const sl = slides[k], id = sl.dataset.id;
     sl.querySelector('.sh-frame').innerHTML =
-      `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=${play ? 1 : 0}&mute=${play === true && !muted ? 0 : 1}&playsinline=1&disablekb=1&fs=0` +
-      `&controls=0&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}"` +
+      `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=${play ? 1 : 0}&mute=${play === true && !muted ? 0 : 1}&playsinline=1` +
+      `&controls=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}"` +
       ` allow="autoplay; encrypted-media; picture-in-picture" title="${esc(list[k].t)}"></iframe>`;
     const fr = sl.querySelector('iframe');
     frames.set(k, fr);
@@ -356,15 +354,6 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
     // /shorts/<ID> manzilida (Google uchun sahifa, <base href="/">) — yo'l ham joriy shortga; shorts.html da — «#ID»
     try { history.replaceState(null, '', location.pathname.startsWith('/shorts/') ? '/shorts/' + id : location.pathname + location.search + '#' + id); } catch {}
   }
-  // joriy video o'ynay boshlagach — keyingisining pleyeri oldindan (pauzada, ovozsiz); trafik tejash rejimida — yo'q
-  function prewarm(k) {
-    clearTimeout(prewarmT);
-    if (saveData || !slides[k + 1] || frames.has(k + 1)) return;
-    // 2026-11-20: oldindan yuklangan pleyer endi videoning boshini ham yuklab qo'yadi — ovozsiz o'ynay boshlaydi va birinchi
-    // kadrdayoq pauza qilinadi (pastda, st === 1). Avval faqat pleyer yuklanardi, video surilgandan keyin 1–3 s yuklanardi.
-    prewarmT = setTimeout(() => { if (active === k && !frames.has(k + 1)) { slides[k + 1]._warm = 1; mountFrame(k + 1, 'warm'); } }, 400);
-  }
-
   const durs = {};
   addEventListener('message', e => {
     // ko'rilgan qism chizig'i: faqat joriy pleyerning vaqti (sekundiga bir necha marta keladi — yengil)
@@ -390,7 +379,7 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
     const st = d.event === 'onStateChange' ? d.info : d.info && d.info.playerState;
     if (st === undefined || st === null) return;
     if (st === 1 && k !== active) { send(sl, 'pauseVideo'); sl._warm = 1; return; }   // oldindan yuklangani o'zi o'ynamasin
-    if (st === 1) { if (!window.__shLive) { window.__shLive = 1; dispatchEvent(new Event('dzx-short-live')); } sl.classList.add('is-live'); sl.classList.remove('is-yt-stop'); prewarm(k); }     // 1 — o'ynayapti
+    if (st === 1) { if (!window.__shLive) { window.__shLive = 1; dispatchEvent(new Event('dzx-short-live')); } sl.classList.add('is-live'); sl.classList.remove('is-yt-stop'); }     // 1 — o'ynayapti
     // YouTube o'zi to'xtatsa (pauza/tugadi/boshlanmadi) — uning tugmalari ko'rinmasin: muqova yopib turadi
     // tugadi — boshidan qayta (pleylist parametri yo'q: u ⏮ ⏭ tugmalarini chiqarardi)
     else if (st === 0 && k === active && !sl.classList.contains('is-paused')) { send(sl, 'seekTo', [0, true]); send(sl, 'playVideo'); }
@@ -425,19 +414,6 @@ const SHORT_MOVIE_RX = /marvel|qasoskor|avenger|transformer|avtobot|autobot|dese
   feed.addEventListener('click', e => {
     const sl = e.target.closest('.sh-slide');
     if (!sl) return;
-    if (e.target.closest('.sh-tap')) {
-      // avtomatik boshlanmagan bo'lsa (brauzer ruxsat bermagan) — birinchi bosish ishga tushiradi, ovoz bilan
-      if (!sl.classList.contains('is-live')) {
-        sl.classList.remove('is-paused');
-        send(sl, 'playVideo');
-        if (muted) { muted = false; send(sl, 'unMute'); paintSound(); }
-        return;
-      }
-      const paused = sl.classList.toggle('is-paused');
-      send(sl, paused ? 'pauseVideo' : 'playVideo');
-      if (!paused && muted) { muted = false; send(sl, 'unMute'); paintSound(); }   // birinchi bosish — ovoz ham yoqiladi
-      return;
-    }
     if (e.target.closest('.sh-save')) {
       const id = sl.dataset.id, on = !saved.has(id);
       on ? saved.add(id) : saved.delete(id);

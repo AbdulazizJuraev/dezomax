@@ -82,7 +82,10 @@ const Ads = (() => {
   }
 
   let slotN = 0;
+  // YouTube videolari asosiy kontent bo'lgan sahifalarda reklama yo'q (YouTube Developer Policies III.G.1.d)
+  const ytPage = () => /\/(qiziqarli|shorts)(\.html)?(\/|$)|\/video\//.test(location.pathname);
   function fill(root = document) {
+    if (ytPage()) { root.querySelectorAll('.ad-slot').forEach(s => s.remove()); return; }
     const slots = [...root.querySelectorAll('.ad-slot:not([data-ad-done])')];
     if (!slots.length) return;
     if (native() && plug() && !(adFree() && !AD_TEST)) {
@@ -449,7 +452,7 @@ const Ads = (() => {
 
   async function appDock() {
     if (!native() || !plug() || !(await caps())) return;
-    if (adFree() && !AD_TEST) { plug().banner({ unit: '' }).catch(() => {}); return; }
+    if (ytPage() || (adFree() && !AD_TEST)) { plug().banner({ unit: '' }).catch(() => {}); return; }
     const p = page();
     const BANNER_OFF = true;   // pastki banner vaqtincha o'chirilgan (2026-12-11, foydalanuvchi so'rovi) — yoqish: false
     const unit = BANNER_OFF || NO_BANNER.test(p) ? '' : p === 'movie' ? C.yandexApp.bannerMovie : C.yandexApp.banner;

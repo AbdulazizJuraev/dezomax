@@ -73,57 +73,10 @@ const MX_OFFICIAL = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|upload\
 const mxHref = f => MX_OFFICIAL.test(String(f.m.video || f.m.trailer || '').trim()) ? `marvel/${mxSlug(f.m, f.info)}.html` : `marvel.html?id=${f.m.id}`;
 const mxYt = url => (String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/) || [])[1] || '';
 
-/* Marvel'ning rasmiy YouTube jonli efiri — ro'yxat sahifasining tepasida, ovozsiz va to'xtovsiz
-   (bosilganda pauza bo'lmaydi). Hozir: «Avengers: Doomsday» premyerasigacha teskari soat — premyeradan keyin o'zi yo'qoladi. */
+/* Marvel'ning rasmiy YouTube jonli efiri — ro'yxat sahifasining tepasida, 
+   (rasm; bosilsa YouTube'da ochiladi). Hozir: «Avengers: Doomsday» premyerasigacha teskari soat — premyeradan keyin o'zi yo'qoladi. */
 const MX_LIVE = { yt: 'f17J3AXVK5w', until: '2026-12-19' };
 const mxLiveOn = () => MX_LIVE.yt && new Date().toISOString().slice(0, 10) < MX_LIVE.until;
-const MX_SND = {
-  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',
-  on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'
-};
-
-function mxMountLive(root) {
-  const box = root.querySelector('#mxLive');
-  if (!box || typeof loadYouTubeApi !== 'function') return;
-  const hide = () => { box.closest('.mx-hero')?.classList.remove('has-live'); box.remove(); };
-  let showT = 0;
-  loadYouTubeApi().then(() => {
-    if (!box.isConnected) return;
-    const p = new YT.Player(box.querySelector('div'), {
-      videoId: MX_LIVE.yt,
-      host: 'https://www.youtube-nocookie.com',
-      playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, modestbranding: 1 },
-      events: {
-        onReady: e => { e.target.mute(); e.target.playVideo(); },
-        // to'xtab qolsa (fon, tarmoq) — darhol davom ettiramiz; efir tugasa — blok yashiriladi
-        // YouTube to'xtash/davom etishda o'rtada pauza/play belgisini ko'rsatadi — video faqat o'ynab turganda ko'rinadi
-        // (to'xtasa darhol yashiriladi, ostidagi efir rasmi qoladi; qayta o'ynasa belgi yo'qolgach chiqadi)
-        onStateChange: e => {
-          clearTimeout(showT);
-          if (e.data === YT.PlayerState.PLAYING) showT = setTimeout(() => box.classList.add('is-on'), 900);
-          else {
-            box.classList.remove('is-on');
-            if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.CUED) e.target.playVideo();
-            else if (e.data === YT.PlayerState.ENDED) hide();
-          }
-        },
-        onError: hide
-      }
-    });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && box.isConnected) try { p.playVideo(); } catch {} });
-    // ovoz: brauzerlar ovozli videoni o'zi boshlashga ruxsat bermaydi — avval ovozsiz, foydalanuvchi tugma bilan yoqadi
-    const snd = box.querySelector('.mx-live-snd');
-    const setSnd = on => {
-      try { if (on) { p.unMute(); p.setVolume(100); p.playVideo(); } else p.mute(); } catch { return; }
-      snd.innerHTML = on ? MX_SND.on : MX_SND.off;
-      snd.setAttribute('aria-label', mx(on ? 'soundOff' : 'soundOn'));
-      snd.title = mx(on ? 'soundOff' : 'soundOn');
-      snd.classList.toggle('is-on', on);
-    };
-    snd?.addEventListener('click', () => setSnd(!snd.classList.contains('is-on')));
-  }).catch(hide);
-}
-
 /* ---------- Ro'yxat ---------- */
 function mxListHTML() {
   const films = mxFilms();
@@ -139,7 +92,7 @@ function mxListHTML() {
   const live = mxLiveOn();
   return `
     <section class="mx-hero${live ? ' has-live' : ''}">
-      ${live ? `<div class="mx-live" id="mxLive" aria-label="Marvel — ${mx('live')}" style="background-image:url('https://i.ytimg.com/vi/${MX_LIVE.yt}/maxresdefault_live.jpg')"><div></div><span class="mx-live-tag"><i></i>${mx('live')}</span><button class="mx-live-snd" type="button" aria-label="${mx('soundOn')}" title="${mx('soundOn')}">${MX_SND.off}</button></div>` : ''}
+      ${live ? `<a class="mx-live" href="https://www.youtube.com/watch?v=${MX_LIVE.yt}" target="_blank" rel="noopener" aria-label="Marvel — ${mx('live')} (YouTube)" style="display:block;background:url('https://i.ytimg.com/vi/${MX_LIVE.yt}/maxresdefault_live.jpg') center/cover"><span class="mx-live-tag"><i></i>${mx('live')}</span></a>` : ''}
       <div class="wrap">
         <span class="mx-logo">MARVEL</span>
         <h1>${mx('title')}</h1>
@@ -243,7 +196,6 @@ function mxRender() {
     e.preventDefault(); e.stopPropagation();
     location.href = 'movie.html?id=' + w.dataset.watch;
   }, true);
-  if (!f) mxMountLive(root);
   // tayyor sahifalarning sarlavhasi qidiruv uchun yozilgan — o'zbekchada o'zgartirmaymiz
   if (!(LANG === 'uz' && (window.MX_ID || (!f && !id)))) {
     document.title = f ? `${title(f.m)} — Marvel | DezoMax` : `${mx('title')} — ${mx('sub').toLowerCase()} | DezoMax`;

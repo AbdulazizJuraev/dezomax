@@ -3,26 +3,12 @@
    Har bo'lim — kanallari. Videolar kanalning o'zidan, YouTube pleyerida ko'rsatiladi
    (ko'rishlar, layklar va reklama daromadi kanal egasida). Shortslar chiqmaydi: kanalning faqat uzun videolari
    (UULF… pleylisti) olinadi.
-   Karta rasmi: images/fun/<key>.webp (gameplay 420x600, qolganlari 600x600).
+   Karta rasmi: images/fun/<key>.webp (600x600).
    Ro'yxat: dezomax.uz/_yt/feed?ch=UC…,UC… (cloudflare/site/worker.js — YouTube RSS, 30 daqiqa kesh).
    Kanal qo'shish: { id: 'UC…', name: '…' } — id kanal sahifasidagi «channel_id».
    ============================================================ */
 const FUN_SECTIONS = [
-  {
-    key: 'gameplay', uz: 'Gameplaylar', ru: 'Геймплеи', c1: '#A78BFA', c2: '#DDD6FE',
-    sub: ['O‘zbekcha va dunyo o‘yinlari', 'Прохождения игр'],
-    icon: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="17.8" cy="13.8" r=".9"/>',
-    ch: [
-      // 2026-11-23: faqat FEZOT (egasidan ruxsat olingan); rasm — kanalning avatari (images/fun/fezot.webp)
-      { id: 'UCxIDGzyWz-leezRPIIQnAkQ', name: 'FEZOT', av: 'images/fun/fezot.webp', ban: 'images/fun/fezot-banner.webp',
-        all: 'data/fun-fezot.json',   // barcha videolar/shorts/jonli — tools/fetch-fun-all.js
-        title: 'Fezot', color: '#E040FB', handle: '@FEZOT', subs: ['722 ming obunachi', '722 тыс. подписчиков'], url: 'https://www.youtube.com/@FEZOT', vf: true },
-      // FEZOT'ning ikkinchi kanali (jonli efirlar) — 2026-11-23 qo'shildi; YouTube'da tasdiqlanmagan (vf yo'q)
-      { id: 'UCHHXVY9x-9oq5l5TyQFaKqg', name: 'FEZOT LIVE', av: 'images/fun/fezotlive.webp', ban: 'images/fun/fezotlive-banner.webp',
-        all: 'data/fun-fezotlive.json',
-        title: 'Fezot Live', handle: '@FEZOTLIVE', subs: ['178 ming obunachi', '178 тыс. подписчиков'], url: 'https://www.youtube.com/@FEZOTLIVE' }
-    ]
-  },
+  // GamePlay (FEZOT kanallari) 2026-12-14 da alohida saytga ko'chirildi: viewnora.uz
   {
     key: 'podcast', uz: 'Podcast', ru: 'Подкасты', c1: '#FB7185', c2: '#FECDD3',
     sub: ['O‘zbekcha suhbatlar', 'Узбекские подкасты'],

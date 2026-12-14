@@ -9579,21 +9579,6 @@ body .grid.is-uni > .card .card-poster::after { content: ''; position: absolute;
 }
 
 
-/* Telefon, kino sahifasi tepasi: ← · qidiruv · ⋮ (2026-12-14) */
-.dzx-wbar { display: none; }
-@media (max-width: 860px) {
-  html body header.h5.h5-nav.dzx-watch { background: #0f0f0f !important; border-bottom: 0 !important; }
-  html body header.h5.h5-nav.dzx-watch .h5-nav-in { display: flex !important; padding: 2px 0 !important; }
-  html body header.h5.h5-nav.dzx-watch :is(.h5-bw, .h5-logo, .h5-ava, .h5-tools > :not(.h5-me), .dzx-navsec) { display: none !important; }
-  html body header.h5.h5-nav.dzx-watch .h5-tools { position: static; width: 0; margin: 0; }
-  html body header.h5.h5-nav.dzx-watch .h5-me::after { display: none !important; }
-  html body header.h5.h5-nav.dzx-watch .dzx-wbar { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 6px; }
-  .dzx-wbar > * { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
-  .dzx-wbar > [data-wb-back] { margin-right: auto; }
-  .dzx-wbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .dzx-wbar [data-wb-more] svg { stroke-width: 3.2; }
-}
-
 /* Telefon: pleyer sozlamalari — pastdan chiqadigan oyna (YouTube kabi, 2026-12-14) */
 .pst { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .55); }
 .pst-card { width: min(520px, calc(100% - 16px)); max-height: 80vh; overflow-y: auto; margin-bottom: calc(8px + var(--sab, 0px)); padding: 0 0 8px; border-radius: 16px; background: #212121; color: #f1f1f1; text-align: left; animation: pstUp .2s ease-out; }
@@ -9644,11 +9629,6 @@ html body .pbox-in:has(.pst-amb) > #playerBox { position: relative; z-index: 1; 
 @media (max-width: 430px) {
   html body .m5-info #mvSocial.mv-social { width: calc(100% + 32px) !important; flex: none !important; box-sizing: border-box !important; }
 }
-/* .h5-tools tor ekranda display:contents bo'ladi — yashirin profil o'rami joy egallab, belgilarni o'ng chetdan surardi */
-@media (max-width: 860px) {
-  html body header.h5.h5-nav.dzx-watch .h5-me { display: contents !important; }
-}
-
 /* Kirish oynasi, tor ekran: nuqtalar tepada, «O‘tkazib yuborish» va «Keyingi» ikki chetda — tugma kesilib qolmaydi (2026-12-14) */
 @media (max-width: 380px) {
   html body .wc-bar { left: 14px; right: 14px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 12px 10px; align-items: center; bottom: calc(16px + var(--sab, 0px)); }
@@ -9669,3 +9649,115 @@ html body .wc-top .wc-lang .wc-gear { display: grid; place-items: center; width:
 .wc-lang-menu[hidden] { display: none; }
 html body .wc-top .wc-lang .wc-lang-menu button { display: block; width: 100%; height: auto; padding: 11px 12px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #f1f1f1; font: 600 14px 'Manrope', sans-serif; text-align: left; cursor: pointer; }
 html body .wc-top .wc-lang .wc-lang-menu button.is-active { background: #c6ff3d; color: #0a0d04; }
+
+/* Pleyer: surib ovoz / yorug'lik o'zgartirilganda chiqadigan ko'rsatkich (2026-12-14) */
+.pg-hud { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 24px; background: rgba(0, 0, 0, .72); color: #fff; font: 700 13px 'Manrope', sans-serif; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.pg-hud.is-on { opacity: 1; }
+.pg-hud svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pg-hud i { display: block; width: 110px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+.pg-hud b { display: block; height: 100%; background: #B8EC4A; }
+.pg-hud span { min-width: 40px; text-align: right; }
+html.pv-imm #playerBox, .player-wrap.ytp:fullscreen, .player-wrap.ytp.ytp-pseudo-fs { touch-action: none; }
+
+/* Telefon, kino sahifasi: tepa menyu yo'q — pleyer eng tepada, «ortga» video ustida. Ilovada soat qatori uchun qora joy qoladi (2026-12-14) */
+@media (max-width: 860px) {
+  html body header.h5.h5-nav.dzx-watch { padding: var(--sat, 0px) 0 0 !important; border: 0 !important; background: #000 !important; }
+  html.dzx-app body header.h5.h5-nav.dzx-watch { padding-top: max(var(--sat, 0px), 30px) !important; }
+  html body header.h5.h5-nav.dzx-watch > * { display: none !important; }
+}
+
+/* GamePlay (.fun-player) tugmalari — kino pleyeridagidek; o'rtadagi ▶ ikkalasida ham oq (2026-12-14) */
+html body :is(.m5, .fun-player) .player-wrap.ytp .vp-mid #vpPlay { background: rgba(0, 0, 0, .45) !important; color: #fff !important; box-shadow: none !important; border: 0 !important; }
+html body :is(.m5, .fun-player) .player-wrap.ytp .vp-mid #vpPlay :is(svg, path) { fill: #fff; }
+@media (max-width: 860px) {
+  html:not(.pv-imm) body .fun-player .player-wrap.ytp .vp-bottom { flex-direction: column-reverse; gap: 2px; }
+  html body .fun-player .player-wrap.ytp :is(#vpPlay2, .vp-volwrap, #vpRate, #vpTheater, #vpLeft) { display: none !important; }
+  html body .fun-player .player-wrap.ytp .vp-pill { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+}
+
+/* GamePlay: video ostidagi qator kinodagidek — yozuvli tugmalar (2026-12-14) */
+html body .fun-acts { flex-wrap: nowrap !important; gap: 8px !important; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+html body .fun-acts .fun-like { flex: none; height: 36px; background: rgba(255, 255, 255, .1); }
+html body .fun-acts .fun-rb { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 7px; width: auto; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; text-decoration: none; }
+html body .fun-acts .fun-rb b { font: 700 13px 'Manrope', sans-serif; white-space: nowrap; }
+html body .fun-acts .fun-rb svg { width: 20px; height: 20px; }
+html body .fun-acts .fun-mm { flex: none; }
+@media (max-width: 860px) {
+  html body .fun-info { flex-direction: column !important; align-items: stretch !important; }
+}
+@media (max-width: 430px) {
+  html body .fun-acts { gap: 4px !important; overflow: visible; }
+  html body .fun-acts > .fun-rb { flex: 1 1 0; min-width: 0; padding: 0; }
+  html body .fun-acts > .fun-rb b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html body .fun-acts .fun-like button { padding: 0 9px; }
+}
+/* katta ekran belgisi — YouTube'dagidek qiya strelkalar */
+.player-wrap.ytp:not(:fullscreen):not(.ytp-pseudo-fs) #vpFs svg { display: none; }
+.player-wrap.ytp:not(:fullscreen):not(.ytp-pseudo-fs) #vpFs::after { content: ''; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.pv-imm .player-wrap.ytp:not(:fullscreen):not(.ytp-pseudo-fs) #vpFs::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5'/%3E%3C/svg%3E"); }
+/* GamePlay tik rejimi */
+html.pv-imm .fun-player.pbox-in { aspect-ratio: auto; max-height: none; border-radius: 0; }
+html.pv-imm .fun-player.pbox-in #playerBox { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; }
+html.pv-imm .fun-main, html.pv-imm #funStage { transform: none !important; filter: none !important; animation: none !important; }
+html.pv-imm .fun-player button.pv-skip { border: 0; padding: 0; cursor: pointer; }
+html.pv-imm .fun-player .pv-b[data-tik=".fl-down"] svg { transform: rotate(180deg); }
+
+/* GamePlay: video ochilgan sahifa — YouTube ilovasidagidek (telefon, 2026-12-14) */
+.fun-chrow, .fun-vback, .fun-cav { display: none; }
+.fun-like svg.dzi, html.pv-imm .fun-player .pv-b[data-tik=".fl-down"] svg { transform: none !important; }
+@media (max-width: 860px) {
+  body:has(#fun.is-watch) header.h5.h5-nav { padding: var(--sat, 0px) 0 0 !important; border: 0 !important; background: #000 !important; }
+  html.dzx-app body:has(#fun.is-watch) header.h5.h5-nav { padding-top: max(var(--sat, 0px), 30px) !important; }
+  body:has(#fun.is-watch) header.h5.h5-nav > * { display: none !important; }
+  html body #fun.is-watch { padding: 0 12px 110px !important; background: #0f0f0f; }
+  body:has(#fun.is-watch) { background: #0f0f0f; }
+  html body #fun.is-watch > :not(#funStage):not(#funGrid):not(#funMore):not(#funEmpty) { display: none !important; }
+  html body #fun.is-watch #funStage { margin: 0 !important; padding: 0 !important; background: none; border: 0; box-shadow: none; }
+  html:not(.pv-imm) body #fun.is-watch .fun-player { position: relative; margin: 0 -12px; max-height: none; border-radius: 0; }
+  html:not(.pv-imm) #fun.is-watch .player-wrap.ytp .vp-top .vp-title { padding-left: 34px; }
+  #fun.is-watch .fun-vback { position: static; margin: 0 -8px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+  #fun.is-watch .fun-vback svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .8)); }
+  html body #fun.is-watch .fun-info { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 14px !important; margin: 0; padding: 12px 0 0 !important; background: none; border: 0; box-shadow: none; }
+  html body #fun.is-watch .fun-info h2 { margin: 0; font: 700 15px/1.35 'Manrope', sans-serif !important; }
+  html body #fun.is-watch .fun-info > div:first-child small { display: block; margin-top: 6px; color: #aaa; font: 500 13px 'Manrope', sans-serif; }
+  #fun.is-watch .fun-chrow { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #fun.is-watch .fun-chrow img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  #fun.is-watch .fun-chrow b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 15px 'Manrope', sans-serif; }
+  #fun.is-watch .fun-chrow small { color: #aaa; font: 500 12.5px 'Manrope', sans-serif; white-space: nowrap; }
+  #fun.is-watch .fun-chrow a { flex: none; margin-left: auto; padding: 9px 14px; border-radius: 999px; background: #f1f1f1; color: #0f0f0f; font: 700 13px 'Manrope', sans-serif; text-decoration: none; }
+  /* tugmalar qatori: yozuvi bilan, yon tomonga suriladi */
+  html body #fun.is-watch .fun-acts { margin: 0 -12px; padding: 0 12px; max-width: none; overflow-x: auto; gap: 8px !important; }
+  html body #fun.is-watch .fun-acts > .fun-rb { flex: none; padding: 0 14px; }
+  html body #fun.is-watch .fun-acts > .fun-rb b { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  /* ostidagi videolar: bitta ustun, katta rasm, kanal rasmi va nomi */
+  html body #fun.is-watch #funGrid { display: flex !important; flex-direction: column; gap: 18px; margin-top: 18px; }
+  html body #fun.is-watch a.fun-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; align-content: start; padding: 0; background: none; border: 0; box-shadow: none; }
+  html body #fun.is-watch a.fun-card .fun-th { grid-column: 1 / -1; width: auto; margin: 0 -12px 10px; border-radius: 0; aspect-ratio: 16 / 9; }
+  html body #fun.is-watch a.fun-card .fun-th img { width: 100%; height: 100%; object-fit: cover; }
+  html body #fun.is-watch a.fun-card .fun-cav { display: block; grid-column: 1; grid-row: 2 / span 2; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  html body #fun.is-watch a.fun-card :is(b, small) { grid-column: 2; margin: 0; }
+}
+/* Ko'rishlar soni: ko'z belgisi bilan; video ostida alohida chip (2026-12-14) */
+.fun-views { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; white-space: nowrap; }
+.fun-views svg { width: 1.15em; height: 1.15em; flex: none; }
+.fun-info > div:first-child small .fun-views { margin-right: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.1); color: #f1f1f1; }
+/* YouTube pleyeri — asl ko'rinishida (2026-12-14, API qoidalari): kesilmaydi, ustiga hech narsa qo'yilmaydi */
+.player-wrap.ytp-native .ytp-stage > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pbox-in:has(.ytp-native) { display: flex; flex-direction: column; }
+.pbox-in:has(.ytp-native) .m5-back.is-in-player { position: static; order: -1; align-self: flex-start; margin: 0 0 4px 4px; }
+.pbox-in:has(.ytp-native) .pbox-langs { position: static; align-self: flex-start; margin: 8px 0 0; }
+.fun-yt { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; color: #f1f1f1; font: 700 13px 'Manrope', sans-serif; text-decoration: none; }
+.fun-yt svg { width: 22px; height: 22px; flex: none; }
+/* Shorts: YouTube pleyeri asl ko'rinishida (2026-12-14, API qoidalari) — video tepada, matn va tugmalar uning TAGIDA */
+html body.page-shorts .sh-slide { display: flex; flex-direction: column; padding: calc(58px + var(--app-sat, env(safe-area-inset-top))) 0 var(--sh-nav, 8px); box-sizing: border-box; }
+html body.page-shorts .sh-slide::before, html body.page-shorts .sh-slide::after { content: none; }
+html body.page-shorts .sh-frame { position: relative; inset: auto; flex: 1; min-height: 0; z-index: 2; pointer-events: auto !important; }
+html body.page-shorts .sh-frame:empty { pointer-events: none !important; }
+html body.page-shorts .sh-frame iframe { position: absolute; inset: 0; left: 0; top: 0; transform: none; width: 100%; height: 100%; pointer-events: auto !important; }
+html body.page-shorts .sh-thumb { z-index: 1; }
+html body.page-shorts .sh-info { position: static; padding: 8px 14px 0; }
+html body.page-shorts .sh-title { margin-top: 6px; }
+html body.page-shorts .sh-actions { position: static; display: flex; flex-direction: row; justify-content: space-around; align-items: center; gap: 0; padding: 4px 8px; }
+html body.page-shorts .sh-actions .sh-act { flex-direction: row; gap: 6px; }
+html body.page-shorts .sh-actions .sh-btn svg { width: 26px; height: 26px; }
+html body.page-shorts .sh-actions b:empty { display: none; }

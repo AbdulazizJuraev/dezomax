@@ -1,14 +1,11 @@
 /* ============================================================
-   DezoMax — YouTube videolar uchun o'z pleyerimiz
+   DezoMax — YouTube videolar pleyeri va o'z videolarimiz uchun umumiy panel
    ------------------------------------------------------------
-   - Play bosilguncha YouTube umuman yuklanmaydi: o'z posterimiz va tugmamiz.
-   - Ijro paytida YouTube boshqaruvi o'chiriladi (controls=0), o'rniga
-     IFrame Player API orqali o'z panelimiz ishlaydi.
-   - YouTube sarlavhasi, kanal belgisi, "Другие видео" va logotip ramkaning
-     yuqori/pastki chetiga tushadi va kesib tashlanadi (.ytp-crop). Egasining
-     talabi bilan; YouTube API qoidalariga zid ekani ma'lum.
-   - Panel video ostida; pauzada o'z ijro ekranimiz.
-   - Video tugaganda YouTube tavsiyalari o'rniga o'z ekranimiz.
+   YouTube (2026-12-14, YouTube API qoidalariga moslash):
+   - Play bosilguncha YouTube yuklanmaydi (poster va tugma), keyin YouTube'ning
+     O'Z pleyeri: controls=1, hech narsa kesilmaydi va ustiga qatlam qo'yilmaydi.
+   - YouTube videosi oldidan reklama yo'q; tugash ekrani pleyer TAGIDA chiqadi.
+   - Quyidagi o'z panelimiz faqat o'z videolarimizda (js/vplayer.js) ishlaydi.
    ============================================================ */
 
 /* o'rta katta tugma: ikki bo'lak — pauzada uchburchak, ijroda ikki chiziq; CSS (d: path) bilan silliq almashadi */
@@ -257,6 +254,8 @@ function destroyYouTube() {
   if (ytActive.box.classList.contains('ytp-pseudo-fs')) ytExitPseudo(ytActive.box);
   clearInterval(ytActive.timer);
   try { ytActive.player.destroy(); } catch {}
+  vpEndClear(ytActive.box);
+  ytActive.box.classList.remove('ytp-native');
   ytActive = null;
 }
 
@@ -269,14 +268,12 @@ function mountYouTube(box, url, opts = {}) {
   // maxres bo'lmasa (eski videolar) — hqdefault
   const poster = opts.poster || `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
   const fallback = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  box.classList.add('ytp');
+  box.classList.add('ytp', 'ytp-native');
   box.classList.remove('vp', 'vp-paused', 'is-paused', 'ytp-idle', 'ytp-fill');
 
   box.innerHTML = `
     <div class="ytp-stage">
-      <div class="ytp-crop"><div class="ytp-frame" id="ytpFrame"></div></div>
-      <div class="ytp-shade" id="ytpShade" hidden></div>
-      <div class="ytp-click" id="ytpClick" hidden></div>
+      <div class="ytp-frame" id="ytpFrame"></div>
       <button class="ytp-cover" id="ytpCover" type="button" aria-label="${esc(t('player.play'))}">
         <img src="${esc(poster)}" alt="" data-fallback="${fallback}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.remove()}">
         <span class="ytp-cover-shade"></span>
@@ -284,59 +281,28 @@ function mountYouTube(box, url, opts = {}) {
         ${opts.title ? `<span class="ytp-cover-title">${esc(opts.title)}</span>` : ''}
       </button>
       <div class="ytp-msg" id="ytpMsg" hidden></div>
-    </div>
-    ${vpUiHTML({
-      title: opts.title,
-      qualities: QUALITIES.filter(q => q.id !== '240').map(q =>
-        `<button type="button" class="${q.id === getQuality() ? 'is-active' : ''}" data-qchip="${q.id}">${esc(q.label || t('player.qAuto'))}</button>`).join('')
-    })}`;
+    </div>`;
 
-  const $ = s => box.querySelector(s);
-  box.classList.remove('vp-started', 'vp-recs-off');
-  vpEndClear(box); box._vpEnd = opts.end || null;   // tugaganda: keyingi qism / kino
-  vpRecsMount(box, opts.recs);   // pauzada «Tavsiyalar»
-  // opts.preroll — kino oldidan reklama (js/ads.js); tugagach film boshlanadi
+  vpEndClear(box); box._vpEnd = opts.end || null;   // tugaganda: keyingi qism / kino (pleyer tagida)
   let starting = false;
-  const cover = $('#ytpCover');
-  cover.addEventListener('click', async () => {
+  const cover = box.querySelector('#ytpCover');
+  cover.addEventListener('click', () => {
     if (starting) return;
     starting = true;
-    cover.classList.add('is-loading');
-    if (opts.preroll && typeof Ads !== 'undefined') await Ads.preroll(box);
-    if (!cover.isConnected) return;   // reklama paytida boshqa video tanlangan
     ytStart(box, id);
   });
-  // video boshlanmasdan oldin ham tanlash mumkin — boshlanganda shu sifat bilan ochiladi
-  box.querySelectorAll('[data-qchip]').forEach(b =>
-    b.addEventListener('click', () => ytApplyQuality(b.dataset.qchip)));
 }
 
-/* Sifatni tanlash va qo'llash (⚙️ menyu va pleyer ostidagi qator uchun umumiy) */
+/* Sifat tanlovi (akkaunt sozlamalari) — YouTube pleyerida sifatni YouTube o'zi boshqaradi */
 function ytApplyQuality(qid) {
   const q = QUALITIES.find(x => x.id === qid) || QUALITIES[0];
   localStorage.setItem(QUALITY_KEY, q.id);
   document.querySelectorAll('[data-qchip]').forEach(b => b.classList.toggle('is-active', b.dataset.qchip === q.id));
-
-  const p = ytActive?.player;
-  if (!p || typeof p.getPlayerState !== 'function') return;
-  try {
-    const st = p.getPlayerState();
-    if (st === -1 || st === 5) { p.setPlaybackQuality(q.yt); return; }   // hali boshlanmagan
-    const at = p.getCurrentTime();
-    const wasPaused = st === YT.PlayerState.PAUSED;
-    // videoni shu joyidan tanlangan sifat bilan qayta yuklaymiz
-    // jonli efirda startSeconds bilan qayta yuklash efirni BOSHIDAN boshlab yuborardi — jonli efir hozirgi joyidan davom etadi
-    if (ytActive.box && ytActive.box.classList.contains('is-live')) { p.setPlaybackQuality(q.yt); p.loadVideoById({ videoId: ytActive.id, suggestedQuality: q.yt }); return; }
-    p.loadVideoById({ videoId: ytActive.id, startSeconds: at, suggestedQuality: q.yt });
-    p.setPlaybackQuality(q.yt);
-    if (wasPaused) setTimeout(() => p.pauseVideo(), 700);
-  } catch {}
 }
 
 async function ytStart(box, id) {
   const $ = s => box.querySelector(s);
-  const cover = $('#ytpCover');
-  cover.classList.add('is-loading');
+  $('#ytpCover').classList.add('is-loading');
   window.dzTrack?.open('yt', id);
 
   try {
@@ -344,31 +310,25 @@ async function ytStart(box, id) {
   } catch {
     return ytShowMsg(box, id, t('player.ytError'));
   }
+  if (!$('#ytpFrame')) return;   // yuklanguncha boshqa video tanlangan
 
   const player = new YT.Player($('#ytpFrame'), {
     videoId: id,
     host: 'https://www.youtube-nocookie.com',
-    playerVars: {
-      autoplay: 1, controls: 0, rel: 0, playsinline: 1,
-      iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0,
-      origin: location.origin
-    },
+    playerVars: { autoplay: 1, controls: 1, rel: 0, playsinline: 1, fs: 1, origin: location.origin },
     events: {
       onReady: () => {
-        const q = QUALITIES.find(x => x.id === getQuality());
-        // jonli efirda — avto sifat (majburiy 1080p internet sekin bo'lsa uzilishlarga olib kelardi)
-        if (q && q.id !== 'auto' && !box.classList.contains('is-live')) try { player.setPlaybackQuality(q.yt); } catch {}
+        $('#ytpCover').hidden = true;   // pleyer tayyor — YouTube'ning o'z ekrani ochiq turadi
         player.playVideo();
         // Telefonda ovozli avtoijro taqiqlangan bo'lsa — ovozsiz boshlaymiz
         setTimeout(() => {
-          const st = player.getPlayerState();
-          if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
-            player.mute();
-            player.playVideo();
-          }
+          try {
+            const st = player.getPlayerState();
+            if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) { player.mute(); player.playVideo(); }
+          } catch {}
         }, 1800);
       },
-      onStateChange: e => ytOnState(box, id, e.data),
+      onStateChange: e => ytOnState(box, e.data),
       onError: e => {
         // 101 / 150 — egasi saytlarda ko'rsatishni taqiqlagan
         const blocked = e.data === 101 || e.data === 150;
@@ -381,54 +341,16 @@ async function ytStart(box, id) {
   });
 
   ytActive = { player, box, id, timer: null, seeking: false };
-  ytBindBar(box, player);
 }
 
-function ytOnState(box, id, st) {
-  const $ = s => box.querySelector(s);
+function ytOnState(box, st) {
   const S = YT.PlayerState;
   if (st === S.ENDED) window.dzTrack?.ended();
   else if (st === S.PLAYING || st === S.PAUSED || st === S.BUFFERING) window.dzTrack?.playing(st === S.PLAYING);
-  // Muqova video haqiqatan boshlanguncha turadi — yuklanish paytidagi YouTube ekrani ko'rinmasin
-  if (st === S.PLAYING) {
-    $('#ytpCover').hidden = true;
-    $('#vpBar').hidden = false;
-    $('#ytpMsg').hidden = true;
-    $('#ytpClick').hidden = false;
-  }
-  // Pauzada YouTube o'z katta «Play» belgisi va tavsiyalarini chiqaradi — videoning muqovasi bilan to'liq yopamiz
-  // (faqat bizning tugmalar ko'rinadi; bosish o'tib ketadi)
-  const shade = $('#ytpShade');
-  if (st === S.PAUSED && !shade.dataset.bg) {
-    shade.dataset.bg = '1';
-    shade.style.backgroundImage = `url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')`;
-  }
-  shade.hidden = st !== S.PAUSED;
-  const running = st === S.PLAYING || st === S.BUFFERING;
-  vpMorphSet($('#vpPlay'), !running); vpMorphSet($('#vpPlay2'), !running);
-  box.classList.toggle('is-paused', st === S.PAUSED);
-  const wasRun = !box.classList.contains('vp-paused');
-  box.classList.toggle('vp-paused', !running);
-  if (st === S.PLAYING || st === S.PAUSED) vpMidFlash(box);
-  if (st === S.PLAYING) vpRecsState(box, true);
-  ytWake(box);
-
+  // sahifalar (uyqu taymeri va h.k.) holatni sinfdan o'qiydi
+  box.classList.toggle('vp-paused', !(st === S.PLAYING || st === S.BUFFERING));
   if (st === S.PLAYING) vpEndClear(box);
-  if (st === S.ENDED) {
-    // YouTube tavsiyalari o'rniga o'z ekranimiz: keyingi qism / keyingi kino (bo'lmasa — qayta ko'rish tugmasi)
-    $('#ytpFrame').style.visibility = 'hidden';
-    const replay = () => { $('#ytpFrame').style.visibility = ''; ytActive?.player.seekTo(0, true); ytActive?.player.playVideo(); };
-    if (vpEndShow(box, replay)) return;
-    const msg = $('#ytpMsg');
-    msg.hidden = false;
-    msg.innerHTML = `<button class="ytp-replay" type="button">${YT_ICONS.replay}<span>${esc(t('player.replay'))}</span></button>`;
-    msg.querySelector('button').addEventListener('click', () => {
-      $('#ytpFrame').style.visibility = '';
-      msg.hidden = true;
-      ytActive?.player.seekTo(0, true);
-      ytActive?.player.playVideo();
-    });
-  }
+  if (st === S.ENDED) vpEndShow(box, () => { ytActive?.player.seekTo(0, true); ytActive?.player.playVideo(); });
 }
 
 function ytShowMsg(box, id, text) {
@@ -440,98 +362,6 @@ function ytShowMsg(box, id, text) {
     <div class="ytp-msg-inner">
       <p>${esc(text)}</p>
     </div>`;
-}
-
-function ytBindBar(box, player) {
-  const $ = s => box.querySelector(s);
-  const seek = $('#vpSeek'), vol = $('#vpVol');
-
-  const safe = fn => { try { return fn(); } catch { return 0; } };
-  // bufer paytida ham "ijroda" hisoblanadi — aks holda pauza bosilganda qayta play bo'lib qolardi
-  const running = () => { const st = safe(() => player.getPlayerState()); return st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING; };
-  const toggle = () => (running() ? player.pauseVideo() : player.playVideo());
-  const jump = d => player.seekTo(Math.max(0, safe(() => player.getCurrentTime()) + d), true);
-
-  box._vpUi = vpBindUi(box, $('#ytpClick'), {
-    toggle, jump,
-    speed: r => { try { player.setPlaybackRate(r); } catch {} },
-    wake: () => ytWake(box),
-    hide: () => { clearTimeout(box._idleT); box.classList.add('ytp-idle'); },
-    paused: () => !running()
-  });
-
-  seek.addEventListener('input', () => {
-    ytActive && (ytActive.seeking = true);
-    const dur = safe(() => player.getDuration());
-    $('#vpTime').textContent = fmtTime(dur * seek.value / 1000);
-  });
-  seek.addEventListener('change', () => {
-    const dur = safe(() => player.getDuration());
-    player.seekTo(dur * seek.value / 1000, true);
-    ytActive && (ytActive.seeking = false);
-  });
-
-  let lastMute = null;
-  const syncMute = () => {
-    const muted = safe(() => player.isMuted());
-    // har 0,5 s da belgini qayta chizish video ustida keraksiz qayta chizishga olib kelardi — faqat o'zgarganda
-    if (muted === lastMute) return;
-    lastMute = muted;
-    $('#vpMute').innerHTML = muted ? YT_ICONS.mute : YT_ICONS.vol;
-    box.classList.toggle('is-muted', !!muted);
-    vol.style.setProperty('--p', (muted ? 0 : vol.value) + '%');
-  };
-  $('#vpMute').addEventListener('click', () => {
-    safe(() => player.isMuted()) ? player.unMute() : player.mute();
-    setTimeout(syncMute, 60);
-  });
-  vol.addEventListener('input', () => {
-    player.setVolume(Number(vol.value));
-    if (Number(vol.value) > 0 && safe(() => player.isMuted())) player.unMute();
-    setTimeout(syncMute, 60);
-  });
-
-  // ⚙ ichidagi «Sifat»: hozir haqiqatda qaysi sifat o'ynayapti
-  const syncQ = () => {
-    const now = YT_Q_LABEL[safe(() => player.getPlaybackQuality())];
-    const nowEl = $('#vpQNow');
-    const qTxt = now ? `· ${t('player.qNow')} ${now}` : '';
-    if (nowEl && nowEl.textContent !== qTxt) nowEl.textContent = qTxt;
-  };
-
-  // Sichqoncha/barmoq harakati — panel ko'rinadi, 3 s dan keyin yashirinadi
-  ['mousemove', 'touchstart'].forEach(ev => box.addEventListener(ev, () => ytWake(box), { passive: true }));
-  box.addEventListener('mouseleave', () => { if (ytActive?.player === player && running() && !box._vpUi?.menuOpen()) box.classList.add('ytp-idle'); });
-  $('#vpBar').addEventListener('input', () => ytWake(box));
-
-  // Klaviatura: probel — pauza, strelkalar — 10 s
-  box.tabIndex = 0;
-  box.addEventListener('keydown', e => {
-    if (ytActive?.player !== player) return;
-    if (e.target.tagName === 'INPUT') return;
-    if (e.code === 'Space' || e.code === 'KeyK') { e.preventDefault(); toggle(); }
-    if (e.code === 'ArrowLeft') { e.preventDefault(); jump(-10); box._vpFlash?.(false); }
-    if (e.code === 'ArrowRight') { e.preventDefault(); jump(10); box._vpFlash?.(true); }
-    if (e.code === 'Escape' && box.classList.contains('ytp-pseudo-fs')) ytToggleFullscreen(box);
-    if (e.code === 'KeyF') ytToggleFullscreen(box);
-    if (e.code === 'KeyM') $('#vpMute').click();
-  });
-
-  ytActive.timer = setInterval(() => {
-    if (!ytActive || ytActive.player !== player) return;
-    // panel yashirin (video o'ynayapti, sichqoncha tinch) yoki varaq fonda — chiziq/vaqtni yangilamaymiz: video ustida keraksiz qayta chizish yo'q
-    if (document.hidden || box.classList.contains('ytp-idle')) return;
-    const cur = safe(() => player.getCurrentTime()), dur = safe(() => player.getDuration());
-    if (dur > 0 && !ytActive.seeking) {
-      seek.value = Math.round(cur / dur * 1000);
-      seek.style.setProperty('--p', (cur / dur * 100) + '%');
-      $('#vpTime').textContent = fmtTime(cur);
-    }
-    const dTxt = fmtTime(dur);
-    if ($('#vpDur').textContent !== dTxt) $('#vpDur').textContent = $('#vpLeft').textContent = dTxt;
-    syncMute();
-    syncQ();
-  }, 500);
 }
 
 /* ---------- Katta ekran (16:9) ----------
@@ -672,6 +502,7 @@ function vpEndCss() {
   s.textContent = `
 .vp-end{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:clamp(14px,3vw,36px);background:rgba(5,6,10,.94);color:#fff;overflow:auto}
 .player-wrap.vp-ended .vp-recs{display:none!important}
+.vp-end.vp-end--below{position:static;inset:auto;margin-top:10px;border-radius:12px;background:#17181c}
 .vp-end-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .vp-end-h b{font-size:clamp(15px,1.8vw,22px);font-weight:800}
 .vp-end-h b i{font-style:normal;color:#c6ff3d}
@@ -723,15 +554,16 @@ function vpEndShow(box, onReplay) {
   vpEndCss();
   const ru = typeof LANG !== 'undefined' && LANG === 'ru';
   const L = (uz, r) => ru ? r : uz;
+  const below = box.classList.contains('ytp-native');
   const stage = box.querySelector('.ytp-stage') || box;
-  stage.querySelector('.vp-end')?.remove();
+  vpEndClear(box);
   const target = end.next || recs[0];
   const secs = end.next ? 10 : 15;
   const C = 2 * Math.PI * 15;
   const ring = `<span class="vp-end-ring"><svg viewBox="0 0 34 34"><circle class="bg" cx="17" cy="17" r="15"/><circle class="fg" cx="17" cy="17" r="15" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><em>${secs}</em></span>`;
   const cardImg = r => r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   const el = document.createElement('div');
-  el.className = 'vp-end';
+  el.className = below ? 'vp-end vp-end--below' : 'vp-end';
   el.innerHTML = `
     <div class="vp-end-h">
       <b>${end.next ? L('Qism tugadi', 'Серия закончилась') : L('Keyingi kino', 'Следующий фильм') + ` · <i class="vp-end-sec">${secs}</i> ${L('soniyada', 'сек.')}`}</b>
@@ -753,8 +585,8 @@ function vpEndShow(box, onReplay) {
       ${recs.slice(0, 6).map(r => `<a class="vp-rec" href="${esc(r.href)}"><span class="vp-rec-img">${cardImg(r)}${r.dur ? `<em>${esc(r.dur)}</em>` : ''}</span><span class="vp-rec-t">${esc(r.title)}</span></a>`).join('')}
     </div>
     <div><a class="vp-end-go" href="${esc(target.href)}">${ring}<span>${L('Hozir ochish', 'Открыть сейчас')}: ${esc(String(target.title || '').slice(0, 40))}</span></a></div>`}`;
-  stage.appendChild(el);
-  box.classList.add('vp-ended');
+  if (below) { box.after(el); box._vpEndEl = el; }
+  else { stage.appendChild(el); box.classList.add('vp-ended'); }
   ['click', 'pointerdown', 'mousedown', 'touchstart', 'dblclick'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
 
   const fg = el.querySelector('.vp-end-ring .fg'), num = el.querySelector('.vp-end-ring em'), hsec = el.querySelector('.vp-end-sec');
@@ -783,5 +615,208 @@ function vpEndClear(box) {
   if (!box) return;
   clearInterval(box._vpEndT); box._vpEndT = null;
   box.querySelector('.vp-end')?.remove();
+  box._vpEndEl?.remove(); box._vpEndEl = null;
   box.classList.remove('vp-ended');
 }
+
+/* Telefon: ⚙ — YouTube uslubida pastdan chiqadigan oyna (2026-12-14). Kompyuterda eski kichik menyu qoladi.
+   Sifat, tezlik, til va to'ldirish — pleyer menyusidagi yashirin tugmalarni bosadi, holat bitta joyda turadi. */
+(function () {
+  const phone = matchMedia('(max-width: 860px), (pointer: coarse)');
+  const L = (uz, ru) => (LANG === 'ru' ? ru : uz);
+  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const I = {
+    q: svg('<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>'),
+    speed: svg('<path d="M10 8.5v7l5.5-3.5z"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.4 2.4"/>'),
+    lang: svg('<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.500 5.500 5 7M11 6c-.800 4-3.400 7-7 8.500M13 20l4-9 4 9M14.500 17h5"/>'),
+    fit: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    lock: svg('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.500v2.500"/>'),
+    more: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3l1.500 2.500 3-.200.800 2.900 2.700 1.400-1.200 2.400 1.200 2.400-2.700 1.400-.800 2.900-3-.200L12 21l-1.500-2.500-3 .200-.800-2.900L4 14.400 5.200 12 4 9.600l2.700-1.400.800-2.900 3 .200z"/>'),
+    loop: svg('<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4M11 10.500l1.500-1v5"/>'),
+    amb: svg('<rect x="7" y="8" width="10" height="8" rx="1"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M5 19l1.700-1.700M17.300 6.700 19 5"/>'),
+    moon: svg('<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>'),
+    help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.600 9.300a2.500 2.500 0 0 1 4.800.900c0 1.700-2.400 2.200-2.400 3.600M12 17h.010"/>'),
+    back: svg('<path d="M20 12H4M11 5l-7 7 7 7"/>'),
+    chev: svg('<path d="M9 5l7 7-7 7"/>'),
+    check: svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')
+  };
+  let box = null, el = null, view = 'main', sleepT = 0, sleepEnd = 0, ambT = 0;
+  const video = () => box && box.querySelector('video');
+  const q = s => (box ? [...box.querySelectorAll(s)] : []);
+  const rate = () => video()?.playbackRate || +(q('#vpSpeeds .is-active')[0]?.dataset.speed || 1);
+  const host = () => document.fullscreenElement || document.webkitFullscreenElement || document.body;
+
+  const row = (act, icon, label, val = '', chev = false, on = false) =>
+    `<button type="button" class="pst-row" data-act="${act}">${icon}<span>${label}</span>${val ? `<small>${val}</small>` : ''}${chev ? `<i class="pst-chev">${I.chev}</i>` : ''}${on ? `<i class="pst-chev">${I.check}</i>` : ''}</button>`;
+  const toggle = (act, icon, label, on) =>
+    `<button type="button" class="pst-row" data-act="${act}" role="switch" aria-checked="${on}">${icon}<span>${label}</span><i class="pst-sw${on ? ' is-on' : ''}"></i></button>`;
+  const head = (title, to) => `<button type="button" class="pst-head" data-act="go:${to}">${I.back}<b>${title}</b></button>`;
+  const sleepText = () => (sleepEnd > Date.now() ? L(`${Math.ceil((sleepEnd - Date.now()) / 60000)} daqiqa`, `${Math.ceil((sleepEnd - Date.now()) / 60000)} мин`) : L('O‘chiq', 'Выкл.'));
+
+  function body() {
+    const v = video(), qs = q('#vpQRow:not([hidden]) [data-vq]'), langs = [...document.querySelectorAll('.pbox-langs .player-lang')];
+    if (view === 'speed') return head(L('Ijro tezligi', 'Скорость'), 'main') + SPEEDS.map(s => row('speed:' + s, '<i class="pst-gap"></i>', s === 1 ? L('Oddiy', 'Обычная') : s + 'x', '', false, s === rate())).join('');
+    if (view === 'q') return head(L('Sifati', 'Качество'), 'main') + qs.map(b => row('vq:' + b.dataset.vq, '<i class="pst-gap"></i>', esc(b.textContent), '', false, b.classList.contains('is-active'))).join('');
+    if (view === 'lang') return head(L('Ovoz tili', 'Язык озвучки'), 'main') + langs.map(x => row('lang:' + x.dataset.lang, '<i class="pst-gap"></i>', esc(x.getAttribute('aria-label') || x.dataset.lang), '', false, x.classList.contains('is-active'))).join('');
+    if (view === 'sleep') return head(L('Uyqu rejimi taymeri', 'Таймер сна'), 'more') + [0, 10, 15, 30, 45, 60].map(m => row('sleep:' + m, '<i class="pst-gap"></i>', m ? L(`${m} daqiqa`, `${m} мин`) : L('O‘chiq', 'Выкл.'), '', false, !m && sleepEnd <= Date.now())).join('');
+    if (view === 'more') return head(L('Yana', 'Ещё'), 'main')
+      + (v ? toggle('loop', I.loop, L('Videoni takrorlash', 'Повтор видео'), v.loop) + toggle('amb', I.amb, L('Atrof-muhit rejimi', 'Фоновая подсветка'), ambOn()) : '')
+      + row('go:sleep', I.moon, L('Uyqu rejimi taymeri', 'Таймер сна'), sleepText(), true)
+      + '<hr>' + row('help', I.help, L('Yordam/fikr-mulohaza', 'Справка и отзывы'));
+    const qNow = qs.length > 1 ? esc(qs.find(b => b.classList.contains('is-active'))?.textContent || '') : v && v.videoHeight ? v.videoHeight + 'p' : '';
+    const lang = langs.find(x => x.classList.contains('is-active'));
+    return (qNow ? row(qs.length > 1 ? 'go:q' : 'none', I.q, L('Sifati', 'Качество'), qNow, qs.length > 1) : '')
+      + row('go:speed', I.speed, L('Ijro tezligi', 'Скорость'), rate() + 'x', true)
+      + (langs.length > 1 ? row('go:lang', I.lang, L('Ovoz tili', 'Язык озвучки'), esc(lang?.getAttribute('aria-label') || ''), true) : '')
+      + (q('#vpFit').length ? row('fit', I.fit, esc(q('#vpFit span')[0]?.textContent || L('Ekranni to‘ldirish', 'Заполнить экран'))) : '')
+      + row('lock', I.lock, L('Ekran qulfi', 'Блокировка экрана'))
+      + row('go:more', I.more, L('Yana', 'Ещё'), '', true);
+  }
+  const draw = () => { if (el) el.querySelector('.pst-body').innerHTML = body(); };
+  const close = () => { el?.remove(); el = null; };
+  function open(b) {
+    close();
+    box = b; view = 'main';
+    el = document.createElement('div');
+    el.className = 'pst';
+    el.innerHTML = '<div class="pst-card" role="dialog" aria-modal="true"><div class="pst-grab"></div><div class="pst-body"></div></div>';
+    host().appendChild(el);
+    draw();
+    let y0 = null;
+    const card = el.querySelector('.pst-card');
+    el.addEventListener('click', onClick);
+    ['touchstart', 'touchmove', 'touchend', 'pointerdown'].forEach(n => el.addEventListener(n, e => e.stopPropagation(), { passive: true }));
+    card.addEventListener('touchstart', e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    card.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 70) close(); }, { passive: true });
+  }
+  function onClick(e) {
+    e.stopPropagation();
+    if (e.target === el) return close();
+    const [k, v] = (e.target.closest('[data-act]')?.dataset.act || '').split(':');
+    if (!k || k === 'none') return;
+    if (k === 'go') { view = v; return draw(); }
+    if (k === 'speed') { q(`#vpSpeeds [data-speed="${v}"]`)[0]?.click(); view = 'main'; return close(); }
+    if (k === 'vq') { q(`#vpQChips [data-vq="${v}"]`)[0]?.click(); return close(); }
+    if (k === 'lang') { document.querySelector(`.pbox-langs .player-lang[data-lang="${v}"]`)?.click(); return close(); }
+    if (k === 'fit') { q('#vpFit')[0]?.click(); return close(); }
+    if (k === 'loop') { const vd = video(); if (vd) vd.loop = !vd.loop; return draw(); }
+    if (k === 'amb') { try { localStorage.setItem('dzx_ambient', ambOn() ? '0' : '1'); } catch (x) {} ambient(); return draw(); }
+    if (k === 'sleep') { sleep(+v); view = 'more'; return draw(); }
+    if (k === 'help') { location.href = 'fikr.html'; return; }
+    if (k === 'lock') { close(); lock(); }
+  }
+  function sleep(min) {
+    clearTimeout(sleepT);
+    sleepEnd = min ? Date.now() + min * 60000 : 0;
+    if (min) sleepT = setTimeout(() => {
+      sleepEnd = 0;
+      const vd = document.querySelector('#playerBox video');
+      if (vd) vd.pause();
+      else { const pb = document.getElementById('playerBox'); if (pb && !pb.classList.contains('vp-paused')) pb.querySelector('#vpPlay')?.click(); }
+    }, min * 60000);
+  }
+  /* Ekran qulfi: butun ekran ustida ko'rinmas qatlam — tasodifiy teginishlar o'tmaydi */
+  function lock() {
+    const d = document.createElement('div');
+    d.className = 'pst-lock';
+    d.innerHTML = `<button type="button">${I.lock}<span>${L('Qulfni ochish', 'Разблокировать')}</span></button>`;
+    host().appendChild(d);
+    let t = 0;
+    const peek = () => { d.classList.remove('is-idle'); clearTimeout(t); t = setTimeout(() => d.classList.add('is-idle'), 2500); };
+    const move = () => host().appendChild(d);
+    ['click', 'touchstart', 'touchmove', 'touchend', 'pointerdown', 'dblclick'].forEach(n => d.addEventListener(n, e => { e.stopPropagation(); peek(); }, { passive: true }));
+    d.querySelector('button').addEventListener('click', () => { if (d.classList.contains('was-idle')) return; document.removeEventListener('fullscreenchange', move); d.remove(); });
+    d.addEventListener('pointerdown', () => d.classList.toggle('was-idle', d.classList.contains('is-idle')), true);   // yashirin tugma birinchi teginishda faqat ko'rinadi
+    document.addEventListener('fullscreenchange', move);
+    peek();
+  }
+  /* Atrof-muhit rejimi: pleyer ortida videoning xira aksi (standart holatda o'chiq) */
+  function ambOn() { try { return localStorage.getItem('dzx_ambient') === '1'; } catch (x) { return false; } }
+  function ambient() {
+    clearInterval(ambT);
+    document.querySelector('.pst-amb')?.remove();
+    const pb = document.getElementById('playerBox');
+    if (!ambOn() || !pb) return;
+    const cv = document.createElement('canvas');
+    cv.className = 'pst-amb'; cv.width = 32; cv.height = 18;
+    pb.before(cv);
+    const cx = cv.getContext('2d');
+    const paint = () => {
+      const vd = pb.querySelector('video');
+      cv.style.cssText = `top:${pb.offsetTop}px;left:${pb.offsetLeft}px;width:${pb.offsetWidth}px;height:${pb.offsetHeight}px`;
+      if (vd && vd.readyState >= 2 && !document.hidden) { try { cx.drawImage(vd, 0, 0, 32, 18); } catch (x) {} }
+    };
+    paint();
+    ambT = setInterval(paint, 700);
+  }
+  document.addEventListener('playing', e => { if (ambOn() && e.target.closest?.('#playerBox') && !document.querySelector('.pst-amb')) ambient(); }, true);
+  // ⚙ bosilishi pleyerning o'z menyusidan oldin ushlanadi
+  document.addEventListener('click', e => {
+    const g = e.target.closest?.('#vpGear');
+    if (!g || !phone.matches) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    open(g.closest('.player-wrap'));
+  }, true);
+})();
+
+/* Katta ekran va tik rejim: o'ng tomonda barmoqni yuqoriga/pastga surish — ovoz, chap tomonda — yorug'lik (2026-12-14).
+   Oddiy ko'rinishda ishlamaydi — u yerda surish sahifani aylantiradi. Yorug'lik videoning o'ziga qo'llanadi. */
+(function () {
+  const root = document.documentElement;
+  let g = null, bright = 1, hideT = 0;
+  const big = box => root.classList.contains('pv-imm') || box.classList.contains('ytp-pseudo-fs') || !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const paintBright = box => box.querySelectorAll('.vp-video, .ytp-stage iframe').forEach(v => { v.style.filter = bright === 1 ? '' : `brightness(${bright.toFixed(2)})`; });
+  function hud(box, kind, value, max) {
+    let h = box.querySelector(':scope > .pg-hud');
+    if (!h) { h = document.createElement('div'); h.className = 'pg-hud'; box.appendChild(h); }
+    const icon = kind === 'vol'
+      ? '<path d="M4 9v6h4l5 4V5L8 9zM16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>';
+    h.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><i><b style="width:${Math.round(value / max * 100)}%"></b></i><span>${Math.round(value * 100)}%</span>`;
+    h.classList.add('is-on');
+    clearTimeout(hideT);
+    hideT = setTimeout(() => h.classList.remove('is-on'), 800);
+  }
+  document.addEventListener('touchstart', e => {
+    g = null;
+    const box = e.target.closest?.('.player-wrap.ytp:not(.ytp-native)');
+    if (!box || e.touches.length !== 1 || !big(box) || e.target.closest('button, a, input, .vp-bottom, .vp-menu, .pv-ui, .ytp-cover, .pst, .pst-lock')) return;
+    const t = e.touches[0], r = box.getBoundingClientRect(), turned = box.classList.contains('ytp-rotated');
+    if (!turned && t.clientY - r.top < 30) return;          // tepa chet — telefonning o'z pardasi
+    // 90° burilgan ekranda pleyerning «tepasi» ekranning o'ng tomoni
+    const side = turned ? (t.clientY > r.top + r.height / 2 ? 'vol' : 'light') : (t.clientX > r.left + r.width / 2 ? 'vol' : 'light');
+    const vd = box.querySelector('video'), sl = box.querySelector('#vpVol');
+    const vol = vd ? (vd.muted ? 0 : vd.volume) : +(sl?.value ?? 100) / 100;
+    g = { box, side, turned, x: t.clientX, y: t.clientY, span: (turned ? r.width : r.height) * 0.7 || 200, start: side === 'vol' ? vol : bright, armed: false };
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', e => {
+    if (!g) return;
+    const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    const up = g.turned ? dx : -dy, across = g.turned ? dy : dx;
+    if (!g.armed) {
+      if (Math.abs(across) > 14 && Math.abs(across) > Math.abs(up)) { g = null; return; }   // yonga surish — bizniki emas
+      if (Math.abs(up) < 12) return;
+      g.armed = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    const delta = up / g.span;
+    if (g.side === 'vol') {
+      const val = Math.min(1, Math.max(0, g.start + delta)), sl = g.box.querySelector('#vpVol');
+      if (sl) { sl.value = Math.round(val * 100); sl.dispatchEvent(new Event('input', { bubbles: true })); }
+      hud(g.box, 'vol', val, 1);
+    } else {
+      bright = Math.min(1.5, Math.max(0.2, g.start + delta * 1.3));
+      paintBright(g.box);
+      hud(g.box, 'light', bright, 1.5);
+    }
+  }, { passive: false, capture: true });
+  ['touchend', 'touchcancel'].forEach(n => document.addEventListener(n, e => {
+    if (g?.armed && e.cancelable) e.preventDefault();       // surishdan keyin «bosish» hisoblanmasin
+    g = null;
+  }, { passive: false, capture: true }));
+  // katta ekrandan chiqilganda yorug'lik asliga qaytadi
+  const reset = () => { const box = document.getElementById('playerBox'); if (box && bright !== 1 && !big(box)) { bright = 1; paintBright(box); } };
+  document.addEventListener('fullscreenchange', reset);
+  new MutationObserver(reset).observe(root, { attributes: true, attributeFilter: ['class'] });
+})();

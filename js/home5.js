@@ -823,21 +823,8 @@
         return `<a class="h5-hv" href="${movieHref(m)}" data-yt="${id}" data-st="${tr ? 0 : 300}" style="--thumb:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"><span class="h5-hv-t">${ic(m.type === 'serial' ? 'tv' : m.type === 'multfilm' ? 'toon' : 'film')}${esc(title(m))}</span><small>${esc(subOf(m))}</small></a>`; }).join('')}</div></section>`;
   }
   function initHover() {
-    /* Yengil (foydalanuvchi: «qotib ochilyapti», 2026-11-18): YouTube pleyeri og'ir — telefonda sahifa bilan bir oqimda
-       ishlab qotiradi. Shuning uchun avval faqat treylerning 3 ta tayyor kadri (i.ytimg.com hq1–3) almashinib turadi
-       (CSS opacity/transform). Haqiqiy video — faqat kompyuterda, sichqoncha 1 soniyadan ko'p tursa. */
-    const desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // faqat treylerning tayyor kadrlari almashinadi — YouTube pleyeri fonda ishlatilmaydi (2026-12-14, API qoidalari)
     const stop = c => { clearTimeout(c._vt); c.classList.remove('is-play', 'is-hov'); c.querySelector('iframe')?.remove(); c.querySelector('.h5-hv-sl')?.remove(); };
-    const video = c => {
-      if (c.querySelector('iframe') || !c.classList.contains('is-hov')) return;
-      const id = c.dataset.yt, st = +c.dataset.st || 0;
-      const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0&loop=1&playlist=${id}&start=${st}`;
-      f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.onload = () => setTimeout(() => c.classList.contains('is-hov') && c.classList.add('is-play'), 700);   // YouTube sarlavhasi yo'qolguncha
-      c.appendChild(f);
-    };
     const play = c => {
       document.querySelectorAll('.h5-hv.is-hov').forEach(x => { if (x !== c) stop(x); });
       if (c.classList.contains('is-hov')) return;
@@ -845,7 +832,6 @@
       c.style.setProperty('--thumb', `url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')`);
       c.classList.add('is-hov');
       c.insertAdjacentHTML('afterbegin', `<span class="h5-hv-sl" aria-hidden="true">${[1, 2, 3].map(n => `<img src="https://i.ytimg.com/vi/${id}/hq${n}.jpg" alt="" decoding="async" onerror="this.remove()">`).join('')}</span>`);
-      if (desk) c._vt = setTimeout(() => video(c), 1000);
     };
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       let tm = null;
