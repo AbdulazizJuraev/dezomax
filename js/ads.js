@@ -18,6 +18,10 @@ const ADS_CONFIG = {
   // AdSense → Объявления → По рекламным блокам → Медийный блок yaratib, raqamini yozing).
   // Yuklovchi kod va ads.txt har bir sahifada / ildizda turibdi.
   adsense: { client: 'ca-pub-3356248514435871', slot: '' },
+  // Monetag In-Page Push (faqat saytda, kino/efir/akkaunt sahifalarida va ilovada emas). Zona: dezomax.uz, 2026-12-15.
+  // Qo'shimcha Monetag zonalari (Popunder, Vignette, Push) ataylab ulanmagan — foydalanuvchini bezovta qiladi.
+  monetag: { zone: '12497238', src: 'https://nap5k.com/tag.min.js', on: true,
+    pages: ['', 'index', 'catalog', 'search', 'marvel', 'favorites'], delayMs: 4000 },
   // Banner uchun tarmoqlar tartibi: birinchi sozlangani ishlatiladi
   bannerOrder: ['yandex', 'adsense'],
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
@@ -481,8 +485,27 @@ const Ads = (() => {
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); });
-  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); }
+  /* ---------- Monetag In-Page Push (faqat sayt, tanlangan sahifalar) ---------- */
+  let monetagDone = false;
+  function monetag() {
+    const M = C.monetag;
+    if (monetagDone || !M || !M.on || !M.zone || native() || ytPage()) return;
+    const page = location.pathname.replace(/^\/ru(?=\/|$)/, '').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+    if (!M.pages.includes(page)) return;
+    try { if (kidsMode()) return; } catch {}
+    if (adFree()) return;
+    monetagDone = true;
+    setTimeout(() => {
+      if (adFree()) return;   // kutish paytida obuna olingan bo'lsa
+      const s = document.createElement('script');
+      s.dataset.zone = M.zone;
+      s.src = M.src;
+      document.body.appendChild(s);
+    }, M.delayMs || 0);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); monetag(); });
+  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); monetag(); }
   // obuna olinganda — sahifadagi reklamalar darhol yo'qoladi
   document.addEventListener('profilechange', () => { if (adFree()) document.querySelectorAll('.ad-slot').forEach(s => s.remove()); });
 
