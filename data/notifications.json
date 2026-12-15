@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T03:18:46.619Z",
+  "updated": "2026-12-15T03:29:02.278Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -86,6 +86,16 @@
       "image": "https://dezocloud.uz/t/E0ghDSTGfDBp?s=vMCc_Zm7_KLoOmfiINcb3TTM",
       "cover": "",
       "created": "2026-12-14T03:18:45.545Z"
+    },
+    {
+      "id": "nmxo570y0",
+      "title": "Yangi kino qo‘shildi 🎬",
+      "body": "«Troya» endi DezoMax’da. Hoziroq tomosha qiling!",
+      "at": null,
+      "url": "movie.html?id=3420",
+      "image": "https://upload.wikimedia.org/wikipedia/en/9/9f/Troy_03500296.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "cover": "",
+      "created": "2026-12-15T03:29:01.322Z"
     }
   ]
 }
