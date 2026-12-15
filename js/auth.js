@@ -157,7 +157,7 @@ const SUBS_ON = typeof SUBSCRIPTIONS_ON !== 'undefined' && !!SUBSCRIPTIONS_ON;
 function defaultProfile(user) {
   const now = Date.now();
   const trialUntil = now + TRIAL.days * 86400000;
-  if (!SUBS_ON) return freeProfile(user, now);
+  if (!SUBS_ON || IS_NATIVE) return freeProfile(user, now);   // ilovada balansdan yechiladigan sinov yo'q — obuna faqat Google Play orqali
   return {
     uid: user.uid,
     method: user.method,

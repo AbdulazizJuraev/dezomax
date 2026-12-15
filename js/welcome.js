@@ -171,7 +171,7 @@
   let step = 0;              // 0..2 — slaydlar, 3 — kirish
   const SLIDES = 3;
   // Click to'lovlari o'chiq bo'lsa (PAYMENTS_ON=false) — keyingi to'lov narxi yozilmaydi
-  const SUBS = typeof SUBSCRIPTIONS_ON !== 'undefined' && !!SUBSCRIPTIONS_ON;   // obuna/7 kun bepul o'chiq (2026-12-04)
+  const SUBS = typeof SUBSCRIPTIONS_ON !== 'undefined' && !!SUBSCRIPTIONS_ON && !window.Capacitor?.isNativePlatform?.();   // obuna/7 kun bepul o'chiq (2026-12-04)
   const paid = SUBS && (typeof PAYMENTS_ON === 'undefined' || !!PAYMENTS_ON);
   const root = document.createElement('div');
   root.className = 'wc';

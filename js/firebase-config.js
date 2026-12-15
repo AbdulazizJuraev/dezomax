@@ -28,6 +28,9 @@ const PAY_API = 'https://pay.dezomax.uz';
    server yangi joyga ko'chdi, Click kabinetida manzil yangilanguncha. Kirish, layk, izohlar — ishlayveradi. */
 const PAYMENTS_ON = false;
 
+/* Obuna («Reklamasiz») — faqat Android ilovasida, to'lov Google Play orqali (2026-12-15). Saytda o'chiq. */
+const SUBSCRIPTIONS_ON = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
 /* Telegram orqali tasdiqlash uchun bot foydalanuvchi nomi (@siz), masalan 'DezoOnlinebot'.
    Bo'sh bo'lsa — kirish oynasida Telegram bo'limi ko'rinmaydi.
    Bot TOKENI faqat serverda (server/.env) turadi, bu yerga HECH QACHON yozilmaydi. */

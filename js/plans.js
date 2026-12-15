@@ -16,45 +16,32 @@ const PLANS = [
     price: 0,
     accent: false,
     name: { uz: 'Bepul', ru: 'Бесплатно' },
-    tagline: { uz: 'Tanishib chiqish uchun', ru: 'Чтобы познакомиться' },
+    tagline: { uz: 'Hozirgidek, reklama bilan', ru: 'Как сейчас, с рекламой' },
     features: {
-      uz: ['Barcha treylerlar', 'Telekanallar jonli efiri', 'Sport bo‘limi va yangiliklar', 'Sifat: 720p', '1 qurilma'],
-      ru: ['Все трейлеры', 'Прямой эфир телеканалов', 'Раздел спорта и новости', 'Качество: 720p', '1 устройство']
+      uz: ['Barcha film va seriallar', 'Telekanallar jonli efiri', 'Sport bo‘limi', 'Ilovada yuklab olish', 'Reklama bilan'],
+      ru: ['Все фильмы и сериалы', 'Прямой эфир телеканалов', 'Раздел спорта', 'Скачивание в приложении', 'С рекламой']
     }
   },
   {
-    id: 'standard',
+    id: 'standard',                    // Google Play mahsuloti: dezomax_standard
     price: 29000,
     accent: true,
-    name: { uz: 'Standart', ru: 'Стандарт' },
-    tagline: { uz: 'Ko‘pchilik tanlaydi', ru: 'Выбор большинства' },
+    name: { uz: 'Reklamasiz', ru: 'Без рекламы' },
+    tagline: { uz: 'Hech narsa to‘xtatmaydi', ru: 'Ничего не отвлекает' },
     features: {
-      uz: ['Bepul rejadagi hammasi', 'Reklamasiz ko‘rish', 'Sifat: Full HD 1080p', '2 qurilma bir vaqtda', 'Yuklab olish (offline)'],
-      ru: ['Всё из бесплатного тарифа', 'Просмотр без рекламы', 'Качество: Full HD 1080p', '2 устройства одновременно', 'Скачивание (офлайн)']
-    }
-  },
-  {
-    id: 'premium',
-    price: 49000,
-    accent: false,
-    name: { uz: 'Premium', ru: 'Премиум' },
-    tagline: { uz: 'Oila uchun', ru: 'Для всей семьи' },
-    features: {
-      uz: ['Standart rejadagi hammasi', 'Sifat: 4K va HDR', '4 qurilma bir vaqtda', 'Premyeralar birinchi bo‘lib', 'Bolalar profili'],
-      ru: ['Всё из тарифа Стандарт', 'Качество: 4K и HDR', '4 устройства одновременно', 'Премьеры первыми', 'Детский профиль']
+      uz: ['Bepul rejadagi hammasi', 'Bannerlar yo‘q', 'To‘liq ekranli reklama yo‘q', 'Film oldidan reklama yo‘q'],
+      ru: ['Всё из бесплатного тарифа', 'Без баннеров', 'Без полноэкранной рекламы', 'Без рекламы перед фильмом']
     }
   }
 ];
 
 /* Solishtirish jadvali */
 const CMP_ROWS = [
-  { label: { uz: 'Narxi (oyiga)', ru: 'Цена (в месяц)' }, vals: ['0', '29 000', '49 000'] },
-  { label: { uz: 'Reklama', ru: 'Реклама' }, vals: [{ uz: 'Bor', ru: 'Есть' }, '—', '—'] },
-  { label: { uz: 'Maksimal sifat', ru: 'Максимальное качество' }, vals: ['720p', '1080p', '4K HDR'] },
-  { label: { uz: 'Bir vaqtda qurilmalar', ru: 'Устройств одновременно' }, vals: ['1', '2', '4'] },
-  { label: { uz: 'Yuklab olish', ru: 'Скачивание' }, vals: [false, true, true] },
-  { label: { uz: 'Telekanallar', ru: 'Телеканалы' }, vals: [true, true, true] },
-  { label: { uz: 'Bolalar profili', ru: 'Детский профиль' }, vals: [false, false, true] }
+  { label: { uz: 'Narxi (oyiga)', ru: 'Цена (в месяц)' }, vals: ['0', '29 000'] },
+  { label: { uz: 'Reklama', ru: 'Реклама' }, vals: [{ uz: 'Bor', ru: 'Есть' }, { uz: 'Yo‘q', ru: 'Нет' }] },
+  { label: { uz: 'Filmlar va seriallar', ru: 'Фильмы и сериалы' }, vals: [true, true] },
+  { label: { uz: 'Telekanallar', ru: 'Телеканалы' }, vals: [true, true] },
+  { label: { uz: 'Ilovada yuklab olish', ru: 'Скачивание в приложении' }, vals: [true, true] }
 ];
 
 let yearly = false;
@@ -183,58 +170,27 @@ async function setPlan(id) {
 
 /* ---------- Chizish ---------- */
 
-/* Kartochka (Kinopoisk «Подписки» uslubi): yuqorida rangli panel — nom, 4 ta belgi, qisqa tavsif;
-   pastda narx, qurilmalar soni va gradient tugma. Belgilar — matn/SVG, rasm yuklanmaydi (yengil). */
-const PLAN_ART = {
-  free: {
-    desc: { uz: 'Treylerlar, telekanallar jonli efiri va sport — bepul', ru: 'Трейлеры, прямой эфир телеканалов и спорт — бесплатно' },
-    devices: 1,
-    badges: [['tv', 'b-pink'], ['play', 'b-dark'], ['ball', 'b-gold'], ['720p', 'b-sq']]
-  },
-  standard: {
-    desc: { uz: 'Bepul rejadagi hammasi, reklamasiz, Full HD sifatda va yuklab olish bilan', ru: 'Всё из бесплатного, без рекламы, в Full HD и со скачиванием' },
-    devices: 2,
-    badges: [['HD', 'b-pink'], ['download', 'b-dark'], ['noads', 'b-gold'], ['×2', 'b-sq']]
-  },
-  premium: {
-    desc: { uz: 'Standartdagi hammasi, 4K HDR sifat, premyeralar birinchi bo‘lib va bolalar profili', ru: 'Всё из Стандарта, 4K HDR, премьеры первыми и детский профиль' },
-    devices: 4,
-    badges: [['4K', 'b-pink'], ['crown', 'b-dark'], ['heart', 'b-gold'], ['×4', 'b-sq']]
-  }
-};
-const NOADS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M4 4l16 16"/></svg>';
-
-function badgeHTML([k, cls]) {
-  const ico = k === 'noads' ? NOADS_ICON : ICONS[k];
-  return `<span class="sub-badge ${cls}">${ico || `<b>${esc(k)}</b>`}</span>`;
-}
-
+/* Kartochka: nom, narx, tugma va imkoniyatlar ro'yxati. Rasm yuklanmaydi (yengil). */
 function planHTML(p) {
   const cur = getPlan() === p.id;
-  const art = PLAN_ART[p.id] || PLAN_ART.free;
   const price = yearly ? Math.round(p.price * 10) : p.price;
   const gp = p.price && playPrices && playPrices[p.id] && playPrices[p.id][yearly ? 'yearly' : 'monthly'];   // ilovada — Google narxi
   const per = yearly
     ? (LANG === 'ru' ? 'в год' : 'yiliga')
-    : t('plans.month');
-  const devices = LANG === 'ru'
-    ? `до ${art.devices} ${art.devices === 1 ? 'устройства' : 'устройств'}`
-    : `${art.devices} ta qurilmagacha`;
+    : (LANG === 'ru' ? 'в месяц' : 'oyiga');
+  const amount = price === 0 ? (LANG === 'ru' ? 'Бесплатно' : 'Bepul') : gp ? esc(gp) : money(price);
+  const unit = price === 0 ? '' : gp ? `/ ${per}` : `${sum()} / ${per}`;
   const label = cur ? t('plans.current') : p.price ? (LANG === 'ru' ? 'Оформить подписку' : 'Obuna bo‘lish') : t('plans.choose');
 
   return `
-  <div class="sub-card sub-${p.id}${cur ? ' is-current' : ''}">
-    <div class="sub-art">
-      ${p.accent ? `<span class="sub-tag">${t('plans.popular')}</span>` : ''}
+  <div class="sub-card sub-${p.id}${p.accent ? ' is-popular' : ''}${cur ? ' is-current' : ''}">
+    <div class="sub-top">
       <h3 class="sub-name">${esc(p.name[LANG] || p.name.uz)}</h3>
-      <div class="sub-badges">${art.badges.map(badgeHTML).join('')}</div>
-      <p class="sub-desc">${esc(art.desc[LANG] || art.desc.uz)}</p>
     </div>
-    <div class="sub-foot">
-      <div class="sub-price">${price === 0 ? (LANG === 'ru' ? 'Бесплатно' : 'Bepul') : gp ? `${esc(gp)} ${per}` : `${money(price)} ${sum()} ${per}`}</div>
-      <div class="sub-dev">${devices}</div>
-      <button class="sub-btn" type="button" data-plan="${p.id}" ${cur ? 'disabled' : ''}>${label}</button>
-    </div>
+    <p class="sub-desc">${esc(p.tagline[LANG] || p.tagline.uz)}</p>
+    <div class="sub-price"><b>${amount}</b>${unit ? ` <span>${unit}</span>` : ''}</div>
+    <button class="sub-btn" type="button" data-plan="${p.id}" ${cur ? 'disabled' : ''}>${label}</button>
+    <ul class="sub-feats">${(p.features[LANG] || p.features.uz).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
   </div>`;
 }
 
@@ -243,8 +199,8 @@ function renderPlans() {
 
   const toggle = `
     <div class="plan-toggle">
-      <button class="${yearly ? '' : 'is-active'}" data-yearly="0">${t('plans.month')}</button>
-      <button class="${yearly ? 'is-active' : ''}" data-yearly="1">${LANG === 'ru' ? 'В год · −17%' : 'Yiliga · −17%'}</button>
+      <button class="${yearly ? '' : 'is-active'}" data-yearly="0">${LANG === 'ru' ? 'Помесячно' : 'Oylik'}</button>
+      <button class="${yearly ? 'is-active' : ''}" data-yearly="1">${LANG === 'ru' ? 'Годовой · −17%' : 'Yillik · −17%'}</button>
     </div>`;
 
   box.innerHTML = toggle + `<div class="sub-row">${PLANS.map(planHTML).join('')}</div>`;

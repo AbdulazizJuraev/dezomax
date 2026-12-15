@@ -8,7 +8,7 @@
 <meta charset="UTF-8">
 <!-- Obunalar o'chirildi (2026-12-04) — sahifa bosh sahifaga yo'naltiradi -->
 <meta name="robots" content="noindex, follow">
-<script>location.replace(new URL('index.html', location.href).href)</script>
+<script>if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))location.replace(new URL('index.html', location.href).href)</script>
 <!-- Asosiy manzil — dezomax.uz: sahifa boshqa (zaxira) manzilda brauzerda ochilsa, dezomax.uz dagi o'sha sahifaga o'tadi.
      Ilova (DezoMaxApp / Capacitor / WebView) va lokal sinov — o'z joyida qoladi -->
 <script>(function(){var h=location.hostname,u=navigator.userAgent;if(!h||h==='dezomax.uz'||/^(localhost|127\.|10\.|192\.168\.)|\.localhost$/.test(h)||/DezoMaxApp|; wv\)/.test(u)||window.Capacitor)return;location.replace('https://dezomax.uz'+location.pathname.replace(/^\/dezomax(?=\/|$)/,'')+location.search+location.hash)})()</script>

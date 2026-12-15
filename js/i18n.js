@@ -82,7 +82,7 @@ const I18N = {
     'plans.popular': 'Eng ommabop',
     'plans.cancel': 'Rejadan voz kechish',
     'plans.saved': 'Reja tanlandi',
-    'plans.notice': 'Tarif akkaunt balansidan yechiladi. To‘lov tizimi hali ulanmagan — balans sinov uchun to‘ldiriladi, haqiqiy pul yechilmaydi.',
+    'plans.notice': 'Android ilovasida obuna Google Play orqali rasmiylashtiriladi. Uni istalgan vaqtda Google Play’da bekor qilish mumkin.',
     'plans.compare': 'Rejalarni solishtirish',
     'plans.feature': 'Imkoniyat',
 
@@ -301,7 +301,7 @@ const I18N = {
     'plans.popular': 'Самый популярный',
     'plans.cancel': 'Отказаться от тарифа',
     'plans.saved': 'Тариф выбран',
-    'plans.notice': 'Тариф списывается с баланса аккаунта. Платёжная система пока не подключена — баланс пополняется для теста, реальные деньги не списываются.',
+    'plans.notice': 'В Android-приложении подписка оформляется через Google Play. Отменить её можно в любой момент в Google Play.',
     'plans.compare': 'Сравнение тарифов',
     'plans.feature': 'Возможность',
 

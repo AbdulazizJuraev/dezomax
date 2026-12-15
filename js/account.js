@@ -259,7 +259,7 @@ const PROMOCODES = {
 /* Tariflar (plans.js bilan bir xil narxlar) */
 const ACC_PLANS = {
   free:     { price: 0,     devices: 1, name: { uz: 'Bepul', ru: 'Бесплатно' } },
-  standard: { price: 29000, devices: 2, name: { uz: 'Standart', ru: 'Стандарт' } },
+  standard: { price: 29000, devices: 2, name: { uz: 'Reklamasiz', ru: 'Без рекламы' } },
   premium:  { price: 49000, devices: 4, name: { uz: 'Premium', ru: 'Премиум' } }
 };
 
@@ -276,7 +276,7 @@ const MORE_MENU = [
 ];
 /* Tepadagi rangli kartalar orqali ochiladigan bo'limlar (menyu qatori emas, lekin #hash to'g'ri ishlashi kerak) */
 const TILE_SECTIONS = [
-  ...(SUBS_ON ? [{ id: 'tariff', icon: 'crown' }, { id: 'balance', icon: 'wallet' }, { id: 'subs', icon: 'film' }] : []),
+  ...(SUBS_ON ? [{ id: 'tariff', icon: 'crown' }, ...(IS_NATIVE ? [] : [{ id: 'balance', icon: 'wallet' }]), { id: 'subs', icon: 'film' }] : []),
   { id: 'history', icon: 'film' },
   { id: 'devices', icon: 'device' },
   ...(SUBS_ON ? [{ id: 'promo', icon: 'gift' }] : [])
@@ -596,16 +596,16 @@ function renderAccount() {
       </div>
 
       ${SUBS_ON ? `<div class="acc-tiles">
-        <a class="acc-tile acc-tile-tariff" href="#tariff">
+        <a class="acc-tile acc-tile-tariff" href="#tariff"${IS_NATIVE ? ' style="grid-column: 1 / -1"' : ''}>
           <img class="acc-tile-hero" src="images/account/crown.webp" alt="" loading="lazy">
           <b>${t('acc.m.tariff')}</b>
           <small>${esc(L(plan.name))}</small>
         </a>
-        <a class="acc-tile acc-tile-balance" href="#balance">
+        ${IS_NATIVE ? '' : `<a class="acc-tile acc-tile-balance" href="#balance">
           <small>${t('acc.balance')}:</small>
           <b>${money(profile.balance)} <span>${sumWord()}</span></b>
           <span class="acc-tile-btn">${t('acc.topupShort')}</span>
-        </a>
+        </a>`}
       </div>` : ''}
 
       <a class="acc-tile acc-tile-subs acc-tile-history" href="#history">
@@ -788,7 +788,7 @@ const SECTIONS = {
           <div class="acc-plan-price">${plan.price ? `${money(plan.price)} ${sumWord()}<small> / ${t('plans.month')}</small>` : '0'}</div>
         </div>
         <p class="acc-muted">${paid ? `${t('acc.until')} <b>${fmtDate(profile.planUntil)}</b>` : t('acc.freeForever')}</p>
-        <p class="acc-muted">${t('acc.devicesLimit')} <b>${plan.devices}</b></p>
+        ${IS_NATIVE ? '' : `<p class="acc-muted">${t('acc.devicesLimit')} <b>${plan.devices}</b></p>`}
       </div>
       ${paid && profile.planSource !== 'google_play' ? `<div class="acc-card">${toggleHTML('autoRenew', profile.autoRenew, t('acc.autoRenew'), t('acc.autoRenewHint'))}</div>` : ''}
       <div class="acc-actions">
@@ -832,6 +832,7 @@ const SECTIONS = {
         </div>
         <label class="acc-label" for="topupAmount">${t('acc.amount')}</label>
         <div class="acc-phone"><input id="topupAmount" type="text" inputmode="numeric" placeholder="50 000"><span>${sumWord()}</span></div>
+        <div class="pay-method"><b>Click</b><span>Uzcard · Humo</span><i aria-hidden="true">✓</i></div>
         <p class="acc-error" id="topupErr"${Pay.payments() && Pay.hasSession() ? ' hidden' : ''}>${!Pay.payments() ? t('acc.payOff') : !Pay.hasSession() ? t('acc.reLogin') : ''}</p>
         <button class="btn btn-primary acc-submit" type="submit"${Pay.payments() ? '' : ' disabled'}>${t('acc.clickPay')}</button>
         <p class="acc-note">${ICONS.info}<span>${t('acc.payNote')}</span></p>
@@ -1048,7 +1049,9 @@ const BINDERS = {
     const input = p.querySelector('#topupAmount');
     const fmt = () => { const d = input.value.replace(/\D/g, '').slice(0, 8); input.value = d ? money(+d) : ''; };
     input.addEventListener('input', fmt);
-    p.querySelectorAll('[data-amount]').forEach(b => b.addEventListener('click', () => { input.value = money(+b.dataset.amount); }));
+    p.querySelectorAll('[data-amount]').forEach(b => b.addEventListener('click', () => { input.value = money(+b.dataset.amount); mark(); }));
+    const mark = () => p.querySelectorAll('[data-amount]').forEach(c => c.classList.toggle('is-active', +c.dataset.amount === +input.value.replace(/\D/g, '')));
+    input.addEventListener('input', mark);
     p.querySelector('#topupForm').addEventListener('submit', async e => {
       e.preventDefault();
       const amount = +input.value.replace(/\D/g, '');
