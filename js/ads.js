@@ -28,7 +28,9 @@ const ADS_CONFIG = {
     wide: { key: '0d5dda258e929508f6f83e551f9c5b88', w: 728, h: 90 },
     rect: { key: '10d898272f221ae00aefef0132c53ea0', w: 300, h: 250 },
     // Native Banner: keng ekranda (>=740px) konteyner kengligiga cho'ziladi. Reklama chiqmasa — 728x90 ga qaytadi.
-    native: { key: '85bbba5697fe14d7a414aee8180b4349', minWidth: 740, waitMs: 9000 } },
+    native: { key: '85bbba5697fe14d7a414aee8180b4349', minWidth: 740, waitMs: 9000 },
+    // Social Bar (ekran burchagida kichik xabar): monetag bilan bir xil sahifalarda, 2026-12-15
+    social: { key: '9059c4e9ce620f2486fcfc27e843d25a', delayMs: 6000 } },
   // Banner uchun tarmoqlar tartibi: birinchi sozlangani ishlatiladi
   bannerOrder: ['adsterra', 'yandex', 'adsense'],
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
@@ -566,8 +568,27 @@ const Ads = (() => {
     }, M.delayMs || 0);
   }
 
-  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); monetag(); });
-  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); monetag(); }
+  /* ---------- Adsterra Social Bar (faqat sayt, monetag bilan bir xil sahifalar) ---------- */
+  let socialDone = false;
+  function socialBar() {
+    const A = C.adsterra, S = A && A.social, M = C.monetag;
+    if (socialDone || !A || !A.on || !S || !S.key || !M || native() || ytPage()) return;
+    const page = location.pathname.replace(/^\/ru(?=\/|$)/, '').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+    if (!M.pages.includes(page) && !(M.prefixes || []).some(p => page.startsWith(p))) return;
+    try { if (kidsMode()) return; } catch {}
+    if (adFree()) return;
+    socialDone = true;
+    setTimeout(() => {
+      if (adFree()) return;
+      const s = document.createElement('script');
+      s.setAttribute('data-cfasync', 'false');
+      s.src = `${A.host}/14/${S.key}`;
+      document.body.appendChild(s);
+    }, S.delayMs || 0);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); monetag(); socialBar(); });
+  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); monetag(); socialBar(); }
   // obuna olinganda — sahifadagi reklamalar darhol yo'qoladi
   document.addEventListener('profilechange', () => { if (adFree()) document.querySelectorAll('.ad-slot').forEach(s => s.remove()); });
 
