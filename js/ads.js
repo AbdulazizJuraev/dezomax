@@ -21,9 +21,9 @@ const ADS_CONFIG = {
   // Monetag In-Page Push (faqat saytda, kino/efir/akkaunt sahifalarida va ilovada emas). Zona: dezomax.uz, 2026-12-15.
   // Qo'shimcha Monetag zonalari (Popunder, Vignette, Push) ataylab ulanmagan — foydalanuvchini bezovta qiladi.
   monetag: { zone: '12497238', src: 'https://nap5k.com/tag.min.js', on: true,
-    pages: ['', 'index', 'catalog', 'search', 'marvel', 'favorites'], delayMs: 4000 },
+    pages: ['', 'index', 'catalog', 'search', 'marvel', 'favorites', 'movie'], prefixes: ['film/', 'kino/'], delayMs: 4000 },
   // Adsterra banner (faqat sayt; dezomax.uz tasdiqlangan 2026-12-15). Keng slotga 728x90, telefon/tor slotga 300x250.
-  // Kino sahifasidagi slotga (data-ad-slot="movie") qo'yilmaydi. Nativ (85bbba...) hozircha ulanmagan.
+  // Kino sahifasidagi slotga (data-ad-slot="movie", pleyerdan pastda) ham qo'yiladi. Nativ (85bbba...) hozircha ulanmagan.
   adsterra: { on: true, host: 'https://bancadeltempoidea.org',
     wide: { key: '0d5dda258e929508f6f83e551f9c5b88', w: 728, h: 90 },
     rect: { key: '10d898272f221ae00aefef0132c53ea0', w: 300, h: 250 } },
@@ -109,7 +109,6 @@ const Ads = (() => {
 
     slots.forEach(slot => {
       slot.dataset.adDone = '1';
-      if (net === 'adsterra' && slot.dataset.adSlot === 'movie') { slot.remove(); return; }   // kino sahifasida reklama yo'q
       const n = ++slotN;
       slot.innerHTML = `
         <div class="ad-head"><span>${L('Reklama', 'Реклама')}</span>${typeof SUBSCRIPTIONS_ON !== 'undefined' && SUBSCRIPTIONS_ON ? `
@@ -520,7 +519,7 @@ const Ads = (() => {
     const M = C.monetag;
     if (monetagDone || !M || !M.on || !M.zone || native() || ytPage()) return;
     const page = location.pathname.replace(/^\/ru(?=\/|$)/, '').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
-    if (!M.pages.includes(page)) return;
+    if (!M.pages.includes(page) && !(M.prefixes || []).some(p => page.startsWith(p))) return;
     try { if (kidsMode()) return; } catch {}
     if (adFree()) return;
     monetagDone = true;
