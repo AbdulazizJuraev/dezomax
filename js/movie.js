@@ -67,6 +67,17 @@ function embedFor(url) {
     external: url
   };
 
+  // Odysee: odysee.com/nom:id yoki odysee.com/@kanal:x/nom:y (yoki tayyor /$/embed/...) → rasmiy embed pleyer.
+  // «?r=...» (taklif kodi) va boshqa so'rov parametrlari tashlab yuboriladi
+  const ody = url.match(/^https?:\/\/(?:www\.)?odysee\.com\/(?:\$\/embed\/|\$\/|)((?:@[^\/?#]+\/)?[^\/?#$][^\/?#]*)(?:[?#]|$)/i);
+  if (ody && !/^\$/.test(ody[1])) {
+    const p = decodeURIComponent(ody[1]);
+    return {
+      html: `<iframe src="https://odysee.com/$/embed/${esc(p)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`,
+      external: 'https://odysee.com/' + p
+    };
+  }
+
   if (/\.m3u8(\?|$)/i.test(url)) return {
     html: `<video controls playsinline poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-hls="${esc(url)}"></video>`,
     external: url
