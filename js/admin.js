@@ -506,6 +506,11 @@ function formHTML(m = {}) {
         </div>
         <button class="btn btn-ghost btn-sm adm-gauto" type="button" id="genreAuto">${ADM_ICONS.check}<span>Avtomatik aniqlash</span></button>
         <small class="acc-muted" id="genreAutoNote"></small>
+        ${field('Yosh chegarasi', `<select class="acc-input" name="adult">
+          <option value=""${typeof m.adult === 'boolean' ? '' : ' selected'}>Avtomatik (qo‘rqinchli va «18+» yozuvlilar)</option>
+          <option value="1"${m.adult === true ? ' selected' : ''}>18+</option>
+          <option value="0"${m.adult === false ? ' selected' : ''}>18+ emas</option>
+        </select>`)}
       `, 'bir nechtasini tanlash mumkin')}
 
       ${section('text', 'Tavsif', `
@@ -630,6 +635,8 @@ function readForm(form, old = {}) {
     addedAt: old.addedAt || Date.now(),
     updatedAt: Date.now()
   };
+  // 18+ (js/common.js → isAdult): «Avtomatik» — maydon yozilmaydi
+  if (s('adult')) m.adult = s('adult') === '1'; else delete m.adult;
   // ixtiyoriy maydonlar: bo'sh qoldirilsa o'chiriladi
   ['year', 'duration', 'rating', 'director', 'franchise', 'audio', 'source', 'cover'].forEach(k => delete m[k]);
   if (s('coverUrl')) m.cover = s('coverUrl');

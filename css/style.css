@@ -9760,3 +9760,11 @@ html body.page-shorts .sh-actions { position: static; display: flex; flex-direct
 html body.page-shorts .sh-actions .sh-act { flex-direction: row; gap: 6px; }
 html body.page-shorts .sh-actions .sh-btn svg { width: 26px; height: 26px; }
 html body.page-shorts .sh-actions b:empty { display: none; }
+
+/* 18+ tasdiqlash oynasi (js/movie.js → dzxAgeGate) */
+.age-gate { min-height: 70vh; display: grid; place-items: center; padding: 24px 16px; }
+.age-gate-box { width: min(100%, 380px); display: grid; gap: 12px; text-align: center; padding: 28px 22px; border: 1px solid var(--line); border-radius: 24px; background: #121214; }
+.age-gate-badge { justify-self: center; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--accent); color: var(--accent); font-size: 20px; font-weight: 900; }
+.age-gate-box h2 { margin: 4px 0 0; font-size: 22px; }
+.age-gate-box p { margin: 0 0 6px; color: var(--text-dim); font-size: 14px; }
+.age-gate-box .btn { width: 100%; justify-content: center; height: 48px; }

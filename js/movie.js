@@ -994,12 +994,41 @@ document.addEventListener('dzx:full', () => {
 });
 }
 
+/* 18+ kino: bolalar rejimida ochilmaydi, boshqalardan bir marta yosh so'raladi (qurilmada eslab qolinadi).
+   Tasdiqlanmaguncha sahifa chizilmaydi — pleyer ham yuklanmaydi. */
+function dzxAgeGate() {
+  const own = MOVIES.find(m => m.id === movieId);
+  const parent = typeof PART_OF !== 'undefined' && PART_OF.get(movieId);
+  const list = [own, parent && MOVIES.find(m => m.id === parent.parent)];
+  const kids = kidsMode();
+  let ok = false;
+  try { ok = localStorage.getItem('dzx_adult_ok') === '1'; } catch (e) {}
+  if (!list.some(isAdult) || (ok && !kids)) return dzxMovieMain();
+  const ru = LANG === 'ru';
+  const page = document.getElementById('page');
+  page.innerHTML = `
+    <div class="age-gate" role="dialog" aria-modal="true" aria-labelledby="ageGateH">
+      <div class="age-gate-box">
+        <span class="age-gate-badge">18+</span>
+        <h2 id="ageGateH">${kids ? (ru ? 'Недоступно в детском режиме' : 'Bolalar rejimida ochilmaydi') : (ru ? 'Вам есть 18 лет?' : '18 yoshga to‘lganmisiz?')}</h2>
+        <p>${ru ? 'Этот фильм предназначен только для взрослых.' : 'Bu kino faqat kattalar uchun.'}</p>
+        ${kids ? '' : `<button class="btn btn-primary" type="button" id="ageYes">${ru ? 'Да, мне есть 18' : 'Ha, 18 yoshdaman'}</button>`}
+        <a class="btn btn-ghost" href="index.html">${kids ? (ru ? 'На главную' : 'Bosh sahifaga') : (ru ? 'Нет' : 'Yo‘q')}</a>
+      </div>
+    </div>`;
+  document.getElementById('ageYes')?.addEventListener('click', () => {
+    try { localStorage.setItem('dzx_adult_ok', '1'); } catch (e) {}
+    page.innerHTML = '';
+    dzxMovieMain();
+  });
+}
+
 if (window.dzxData && !dzxData.has(movieId)) {
   // bo'lak kelguncha joy band (sahifa sakramasin)
   document.getElementById('page').innerHTML = '<div style="min-height:100vh"></div>';
-  const go = () => dzxMovieMain();
+  const go = () => dzxAgeGate();
   dzxData.need([movieId]).then(go, go);
-} else dzxMovieMain();
+} else dzxAgeGate();
 
 /* Aktyorlar suratlari (2026-11-19): js/cast-photos-<k>.json (tools/fetch-cast-photos.js, TMDB) — faqat kerakli bo'laklar yuklanadi.
    Surat topilmasa — avvalgidek bosh harflar. */

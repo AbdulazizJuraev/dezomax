@@ -215,6 +215,16 @@ const heroMovie = id => MOVIES.find(m => m.id === id)
   || (typeof CUSTOM_MOVIES !== 'undefined' && CUSTOM_MOVIES.find(m => m.id === id))
   || (window.BASE_MOVIES && window.BASE_MOVIES.find(m => m.id === id)) || null;
 
+/* 18+ (2026-12-15): qo'rqinchli (horror) janri, nomida «18+», yosh 18+, tavsifida «18+» bo'lganlar (ADULT_IDS —
+   tavsiflar keyin yuklangani uchun oldindan sanab qo'yilgan). Admin formasidagi «Yosh chegarasi» (m.adult) hammasidan ustun. */
+const ADULT_IDS = new Set([3385,3386,3387,3388,3389,3390,3391,3392,3393,3394,3395,3396,3397,3398,3399,3400,3401,3403,3404,3405,3460,3483,3694,3712,3716,3721,3890,3891,3892,3893,3894,3895,3896,3897,3898,3899,3900,3901,3902,3903,3904,3905,3907,3908,3909,5058,5060,5162,5220,5359,5373,5374,5696,5835,5838,5841,5891,5892,5970,5981,5998,6099,6100,6141,6156,6246,6292,6293,6395,6447,6663,6852,6853,6906,7200,7330,7357,7358,7428,7487,7673,7908,8053,8230,8231,8267,8409,8418,8419,8541,8940,8963,8967,8971,8973,8974,8981,8982,8987,8988,8989,8990,8992,8995,8996,8998,8999,9000,9001,9002,9034,9095,9099,9105,9106,9111,9113,9114,9116,9117,9118,9123,9124,9126,9127,9128,9199,9200,9201,11294,20794,20867,21044,21323,23861]);
+function isAdult(m) {
+  if (!m) return false;
+  if (typeof m.adult === 'boolean') return m.adult;
+  return +m.age >= 18 || ADULT_IDS.has(m.id) || (m.genres || []).includes('horror')
+    || /18\s*\+|🔞/.test(`${m.title?.uz || ''} ${m.title?.ru || ''}`);
+}
+
 /* Bolalar rejimi: «Bolalar» roli yoki «Mehmon → 0–6 yosh» (js/role.js) */
 function kidsMode() {
   try {
@@ -317,7 +327,7 @@ function dzxVisible() {
     dzxKeep(m => hasFilm(m) || !(page === 'index.html' || page === '' || !String(m.trailer || '').trim()) || partFilm(m));
 
     // "Bola" rolidagi foydalanuvchilar: katalog/qidiruv/bosh sahifada faqat multfilmlar ko'rinadi
-    if (kidsMode() && (page === 'index.html' || page === '' || page === 'catalog.html' || page === 'search.html' || page === 'favorites.html')) dzxKeep(m => m.type === 'multfilm');
+    if (kidsMode() && (page === 'index.html' || page === '' || page === 'catalog.html' || page === 'search.html' || page === 'favorites.html')) dzxKeep(m => m.type === 'multfilm' && !isAdult(m));
     if (page === 'index.html' || page === 'catalog.html' || page === 'search.html') {
       const u = JSON.parse(localStorage.getItem('dezomax_user') || 'null');
       const p = null && u;   // rol tanlovi («Kim tomosha qiladi?») o'chirildi (2026-11-18) — hamma uchun to'liq katalog
