@@ -22,8 +22,13 @@ const ADS_CONFIG = {
   // Qo'shimcha Monetag zonalari (Popunder, Vignette, Push) ataylab ulanmagan — foydalanuvchini bezovta qiladi.
   monetag: { zone: '12497238', src: 'https://nap5k.com/tag.min.js', on: true,
     pages: ['', 'index', 'catalog', 'search', 'marvel', 'favorites'], delayMs: 4000 },
+  // Adsterra banner (faqat sayt; dezomax.uz tasdiqlangan 2026-12-15). Keng slotga 728x90, telefon/tor slotga 300x250.
+  // Kino sahifasidagi slotga (data-ad-slot="movie") qo'yilmaydi. Nativ (85bbba...) hozircha ulanmagan.
+  adsterra: { on: true, host: 'https://bancadeltempoidea.org',
+    wide: { key: '0d5dda258e929508f6f83e551f9c5b88', w: 728, h: 90 },
+    rect: { key: '10d898272f221ae00aefef0132c53ea0', w: 300, h: 250 } },
   // Banner uchun tarmoqlar tartibi: birinchi sozlangani ishlatiladi
-  bannerOrder: ['yandex', 'adsense'],
+  bannerOrder: ['adsterra', 'yandex', 'adsense'],
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
   vastUrl: '',
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
@@ -67,6 +72,7 @@ const Ads = (() => {
 
   function bannerNet() {
     for (const n of C.bannerOrder) {
+      if (n === 'adsterra' && C.adsterra && C.adsterra.on !== false) return 'adsterra';
       if (n === 'yandex' && C.yandex.on !== false && C.yandex.banners.length) return 'yandex';
       if (n === 'adsense' && C.adsense.client && C.adsense.slot) return 'adsense';
     }
@@ -98,10 +104,12 @@ const Ads = (() => {
       return;
     }
     const net = bannerNet();
-    if (!net || adFree()) { slots.forEach(s => s.remove()); return; }
+    const kids = (() => { try { return kidsMode(); } catch { return false; } })();
+    if (!net || adFree() || (net === 'adsterra' && kids)) { slots.forEach(s => s.remove()); return; }
 
     slots.forEach(slot => {
       slot.dataset.adDone = '1';
+      if (net === 'adsterra' && slot.dataset.adSlot === 'movie') { slot.remove(); return; }   // kino sahifasida reklama yo'q
       const n = ++slotN;
       slot.innerHTML = `
         <div class="ad-head"><span>${L('Reklama', 'Реклама')}</span>${typeof SUBSCRIPTIONS_ON !== 'undefined' && SUBSCRIPTIONS_ON ? `
@@ -109,7 +117,9 @@ const Ads = (() => {
         <div class="ad-body" id="adBody${n}"></div>`;
       const body = slot.querySelector('.ad-body');
 
-      if (net === 'yandex') {
+      if (net === 'adsterra') {
+        renderAdsterra(slot, body);
+      } else if (net === 'yandex') {
         const ids = C.yandex.banners;
         const blockId = ids[(n - 1) % ids.length];
         // reklama haqiqatan chizilmaguncha joy yashirin — bo'sh "Reklama" qutisi ko'rinmasin
@@ -132,6 +142,25 @@ const Ads = (() => {
         renderAdsense(body);
       }
     });
+  }
+
+  /* Adsterra banner: iframe (srcdoc) ichida — bir sahifada bir nechta slot bir-birining atOptions'ini buzmaydi.
+     sandbox: reklama sahifani boshqa manzilga olib keta olmaydi (top-navigation yo'q), popup'ga ruxsat bor. */
+  function renderAdsterra(slot, body) {
+    const A = C.adsterra;
+    const w = slot.getBoundingClientRect().width || window.innerWidth;
+    const u = w >= 740 ? A.wide : (w >= 300 ? A.rect : null);
+    if (!u) { slot.remove(); return; }
+    const f = document.createElement('iframe');
+    f.width = u.w; f.height = u.h;
+    f.setAttribute('scrolling', 'no');
+    f.setAttribute('loading', 'lazy');
+    f.setAttribute('title', L('Reklama', 'Реклама'));
+    f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin');
+    f.style.cssText = `border:0;display:block;margin:0 auto;max-width:100%;width:${u.w}px;height:${u.h}px;overflow:hidden`;
+    f.srcdoc = `<!doctype html><html><body style="margin:0"><script>atOptions={'key':'${u.key}','format':'iframe','height':${u.h},'width':${u.w},'params':{}};<\/script>` +
+      `<script data-cfasync="false" src="${A.host}/22/${u.key}"><\/script></body></html>`;
+    body.appendChild(f);
   }
 
   const adsenseReady = () => !!(C.adsense.client && C.adsense.slot);
