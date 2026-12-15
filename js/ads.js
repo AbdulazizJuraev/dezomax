@@ -26,7 +26,9 @@ const ADS_CONFIG = {
   // Kino sahifasidagi slotga (data-ad-slot="movie", pleyerdan pastda) ham qo'yiladi. Nativ (85bbba...) hozircha ulanmagan.
   adsterra: { on: true, host: 'https://bancadeltempoidea.org',
     wide: { key: '0d5dda258e929508f6f83e551f9c5b88', w: 728, h: 90 },
-    rect: { key: '10d898272f221ae00aefef0132c53ea0', w: 300, h: 250 } },
+    rect: { key: '10d898272f221ae00aefef0132c53ea0', w: 300, h: 250 },
+    // Native Banner: keng ekranda (>=740px) konteyner kengligiga cho'ziladi. Reklama chiqmasa — 728x90 ga qaytadi.
+    native: { key: '85bbba5697fe14d7a414aee8180b4349', minWidth: 740, waitMs: 9000 } },
   // Banner uchun tarmoqlar tartibi: birinchi sozlangani ishlatiladi
   bannerOrder: ['adsterra', 'yandex', 'adsense'],
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
@@ -148,6 +150,38 @@ const Ads = (() => {
   function renderAdsterra(slot, body) {
     const A = C.adsterra;
     const w = slot.getBoundingClientRect().width || window.innerWidth;
+    if (A.native && w >= A.native.minWidth) { renderAdsterraNative(slot, body, w); return; }
+    renderAdsterraBanner(slot, body, w);
+  }
+
+  /* Native Banner: iframe ichida (sandbox), balandligi reklama o'lchamiga qarab o'zi moslashadi.
+     waitMs ichida reklama chizilmasa — iframe olib tashlanib, oddiy 728x90 banner qo'yiladi. */
+  function renderAdsterraNative(slot, body, w) {
+    const A = C.adsterra, N = A.native;
+    const f = document.createElement('iframe');
+    f.setAttribute('scrolling', 'no');
+    f.setAttribute('title', L('Reklama', 'Реклама'));
+    f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin');
+    f.style.cssText = 'border:0;display:block;width:100%;height:0;overflow:hidden';
+    f.srcdoc = `<!doctype html><html><body style="margin:0"><div id="container-${N.key}"></div>` +
+      `<script async data-cfasync="false" src="${A.host}/21/${N.key}"><\/script></body></html>`;
+    body.appendChild(f);
+    const t0 = Date.now();
+    const tick = setInterval(() => {
+      if (!f.isConnected) { clearInterval(tick); return; }
+      let h = 0;
+      try { h = f.contentDocument.documentElement.scrollHeight || 0; } catch {}
+      if (h > 40) { f.style.height = h + 'px'; if (Date.now() - t0 > 30000) clearInterval(tick); return; }
+      if (Date.now() - t0 > N.waitMs) {
+        clearInterval(tick);
+        f.remove();
+        renderAdsterraBanner(slot, body, w);
+      }
+    }, 500);
+  }
+
+  function renderAdsterraBanner(slot, body, w) {
+    const A = C.adsterra;
     const u = w >= 740 ? A.wide : (w >= 300 ? A.rect : null);
     if (!u) { slot.remove(); return; }
     const f = document.createElement('iframe');
