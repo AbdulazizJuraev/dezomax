@@ -121,7 +121,8 @@ async function smoke() {
     ['Katalog', 'catalog.html?type=film&nointro', () => document.querySelectorAll('.grid .card').length >= 5],
     ['Kino sahifasi', `movie.html?id=${film ? film.id : 1}&nointro`, () => !!document.querySelector('.player-wrap') && !!document.querySelector('h1')],
     ['Qidiruv', 'search.html?q=kino&nointro', () => true],
-    ['Shorts', 'shorts.html?nointro', () => document.querySelectorAll('.sh-slide').length >= 1],
+    // Shorts vaqtincha o'chirilgan (js/common.js SHORTS_OFF, 2026-12-16): shorts.html bosh sahifaga yo'naltiradi. Qaytarilganda shu qatorni tiklang:
+    // ['Shorts', 'shorts.html?nointro', () => document.querySelectorAll('.sh-slide').length >= 1],
     ['Marvel', 'marvel.html?nointro', () => document.querySelectorAll('.mx-card').length >= 1],
     ['Sport', 'sport.html?nointro', () => true],
     ['TV', 'tv.html?nointro', () => true],
