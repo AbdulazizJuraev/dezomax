@@ -1117,7 +1117,7 @@ const A4_NAV = [
   ['Asosiy', [['home', 'home', 'Panel'], ['ai', 'spark', 'Arsenal AI', () => draftIds().size, 'n']]],
   ['Kontent', [['list', 'list', 'Kinolar', () => allMovies().length], ['form', 'plus', 'Kino qo‘shish'], ['groups', 'group', 'Guruhlar'], ['posters', 'film', 'Posterlar', () => posterBadCount(), 'w']]],
   ['Import', [['tg', 'tg', 'Telegram'], ['rutube', 'rutube', 'RuTube'], ['channels', 'yt', 'Kanallar'], ['langvid', 'lang', 'Til videolari']]],
-  ['Auditoriya', [['comments', 'chat', 'Sharhlar', () => (typeof cm !== 'undefined' && cm.counts ? cm.counts.new : 0), 'n'], ['notify', 'bell', 'Bildirishnomalar']]],
+  ['Auditoriya', [['comments', 'chat', 'Sharhlar', () => (typeof cm !== 'undefined' && cm.counts ? cm.counts.new : 0), 'n'], ['notify', 'bell', 'Bildirishnomalar'], ['promo', 'chat', 'Promokodlar']]],
   ['Sayt', [['site', 'gear', 'Sozlamalar'], ['logo', 'film', 'Video belgisi']]],
   ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira'], ['server', 'server', 'Server']]]
 ];
@@ -1196,6 +1196,7 @@ function renderMain() {
 
   if (view === 'home') renderHome();
   else if (view === 'comments') renderCommentsView();
+  else if (view === 'promo') renderPromoView();
   else if (view === 'list') renderListView();
   else if (view === 'site') renderSiteView();
   else if (view === 'notify') renderNotifyView();

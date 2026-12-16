@@ -280,7 +280,37 @@ const Pay = {
   spend(amount, plan, days) { return this._req('POST', '/api/spend', { amount, kind: 'plan', plan, days }); },
   /* Google Play obunasi: xariddan keyin server Google'dan tekshiradi (server.js → /api/play/verify) */
   playVerify(productId, purchaseToken) { return this._req('POST', '/api/play/verify', { productId, purchaseToken }); },
-  playSync() { return this._req('POST', '/api/play/sync'); }
+  playSync() { return this._req('POST', '/api/play/sync'); },
+  /* Promokod (serverda): to'g'ri bo'lsa «Reklamasiz» tarifi N kunga. Xato kodlari: 404 — yo'q, 409 — ishlatilgan, 410 — tugagan, 429 — ko'p urinish */
+  promoRedeem(code) { return this._req('POST', '/api/promo/redeem', { code }); }
+};
+
+/* ---------- Promokod tarifi: server holati profilga yoziladi (reklamani o'chirish profildan o'qiladi, js/ads.js adFree) ---------- */
+const Promo = {
+  /* me — Pay.me() javobi. Profil o'zgargan bo'lsa true. Google Play obunasi bor bo'lsa unga tegmaydi */
+  apply(profile, me) {
+    if (!profile || !me) return false;
+    const pr = me.promo || {};
+    if (profile.planSource === 'google_play' && profile.planUntil > Date.now()) return false;
+    if (pr.plan && pr.until > Date.now()) {
+      const changed = profile.plan !== pr.plan || profile.planUntil !== pr.until || profile.planSource !== 'promo';
+      Object.assign(profile, { plan: pr.plan, planUntil: pr.until, planSource: 'promo', autoRenew: false });
+      return changed;
+    }
+    if (profile.planSource === 'promo') {                       // promokod muddati tugagan
+      Object.assign(profile, { plan: 'free', planUntil: null, planSource: null });
+      return true;
+    }
+    return false;
+  },
+  async sync(profile) {
+    if (!profile || !Pay.hasSession()) return false;
+    let me;
+    try { me = await Pay.me(); } catch { return false; }
+    const changed = this.apply(profile, me);
+    if (changed) await Auth.saveProfile(profile);
+    return changed;
+  }
 };
 
 /* ---------- Google Play Billing (ilovada tarif obunasi, 2026-11-27) ----------
@@ -484,6 +514,20 @@ async function pingDevice() {
   }
 }
 setTimeout(pingDevice, 2500);
+
+/* Promokod tarifi boshqa qurilmada yoqilgan yoki muddati tugagan bo'lsa — har sahifada emas, 10 daqiqada bir marta tekshiriladi */
+const PROMO_SYNC_KEY = 'dezomax_promo_sync';
+async function syncPromo() {
+  const u = Auth.user();
+  if (!u || !Pay.hasSession()) return;
+  try { if (Date.now() - Number(localStorage.getItem(PROMO_SYNC_KEY) || 0) < 600000) return; } catch {}
+  try {
+    const p = await Auth.loadProfile(u);
+    try { localStorage.setItem(PROMO_SYNC_KEY, String(Date.now())); } catch {}
+    await Promo.sync(p);                  // o'zgarsa — saveProfile 'profilechange' yuboradi (reklama darhol yo'qoladi)
+  } catch {}
+}
+setTimeout(syncPromo, 4000);
 
 document.addEventListener('DOMContentLoaded', renderAccountButtons);
 if (document.readyState !== 'loading') renderAccountButtons();

@@ -23,6 +23,8 @@
      POST /api/devices/remove {id}          boshqa qurilmani akkauntdan chiqarish               (Bearer token)
      POST /api/play/verify {productId, purchaseToken}  Google Play obunasini Google'dan tekshirish → tarif (Bearer token)
      POST /api/play/sync                    foydalanuvchining Play obunalari holati (uzaytirildimi/bekor qilindimi) (Bearer token)
+     POST /api/promo/redeem {code}          promokodni faollashtirish → «Reklamasiz» tarifi N kunga (Bearer token); /api/me da ham promo holati
+     GET  /admin/promos, POST /admin/promo {action: create|delete, code?, days, maxUses, expiresDays, note}   promokodlar (GitHub token)
      GET  /health
    ============================================================ */
 
@@ -79,6 +81,13 @@ function openDb(file) {
     CREATE TABLE IF NOT EXISTS play_subs (token TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES users(uid), product TEXT NOT NULL,
       plan TEXT NOT NULL, base TEXT, state TEXT, expiry INTEGER NOT NULL, created_at INTEGER NOT NULL, checked_at INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS play_subs_uid ON play_subs(uid);
+    -- Promokodlar (2026-12-15): kod → "Reklamasiz" tarifi necha kunga; max_uses = 0 — cheksiz; expires_at = 0 — muddatsiz
+    CREATE TABLE IF NOT EXISTS promo_codes (code TEXT PRIMARY KEY, days INTEGER NOT NULL, max_uses INTEGER NOT NULL DEFAULT 1,
+      uses INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL DEFAULT 0, note TEXT, created_at INTEGER NOT NULL);
+    -- kim qaysi kodni ishlatgan: bitta akkaunt bitta kodni faqat bir marta
+    CREATE TABLE IF NOT EXISTS promo_grants (code TEXT NOT NULL REFERENCES promo_codes(code) ON DELETE CASCADE, uid TEXT NOT NULL REFERENCES users(uid),
+      at INTEGER NOT NULL, until INTEGER NOT NULL, PRIMARY KEY (code, uid));
+    CREATE INDEX IF NOT EXISTS promo_grants_uid ON promo_grants(uid);
   `);
   // qurilmalar: har bir sessiya — bitta qurilma (eski bazalarga ustunlar qo'shiladi)
   for (const col of ['device_id TEXT', 'device TEXT', 'created_at INTEGER', 'last_seen INTEGER', 'ip TEXT']) {
@@ -391,6 +400,15 @@ function createApp(cfg, deps = {}) {
     debit: db.prepare('UPDATE users SET balance = balance - ? WHERE uid = ? AND balance >= ?'),
     playSub: db.prepare('SELECT * FROM play_subs WHERE token = ?'),
     playSubsOf: db.prepare('SELECT * FROM play_subs WHERE uid = ? ORDER BY expiry DESC'),
+    promo: db.prepare('SELECT * FROM promo_codes WHERE code = ?'),
+    promoList: db.prepare('SELECT * FROM promo_codes ORDER BY created_at DESC LIMIT 500'),
+    addPromo: db.prepare('INSERT INTO promo_codes (code, days, max_uses, uses, expires_at, note, created_at) VALUES (?, ?, ?, 0, ?, ?, ?)'),
+    delPromo: db.prepare('DELETE FROM promo_codes WHERE code = ?'),
+    delPromoGrants: db.prepare('DELETE FROM promo_grants WHERE code = ?'),
+    promoGrant: db.prepare('SELECT * FROM promo_grants WHERE code = ? AND uid = ?'),
+    addPromoGrant: db.prepare('INSERT INTO promo_grants (code, uid, at, until) VALUES (?, ?, ?, ?)'),
+    promoGrantsOf: db.prepare('SELECT code, at, until FROM promo_grants WHERE uid = ? ORDER BY at DESC'),
+    promoUse: db.prepare('UPDATE promo_codes SET uses = uses + 1 WHERE code = ?'),
     addPlaySub: db.prepare('INSERT INTO play_subs (token, uid, product, plan, base, state, expiry, created_at, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'),
     updPlaySub: db.prepare('UPDATE play_subs SET product = ?, plan = ?, base = ?, state = ?, expiry = ?, checked_at = ? WHERE token = ?'),
     addPayment: db.prepare('INSERT INTO payments (uid, at, amount, kind, method, ref, plan, days) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
@@ -666,6 +684,15 @@ function createApp(cfg, deps = {}) {
   const playStatus = uid => {
     const best = q.playSubsOf.all(uid).find(r => PLAY_OK.includes(r.state) && r.expiry > now());
     return best ? { plan: best.plan, until: best.expiry, base: best.base, state: best.state } : { plan: null };
+  };
+
+  /* --- Promokodlar (2026-12-15): kod → "Reklamasiz" ('standard') tarifi. Kodlar va kim ishlatgani serverda; mijoz ularni ko'rmaydi --- */
+  const PROMO_PLAN = 'standard';
+  const promoNorm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
+  const promoStatus = uid => {
+    const t = now(), g = q.promoGrantsOf.all(uid);
+    const until = g.reduce((m, r) => Math.max(m, r.until), 0);
+    return { plan: until > t ? PROMO_PLAN : null, until: until > t ? until : 0, codes: g.map(r => ({ code: r.code, at: r.at, until: r.until })) };
   };
 
   /* --- Qurilmalar (akkauntga kirgan joylar) --- */
@@ -960,6 +987,33 @@ function createApp(cfg, deps = {}) {
           else return send(res, 400, { error: 'action: hide | show | delete' });
           return send(res, 200, { ok: true });
         }
+        /* Promokodlar: ro'yxat / yaratish / o'chirish (admin.html → «Promokodlar») */
+        if (path === '/admin/promos' && req.method === 'GET') {
+          return send(res, 200, { items: q.promoList.all().map(r => ({ code: r.code, days: r.days, maxUses: r.max_uses, uses: r.uses, expiresAt: r.expires_at, note: r.note || '', createdAt: r.created_at })) });
+        }
+        if (path === '/admin/promo' && req.method === 'POST') {
+          const b = await readBody(req);
+          if (b.action === 'delete') {
+            const code = promoNorm(b.code);
+            tx(() => { q.delPromoGrants.run(code); q.delPromo.run(code); });
+            return send(res, 200, { ok: true });
+          }
+          if (b.action !== 'create') return send(res, 400, { error: 'action: create | delete' });
+          const days = Math.floor(Number(b.days) || 30);
+          const maxUses = Math.floor(Number(b.maxUses));
+          const expiresDays = Math.floor(Number(b.expiresDays) || 0);
+          if (!(days >= 1 && days <= 3650)) return send(res, 400, { error: 'Kunlar 1 dan 3650 gacha bo‘lishi kerak' });
+          if (!(maxUses >= 0 && maxUses <= 1e6)) return send(res, 400, { error: 'Necha kishi ishlatishi noto‘g‘ri (0 — cheksiz)' });
+          let code = promoNorm(b.code);
+          if (b.code && code.length < 4) return send(res, 400, { error: 'Kod kamida 4 ta harf yoki raqam bo‘lsin' });
+          if (!code) {
+            const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';        // O/0, I/1 chalkashmasin
+            for (let i = 0; i < 20 && (!code || q.promo.get(code)); i++) code = Array.from(crypto.randomBytes(8), x => abc[x % abc.length]).join('');
+          }
+          if (q.promo.get(code)) return send(res, 409, { error: 'Bu kod allaqachon bor' });
+          q.addPromo.run(code, days, maxUses, expiresDays > 0 ? now() + expiresDays * DAY : 0, String(b.note || '').slice(0, 100), now());
+          return send(res, 200, { ok: true, code, days, maxUses });
+        }
         return send(res, 404, { error: 'Topilmadi' });
       }
 
@@ -1043,7 +1097,28 @@ function createApp(cfg, deps = {}) {
         }
 
         if (path === '/api/me' && req.method === 'GET') {
-          return send(res, 200, { uid: user.uid, balance: user.balance, payments: q.payments.all(user.uid), playAcct: playAcct(user.uid), play: playStatus(user.uid) });
+          return send(res, 200, { uid: user.uid, balance: user.balance, payments: q.payments.all(user.uid), playAcct: playAcct(user.uid), play: playStatus(user.uid), promo: promoStatus(user.uid) });
+        }
+        if (path === '/api/promo/redeem' && req.method === 'POST') {
+          if (limited(req, 'promo', 20)) return send(res, 429, { error: 'Ko‘p urinish, birozdan keyin qayta urining' });
+          const b = await readBody(req);
+          const code = promoNorm(b.code);
+          if (code.length < 4) return send(res, 404, { error: 'bad' });
+          const t = now();
+          const out = tx(() => {
+            const p = q.promo.get(code);
+            if (!p) return { code: 404 };
+            if (p.expires_at && p.expires_at < t) return { code: 410 };
+            if (q.promoGrant.get(code, user.uid)) return { code: 409 };
+            if (p.max_uses > 0 && p.uses >= p.max_uses) return { code: 410 };
+            const cur = promoStatus(user.uid).until;
+            const until = Math.max(t, cur) + p.days * DAY;      // bor promokod muddatiga qo'shiladi
+            q.addPromoGrant.run(code, user.uid, t, until);
+            q.promoUse.run(code);
+            return { ok: true, days: p.days };
+          });
+          if (!out.ok) return send(res, out.code, { error: out.code === 404 ? 'bad' : out.code === 409 ? 'used' : 'over' });
+          return send(res, 200, { days: out.days, ...promoStatus(user.uid) });
         }
         if (path === '/api/order' && req.method === 'POST') {
           if (limited(req, 'order', 30)) return send(res, 429, { error: 'Ko‘p urinish' });

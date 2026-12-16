@@ -311,6 +311,37 @@ const comp = (o, prepId, amount, extra = {}) => {
     app.db.exec('UPDATE play_subs SET checked_at = 0');
     assert.equal((await call('POST', '/api/play/sync', { token: a })).json.plan, null); ok('play: sync — bekor qilingan/muddati o‘tgan obuna tarifni o‘chiradi');
   }
+  // --- promokodlar (2026-12-15) ---
+  {
+    const gh2 = (method, path, body) => fetch(base + path, { method, headers: { authorization: 'GitHub ghp_TESTADMINTOKEN_0000000000', 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(async r => ({ status: r.status, json: await r.json().catch(() => null) }));
+    const pa = (await call('POST', '/api/login', { body: { idToken: 'ok:promoA' } })).json.token;
+    const pb = (await call('POST', '/api/login', { body: { idToken: 'ok:promoB' } })).json.token;
+    assert.equal((await call('POST', '/admin/promo', { body: { action: 'create', days: 30 } })).status, 401); ok('promo: tokensiz yaratib bo‘lmaydi');
+    const c1 = (await gh2('POST', '/admin/promo', { action: 'create', days: 30, maxUses: 1, note: 'sinov' })).json;
+    assert.ok(/^[A-Z2-9]{8}$/.test(c1.code)); ok('promo: admin kod yaratdi');
+    assert.equal((await call('POST', '/api/promo/redeem', { body: { code: c1.code } })).status, 401); ok('promo: tokensiz faollashtirib bo‘lmaydi');
+    assert.equal((await call('POST', '/api/promo/redeem', { token: pa, body: { code: 'YOQ-KOD-1' } })).status, 404); ok('promo: noma’lum kod — 404');
+    const r1 = await call('POST', '/api/promo/redeem', { token: pa, body: { code: c1.code.toLowerCase().replace(/^(.{4})/, '$1-') } });
+    assert.equal(r1.status, 200); assert.equal(r1.json.plan, 'standard'); assert.ok(Math.abs(r1.json.until - (Date.now() + 30 * 86400000)) < 60000); ok('promo: kod faollashdi (kichik harf/tire e’tiborga olinmaydi), 30 kun');
+    assert.equal((await call('POST', '/api/promo/redeem', { token: pa, body: { code: c1.code } })).status, 409); ok('promo: bir akkaunt bir kodni ikki marta ishlata olmaydi');
+    assert.equal((await call('POST', '/api/promo/redeem', { token: pb, body: { code: c1.code } })).status, 410); ok('promo: 1 kishilik kod boshqasiga o‘tmaydi');
+    assert.equal((await call('GET', '/api/me', { token: pa })).json.promo.plan, 'standard'); ok('promo: /api/me tarifni qaytaradi');
+    assert.equal((await call('GET', '/api/me', { token: pb })).json.promo.plan, null); ok('promo: boshqa akkauntda tarif yo‘q');
+    const c2 = (await gh2('POST', '/admin/promo', { action: 'create', code: 'DEZO30', days: 10, maxUses: 0 })).json;
+    assert.equal(c2.code, 'DEZO30'); ok('promo: o‘z kodi, cheksiz');
+    assert.equal((await gh2('POST', '/admin/promo', { action: 'create', code: 'dezo-30', days: 10, maxUses: 0 })).status, 409); ok('promo: takroriy kod rad etildi');
+    const r2 = await call('POST', '/api/promo/redeem', { token: pa, body: { code: 'DEZO30' } });
+    assert.ok(Math.abs(r2.json.until - (Date.now() + 40 * 86400000)) < 60000); ok('promo: yangi kod mavjud muddatga qo‘shiladi (30+10 kun)');
+    assert.equal((await call('POST', '/api/promo/redeem', { token: pb, body: { code: 'DEZO30' } })).status, 200); ok('promo: cheksiz kod boshqalarga ham ishlaydi');
+    const c3 = (await gh2('POST', '/admin/promo', { action: 'create', code: 'OLDKOD1', days: 5, maxUses: 5 })).json;
+    app.db.exec("UPDATE promo_codes SET expires_at = 1000 WHERE code = 'OLDKOD1'");
+    assert.equal((await call('POST', '/api/promo/redeem', { token: pb, body: { code: c3.code } })).status, 410); ok('promo: muddati o‘tgan kod rad etildi');
+    assert.equal((await gh2('POST', '/admin/promo', { action: 'create', days: 0 })).status, 400); ok('promo: noto‘g‘ri kunlar rad etildi');
+    const list = (await gh2('GET', '/admin/promos')).json.items;
+    assert.equal(list.find(x => x.code === 'DEZO30').uses, 2); ok('promo: ro‘yxatda ishlatilishlar soni');
+    assert.equal((await gh2('POST', '/admin/promo', { action: 'delete', code: 'DEZO30' })).status, 200);
+    assert.ok(!(await gh2('GET', '/admin/promos')).json.items.find(x => x.code === 'DEZO30')); ok('promo: admin kodni o‘chirdi');
+  }
   console.log('\nHAMMASI O‘TDI —', n, 'ta tekshiruv');
   server.close();
 })().catch(er => { console.error('\nSINOV YIQILDI:', er.message); console.error(er.stack.split('\n').slice(1, 4).join('\n')); server.close(); process.exit(1); });

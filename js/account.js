@@ -88,7 +88,11 @@ Object.assign(I18N.uz, {
   'acc.promoPh': 'Promokodni kiriting',
   'acc.activate': 'Faollashtirish',
   'acc.promoBad': 'Bunday promokod yo‘q',
-  'acc.promoUsed': 'Bu promokod allaqachon ishlatilgan',
+  'acc.promoUsed': 'Bu promokodni allaqachon ishlatgansiz',
+  'acc.promoOver': 'Bu promokodning muddati tugagan yoki ishlatib bo‘lingan',
+  'acc.promoNet': 'Server bilan aloqa yo‘q, keyinroq urinib ko‘ring',
+  'acc.promoRelogin': 'Promokod uchun akkauntdan chiqib, qayta kiring',
+  'acc.promoActive': '«Reklamasiz» tarifi promokod bilan yoqilgan, amal qilish muddati:',
   'acc.promoOk': 'Promokod faollashtirildi',
   'acc.promoList': 'Faollashtirilgan promokodlar',
   'acc.promoEmpty': 'Hali promokod ishlatilmagan',
@@ -214,7 +218,11 @@ Object.assign(I18N.ru, {
   'acc.promoPh': 'Введите промокод',
   'acc.activate': 'Активировать',
   'acc.promoBad': 'Такого промокода нет',
-  'acc.promoUsed': 'Этот промокод уже использован',
+  'acc.promoUsed': 'Вы уже использовали этот промокод',
+  'acc.promoOver': 'Срок действия промокода истёк или он уже использован',
+  'acc.promoNet': 'Нет связи с сервером, попробуйте позже',
+  'acc.promoRelogin': 'Для промокода выйдите из аккаунта и войдите снова',
+  'acc.promoActive': 'Тариф «Без рекламы» включён по промокоду, действует до:',
   'acc.promoOk': 'Промокод активирован',
   'acc.promoList': 'Активированные промокоды',
   'acc.promoEmpty': 'Промокоды ещё не использовались',
@@ -250,11 +258,9 @@ Object.assign(I18N.ru, {
 
 const APP_VERSION = '6.4';
 
-/* Promokodlar: bonus — balansga so'm, plan — tarif necha kunga */
-const PROMOCODES = {
-  KINO2026: { plan: 'standard', days: 7, text: { uz: 'Standart tarif 7 kunga bepul', ru: 'Тариф Стандарт на 7 дней бесплатно' } },
-  PREMIUM3: { plan: 'premium', days: 3, text: { uz: 'Premium tarif 3 kunga bepul', ru: 'Тариф Премиум на 3 дня бесплатно' } }
-};
+/* Promokodlar serverda (server/server.js: /api/promo/redeem). Kodlar bu yerda yozilmaydi — admin panelda yaratiladi.
+   Promokod bo'limi saytda ham, ilovada ham ko'rinadi (to'lov serveri ulangan bo'lsa); qolgan obuna bo'limlari — faqat ilovada (SUBS_ON). */
+const PROMO_ON = Pay.enabled();
 
 /* Tariflar (plans.js bilan bir xil narxlar) */
 const ACC_PLANS = {
@@ -279,7 +285,7 @@ const TILE_SECTIONS = [
   ...(SUBS_ON ? [{ id: 'tariff', icon: 'crown' }, ...(IS_NATIVE ? [] : [{ id: 'balance', icon: 'wallet' }]), { id: 'subs', icon: 'film' }] : []),
   { id: 'history', icon: 'film' },
   { id: 'devices', icon: 'device' },
-  ...(SUBS_ON ? [{ id: 'promo', icon: 'gift' }] : [])
+  ...(PROMO_ON ? [{ id: 'promo', icon: 'gift' }] : [])
 ];
 const ALL_SECTIONS = [...MENU, ...MORE_MENU, ...TILE_SECTIONS];
 
@@ -347,6 +353,7 @@ async function syncServer() {
     const me = await Pay.me();
     const before = profile.balance;
     profile.balance = me.balance;
+    if (me.promo) { profile.promos = me.promo.codes.map(c => ({ code: c.code, at: c.at, until: c.until })); Promo.apply(profile, me); }
     const local = (profile.payments || []).filter(p => p.kind === 'promo');
     profile.payments = [...me.payments.map(p => ({ id: 's' + p.id, at: p.at, amount: p.amount, kind: p.kind === 'topup' ? 'topup' : 'plan', method: p.method, plan: p.plan, days: p.days })), ...local]
       .sort((a, b) => b.at - a.at);
@@ -615,11 +622,11 @@ function renderAccount() {
       </a>
 
       <div class="acc-tiles">
-        <a class="acc-tile acc-tile-devices" href="#devices"${SUBS_ON ? '' : ' style="grid-column: 1 / -1"'}>
+        <a class="acc-tile acc-tile-devices" href="#devices"${PROMO_ON ? '' : ' style="grid-column: 1 / -1"'}>
           <img class="acc-tile-hero" src="images/account/phone.webp" alt="" loading="lazy">
           <b>${t('acc.m.devices')}</b>
         </a>
-        ${SUBS_ON ? `<a class="acc-tile acc-tile-promo" href="#promo">
+        ${PROMO_ON ? `<a class="acc-tile acc-tile-promo" href="#promo">
           <img class="acc-tile-hero" src="images/account/percent.webp" alt="" loading="lazy">
           <b>${t('acc.m.promo')}</b>
         </a>` : ''}
@@ -875,21 +882,23 @@ const SECTIONS = {
 
   promo() {
     const used = profile.promos || [];
+    const active = profile.planSource === 'promo' && profile.planUntil > Date.now();
     return `
       <form class="acc-card acc-promo" id="promoForm">
         <div class="acc-promo-row">
-          <input class="acc-input" id="promoInput" type="text" placeholder="${t('acc.promoPh')}" autocapitalize="characters" autocomplete="off">
+          <input class="acc-input" id="promoInput" type="text" placeholder="${t('acc.promoPh')}" autocapitalize="characters" autocomplete="off" maxlength="30">
           <button class="btn btn-primary" type="submit">${t('acc.activate')}</button>
         </div>
         <p class="acc-error" id="promoErr" hidden></p>
       </form>
+      ${active ? `<p class="acc-muted">${t('acc.promoActive')} <b>${fmtDate(profile.planUntil)}</b></p>` : ''}
       <h3 class="acc-h3">${t('acc.promoList')}</h3>
       ${used.length ? `<div class="acc-list">${used.map(p => `
         <div class="acc-item">
           <span class="acc-item-icon">${AI.gift}</span>
           <div class="acc-item-main">
             <b>${esc(p.code)}</b>
-            <small>${esc(L(PROMOCODES[p.code]?.text))} · ${fmtDate(p.at)}</small>
+            <small>${fmtDate(p.at)}${p.until ? ' → ' + fmtDate(p.until) : ''}</small>
           </div>
           <span class="acc-pill is-on">${AI.check}</span>
         </div>`).join('')}</div>` : `<p class="acc-muted">${t('acc.promoEmpty')}</p>`}`;
@@ -1114,30 +1123,33 @@ const BINDERS = {
   },
 
   promo(p) {
-    p.querySelector('#promoForm').addEventListener('submit', e => {
+    const form = p.querySelector('#promoForm');
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      const code = p.querySelector('#promoInput').value.trim().toUpperCase();
+      const code = p.querySelector('#promoInput').value.trim();
       const err = p.querySelector('#promoErr');
-      const promo = PROMOCODES[code];
+      const btn = form.querySelector('button[type=submit]');
       const fail = msg => { err.textContent = msg; err.hidden = false; };
-      if (!promo) return fail(t('acc.promoBad'));
-      if ((profile.promos || []).some(x => x.code === code)) return fail(t('acc.promoUsed'));
-
-      const now = Date.now();
-      if (promo.bonus) {
-        profile.balance += promo.bonus;
-        profile.payments.unshift({ id: 'p' + now, at: now, amount: promo.bonus, kind: 'promo', code });
+      err.hidden = true;
+      if (code.replace(/[^A-Za-z0-9]/g, '').length < 4) return fail(t('acc.promoBad'));
+      if (!Pay.hasSession()) return fail(t('acc.promoRelogin'));
+      btn.disabled = true;
+      try {
+        const r = await Pay.promoRedeem(code);
+        const now = Date.now();
+        profile.promos = r.codes.map(c => ({ code: c.code, at: c.at, until: c.until }));
+        Promo.apply(profile, { promo: r });
+        profile.notifications.unshift({ id: 'n' + now, at: now, read: false,
+          title: { uz: 'Promokod faollashtirildi', ru: 'Промокод активирован' },
+          text: { uz: `«Reklamasiz» tarifi ${r.days} kunga yoqildi`, ru: `Тариф «Без рекламы» включён на ${r.days} дн.` } });
+        await save();
+        rerender(t('acc.promoOk'));
+      } catch (ex) {
+        btn.disabled = false;
+        if (ex.code === 'auth') return fail(t('acc.promoRelogin'));
+        const m = ex.data && ex.data.error;
+        fail(m === 'bad' ? t('acc.promoBad') : m === 'used' ? t('acc.promoUsed') : m === 'over' ? t('acc.promoOver') : m || t('acc.promoNet'));
       }
-      if (promo.plan) {
-        buyPlan(promo.plan, promo.days, 0);
-        profile.subscriptions[0].promo = code;
-        localStorage.setItem('dezomax_plan', promo.plan);
-      }
-      profile.promos.unshift({ code, at: now });
-      profile.notifications.unshift({ id: 'n' + now, at: now, read: false,
-        title: { uz: `Promokod ${code} faollashtirildi`, ru: `Промокод ${code} активирован` },
-        text: promo.text });
-      rerender(t('acc.promoOk'));
     });
   },
 
