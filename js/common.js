@@ -2037,3 +2037,85 @@ const DZX_APP_LATEST = {
     document.body.appendChild(box);
   }, test ? 800 : 2500);
 })();
+
+
+/* ---------- Ilova va Telegram kanal targ'iboti (2026-12-16) ----------
+   Kino sahifasida pleyer ostida (promoBannerHTML) va video tugaganda (promoEndHTML, js/ytplayer.js vpEndShow).
+   Pauzada chiqmaydi (2026-12-01 foydalanuvchi so'rovi: pauzada tavsiya/oyna yo'q). Bolalar rejimida va ilovada Play havolasi chiqmaydi;
+   banner ✕ bilan yopiladi — 3 kun qayta chiqmaydi. */
+const PROMO_TG = 'https://t.me/dezomaxuz';
+const PROMO_PLAY = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
+const PROMO_X_KEY = 'dzx_promo_x';
+function promoOn() {
+  try { if (typeof kidsMode === 'function' && kidsMode()) return false; } catch (e) {}
+  return true;
+}
+function promoClosed() {
+  try { return Date.now() - (+localStorage.getItem(PROMO_X_KEY) || 0) < 3 * 86400000; } catch (e) { return false; }
+}
+function promoCss() {
+  if (document.getElementById('dzxPromoCss')) return;
+  const s = document.createElement('style');
+  s.id = 'dzxPromoCss';
+  s.textContent = `
+.dzx-promo{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0}
+.dzx-promo.is-one{grid-template-columns:1fr}
+.dzx-promo-i{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 14px;border-radius:14px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.1);background:#14171c;transition:transform .15s,border-color .15s}
+.dzx-promo-i:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.28)}
+.dzx-promo-tg{background:linear-gradient(120deg,rgba(42,171,238,.22),rgba(42,171,238,.05) 70%),#0b0f14;border-color:rgba(42,171,238,.35)}
+.dzx-promo-gp{background:linear-gradient(120deg,rgba(166,218,42,.2),rgba(166,218,42,.04) 70%),#0b0f14;border-color:rgba(166,218,42,.3)}
+.dzx-promo-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:22%;overflow:hidden}
+.dzx-promo-ic img{width:100%;height:100%;display:block}
+.dzx-promo-tg .dzx-promo-ic{background:linear-gradient(160deg,#37bbfe,#1d93d2)}
+.dzx-promo-ic svg{width:24px;height:24px;color:#fff;margin-left:-2px}
+.dzx-promo-tx{flex:1;min-width:0;display:grid;gap:2px}
+.dzx-promo-tx b{font:800 .95rem/1.2 Manrope,sans-serif}
+.dzx-promo-tx small{font:500 .78rem/1.3 Manrope,sans-serif;color:rgba(255,255,255,.68)}
+.dzx-promo-go{flex:none;padding:8px 14px;border-radius:999px;font:800 .8rem/1 Manrope,sans-serif;white-space:nowrap}
+.dzx-promo-tg .dzx-promo-go{background:#2aabee;color:#fff}
+.dzx-promo-gp .dzx-promo-go{background:#c6ff3d;color:#0f0f0f}
+.dzx-promo-x{position:absolute;top:-9px;right:-6px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:#000;color:#fff;font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+@media (max-width:640px){.dzx-promo-i{padding:9px 11px;gap:10px}.dzx-promo-ic{width:38px;height:38px}.dzx-promo-go{padding:7px 11px}}
+.vp-end-promo{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:880px;width:100%;margin:0 auto}
+.vp-end-promo a{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;font:800 13px/1 Manrope,sans-serif;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07)}
+.vp-end-promo a.tg{background:#2aabee;border-color:#2aabee}
+.vp-end-promo a.gp{background:#c6ff3d;border-color:#c6ff3d;color:#0f0f0f}
+.vp-end-promo svg{width:16px;height:16px}
+@media (max-width:700px){.vp-end-promo a{height:32px;padding:0 12px;font-size:12px}}`;
+  document.head.appendChild(s);
+}
+const PROMO_TG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.9c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 2.9c.9-.3 1.7.2 1.4 1.4z"/></svg>';
+/* Kino sahifasi, pleyer ostida: Telegram kanal + ilova */
+function promoBannerHTML() {
+  if (!promoOn() || promoClosed()) return '';
+  promoCss();
+  const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+  const L = (uz, r) => (ru ? r : uz);
+  const app = typeof IS_APP !== 'undefined' && IS_APP;
+  return `<div class="dzx-promo${app ? ' is-one' : ''}" id="dzxPromo">
+    <a class="dzx-promo-i dzx-promo-tg" href="${PROMO_TG}" target="_blank" rel="noopener" data-promo="tg">
+      <span class="dzx-promo-ic">${PROMO_TG_SVG}</span>
+      <span class="dzx-promo-tx"><b>${L('DezoMax Telegram kanali', 'Telegram-канал DezoMax')}</b><small>${L('Yangi kinolardan birinchi bo‘lib xabardor bo‘ling', 'Узнавайте о новых фильмах первыми')}</small></span>
+      <span class="dzx-promo-go">${L('Obuna bo‘lish', 'Подписаться')}</span></a>
+    ${app ? '' : `<a class="dzx-promo-i dzx-promo-gp" href="${PROMO_PLAY}" target="_blank" rel="noopener" data-promo="play">
+      <span class="dzx-promo-ic"><img src="images/logo/app-icon-2026.png" width="44" height="44" alt="" loading="lazy" decoding="async"></span>
+      <span class="dzx-promo-tx"><b>${L('DezoMax ilovasi', 'Приложение DezoMax')}</b><small>${L('Kinolarni yuklab olib internetsiz ko‘ring', 'Скачивайте фильмы и смотрите без интернета')}</small></span>
+      <span class="dzx-promo-go">Google Play</span></a>`}
+    <button type="button" class="dzx-promo-x" aria-label="${L('Yopish', 'Закрыть')}">✕</button>
+  </div>`;
+}
+/* Video tugaganda: kichik ikkita tugma */
+function promoEndHTML() {
+  if (!promoOn()) return '';
+  promoCss();
+  const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+  const L = (uz, r) => (ru ? r : uz);
+  const app = typeof IS_APP !== 'undefined' && IS_APP;
+  return `<div class="vp-end-promo"><a class="tg" href="${PROMO_TG}" target="_blank" rel="noopener" data-promo="tg_end">${PROMO_TG_SVG}${L('Telegram kanalga obuna bo‘ling', 'Подписаться на Telegram')}</a>${app ? '' : `<a class="gp" href="${PROMO_PLAY}" target="_blank" rel="noopener" data-promo="play_end">${L('Ilovani yuklab oling', 'Скачать приложение')}</a>`}</div>`;
+}
+document.addEventListener('click', e => {
+  const x = e.target.closest && e.target.closest('.dzx-promo-x');
+  if (x) { try { localStorage.setItem(PROMO_X_KEY, String(Date.now())); } catch (er) {} x.closest('.dzx-promo')?.remove(); return; }
+  const a = e.target.closest && e.target.closest('[data-promo]');
+  if (a) { try { window.dzTrack && dzTrack.event('promo_click', { to: a.dataset.promo, page: location.pathname }); } catch (er) {} }
+});

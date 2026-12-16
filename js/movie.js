@@ -763,6 +763,7 @@ function renderMovie() {
         <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>
         <button type="button" class="yt-com" id="ytCom" aria-expanded="false"><b>${ru ? 'Комментарии' : 'Fikrlar'} <small></small></b><span>${ru ? 'Оставьте комментарий' : 'Fikr qoldiring'}</span></button>
         </div>
+        ${typeof promoBannerHTML === 'function' ? promoBannerHTML() : ''}
         ${partNo && partNo < PARTS.length ? `<div class="mv-next-wrap"><a class="btn btn-primary mv-next" href="${partUrl(partNo + 1)}"><span>${ru ? 'Следующая серия' : (typeof FILM_SERIES !== 'undefined' && FILM_SERIES ? 'Keyingi film' : 'Keyingi qism')}: ${partLabel(partNo + 1)}</span>${ICONS.right}</a></div>` : ''}
         ${partsBarHTML()}
         <!-- tavsif sahifada ko'rsatilmaydi — «…yana» oynasida (2026-11-30) -->

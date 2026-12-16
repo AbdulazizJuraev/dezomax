@@ -584,7 +584,8 @@ function vpEndShow(box, onReplay) {
     <div class="vp-end-row">
       ${recs.slice(0, 6).map(r => `<a class="vp-rec" href="${esc(r.href)}"><span class="vp-rec-img">${cardImg(r)}${r.dur ? `<em>${esc(r.dur)}</em>` : ''}</span><span class="vp-rec-t">${esc(r.title)}</span></a>`).join('')}
     </div>
-    <div><a class="vp-end-go" href="${esc(target.href)}">${ring}<span>${L('Hozir ochish', 'Открыть сейчас')}: ${esc(String(target.title || '').slice(0, 40))}</span></a></div>`}`;
+    <div><a class="vp-end-go" href="${esc(target.href)}">${ring}<span>${L('Hozir ochish', 'Открыть сейчас')}: ${esc(String(target.title || '').slice(0, 40))}</span></a></div>`}
+    ${typeof promoEndHTML === 'function' ? promoEndHTML() : ''}`;
   if (below) { box.after(el); box._vpEndEl = el; }
   else { stage.appendChild(el); box.classList.add('vp-ended'); }
   ['click', 'pointerdown', 'mousedown', 'touchstart', 'dblclick'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
