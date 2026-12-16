@@ -4,9 +4,11 @@
 
 const ODY_API = '/api/tg/odysee';
 const ODY_CHUNK = 16 * 1024 * 1024;
-const odyState = { status: null, queue: { items: [], working: false }, sel: new Set(), pick: new Set(), busy: false, note: '', pct: 0, timer: null };
+const odyState = { status: null, queue: { items: [], working: false }, sel: new Set(), pick: new Set(), busy: false, note: '', pct: 0, timer: null, qual: null };
 const ODY_STATES = { ready: 'Tayyor', queued: 'Navbatda', uploading: 'Yuklanmoqda', publishing: 'Nashr qilinmoqda', done: 'Odysee’da ✓', failed: 'Xato' };
 
+const ODY_QUAL = { '4k': '4K', 1080: '1080p', 720: '720p', sd: 'SD' };
+const odyBadge = t => { const k = odyState.qual?.get(t); return k ? `<span class="ody-q is-${k}">${ODY_QUAL[k]}</span>` : ''; };
 const odyToken = u => (String(u || '').match(/^https?:\/\/(?:www\.)?dezocloud\.uz\/[sv]\/([\w-]+)/i) || [])[1] || '';
 const odyPost = (path, body) => dc(ODY_API + path, { method: 'POST', body: JSON.stringify(body) });
 
@@ -15,12 +17,15 @@ function odySiteVideos() {
   const out = [], seen = new Set();
   for (const m of allMovies()) {
     const name = m.title?.uz || m.title?.ru || String(m.id);
-    const add = (url, title) => { const t = odyToken(url); if (t && !seen.has(t)) { seen.add(t); out.push({ token: t, title, id: m.id }); } };
+    const add = (url, title) => { const t = odyToken(url); if (t && !seen.has(t)) { seen.add(t); out.push({ token: t, title, id: m.id, poster: m.poster || '' }); } };
     add(m.video, name);
     (m.parts || []).forEach((p, i) => add(p?.video, `${name} — ${i + 1}-qism`));
   }
   return out;
 }
+
+/* Ro'yxat qatoridagi kichik poster (yo'q yoki ochilmasa — bo'sh ramka) */
+const odyPoster = src => `<span class="ody-pst">${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`;
 
 /* Kinodagi videoni Odysee havolasiga almashtirish (eskisi videoDc'da qoladi) */
 async function odyLinkMovie(match, url) {
@@ -58,7 +63,7 @@ function renderOdyseeView() {
     <section class="adm-sec">
       <div class="adm-sec-head"><span class="adm-sec-icon">${A4_ICONS.server}</span><h3>Saytdagi videolarni o‘tkazish</h3><small>faqat «Huquqim bor» deb qo‘shilganlar</small></div>
       <label class="ody-row"><input type="checkbox" id="odyAll"><b>Hammasini tanlash</b><small id="odyCount"></small></label>
-      <div id="odyList"></div>
+      <div id="odyList" class="ody-grid"></div>
       <div class="ody-actions">
         <button type="button" class="a4-btn" id="odyRun">Tanlanganlarni o‘tkazish</button>
         <button type="button" class="a4-btn" id="odyStop" hidden>To‘xtatish</button>
@@ -67,8 +72,9 @@ function renderOdyseeView() {
       </div>
       <div id="odyPicker" hidden>
         <label class="adm-field"><span class="adm-label">Sayt videolaridan qidirish (DezoCloud’dagilar)</span><input class="acc-input" id="odyFind" type="search" placeholder="Kino nomi"></label>
+        <label class="adm-field"><span class="adm-label">Sifati</span><select class="acc-input" id="odyQual"><option value="">Hammasi</option></select></label>
         <label class="ody-row"><input type="checkbox" id="odyPickAll"><b>Topilganlarning hammasi</b><small id="odyPickCount"></small></label>
-        <div id="odyPickList"></div>
+        <div id="odyPickList" class="ody-grid"></div>
         <label class="ody-row"><input type="checkbox" id="odyRights"><span>Belgilangan videolarni Odysee’ga joylashga huquqim bor</span></label>
         <div class="ody-actions"><button type="button" class="a4-btn" id="odyAdd" disabled>Ro‘yxatga qo‘shish</button></div>
       </div>
@@ -101,8 +107,9 @@ function renderOdyseeView() {
   $('#odyRun').addEventListener('click', odyRun);
   $('#odyStop').addEventListener('click', () => odyQueueCall('/queue/stop', {}));
   $('#odyRemove').addEventListener('click', () => { if (odyState.sel.size && confirm(`${odyState.sel.size} ta video ro‘yxatdan olib tashlansinmi? (Odysee’dagi nashrga tegmaydi)`)) odyQueueCall('/queue/remove', { ids: [...odyState.sel] }); });
-  $('#odyAddOpen').addEventListener('click', () => { $('#odyPicker').hidden = !$('#odyPicker').hidden; odyDrawPicker(); });
+  $('#odyAddOpen').addEventListener('click', () => { $('#odyPicker').hidden = !$('#odyPicker').hidden; odyDrawPicker(); odyLoadQual(); });
   $('#odyFind').addEventListener('input', () => { $('#odyPickAll').checked = false; odyDrawPicker(); });
+  $('#odyQual').addEventListener('change', () => { $('#odyPickAll').checked = false; odyState.pick.clear(); odyDrawPicker(); });
   $('#odyPickAll').addEventListener('change', e => { odyFound().forEach(v => e.target.checked ? odyState.pick.add(v.token) : odyState.pick.delete(v.token)); odyDrawPicker(); });
   $('#odyPickList').addEventListener('change', e => { const t = e.target.dataset.token; if (t) { e.target.checked ? odyState.pick.add(t) : odyState.pick.delete(t); odyDrawPicker(); } });
   $('#odyRights').addEventListener('change', odyDrawPicker);
@@ -147,6 +154,26 @@ function odyPoll() {
   }, 5000);
 }
 
+/* Sifat ro'yxati serverdan bir marta olinadi (kalit → sifat) */
+async function odyLoadQual() {
+  if (!odyState.qual) {
+    try {
+      const r = await dc(ODY_API + '/quality');
+      odyState.qual = new Map(Object.keys(ODY_QUAL).flatMap(k => (r[k] || []).map(t => [t, k])));
+    } catch (e) { return odySay('Sifat ma’lumoti olinmadi: ' + e.message); }
+    odyDrawQueue();
+  }
+  const sel = $('#odyQual');
+  if (!sel) return;
+  const n = {};
+  for (const v of odySiteVideos()) { const k = odyState.qual.get(v.token); if (k) n[k] = (n[k] || 0) + 1; }
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Hammasi</option>' + Object.entries(ODY_QUAL).sort(([a], [b]) => ['4k', '1080', '720', 'sd'].indexOf(a) - ['4k', '1080', '720', 'sd'].indexOf(b))
+    .map(([k, label]) => `<option value="${k}">${label} (${n[k] || 0})</option>`).join('');
+  sel.value = cur;
+  odyDrawPicker();
+}
+
 const odyRunnable = i => i.state === 'ready' || i.state === 'failed';
 
 function odyDrawQueue() {
@@ -154,10 +181,11 @@ function odyDrawQueue() {
   if (!list) return;
   const items = odyState.queue.items;
   // tayyor bo'lmaganlari tepada; ekranda ko'pi bilan 200 qator (tanlash hammasiga ishlaydi)
-  const rows = [...items].sort((a, b) => (a.state === 'done') - (b.state === 'done')).slice(0, 200);
+  const rows = [...items].sort((a, b) => (a.state === 'done') - (b.state === 'done')).slice(0, 198);
+  const posters = new Map(odySiteVideos().map(v => [v.token, v.poster]));
   list.innerHTML = rows.map(i => `
-    <label class="ody-row"><input type="checkbox" data-id="${esc(i.id)}" ${odyState.sel.has(i.id) ? 'checked' : ''}>
-      <b>${esc(i.title)}</b><small>${i.size ? fmtSize(i.size) : ''}</small>
+    <label class="ody-card"><input type="checkbox" data-id="${esc(i.id)}" ${odyState.sel.has(i.id) ? 'checked' : ''}>
+      ${odyPoster(posters.get(i.token))}${odyBadge(i.token)}<b>${esc(i.title)}</b><small>${i.size ? fmtSize(i.size) : ''}</small>
       <span class="ody-st is-${esc(i.state)}" title="${esc(i.error || '')}">${esc(ODY_STATES[i.state] || i.state)}${i.state === 'uploading' ? ` ${i.progress}%` : ''}${i.error ? ': ' + esc(i.error) : ''}</span>
       ${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">ochish ↗</a><button type="button" class="a4-btn" data-link="${esc(i.id)}">Kinoga qo‘shish</button>` : ''}
     </label>`).join('') || '<p class="ody-empty">Ro‘yxat bo‘sh. «+ Video qo‘shish» orqali huquqingiz bor videolarni qo‘shing.</p>';
@@ -199,15 +227,16 @@ function odyRun() {
 
 function odyFound() {
   const q = norm($('#odyFind').value || '');
+  const qual = $('#odyQual').value;
   const have = new Set(odyState.queue.items.map(i => i.token));
-  return odySiteVideos().filter(v => !have.has(v.token) && (!q || norm(v.title).includes(q)));
+  return odySiteVideos().filter(v => !have.has(v.token) && (!qual || odyState.qual?.get(v.token) === qual) && (!q || norm(v.title).includes(q)));
 }
 
 function odyDrawPicker() {
   if (!$('#odyPicker') || $('#odyPicker').hidden) return;
   const found = odyFound();
-  $('#odyPickList').innerHTML = found.slice(0, 100).map(v => `
-    <label class="ody-row"><input type="checkbox" data-token="${esc(v.token)}" ${odyState.pick.has(v.token) ? 'checked' : ''}><b>${esc(v.title)}</b></label>`).join('')
+  $('#odyPickList').innerHTML = found.slice(0, 120).map(v => `
+    <label class="ody-card"><input type="checkbox" data-token="${esc(v.token)}" ${odyState.pick.has(v.token) ? 'checked' : ''}>${odyPoster(v.poster)}${odyBadge(v.token)}<b>${esc(v.title)}</b></label>`).join('')
     || '<p class="ody-empty">Mos video topilmadi.</p>';
   $('#odyPickCount').textContent = `${found.length} ta topildi · ${odyState.pick.size} ta belgilandi`;
   $('#odyAdd').disabled = !odyState.pick.size || !$('#odyRights').checked;
