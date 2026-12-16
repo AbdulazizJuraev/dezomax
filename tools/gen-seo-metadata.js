@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { SITE, moviePath, primaryMovies, seoName, episodeSkip } = require('./movie-seo.js');
+const { SITE, moviePath, primaryMovies, seoName, episodeSkip, sitemapMovies, similarMovies } = require('./movie-seo.js');
 
 const SHARD_COUNT = 128;
 const root = path.join(__dirname, '..');
@@ -160,6 +160,12 @@ function buildIndex({ movies, hidden, genres, seoPages }) {
   for (const row of clashing('description')) {
     const suffix = ` Kino ID: ${row.id}.`;
     row.description = Array.from(row.description).slice(0, 300 - suffix.length).join('').trim() + suffix;
+  }
+  // «O‘xshash kinolar» havolalari — faqat sitemap'dagi kinolarga (worker sahifa HTML'iga yozadi), 2026-12-16
+  const pool = sitemapMovies(primaryMovies(visible.filter(m => !inGroup.has(Number(m.id))))).sort((a, b) => a.id - b.id);
+  for (const movie of visible) {
+    const row = rows.get(String(movie.id));
+    row.similar = similarMovies(movie, pool).map(m => rows.get(String(m.id))).map(r => [r.year && !r.name.includes(String(r.year)) ? `${r.name} (${r.year})` : r.name, r.canonicalPath]);
   }
   const shards = Array.from({ length: SHARD_COUNT }, () => ({}));
   for (const [id, row] of rows) shards[Number(id) % SHARD_COUNT][id] = row;

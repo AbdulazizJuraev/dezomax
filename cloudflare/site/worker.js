@@ -69,6 +69,7 @@ function movieSsrHTML(m) {
     m.director && m.director.length ? ['Rejissyor', m.director.join(', ')] : null,
     m.cast && m.cast.length ? ['Rollarda', m.cast.slice(0, 10).join(', ')] : null
   ].filter(Boolean);
+  const similar = (Array.isArray(m.similar) ? m.similar : []).filter(l => Array.isArray(l) && /^\/(?:film|kino)\/[a-z0-9-]+\.html$/.test(l[1]));
   const genreText = genres.length ? `${genres.slice(0, 2).join(', ').toLowerCase()} ` : '';
   return `<article class="mv-ssr" style="max-width:960px;margin:0 auto;padding:96px 16px 40px;color:#cfd3cc;line-height:1.55">
 <nav aria-label="Navigatsiya" style="font-size:13px;opacity:.7"><a href="/">Bosh sahifa</a> › <a href="/kino/index.html">Kinolar</a> › <span>${e(m.name)}</span></nav>
@@ -78,7 +79,9 @@ ${m.poster ? `<img src="${e(m.poster)}" alt="${e(m.name)}${e(year)} — poster" 
 <ul style="list-style:none;padding:0;margin:12px 0">${facts.map(([k, v]) => `<li><b>${e(k)}:</b> ${e(v)}</li>`).join('')}</ul>
 ${links.length ? `<p>Shunga o‘xshash: ${links.map(([t, h]) => `<a href="${e(h)}">${e(t)}</a>`).join(' · ')}</p>` : ''}
 <p style="clear:both">«${e(m.name)}» ${e(genreText)}${kind}ini DezoMax’da ${uz ? 'o‘zbek tilida ' : ''}bepul onlayn ko‘ring — telefon, kompyuter va televizorda, ro‘yxatdan o‘tmasdan.</p>
-<p><a href="/catalog.html">Barcha kinolar katalogi</a> · <a href="/catalog.html?type=${serial ? 'serial' : 'film'}">${serial ? 'Seriallar' : 'Filmlar'}</a> · <a href="/catalog.html?watch=uz">O‘zbek tilidagi kinolar</a></p>
+${similar.length ? `<h2 style="color:#fff;font-size:20px;margin:24px 0 8px">O‘xshash kinolar</h2>
+<ul style="padding-left:18px;margin:0 0 16px">${similar.map(([t, h]) => `<li><a href="${e(h)}">${e(t)}</a></li>`).join('')}</ul>` : ''}
+<p><a href="/kinolar.html">To‘liq filmlar ro‘yxati</a> · <a href="/catalog.html">Barcha kinolar katalogi</a> · <a href="/catalog.html?type=${serial ? 'serial' : 'film'}">${serial ? 'Seriallar' : 'Filmlar'}</a> · <a href="/catalog.html?watch=uz">O‘zbek tilidagi kinolar</a></p>
 </article>`;
 }
 

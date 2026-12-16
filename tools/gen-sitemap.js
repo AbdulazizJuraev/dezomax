@@ -42,6 +42,7 @@ const day = ts => ts ? new Date(ts).toISOString().slice(0, 10) : today;
 const pages = [
   ['', 'daily', '1.0'],
   ['catalog.html', 'daily', '0.9'],
+  ['kinolar.html', 'daily', '0.9'],
   ['kino/index.html', 'daily', '0.9'],
   ['marvel.html', 'weekly', '0.8'],
   ['sport.html', 'daily', '0.7'],
@@ -57,10 +58,43 @@ const pages = [
   ['delete-account.html', 'yearly', '0.2']
 ].map(([p, freq, pr]) => ({ loc: SITE + p, lastmod: today, freq, pr }));
 
-const { moviePath, primaryMovies, sitemapMovies } = require('./movie-seo.js');
+const { moviePath, primaryMovies, sitemapMovies, seoName } = require('./movie-seo.js');
 
-const movies = sitemapMovies(primaryMovies([...byId.values()]))   // takroriy nusxalar va sifati past sahifalar kirmaydi
-  .sort((a, b) => a.id - b.id)
+const picked = sitemapMovies(primaryMovies([...byId.values()]))   // takroriy nusxalar va sifati past sahifalar kirmaydi
+  .sort((a, b) => a.id - b.id);
+
+/* kinolar.html — sitemap'dagi barcha filmlarga oddiy HTML havolalar (bosh sahifadan bog'langan), 2026-12-16.
+   Aks holda /film/… sahifalariga faqat sitemap va JavaScript orqali yetib borilardi. */
+{
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const name = m => seoName(String(m.title.uz || m.title.ru));
+  const list = [...picked].sort((a, b) => (b.year || 0) - (a.year || 0) || name(a).localeCompare(name(b)));
+  const url = SITE + 'kinolar.html';
+  const title = 'To‘liq filmlar ro‘yxati — o‘zbek tilida onlayn ko‘rish | DezoMax';
+  const desc = `DezoMax’da to‘liq ko‘rish mumkin bo‘lgan ${list.length} ta film va serial: yangilaridan boshlab, posteri va yili bilan.`;
+  const body = `
+<div class="wrap seo-pre seo-index">
+  <nav class="seo-crumbs"><a href="index.html">Bosh sahifa</a> › To‘liq filmlar ro‘yxati</nav>
+  <h1>To‘liq filmlar ro‘yxati</h1>
+  <p>${esc(desc)}</p>
+  <ul class="seo-grid">${list.map((m, i) => `
+    <li><a href="${esc(moviePath(m, SEO).slice(1))}">${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(name(m))}"${i >= 12 ? ' loading="lazy"' : ''} decoding="async" width="160" height="240">` : ''}<span>${esc(name(m))}</span>${m.year ? `<small>${m.year}</small>` : ''}</a></li>`).join('')}
+  </ul>
+</div>`;
+  const meta = `<link rel="canonical" href="${url}">\n<meta property="og:url" content="${url}">\n`;
+  const html = fs.readFileSync(path.join(root, 'movie.html'), 'utf8')
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*(")/g, (all, a, b) => a + esc(desc) + b)
+    .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")/g, (all, a, b) => a + esc(title) + b)
+    .replace(/<!-- Har bir kino[\s\S]*?<\/script>\r?\n/, () => meta)
+    .replace('<main id="page"></main>', () => `<main id="page">${body}</main>`)
+    .replace(/<script src="js\/(?:ytplayer|vplayer|social|offline|movie)\.js[^"]*"><\/script>\r?\n/g, '')
+    .replace('</body>', '<script>initLayout();</script>\n</body>');
+  if (!html.includes(meta)) throw new Error('kinolar.html: canonical qo‘yilmadi');
+  fs.writeFileSync(path.join(root, 'kinolar.html'), html);
+}
+
+const movies = picked
   // to'liq filmi borlar muhimroq, faqat treylerlilar — pastroq
   .map(m => ({ loc: new URL(moviePath(m, SEO).slice(1), SITE).href, lastmod: day(m.updatedAt || m.addedAt), freq: 'weekly', pr: m.video ? '0.9' : '0.5' }));
 

@@ -98,3 +98,24 @@ function sitemapMovies(list) {
   return list.filter(m => /dezocloud/.test(m.video || '') && m.poster && desc(m).length >= 200 && seen.get(shape(m)) < 3);
 }
 module.exports.sitemapMovies = sitemapMovies;
+
+/* «O‘xshash kinolar» — kino sahifasining HTML'idagi ichki havolalar (2026-12-16: Google kino sahifalariga sayt ichidan yo'l topolmasdi).
+   pool — sitemap'dagi kinolar, id bo'yicha saralangan. Avval ro'yxatdagi keyingi 2 tasi (halqa: har bir kinoga kamida
+   2 ta havola tushadi, «yetim» sahifa qolmaydi), so'ng janri va yili yaqinlari. */
+function similarMovies(movie, pool, count = 10) {
+  const n = pool.length;
+  if (!n) return [];
+  const at = pool.findIndex(m => m.id === movie.id);
+  const start = at >= 0 ? at : Number(movie.id) % n;
+  const out = [];
+  for (let i = 1; i <= n && out.length < 2; i++) { const m = pool[(start + i) % n]; if (m.id !== movie.id) out.push(m); }
+  const genres = new Set(movie.genres || []);
+  const near = m => Math.abs((Number(m.year) || 0) - (Number(movie.year) || 0));
+  const rest = pool.filter(m => m.id !== movie.id && !out.includes(m))
+    .map(m => ({ m, s: (m.genres || []).filter(g => genres.has(g)).length }))
+    .filter(o => o.s > 0)
+    // bir xil yaqinlikdagilar har sahifada har xil tartibda — havolalar hamma kinoga taqsimlansin
+    .sort((a, b) => b.s - a.s || near(a.m) - near(b.m) || ((a.m.id * 31 + Number(movie.id)) % 997) - ((b.m.id * 31 + Number(movie.id)) % 997));
+  return out.concat(rest.slice(0, count - out.length).map(o => o.m));
+}
+module.exports.similarMovies = similarMovies;
