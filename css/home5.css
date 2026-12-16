@@ -1039,3 +1039,13 @@ html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
 .h5-short-v img.dz-fit, .h5-mq-c img.dz-fit, .h5-aio-t img.dz-fit { object-fit: contain !important; background: #101010; }
 .h5-ch-pics img.dz-fit { width: 108px; height: auto; aspect-ratio: 16 / 9; margin-left: -76px; }
 .h5-ch-pics img.dz-fit:first-child { margin-left: 0; }
+
+/* Ilova + Telegram bannerlari bitta qatorda (2026-12-16): keng ekranda yonma-yon, tor ekranda ustma-ust; bitta banner bo'lsa — butun kenglikda */
+.h5-gp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 16px; }
+.h5-gp-row .h5-gplay { height: 100%; box-sizing: border-box; padding: clamp(12px, 1.4vw, 18px) clamp(14px, 1.6vw, 22px); gap: clamp(12px, 1.4vw, 18px); }
+.h5-gp-row .h5-gplay-ic { width: clamp(52px, 5vw, 68px); }
+.h5-gp-row .h5-gplay-copy strong { font-size: clamp(1.25rem, 1.9vw, 1.7rem); }
+.h5-gp-row .h5-gplay-txt { font-size: .8rem; line-height: 1.35; }
+.h5-gp-row .h5-gplay-btn { padding: 8px 14px 8px 11px; }
+.h5-gp-row .h5-gplay-btn svg { width: 22px; height: 22px; }
+.h5-gp-row .h5-gplay-btn span { font-size: 1rem; }

@@ -570,21 +570,21 @@
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
   function playHTML() {
     if (typeof IS_APP !== 'undefined' && IS_APP) return '';
-    return `<section class="h5-sec h5-wrap"><a class="h5-gplay" href="${PLAY_URL}" target="_blank" rel="noopener" aria-label="${L('DezoMax ilovasini Google Play’dan yuklab olish', 'Скачать приложение DezoMax в Google Play')}">
-      <img class="h5-gplay-ic" src="images/logo/icon-512.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+    return `<a class="h5-gplay" href="${PLAY_URL}" target="_blank" rel="noopener" aria-label="${L('DezoMax ilovasini Google Play’dan yuklab olish', 'Скачать приложение DezoMax в Google Play')}">
+      <img class="h5-gplay-ic" src="images/logo/app-icon-2026.png" width="96" height="96" alt="" loading="lazy" decoding="async">
       <span class="h5-gplay-copy">
         <span class="h5-gplay-eye">${L('Android uchun ilova', 'Приложение для Android')}</span>
         <strong>${L('DezoMax endi <em>telefoningizda</em>', 'DezoMax теперь <em>в телефоне</em>')}</strong>
         <span class="h5-gplay-txt">${L('Kinolarni yuklab olib internetsiz ko‘ring, yangi kinolar haqida birinchi bo‘lib xabar oling', 'Скачивайте фильмы и смотрите без интернета, узнавайте о новинках первыми')}</span>
       </span>
       <span class="h5-gplay-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00D7FE" d="M3.6 2.3 13.8 12 3.6 21.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#FFCE00" d="m17.2 8.6-3.4 3.4 3.4 3.4 3.9-2.2c1.1-.6 1.1-1.8 0-2.4z"/><path fill="#00F076" d="M3.6 2.3c.3-.2.8-.2 1.3.1l12.3 6.2-3.4 3.4z"/><path fill="#FF3A44" d="m13.8 12 3.4 3.4-12.3 6.2c-.5.3-1 .3-1.3.1z"/></svg><span><small>${L('Yuklab olish', 'Скачать в')}</small>Google Play</span></span>
-    </a></section>`;
+    </a>`;
   }
 
   /* Telegram bot banneri (2026-12-04): bot kino qidiradi, saytni Mini App sifatida ochadi */
   const TG_BOT_URL = 'https://t.me/dezomaxuserbot';
   function tgBotHTML() {
-    return `<section class="h5-sec h5-wrap"><a class="h5-gplay is-tgbot" href="${TG_BOT_URL}" target="_blank" rel="noopener" aria-label="${L('DezoMax Telegram botini ochish', 'Открыть Telegram-бот DezoMax')}">
+    return `<a class="h5-gplay is-tgbot" href="${TG_BOT_URL}" target="_blank" rel="noopener" aria-label="${L('DezoMax Telegram botini ochish', 'Открыть Telegram-бот DezoMax')}">
       <span class="h5-gplay-ic h5-tg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.9c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 2.9c.9-.3 1.7.2 1.4 1.4z"/></svg></span>
       <span class="h5-gplay-copy">
         <span class="h5-gplay-eye">@dezomaxuserbot</span>
@@ -592,7 +592,12 @@
         <span class="h5-gplay-txt">${L('Kino nomini yozing — bot darhol topib beradi. DezoMax Telegram ichida ham ochiladi', 'Напишите название — бот сразу найдёт фильм. DezoMax открывается прямо в Telegram')}</span>
       </span>
       <span class="h5-gplay-btn h5-tg-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.9c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 2.9c.9-.3 1.7.2 1.4 1.4z"/></svg><span><small>Telegram</small>${L('Botni ochish', 'Открыть бота')}</span></span>
-    </a></section>`;
+    </a>`;
+  }
+
+  /* Ilova va Telegram banneri — bitta qatorda yonma-yon (2026-12-16); ilovada faqat Telegram, tor ekranda ustma-ust */
+  function bannersHTML() {
+    return `<section class="h5-sec h5-wrap"><div class="h5-gp-row">${playHTML()}${tgBotHTML()}</div></section>`;
   }
 
   function appHTML() {
@@ -1032,8 +1037,7 @@
     out.push('<div id="dzxShorts"></div>');   // Shorts — pastki menyudan shu yerga ko'chdi (2026-12-11), fillShorts() to'ldiradi
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
     out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
-    out.push(playHTML());   // Android ilova → Google Play (foydalanuvchi so'rovi, 2026-11-29)
-    out.push(tgBotHTML());  // Telegram bot (2026-12-04)
+    out.push(bannersHTML());   // Android ilova → Google Play (2026-11-29) + Telegram bot (2026-12-04), bitta qatorda
     const trending = take('trending'), uzbek = take('uzbek'), popular = take('popular') || take('top'), fresh = take('new');
     const series = take('series'), cartoons = take('cartoons'), tahlil = take('tahlil'), studios = take('studios');
     take('top');
