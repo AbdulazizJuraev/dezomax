@@ -888,7 +888,7 @@
     }).slice(20, 40);
     if (list.length < 12) return '';
     const cols = [0, 1, 2, 3, 4].map(c => list.filter((_, i) => i % 5 === c));
-    const col = (c, k) => `<div class="h5-mos-c${k % 2 ? ' is-down' : ''}" style="--d:${40 + k * 6}s"><div>${[...c, ...c].map((m, i) => `<img src="${esc(tallOf(m, 'w154'))}" alt="" loading="lazy" decoding="async"${i >= c.length ? ' aria-hidden="true"' : ''} onerror="this.style.visibility='hidden'">`).join('')}</div></div>`;
+    const col = (c, k) => `<div class="h5-mos-c${k % 2 ? ' is-down' : ''}" style="--d:${40 + k * 6}s"><div>${[...c, ...c].map((m, i) => `<img src="${esc(tallOf(m, 'w342'))}" srcset="${esc(tallOf(m, 'w185'))} 185w, ${esc(tallOf(m, 'w342'))} 342w, ${esc(tallOf(m, 'w500'))} 500w" sizes="(max-width: 760px) 34vw, 20vw" alt="" loading="lazy" decoding="async"${i >= c.length ? ' aria-hidden="true"' : ''} onerror="this.style.visibility='hidden'">`).join('')}</div></div>`;
     return `<section class="h5-sec h5-wrap"><div class="h5-mos" data-anim>
       <div class="h5-mos-in" aria-hidden="true">${cols.map(col).join('')}</div>
       <div class="h5-mos-cap"><b>${L(`${nOf('all', () => MOVIES.length)} ta kino — yoki faqat sevganlaringiz.`, `${nOf('all', () => MOVIES.length)} фильмов — или только любимые.`)}</b>
