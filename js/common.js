@@ -3,6 +3,15 @@
    Barcha sahifalarda ishlatiladi.
    ============================================================ */
 
+/* Shorts bo'limi VAQTINCHA o'chirilgan (2026-12-16, foydalanuvchi so'rovi). Qaytarish: shu qatorni false qiling.
+   Bosh sahifa qatori, menyu havolalari, kino sahifasidagi qator va shorts.html (bosh sahifaga yo'naltiradi) — hammasi shu bayroqqa bog'liq. */
+const SHORTS_OFF = true;
+if (SHORTS_OFF) {
+  const st = document.createElement('style');
+  st.textContent = 'a[href^="shorts.html"], a[href$="/shorts.html"] { display: none !important; }';   // HTML'dagi tayyor havolalar (pastki qism, bosh sahifa chiplari)
+  (document.head || document.documentElement).appendChild(st);
+}
+
 /* Kinopoisk uslubi — TEST (bosh sahifada ?kp=1 yoqadi, ?kp=0 o'chiradi; js/home5.js): kartochkalar nomsiz */
 try { if (localStorage.getItem('dzx_kp') !== '0' && !/[?&]kp=0/.test(location.search)) document.documentElement.classList.add('dzx-kp'); } catch (e) {}
 
@@ -1463,7 +1472,7 @@ function enhanceHeader(header, page) {
     ['catalog.html?type=serial', 'nav.series'], ['catalog.html?type=multfilm', ru ? 'Мультфильмы' : 'Multfilmlar'], ['marvel.html', 'nav.marvel'],
     ['shorts.html', 'Shorts'], ['sport.html', 'nav.sport'], ['live.html', ru ? 'Прямой эфир' : 'Jonli efir'], ['qiziqarli.html', ru ? 'Интересное' : 'Siz uchun Qiziqarli'], ['tv.html', 'nav.tv'], ['favorites.html', 'nav.favorites'],
     ['downloads.html', 'nav.downloads'], ['plans.html', ru ? 'Тарифы' : 'Tariflar'], ['account.html', 'nav.account']
-  ].filter(([h]) => h !== 'plans.html' || SUBS_LINKS());
+  ].filter(([h]) => (h !== 'plans.html' || SUBS_LINKS()) && !(SHORTS_OFF && h === 'shorts.html'));
   const lbl = k => (k.startsWith('nav.') && typeof t === 'function' ? t(k) : k);
   const drawer = document.createElement('div');
   drawer.className = 'nav-drawer';

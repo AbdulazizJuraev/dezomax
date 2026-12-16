@@ -382,6 +382,7 @@
      Kanallar aralash (FarZidGuy, rasmiy studiyalar…); short qaysi kino haqida bo'lsa (p) — kartada o'sha kinoning
      posteri (bunday shortslar oldinroq), aks holda YouTube kadri */
   function shortsHTML() {
+    if (typeof SHORTS_OFF !== 'undefined' && SHORTS_OFF) return '';   // Shorts vaqtincha o'chiq (js/common.js SHORTS_OFF)
     const all = typeof SHORTS !== 'undefined' ? SHORTS.filter(s => s && s.id) : [];
     if (!all.length) return '';
     const groups = {};

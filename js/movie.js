@@ -624,6 +624,7 @@ function setMovieSeo(m) {
 function mountShorts(m) {
   const box = document.getElementById('mvShorts');
   if (!box) return;
+  if (typeof SHORTS_OFF !== 'undefined' && SHORTS_OFF) { box.remove(); return; }   // Shorts vaqtincha o'chiq (js/common.js SHORTS_OFF)
   const draw = () => {
     const list = (typeof SHORTS !== 'undefined' ? SHORTS : []).filter(s => s && Array.isArray(s.m) && s.m.includes(m.id)).slice(0, 16);
     if (!list.length) return;

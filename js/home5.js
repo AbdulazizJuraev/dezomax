@@ -1005,6 +1005,7 @@
   function fillShorts() {
     const box = document.getElementById('dzxShorts');
     if (!box) return;
+    if (typeof SHORTS_OFF !== 'undefined' && SHORTS_OFF) { box.remove(); return; }   // Shorts vaqtincha o'chiq (js/common.js SHORTS_OFF)
     if (typeof SHORTS !== 'undefined') { box.outerHTML = shortsHTML(); return; }
     if (shortsAsked) return;
     shortsAsked = true;

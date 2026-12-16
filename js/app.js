@@ -630,6 +630,7 @@ function rowShape(list) {
 /* ---------- «Shorts» qatori (js/data-shorts.js) — tik kartalar, bosilsa shorts.html lentasi shu shortdan ---------- */
 const SHORTS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 9.6l-1.3-.6 1.2-.6c2-1 2.8-3.4 1.8-5.4S16.1.2 14.1 1.2L5.8 5.4C4.4 6.1 3.6 7.6 3.7 9.1c.1 1.5 1 2.8 2.4 3.4l1.3.6-1.2.6c-2 1-2.8 3.4-1.8 5.4s3.4 2.8 5.4 1.8l8.3-4.2c1.4-.7 2.2-2.2 2.1-3.7-.1-1.5-1-2.8-2.4-3.4zM10 15V9l5 3-5 3z"/></svg>';
 function shortsRowHTML() {
+  if (typeof SHORTS_OFF !== 'undefined' && SHORTS_OFF) return '';   // Shorts vaqtincha o'chiq (js/common.js SHORTS_OFF)
   const list = typeof SHORTS !== 'undefined' ? SHORTS.slice(0, 24) : [];
   if (!list.length) return '';
   return `
