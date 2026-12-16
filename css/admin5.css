@@ -481,3 +481,13 @@ ol.pz-list li[data-movie] .pz-pst { width: 30px; height: 44px; }
 .pz-c-dev b{color:#cfd6df;font-weight:600}
 .pz-ip{cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.25)}
 .pz-approx{color:#f5b83d}
+
+/* Odysee bo'limi */
+.ody-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #ffffff14; }
+.ody-row input[type=checkbox] { width: 16px; height: 16px; flex: none; accent-color: #c8f542; }
+.ody-row b { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
+.ody-row small, .ody-st, .ody-empty { color: #999; }
+.ody-st.is-done { color: #c8f542; }
+.ody-st.is-failed { color: #ff7a7a; }
+.ody-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.ody-actions .a4-btn:disabled { opacity: .45; }

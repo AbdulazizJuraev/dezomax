@@ -1119,7 +1119,7 @@ const A4_NAV = [
   ['Import', [['tg', 'tg', 'Telegram'], ['rutube', 'rutube', 'RuTube'], ['channels', 'yt', 'Kanallar'], ['langvid', 'lang', 'Til videolari']]],
   ['Auditoriya', [['comments', 'chat', 'Sharhlar', () => (typeof cm !== 'undefined' && cm.counts ? cm.counts.new : 0), 'n'], ['notify', 'bell', 'Bildirishnomalar'], ['promo', 'chat', 'Promokodlar']]],
   ['Sayt', [['site', 'gear', 'Sozlamalar'], ['logo', 'film', 'Video belgisi']]],
-  ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira'], ['server', 'server', 'Server']]]
+  ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira'], ['odysee', 'server', 'Odysee'], ['server', 'server', 'Server']]]
 ];
 const a4Icon = k => A4_ICONS[k] || NAV_ICONS[k] || '';
 let a4Counts = null;   // badge sonlari — har renderMain'da qayta hisoblanmaydi (13 000+ kino), kino saqlanganda yangilanadi
@@ -1204,6 +1204,7 @@ function renderMain() {
   else if (view === 'channels') renderChannelsView();
   else if (view === 'groups') renderGroupsView();
   else if (view === 'backup') renderBackupView();
+  else if (view === 'odysee') renderOdyseeView();
   else if (view === 'server') renderServerView();
   else if (view === 'dups') renderDupView();
   else if (view === 'broken') renderBrokenView();
