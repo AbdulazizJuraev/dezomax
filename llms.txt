@@ -1,0 +1,26 @@
+# DezoMax
+
+> DezoMax (dezomax.uz) — o'zbek tilida kinolar, tarjima filmlar, seriallar va multfilmlarni onlayn ko'rish sayti. Telekanallar, sport, ob-havo va valyuta kurslari ham bor. Sayt tillari: o'zbek (lotin) va rus. Узбекский кинотеатр онлайн: фильмы, сериалы, мультфильмы, ТВ.
+
+DezoMax — Android ilovasi ham mavjud: "Dezo Max: seriallar, kino, TV" (Google Play, paket: uz.dezomax.app).
+
+## Asosiy bo'limlar
+
+- [Bosh sahifa](https://dezomax.uz/): yangi va ommabop kinolar, seriallar, multfilmlar
+- [Katalog](https://dezomax.uz/catalog.html): barcha kinolar, tur va janr bo'yicha filtr, nom, rejissyor yoki aktyor bo'yicha qidiruv
+- [Marvel](https://dezomax.uz/marvel.html): Marvel Studios filmlari — treylerlar, aktyorlar, chiqish sanasi, byudjet va kassa
+- [Telekanallar](https://dezomax.uz/tv.html): O'zbekiston telekanallari jonli efirda
+- [Sport](https://dezomax.uz/sport.html): futbol o'yinlari jadvali va yangiliklar
+- [Qiziqarli](https://dezomax.uz/qiziqarli.html): rasmiy kanallardan videolar — podkast, musiqa, ilm-fan, sayohat, avto
+- [Ob-havo](https://dezomax.uz/ob-havo.html): O'zbekiston shaharlari bo'yicha bugun, ertaga va 10 kunlik prognoz
+- [Valyuta](https://dezomax.uz/valyuta.html): Markaziy bank valyuta kurslari va konvertor
+- [Biz haqimizda](https://dezomax.uz/about.html): bepul onlayn kinoteatr haqida
+
+## Film sahifalari
+
+Har bir film alohida sahifada: `https://dezomax.uz/film/<nom>-<id>.html`. Sahifada film nomi, chiqqan yili, davlati, tavsifi, tarjima tili (masalan, o'zbek tilida) va ko'rish pleyeri bor. Sahifalarda schema.org `Movie` turidagi strukturali ma'lumot berilgan.
+
+## Texnik
+
+- [Sitemap](https://dezomax.uz/sitemap.xml)
+- [robots.txt](https://dezomax.uz/robots.txt)
