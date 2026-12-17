@@ -318,7 +318,10 @@ async function serveVideoPage(request, env, url, r) {
     .replace(/<link\s+rel="alternate"\s+hreflang[^>]*>\s*/gi, '')
     .replace(/<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\s*/gi, '')
     .replace(/<meta charset="UTF-8">/i, `<meta charset="UTF-8">\n<base href="/">\n<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#'+${JSON.stringify(hash)});window.DZX_VIDEO=${JSON.stringify({ id: r.id, k: e.k, c: e.c })}</script>`);
+  // 2026-12-17: ~89 000 ta yupqa video sahifa Google'ning skanerlash byudjetini yeb qo'ymasin (GSC: 95 784 «aniqlandi, indekslanmadi») —
+  // qidiruvdan yashiriladi, sahifa va ichki havolalar ishlayveradi (film sahifalariga e'tibor qolsin)
   const tags = `
+<meta name="robots" content="noindex, follow">
 <meta name="description" content="${escapeAttr(desc)}">
 <link rel="canonical" href="${escapeAttr(canonical)}">
 <meta property="og:type" content="video.other">
@@ -338,6 +341,7 @@ async function serveVideoPage(request, env, url, r) {
   for (const key of ['content-length', 'content-encoding', 'etag', 'last-modified', 'content-md5']) headers.delete(key);
   headers.set('content-type', 'text/html; charset=utf-8');
   headers.set('cache-control', 'public, max-age=300');
+  headers.set('x-robots-tag', 'noindex, follow');
   return new Response(request.method === 'HEAD' ? null : html, { status: 200, headers });
 }
 
