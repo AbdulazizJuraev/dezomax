@@ -36,7 +36,7 @@ const ADS_CONFIG = {
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
   vastUrl: '',
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
-  prerollEveryMin: 10,    // ikki video reklama orasida kamida shuncha daqiqa
+  prerollEveryMin: 5,     // ikki video reklama orasida kamida shuncha daqiqa (2026-12-17: 10 → 5, daromadni oshirish uchun; eCPM interstitialda eng yuqori)
   // Android ilova (AdMob): kino oldidan interstitial blok ID ('ca-app-pub-.../...')
   admob: { interstitial: '' },
   // Android ilova (Yandex Mobile Ads, ilova ID 20536005): AdMob'dan oldin ishlatiladi.
@@ -50,7 +50,7 @@ const ADS_CONFIG = {
     native: 'R-M-20536005-3',         // sahifa qatorlari orasida
     feed: 'R-M-20536005-5'            // bosh sahifa va kino sahifasi oxirida
   },
-  appOpenEveryMin: 30     // ilova ochilganda reklama — kamida shuncha daqiqada bir marta
+  appOpenEveryMin: 20     // ilova ochilganda reklama — kamida shuncha daqiqada bir marta (2026-12-17: 30 → 20)
 };
 
 const Ads = (() => {
@@ -398,9 +398,9 @@ const Ads = (() => {
      Banner — WebView ostidagi alohida qator. Nativ va lenta — sahifada qoldirilgan bo'sh joy ustida turadi:
      joy o'zgarsa yoki ustiga oyna/menyu chiqsa, ilovaga xabar beriladi. Eski ilovada caps() yo'q — hech narsa o'zgarmaydi. */
   const plug = () => window.Capacitor?.Plugins?.DezoAds;
-  let capsP = null;
+  let capsP = null, canFloat = false, dockOn = false;
   function caps() {
-    if (!capsP) capsP = native() && plug() ? Promise.resolve().then(() => plug().caps()).then(r => !!r?.inline).catch(() => false) : Promise.resolve(false);
+    if (!capsP) capsP = native() && plug() ? Promise.resolve().then(() => plug().caps()).then(r => { canFloat = !!r?.float; return !!r?.inline; }).catch(() => false) : Promise.resolve(false);
     return capsP;
   }
   const page = () => (/\/kino\//.test(location.pathname) || /\/film\//.test(location.pathname) ? 'movie'
@@ -412,7 +412,8 @@ const Ads = (() => {
     const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
     const tab = document.querySelector('nav.tabbar');
     const r = tab && tab.getBoundingClientRect();
-    const bottom = r && r.height && r.top < innerHeight ? Math.max(0, innerHeight - r.top) : 0;
+    let bottom = r && r.height && r.top < innerHeight ? Math.max(0, innerHeight - r.top) : 0;
+    if (bottom && document.documentElement.classList.contains('has-float-banner')) bottom += 58;   // menyu tepasidagi banner
     return { top: Math.round(top), bottom: Math.round(bottom) };
   }
   const fullView = () => !!document.fullscreenElement || document.documentElement.classList.contains('pv-imm') || innerWidth > innerHeight;
@@ -438,7 +439,30 @@ const Ads = (() => {
       const sig = [msg.x, msg.y, msg.visible, msg.top, msg.bottom].join();
       if (sig !== s.last) { s.last = sig; plug().move(msg).catch(() => {}); }
     }
-    plug().bannerVisible({ on: !fullView() }).catch(() => {});
+    plug().bannerVisible(dockState()).catch(() => {});
+  }
+
+  /* Pastki banner joyi. Yangi ilova (1.13.0): pastki menyu tepasida; menyu yo'q sahifada — eng pastda.
+     Eski ilova faqat eng pastda ko'rsata oladi. Menyu ustiga oyna chiqsa yoki yozish boshlansa — yashiriladi. */
+  function dockState() {
+    let on = !fullView(), above = 0;
+    const tab = canFloat && document.querySelector('nav.tabbar');
+    const r = tab && tab.getBoundingClientRect();
+    if (r && r.height && r.top < innerHeight) {
+      above = Math.round(innerHeight - r.top) + 8;
+      const y = r.top + r.height / 2;
+      if ([r.left + 12, r.left + r.width / 2, r.right - 12].some(x => !tab.contains(document.elementFromPoint(x, y)))) on = false;
+      if (document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]), textarea')) on = false;
+    }
+    if (dockOn) {
+      const h = document.documentElement;
+      h.classList.toggle('has-float-banner', above > 0);
+      h.classList.toggle('has-app-banner', !above);   // pastda turganda menyu bannerga yaqin tushadi (style.css)
+      // pastda turganda tizim paneli o'rnini banner egallaydi — sahifa unga joy qoldirmasin
+      if (above) { if (h.dataset.sab !== undefined) { h.style.setProperty('--app-sab', h.dataset.sab); delete h.dataset.sab; } }
+      else { if (h.dataset.sab === undefined) h.dataset.sab = h.style.getPropertyValue('--app-sab'); h.style.setProperty('--app-sab', '0px'); }
+    }
+    return { on, above, vw: innerWidth };
   }
   function startTick() {
     if (ticking) return;
@@ -525,11 +549,10 @@ const Ads = (() => {
     const p = page();
     const BANNER_OFF = true;   // pastki banner vaqtincha o'chirilgan (2026-12-11, foydalanuvchi so'rovi) — yoqish: false
     const unit = BANNER_OFF || NO_BANNER.test(p) ? '' : p === 'movie' ? C.yandexApp.bannerMovie : C.yandexApp.banner;
-    plug().banner({ unit }).then(() => {
+    plug().banner({ unit, ...dockState() }).then(() => {
       if (!unit) return;
-      // pastki tizim paneli o'rnini banner egallaydi — sahifa unga joy qoldirmasin
-      document.documentElement.style.setProperty('--app-sab', '0px');
-      document.documentElement.classList.add('has-app-banner');   // pastki menyu bannerga yaqinroq tushadi (style.css)
+      dockOn = true;
+      tick();
       startTick();
     }).catch(() => {});
 
