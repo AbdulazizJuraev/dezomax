@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T03:29:02.278Z",
+  "updated": "2026-12-17T18:23:56.326Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -96,6 +96,16 @@
       "image": "https://upload.wikimedia.org/wikipedia/en/9/9f/Troy_03500296.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
       "cover": "",
       "created": "2026-12-15T03:29:01.322Z"
+    },
+    {
+      "id": "nmxrw1l6o",
+      "title": "Yangi kino qo‘shildi 🎬",
+      "body": "«Kalmar o'yini 1-mavsum: 1-qism» endi DezoMax’da. Hoziroq tomosha qiling!",
+      "at": null,
+      "url": "movie.html?id=25945",
+      "image": "https://dezocloud.uz/t/B7uTVnLDqJsm?s=9tttxWAP5FBR9fFlulRPBqL8",
+      "cover": "",
+      "created": "2026-12-17T18:23:55.777Z"
     }
   ]
 }
