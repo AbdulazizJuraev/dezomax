@@ -917,6 +917,8 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
   #h5Rows .h5-poster:not(.h5-cw *) .h5-info .h5-m { display: none; }
   #h5Rows .h5-poster:not(.h5-cw *) .h5-hm { font-size: .8rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #h5Rows .h5-poster:not(.h5-cw *) .h5-hr { display: flex; gap: 12px; font-size: .82rem; font-weight: 800; }
+  /* xira (frosted) panel: poster ustida shaffof, orqasi xiralashadi */
+  #h5Rows .h5-poster:not(.h5-cw *) .h5-info { padding: 14px 14px 13px; background: rgba(24, 24, 27, .55); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); text-shadow: none; }
   #h5Rows .h5-poster:not(.h5-cw *) .h5-hr { align-items: baseline; gap: 8px; font-size: .9rem; }
   #h5Rows .h5-poster:not(.h5-cw *) .h5-hr i { font-style: normal; color: #ffc61a; font-weight: 800; }
   #h5Rows .h5-poster:not(.h5-cw *) .h5-hr b { color: #fff; font-weight: 800; }
