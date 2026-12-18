@@ -9577,6 +9577,8 @@ body .grid.is-uni > .card .card-poster::after { content: ''; position: absolute;
   html body header.h5 .h5-tools svg { width: 15px; height: 15px; }
 }
 
+/* Ilovada banner menyu tepasida suzib turganda sahifa oxiri uning ostida qolmasin */
+@media (max-width: 900px) { html.has-float-banner body { padding-bottom: calc(120px + var(--sab)) !important; } }
 
 /* Telefon: pleyer sozlamalari — pastdan chiqadigan oyna (YouTube kabi, 2026-12-14) */
 .pst { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .55); }
