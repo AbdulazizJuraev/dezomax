@@ -708,7 +708,7 @@ function durShort(m) {
   return (sec || min >= 5) && hasFilm(m) ? fmtClock(sec || min * 60) : '';
 }
 /* 4K belgisi: faqat DezoCloud serverida o'lchangan aniq 4K (kengligi 3000+ px) kinolar — yangisi topilsa id shu yerga qo'shiladi (2026-12-18) */
-const UHD_IDS = new Set([2982]);   // Oy qulashi (Moon Fall) 3824×1600
+const UHD_IDS = new Set([2982, 4782, 12359, 13972, 21652]);   // Oy qulashi (Moon Fall) 3824×1600
 const is4k = m => !!m && UHD_IDS.has(+m.id);
 const q4kHTML = m => is4k(m) ? '<span class="badge-4k">4K</span>' : '';
 function durPillHTML(m) {
