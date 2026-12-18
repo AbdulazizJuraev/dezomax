@@ -708,11 +708,12 @@ function durShort(m) {
   return (sec || min >= 5) && hasFilm(m) ? fmtClock(sec || min * 60) : '';
 }
 /* 4K belgisi: faqat DezoCloud serverida o'lchangan aniq 4K (kengligi 3000+ px) kinolar — yangisi topilsa id shu yerga qo'shiladi (2026-12-18) */
-const UHD_IDS = new Set([2982, 4782, 21652]);   // Oy qulashi (Moon Fall) 3824×1600
+const UHD_IDS = new Set([2982, 21652]);   // Oy qulashi (Moon Fall) 3824×1600
 const is4k = m => !!m && UHD_IDS.has(+m.id);
-const UHD2K_IDS = new Set([3418,21653,4905,8612,5050,6220,6470,6475,6481,6616,6626,8116,23842,59333,60402,7739,8113,8462,8529,8592,8980,23386,24175,10343,10345,10367,10427,10467,10949,11949,12351,21667,6547,12902,20030,21059,21082,21447,21474,21483,21521,21568,21658,21688,21690,21693,21698,22087,23283]);   // 2K (2560 px) — serverdan, 2026-12-18
+const UHD2K_IDS = new Set([10949, 21483]);   // 2K (2560 px) — serverdan, 2026-12-18
 const is2k = m => !!m && UHD2K_IDS.has(+m.id);
-const isHQ = m => is4k(m) || is2k(m);
+const FHD_IDS = new Set([8529, 10367, 21059, 21082, 21658, 21653, 21690, 10467, 8462]);   // 1920 px (Full HD), 2026-12-18 ffprobe
+const isHQ = m => is4k(m) || is2k(m) || !!m && FHD_IDS.has(+m.id);
 const q4kHTML = m => is4k(m) ? '<span class="badge-4k">4K</span>' : is2k(m) ? '<span class="badge-4k is-2k">2K</span>' : '';
 function durPillHTML(m) {
   const s = durShort(m);
