@@ -9777,3 +9777,10 @@ html body.page-shorts .sh-actions b:empty { display: none; }
 .h5-badge.is-uz ~ .badge-4k { top: 34px; }
 .badge-4k.is-inline { position: static; display: inline-block; vertical-align: middle; padding: 1px 8px; font-size: 12px; box-shadow: none; }
 .m5-meta .badge-4k.is-inline { background: linear-gradient(135deg, #ffd54a, #ff9f1a) !important; color: #1a1100 !important; border: 0 !important; font-weight: 900; }
+
+/* 4K film saytda emas, ilovada ko'riladi (js/movie.js mountPlayer) */
+.uhd-gate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:260px;padding:28px 20px;background:#101012;border-radius:14px;color:#f4f4f5}
+.uhd-gate h3{margin:0;font-size:20px}
+.uhd-gate p{margin:0;color:#a1a1aa;max-width:420px}
+.uhd-btn{margin-top:6px;padding:12px 26px;border-radius:999px;background:#c8ff3d;color:#0a0a0b;font-weight:700;text-decoration:none}
+.uhd-gate .badge-4k.is-inline{position:static}

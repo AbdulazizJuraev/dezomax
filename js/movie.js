@@ -156,6 +156,11 @@ function mountPlayer(url) {
   const isFull = !!movie && url !== movie.trailer;   // film yoki serial qismi (treyler emas) — oldidan intro
   window.dzxNowUrl = url;              // «Davom ettirish» (pastda) — faqat to'liq film kuzatiladi, treyler emas
   const box = document.getElementById('playerBox');
+  // 4K film (UHD_IDS) — saytda emas, faqat Android ilovada ko'riladi (2026-12-18)
+  if (isFull && is4k(movie) && !IS_APP && box) {
+    box.innerHTML = `<div class="uhd-gate"><span class="badge-4k is-inline">4K</span><h3>${LANG === 'ru' ? 'Фильм в 4K доступен в приложении' : 'Bu 4K film faqat ilovada ko‘riladi'}</h3><p>${LANG === 'ru' ? 'Скачайте приложение Dezo Max, чтобы смотреть в высоком качестве.' : 'Yuqori sifatda ko‘rish uchun Dezo Max ilovasini yuklab oling.'}</p><a class="uhd-btn" href="${PROMO_PLAY}" target="_blank" rel="noopener">${LANG === 'ru' ? 'Скачать приложение' : 'Ilovani yuklab oling'}</a></div>`;
+    return;
+  }
   // RuTube til videosi ochiq turgan bo'lsa (js/rutube.js) — o'chiramiz, tugmalarda «Asosiy video» faol
   if (box && box.classList.contains('rt-box')) {
     box.classList.remove('rt-box', 'rt-failed');
