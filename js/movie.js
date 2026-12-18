@@ -709,7 +709,7 @@ function renderMovie() {
     movie.year ? `<span>${ic('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}${ru ? 'Год' : 'Chiqqan'}: <b>${movie.year}</b></span>` : '',
     durT && durT !== '—' ? `<span>${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<b>${esc(durT)}</b></span>` : '',
     `<span>${esc(typeName(movie.type))}</span>`,
-    is4k(movie) ? '<span class="badge-4k is-inline">4K</span>' : '',
+    is4k(movie) ? '<span class="badge-4k is-inline">4K</span>' : is2k(movie) ? '<span class="badge-4k is-inline is-2k">2K</span>' : '',
     movie.rating ? `<span class="m5-rt"><svg width="15" height="15" viewBox="0 0 24 24" fill="#F5C518"><path d="m12 2 3 6.5 7 .9-5.2 4.8 1.4 7L12 17.6l-6.2 3.6 1.4-7L2 9.4l7-.9z"/></svg><b>${movie.rating.toFixed(1)}</b></span>` : ''
   ].join('');
   const facts = info.filter(([k]) => ![t('movie.year'), t('movie.rating')].includes(k) && !(k === t('movie.duration') || k === t('movie.seasons') || k === 'Qismlar' || k === 'Серии'));

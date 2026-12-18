@@ -9784,3 +9784,4 @@ html body.page-shorts .sh-actions b:empty { display: none; }
 .uhd-gate p{margin:0;color:#a1a1aa;max-width:420px}
 .uhd-btn{margin-top:6px;padding:12px 26px;border-radius:999px;background:#c8ff3d;color:#0a0a0b;font-weight:700;text-decoration:none}
 .uhd-gate .badge-4k.is-inline{position:static}
+.badge-4k.is-2k{background:linear-gradient(135deg,#e4e4e7,#a1a1aa)}
