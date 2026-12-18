@@ -128,6 +128,13 @@
     return null;
   }
   const wideAny = (m, size) => wideOf(m, size) || twinWide(m, size);
+  // Kompyuterda sichqoncha poster ustiga kelganda: yil, davlat, janr va reyting (css/home5.css .h5-hx)
+  const hoverHX = m => {
+    const c0 = typeof countryOf === 'function' ? countryOf(m) : '', c = /[\p{L}]/u.test(c0) ? c0 : '';
+    const meta = [m.year, c, genreName((m.genres || [])[0]) || typeName(m.type)].filter(Boolean).join(', ');
+    const r = m.rating ? `<span class="h5-hr"><b>★ ${(+m.rating).toFixed(1)}</b></span>` : '';
+    return `<span class="h5-hx"><span class="h5-hm">${esc(meta)}</span>${r}</span>`;
+  };
   function posterHTML(m, extra = '', land = false) {
     const wide = land && wideAny(m, matchMedia('(max-width: 860px)').matches ? 'w500' : 'w780');   // telefonda keng karta ~300 px — w500 yetadi
     const img = land ? (wide || cardImg(m)) : cardImg(m);
@@ -140,7 +147,7 @@
       ${m.rating ? `<span class="h5-badge">★ ${(+m.rating).toFixed(1)}</span>` : ''}
       ${st === 'uz' ? `<span class="h5-badge is-uz">UZ</span>` : ''}
       ${dur ? `<span class="h5-dur">${dur}</span>` : ''}
-      <span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${langTag(m)}${esc(title(m))}</span><span class="h5-m">${esc(subOf(m))}</span></span>${extra}</a>`;
+      <span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${langTag(m)}${esc(title(m))}</span><span class="h5-m">${esc(subOf(m))}</span>${hoverHX(m)}</span>${extra}</a>`;
   }
   // bitta serialning alohida qo'shilgan qismlari — qatorda bir marta
   const baseTitle = m => norm(title(m)).replace(/[\s.,:–—-]*\d+\s*-?\s*(qism|seriya|серия|bolim|bo‘lim)(\s.*)?$/i, '').trim();
