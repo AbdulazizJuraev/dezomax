@@ -132,7 +132,7 @@
   const hoverHX = m => {
     const c0 = typeof countryOf === 'function' ? countryOf(m) : '', c = /[\p{L}]/u.test(c0) ? c0 : '';
     const meta = [m.year, c, genreName((m.genres || [])[0]) || typeName(m.type)].filter(Boolean).join(', ');
-    const r = m.rating ? `<span class="h5-hr"><b>★ ${(+m.rating).toFixed(1)}</b></span>` : '';
+    const r = m.rating ? `<span class="h5-hr"><i>★ ${L('Reyting', 'Рейтинг')}</i><b>${(+m.rating).toFixed(1)}</b></span>` : '';
     return `<span class="h5-hx"><span class="h5-hm">${esc(meta)}</span>${r}</span>`;
   };
   function posterHTML(m, extra = '', land = false) {
