@@ -5,23 +5,23 @@
    (asosiy tugma, badge, o'sish). Tugmalar dumaloq emas — 10px burchak, kartalar 16px.
    ============================================================ */
 .page-admin {
-  --a-bg: #0f0f0f; --a-s1: #161616; --a-s2: #1e1e1e; --a-s3: #262626;
-  --a-ln: #242424; --a-ln2: #333;
-  --a-tx: #f2f2f2; --a-dim: #8c8c8c; --a-fa: #5c5c5c;
+  --a-bg: #0a0a0b; --a-s1: #151517; --a-s2: #1c1c20; --a-s3: #26262b;
+  --a-ln: #26262b; --a-ln2: #34343a;
+  --a-tx: #f4f4f5; --a-dim: #8b8b94; --a-fa: #5c5c64;
   --a-lime: #c6ff3d; --a-limes: rgba(198, 255, 61, .12);
   --a-green: #3ddc84; --a-greens: rgba(61, 220, 132, .12);
   --a-red: #ff5c5c; --a-reds: rgba(255, 92, 92, .12);
   --a-amber: #ffb547; --a-ambers: rgba(255, 181, 71, .12);
   --a-orange: #ffb547; --a-oranges: rgba(255, 181, 71, .12);
   /* ichki sahifalar (adm-*, acc-*) saytning o'zgaruvchilaridan foydalanadi — ular ham shu palitraga o'tadi */
-  --bg: #0f0f0f; --bg-2: #161616; --surface: #161616; --surface-2: #1e1e1e;
-  --line: #242424; --line-strong: #333;
-  --text: #f2f2f2; --text-dim: #8c8c8c; --text-faint: #5c5c5c;
+  --bg: #0a0a0b; --bg-2: #151517; --surface: #151517; --surface-2: #1c1c20;
+  --line: #26262b; --line-strong: #34343a;
+  --text: #f4f4f5; --text-dim: #8b8b94; --text-faint: #5c5c64;
   --r: 16px;
   background: var(--a-bg) !important;
   font-size: 14px;
 }
-html:has(.page-admin), .page-admin { background: #0f0f0f !important; }
+html:has(.page-admin), .page-admin { background: #0a0a0b !important; }
 
 /* Unbounded sarlavhalar o'rniga — maketdagidek Manrope 800 */
 .page-admin h1, .page-admin h2, .page-admin h3, .page-admin .a4-head h1 { font-family: 'Manrope', system-ui, sans-serif !important; font-weight: 800 !important; letter-spacing: -.02em; }
@@ -35,8 +35,8 @@ html:has(.page-admin), .page-admin { background: #0f0f0f !important; }
 .a4-grp { margin: 0; padding: 18px 10px 6px; color: var(--a-fa); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .a4-it { height: 38px; padding: 0 10px; border-radius: 10px; color: var(--a-dim); font-weight: 500; }
 .a4-it:hover { background: var(--a-s1); color: var(--a-tx); }
-.a4-it.is-on { background: var(--a-s2); color: var(--a-tx); font-weight: 700; }
-.a4-it.is-on svg { color: var(--a-tx); }
+.a4-it.is-on { background: var(--a-limes); color: var(--a-lime); font-weight: 700; }
+.a4-it.is-on svg { color: var(--a-lime); }
 .a4-it em { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 20px; background: var(--a-s2); color: var(--a-dim); }
 .a4-it em.n { background: var(--a-lime); color: #0f0f0f; }
 .a4-it em.w { background: var(--a-ambers); color: var(--a-amber); }
@@ -51,7 +51,7 @@ html:has(.page-admin), .page-admin { background: #0f0f0f !important; }
 .a4-out:hover { color: var(--a-tx); border-color: var(--a-ln2); }
 
 /* ---------- yuqori qator ---------- */
-.a4-top { background: rgba(15, 15, 15, .97); padding: calc(14px + var(--app-sat, 0px)) 36px 14px; }
+.a4-top { background: rgba(10, 10, 11, .97); padding: calc(14px + var(--app-sat, 0px)) 36px 14px; }
 .a4-srch { height: 38px; border-radius: 10px; background: var(--a-s1); border-color: var(--a-ln); color: var(--a-dim); max-width: 420px; }
 .a4-srch:focus-within { border-color: #3a3a3a; }
 .a4-srch input { font-weight: 500; }
@@ -101,7 +101,7 @@ html:has(.page-admin), .page-admin { background: #0f0f0f !important; }
 .page-admin .acc-input:focus, .page-admin .a4-in:focus { border-color: #3a3a3a; outline: 0; box-shadow: none; }
 .page-admin .btn { border-radius: 10px; }
 .page-admin .btn-primary { background: var(--a-lime); color: #0f0f0f; box-shadow: none; }
-.page-admin .adm-savebar { background: rgba(15, 15, 15, .98); border-top: 1px solid var(--a-ln); }
+.page-admin .adm-savebar { background: rgba(10, 10, 11, .98); border-top: 1px solid var(--a-ln); }
 .page-admin .adm-item, .page-admin .adm-pick { border-radius: 12px; }
 .page-admin select.acc-input option, .page-admin select.acc-input optgroup { background: #1e1e1e; color: #f2f2f2; }
 
@@ -134,9 +134,9 @@ html:has(.page-admin), .page-admin { background: #0f0f0f !important; }
   .a4-ct { padding: 20px 16px 110px; }
   .a4-head h1 { font-size: 24px !important; }
   .a4-add { padding: 0 12px; }
-  .a4-tabs { background: rgba(15, 15, 15, .97) !important; border-top: 1px solid var(--a-ln) !important; }
+  .a4-tabs { background: rgba(10, 10, 11, .97) !important; border-top: 1px solid var(--a-ln) !important; }
   .a4-tabs > button { color: var(--a-dim); font-weight: 600; font-size: 11px; }
-  .a4-tabs > button.is-on { color: var(--a-tx); }
+  .a4-tabs > button.is-on { color: var(--a-lime); }
   .a4-tabs .a4-plus { width: 48px; height: 48px; border-radius: 14px; box-shadow: none; }
   .a4-side { background: var(--a-bg); }
 }
