@@ -70,6 +70,8 @@ for (const list of SOURCES) {
   }
 }
 M.filter(m => m.featured).forEach(m => pick.add(m.id));
+// «Yuqori sifatli filmlar» (4K) — js/common.js UHD_IDS bilan bir xil bo'lsin
+[2982, 4782, 12359, 13972, 21652].forEach(id => ids.has(id) && pick.add(id));
 // studiyalar: har bir kanal franshizasidan bittadan (v4.js studioReady)
 const chFr = new Set();
 for (const m of M) if (m.ch && m.franchise && !chFr.has(m.franchise)) { chFr.add(m.franchise); pick.add(m.id); }
