@@ -707,6 +707,10 @@ function durShort(m) {
   const sec = Math.round(+m.sec || 0), min = Math.round(+m.duration || 0);
   return (sec || min >= 5) && hasFilm(m) ? fmtClock(sec || min * 60) : '';
 }
+/* 4K belgisi: faqat DezoCloud serverida o'lchangan aniq 4K (kengligi 3000+ px) kinolar — yangisi topilsa id shu yerga qo'shiladi (2026-12-18) */
+const UHD_IDS = new Set([2982]);   // Oy qulashi (Moon Fall) 3824×1600
+const is4k = m => !!m && UHD_IDS.has(+m.id);
+const q4kHTML = m => is4k(m) ? '<span class="badge-4k">4K</span>' : '';
 function durPillHTML(m) {
   const s = durShort(m);
   return s ? `<span class="card-dur">${s}</span>` : '';
@@ -840,6 +844,7 @@ function cardHTML(m) {
       ${posterHTML(m)}<span class="card-ht">${esc(title(m))}</span>
       <div class="card-overlay"><div class="card-play">${ICONS.play}</div></div>
       ${m.rating ? `<div class="badge-rating${m.rating >= 7 ? ' is-hi' : m.rating < 5 ? ' is-lo' : ''}">${ICONS.star}${m.rating.toFixed(1)}</div>` : ''}
+      ${q4kHTML(m)}
     </div>
     <div class="card-body">
       <h3 class="card-title">${langTag(m)}${esc(title(m))}</h3>
@@ -854,6 +859,7 @@ function cardHTML(m) {
       ${posterHTML(m)}<span class="card-ht">${esc(title(m))}</span>
       <div class="card-overlay"><div class="card-play">${ICONS.play}</div></div>
       ${m.rating ? `<div class="badge-rating${m.rating >= 7 ? ' is-hi' : m.rating < 5 ? ' is-lo' : ''}">${ICONS.star}${m.rating.toFixed(1)}</div>` : ''}
+      ${q4kHTML(m)}
       <div class="badge-type">${typeName(m.type)}</div>
       ${watchBadgeHTML(m)}
       ${durPillHTML(m)}

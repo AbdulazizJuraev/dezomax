@@ -9770,3 +9770,10 @@ html body.page-shorts .sh-actions b:empty { display: none; }
 .age-gate-box h2 { margin: 4px 0 0; font-size: 22px; }
 .age-gate-box p { margin: 0 0 6px; color: var(--text-dim); font-size: 14px; }
 .age-gate-box .btn { width: 100%; justify-content: center; height: 48px; }
+
+/* 4K belgisi (2026-12-18): aniq 4K kinolar kartasida va kino sahifasida */
+.badge-4k { position: absolute; top: 9px; right: 9px; z-index: 6; padding: 2px 7px; border-radius: 6px; background: linear-gradient(135deg, #ffd54a, #ff9f1a); color: #1a1100; font: 900 11px/1.5 'Manrope', sans-serif; letter-spacing: .04em; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); pointer-events: none; }
+.h5-poster .badge-4k { top: 8px; right: 8px; }
+.h5-badge.is-uz ~ .badge-4k { top: 34px; }
+.badge-4k.is-inline { position: static; display: inline-block; vertical-align: middle; padding: 1px 8px; font-size: 12px; box-shadow: none; }
+.m5-meta .badge-4k.is-inline { background: linear-gradient(135deg, #ffd54a, #ff9f1a) !important; color: #1a1100 !important; border: 0 !important; font-weight: 900; }

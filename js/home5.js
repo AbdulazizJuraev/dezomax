@@ -147,6 +147,7 @@
       ${m.rating ? `<span class="h5-badge">★ ${(+m.rating).toFixed(1)}</span>` : ''}
       ${st === 'uz' ? `<span class="h5-badge is-uz">UZ</span>` : ''}
       ${dur ? `<span class="h5-dur">${dur}</span>` : ''}
+      ${q4kHTML(m)}
       <span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${langTag(m)}${esc(title(m))}</span><span class="h5-m">${esc(subOf(m))}</span>${hoverHX(m)}</span>${extra}</a>`;
   }
   // bitta serialning alohida qo'shilgan qismlari — qatorda bir marta
