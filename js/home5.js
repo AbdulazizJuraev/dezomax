@@ -1046,6 +1046,8 @@
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
     out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
     out.push(bannersHTML());   // Android ilova → Google Play (2026-11-29) + Telegram bot (2026-12-04), bitta qatorda
+    // «Yuqori sifatli filmlar» — aniq 4K filmlar (UHD_IDS, js/common.js); 1 ta bo'lsa ham ko'rsatiladi
+    { const l = uniq(MOVIES.filter(is4k).filter(cardImg)); if (l.length) push(rowSec(L('Yuqori sifatli filmlar', 'Фильмы в высоком качестве'), '', l)); }
     const trending = take('trending'), uzbek = take('uzbek'), popular = take('popular') || take('top'), fresh = take('new');
     const series = take('series'), cartoons = take('cartoons'), tahlil = take('tahlil'), studios = take('studios');
     take('top');
