@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { SITE, moviePath, primaryMovies, seoName, episodeSkip, sitemapMovies, similarMovies } = require('./movie-seo.js');
+const { cleanDesc } = require('./clean-desc.js');
 
 const SHARD_COUNT = 128;
 const root = path.join(__dirname, '..');
@@ -92,7 +93,7 @@ function buildRecord(movie, seoPages, genres) {
     const found = genres.find(g => g.id === code);
     return cleanText(found?.uz || found?.ru || code);
   }).filter(Boolean);
-  const actualDescription = junkFree(cleanText(movie.desc?.uz || movie.desc?.ru || ''), title);
+  const actualDescription = junkFree(cleanText(cleanDesc(movie.desc?.uz || movie.desc?.ru || '')), title);
   const language = cleanText(movie.audio || movie.language || movie.lang || '');
   const languageLabel = ({ uz: 'O‘zbek tilida', ru: 'Rus tilida', en: 'Ingliz tilida', kk: 'Qozoq tilida', tr: 'Turk tilida' })[language.toLowerCase()] || '';
   const kind = ({ film: 'film', serial: 'serial', multfilm: 'multfilm', tahlil: 'tahlil', konsert: 'konsert' })[movie.type] || 'film';
@@ -141,6 +142,8 @@ function buildIndex({ movies, hidden, genres, seoPages }) {
   const inGroup = new Set();
   for (const m of visible) if (Array.isArray(m.parts) && m.parts.length > 1) for (const id of m.parts) if (id !== m.id) inGroup.add(Number(id));
   for (const id of episodeSkip(visible.filter(m => !inGroup.has(Number(m.id))))) { const row = rows.get(String(id)); if (row) row.noindex = true; }
+  // tavsifsiz (ingichka) sahifalar ham noindex — Google 99,6 ming manzildan 191 tasini olgan; kuch sifatli sahifalarga ketsin (2026-12-18)
+  for (const row of rows.values()) if (!row.hasDescription) row.noindex = true;
   // key bo'yicha guruhda ID qo'shiladigan yozuvlar: guruhda bitta asosiy bo'lsa — qolganlari, aks holda hammasi
   const clashing = key => {
     const groups = new Map();
@@ -194,7 +197,7 @@ function run(outDir) {
   const noPoster = [...rows.values()].filter(row => !row.poster).length;
   const noDescription = [...rows.values()].filter(row => !row.hasDescription).length;
   const noIndex = [...rows.values()].filter(row => row.noindex).length;
-  console.log(`SEO metadata: ${result.count} kino/serial; ${SHARD_COUNT} shard; ${(result.bytes / 1024 / 1024).toFixed(2)} MB; postersiz: ${noPoster}; tavsifsiz: ${noDescription}; noindex (takroriy qismlar): ${noIndex}`);
+  console.log(`SEO metadata: ${result.count} kino/serial; ${SHARD_COUNT} shard; ${(result.bytes / 1024 / 1024).toFixed(2)} MB; postersiz: ${noPoster}; tavsifsiz: ${noDescription}; noindex (takror qism + tavsifsiz): ${noIndex}`);
   return result;
 }
 

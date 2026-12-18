@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { buildSiteData } = require('../js/site-data-build.js');
+const { cleanDesc } = require('./clean-desc.js');
 
 const root = path.join(__dirname, '..');
 const js = f => path.join(root, 'js', f);
@@ -24,6 +25,8 @@ for (const f of ['data.js', 'data-channels.js', 'data-rutube.js']) {
 }
 const baseIds = new Set((bctx.MOVIES || []).map(m => m.id));
 
+// Telegram reklamasi tavsifdan olib tashlanadi (manba o‘zgarmaydi)
+for (const m of ctx.CUSTOM_MOVIES) if (m.desc) m.desc = Object.fromEntries(Object.entries(m.desc).map(([k, v]) => [k, cleanDesc(v)]));
 const { site, desc, shards, descShards } = buildSiteData(ctx.CUSTOM_MOVIES, ctx.HIDDEN_MOVIES || [], { baseIds });
 const writeIfChanged = (p, s) => { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) fs.writeFileSync(p, s); };
 writeIfChanged(js('data-site.js'), site);

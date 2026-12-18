@@ -22,6 +22,7 @@ const SITE = 'https://dezomax.uz/';
 const DIR = path.join(root, 'kino');
 // ruscha nusxa: ru/kino/, ru/toplam/ (tools/ru-lib.js) — sahifalar ikki marta yasaladi: L = 'uz', keyin L = 'ru'
 const { toRu, withHreflang, hasRu } = require('./ru-lib.js');
+const { cleanDesc } = require('./clean-desc.js');
 let L = 'uz';
 const T = (uz, ru) => (L === 'ru' ? ru : uz);
 const at = rel => SITE + (L === 'ru' ? 'ru/' : '') + rel;   // shu tildagi sahifa manzili (schema.org)
@@ -170,7 +171,7 @@ function moviePage(m) {
   const name = L === 'ru' ? noEmoji(m.title.ru || m.title.uz) : noEmoji(m.title.uz || m.title.ru);
   const ru = L === 'ru' ? (m.title.uz && noEmoji(m.title.uz) !== name ? noEmoji(m.title.uz) : '') : m.title.ru && m.title.ru !== name ? noEmoji(m.title.ru) : '';
   const year = m.year ? ` (${m.year})` : '';
-  const text = noEmoji((m.desc && (L === 'ru' ? m.desc.ru : m.desc.uz || m.desc.ru)) || '');
+  const text = noEmoji(cleanDesc((m.desc && (L === 'ru' ? m.desc.ru : m.desc.uz || m.desc.ru)) || ''));
   const uzb = m.audio === 'uz' || /O‘zbekiston/.test((m.country && m.country.uz) || '');
   const lang = uzb ? 'o‘zbek tilida ' : '';
   const tahlil = m.franchise === 'tahlil';
@@ -298,7 +299,7 @@ function trailerPage(m) {
   const aka = [...new Set([ru, ...(m.tags || [])])].filter(x => x && x.toLowerCase() !== name.toLowerCase());
   const year = m.year ? ` (${m.year})` : '';
   const kind = TYPE[m.type] ? TYPE[m.type].toLowerCase() : 'film';
-  const text = noEmoji((m.desc && m.desc[L]) || '');
+  const text = noEmoji(cleanDesc((m.desc && m.desc[L]) || ''));
   const title = L === 'ru' ? `${name}${year} — официальный трейлер | DezoMax` : `${name}${year} — rasmiy treyler${ru ? ` | ${ru} — трейлер` : ''} | DezoMax`;
   const genresT = (m.genres || []).map(genre);
   const about = aboutText(m, { name, genres: genresT, trailer: true, studio: st.name });
