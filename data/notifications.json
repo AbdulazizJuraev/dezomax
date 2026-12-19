@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T18:23:56.326Z",
+  "updated": "2026-12-19T03:44:06.776Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -106,6 +106,16 @@
       "image": "https://dezocloud.uz/t/B7uTVnLDqJsm?s=9tttxWAP5FBR9fFlulRPBqL8",
       "cover": "",
       "created": "2026-12-17T18:23:55.777Z"
+    },
+    {
+      "id": "nmxtvhtcp",
+      "title": "Yangi kino qo‘shildi 🎬",
+      "body": "«Farz» endi DezoMax’da. Hoziroq tomosha qiling!",
+      "at": null,
+      "url": "movie.html?id=24641",
+      "image": "https://image.tmdb.org/t/p/w500/lUKcrcO3wEPhNnzGq06JIX7GIEb.jpg",
+      "cover": "",
+      "created": "2026-12-19T03:44:05.594Z"
     }
   ]
 }
