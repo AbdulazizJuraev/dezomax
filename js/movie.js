@@ -1321,18 +1321,24 @@ document.addEventListener('click', e => {
       sec.className = 'vp-menu-sec vp-lang-sec';
       menu.insertBefore(sec, menu.firstChild);
       sec.addEventListener('click', e => {
+        e.stopPropagation();
+        if (e.target.closest('.vp-lang-head')) { open = !open; return draw(); }
         const b = e.target.closest('[data-vlang]');
         if (!b) return;
-        e.stopPropagation();
         const src = langs.find(x => x.dataset.lang === b.dataset.vlang) || document.querySelector(`.player-lang[data-lang="${b.dataset.vlang}"]`);
         if (src) src.click();
         draw();
       });
     }
+    // ro‘yxat yopiq turadi — "Ovoz tillari" qatori bosilganda ochiladi (bayroqsiz)
+    let open = false;
     function draw() {
       const all = [...document.querySelectorAll('.pbox-langs .player-lang')];
-      sec.innerHTML = `<small>${ru() ? 'Язык озвучки' : 'Ovoz tili'}</small><div class="vp-menu-chips vp-lang-chips">${all.map(x =>
-        `<button type="button" data-vlang="${x.dataset.lang}" class="${x.classList.contains('is-active') ? 'is-active' : ''}">${x.innerHTML}<span>${x.getAttribute('aria-label') || x.dataset.lang}</span></button>`).join('')}</div>`;
+      const name = x => x.getAttribute('aria-label') || x.dataset.lang;
+      const now = all.find(x => x.classList.contains('is-active'));
+      sec.innerHTML = `<button type="button" class="vp-lang-head" aria-expanded="${open}"><b>${ru() ? 'Языки озвучки' : 'Ovoz tillari'}</b><span>${now ? name(now) : ''}</span><i>${open ? '▴' : '▾'}</i></button>`
+        + `<div class="vp-menu-chips vp-lang-chips"${open ? '' : ' hidden'}>${all.map(x =>
+          `<button type="button" data-vlang="${x.dataset.lang}" class="${x.classList.contains('is-active') ? 'is-active' : ''}">${name(x)}</button>`).join('')}</div>`;
     }
     draw();
   }

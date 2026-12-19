@@ -659,7 +659,7 @@ function vpEndClear(box) {
     const v = video(), qs = q('#vpQRow:not([hidden]) [data-vq]'), langs = [...document.querySelectorAll('.pbox-langs .player-lang')];
     if (view === 'speed') return head(L('Ijro tezligi', 'Скорость'), 'main') + SPEEDS.map(s => row('speed:' + s, '<i class="pst-gap"></i>', s === 1 ? L('Oddiy', 'Обычная') : s + 'x', '', false, s === rate())).join('');
     if (view === 'q') return head(L('Sifati', 'Качество'), 'main') + qs.map(b => row('vq:' + b.dataset.vq, '<i class="pst-gap"></i>', esc(b.textContent), '', false, b.classList.contains('is-active'))).join('');
-    if (view === 'lang') return head(L('Ovoz tili', 'Язык озвучки'), 'main') + langs.map(x => row('lang:' + x.dataset.lang, '<i class="pst-gap"></i>', esc(x.getAttribute('aria-label') || x.dataset.lang), '', false, x.classList.contains('is-active'))).join('');
+    if (view === 'lang') return head(L('Ovoz tillari', 'Языки озвучки'), 'main') + langs.map(x => row('lang:' + x.dataset.lang, '<i class="pst-gap"></i>', esc(x.getAttribute('aria-label') || x.dataset.lang), '', false, x.classList.contains('is-active'))).join('');
     if (view === 'sleep') return head(L('Uyqu rejimi taymeri', 'Таймер сна'), 'more') + [0, 10, 15, 30, 45, 60].map(m => row('sleep:' + m, '<i class="pst-gap"></i>', m ? L(`${m} daqiqa`, `${m} мин`) : L('O‘chiq', 'Выкл.'), '', false, !m && sleepEnd <= Date.now())).join('');
     if (view === 'more') return head(L('Yana', 'Ещё'), 'main')
       + (v ? toggle('loop', I.loop, L('Videoni takrorlash', 'Повтор видео'), v.loop) + toggle('amb', I.amb, L('Atrof-muhit rejimi', 'Фоновая подсветка'), ambOn()) : '')
@@ -669,7 +669,7 @@ function vpEndClear(box) {
     const lang = langs.find(x => x.classList.contains('is-active'));
     return (qNow ? row(qs.length > 1 ? 'go:q' : 'none', I.q, L('Sifati', 'Качество'), qNow, qs.length > 1) : '')
       + row('go:speed', I.speed, L('Ijro tezligi', 'Скорость'), rate() + 'x', true)
-      + (langs.length > 1 ? row('go:lang', I.lang, L('Ovoz tili', 'Язык озвучки'), esc(lang?.getAttribute('aria-label') || ''), true) : '')
+      + (langs.length > 1 ? row('go:lang', I.lang, L('Ovoz tillari', 'Языки озвучки'), esc(lang?.getAttribute('aria-label') || ''), true) : '')
       + (q('#vpFit').length ? row('fit', I.fit, esc(q('#vpFit span')[0]?.textContent || L('Ekranni to‘ldirish', 'Заполнить экран'))) : '')
       + row('lock', I.lock, L('Ekran qulfi', 'Блокировка экрана'))
       + row('go:more', I.more, L('Yana', 'Ещё'), '', true);

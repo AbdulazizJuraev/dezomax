@@ -9235,9 +9235,12 @@ html.pv-imm .player-wrap.ytp .vp-seek::-webkit-slider-thumb { transform: scale(1
 @media (max-width: 600px) { .pbox-in:has(.m5-back.is-in-player) .player-wrap.ytp .vp-top .vp-title { padding-left: 36px; } }
 /* Ovoz tili endi ⚙ sozlamalar ichida — pleyer ustidagi bayroqlar ko'rsatilmaydi (2026-12-01) */
 .pbox-in .pbox-langs { display: none !important; }
-.vp-lang-chips button { display: inline-flex; align-items: center; gap: 7px; }
-.vp-lang-chips button svg { width: 22px; height: 15px; border-radius: 2px; flex: none; }
-.vp-lang-chips button .player-lang-n { position: static; background: none; padding: 0; font-size: 11px; }
+.vp-lang-head { display: flex; align-items: center; gap: 10px; width: 100%; color: #fff; font-size: 13px; text-align: left; }
+.vp-lang-head b { font-weight: 700; white-space: nowrap; }
+.vp-lang-head span { flex: 1; text-align: right; color: #B8EC4A; font-weight: 600; }
+.vp-lang-head i { font-style: normal; }
+.vp-lang-chips { margin-top: 8px; }
+.vp-lang-chips[hidden] { display: none; }
 
 /* Bosh sahifa slayderi — telefonda BUTUN EKRAN POSTER (2026-12-03, foydalanuvchi so'rovi; js/home5.js layDeck).
    Poster ekranning butun kengligida (navbar ostidan boshlanadi), pastga qarab sahifa foniga eriydi; nom, ma'lumot va tugmalar
