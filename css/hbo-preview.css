@@ -169,9 +169,9 @@ html.hbo body .ny-offer .ny-sub { margin: 22px 0 12px; font-size: 1.15rem; font-
 html.hbo body section.h5-sec.h5-wrap { margin-top: 16px !important; padding-top: 6px !important; }
 html.hbo body .ny-offer .ny-sub { margin-top: 12px; }
 
-/* Telefonda tik posterlar kichikroq: ekranga 3 ta (2026-12-20) */
+/* Telefonda tik posterlar yirik: ekranga 2 ta va uchinchisining cheti (2026-12-20) */
 @media (max-width: 860px) {
-  html.hbo body .h5-row:not(.is-land) > a.h5-poster { flex: 0 0 29vw !important; width: 29vw !important; min-width: 0 !important; }
+  html.hbo body .h5-row:not(.is-land) > a.h5-poster { flex: 0 0 42vw !important; width: 42vw !important; min-width: 0 !important; }
 }
 
 /* Posterlar 10% yorqinroq (2026-12-20) */
