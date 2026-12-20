@@ -41,10 +41,12 @@ public class AdsPlugin extends Plugin {
     @Override
     public void load() {
         // yangi sahifa ochilganda eski sahifadagi nativ/lenta reklamalar olib tashlanadi
-        getBridge().addWebViewListener(new WebViewListener() {
-            @Override
-            public void onPageStarted(WebView webView) { if (views != null) views.clearInline(); }
-        });
+        // Keyinroq (post) ulanadi: Bridge.Builder plaginlar yuklangach listenerlar ro'yxatini almashtiradi
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
+            getBridge().addWebViewListener(new WebViewListener() {
+                @Override
+                public void onPageStarted(WebView webView) { if (views != null) views.clearInline(); }
+            }));
         new Thread(() -> {
             try { MobileAds.initialize(getContext(), status -> {}); } catch (Exception ignored) {}
         }).start();
