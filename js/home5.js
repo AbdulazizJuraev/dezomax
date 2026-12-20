@@ -996,11 +996,14 @@
     const slides = C.map(c => {
       const ms = (c.ids || []).map(id => byId.get(id)).filter(m => m && cardImg(m));
       if (!ms.length) return '';
-      const pics = ms.slice(0, 3).map(m => `<img src="${esc(cardImg(m))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`).join('');
+      // yirik aniq muqova + kanal belgisi (bosh harfi) va nomi (2026-12-20)
+      const shot = String(cardImg(ms[0])).replace('/mqdefault.', '/hqdefault.');
+      const hue = [...c.key].reduce((h, x) => (h * 31 + x.charCodeAt(0)) % 360, 7);
       return `<a class="h5-ch-s" href="catalog.html?ch=${encodeURIComponent(c.key)}" aria-label="${esc(c.name)}">
-        <span class="h5-ch-bg" aria-hidden="true"><img src="${esc(cardImg(ms[0]))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-        <span class="h5-ch-body"><span class="h5-ch-k">▶ ${L('Kanal', 'Канал')}</span><b class="h5-ch-n">${esc(c.name)}</b>${c.count ? `<small>${fmtN(c.count)} ${L('ta video', 'видео')}</small>` : ''}<span class="h5-ch-go">${L('Kanalni ochish', 'Открыть канал')} ›</span></span>
-        <span class="h5-ch-pics" aria-hidden="true">${pics}</span></a>`;
+        <span class="h5-ch-top" aria-hidden="true"><img src="${esc(shot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="h5-ch-play"></span></span>
+        <span class="h5-ch-row"><span class="h5-ch-ava" style="--h:${hue}" aria-hidden="true">${esc(c.name.trim().charAt(0).toUpperCase())}</span>
+          <span class="h5-ch-body"><b class="h5-ch-n">${esc(c.name)}</b>${c.count ? `<small>${fmtN(c.count)} ${L('ta video', 'видео')}</small>` : ''}</span>
+          <span class="h5-ch-go">${L('Ochish', 'Открыть')}</span></span></a>`;
     }).filter(Boolean);
     if (slides.length < 2) return '';
     return `<section class="h5-sec h5-wrap h5-ch" id="h5Ch" aria-label="${L('O‘zbek kanallari', 'Узбекские каналы')}">
@@ -1032,7 +1035,7 @@
   /* Katak shakli rasmga mos kelmasa (tik katakda yotiq rasm yoki aksincha) — kesilmaydi (css/home5.css: .dz-fit) */
   document.addEventListener('load', e => {
     const i = e.target;
-    if (!i.naturalWidth || !i.closest?.('.h5-short-v, .h5-ch-pics, .h5-mq-c, .h5-aio-t')) return;
+    if (!i.naturalWidth || !i.closest?.('.h5-short-v, .h5-mq-c, .h5-aio-t')) return;
     // Shorts qatorida faqat tik rasmlilar: yotiq rasmli video qatordan olib tashlanadi (2026-12-11)
     if (i.naturalWidth > i.naturalHeight && i.closest('.h5-short-v')) { i.closest('a')?.remove(); return; }
     const r = i.naturalWidth / i.naturalHeight, c = i.offsetWidth / (i.offsetHeight || 1);
