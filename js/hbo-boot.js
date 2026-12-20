@@ -7,7 +7,7 @@
     document.documentElement.classList.add('hbo');
     if (navigator.deviceMemory >= 6 && navigator.hardwareConcurrency >= 8) document.documentElement.classList.add('hbo-blur');   /* blur — faqat kuchli qurilmada, kuchsizi qotmasin */
     document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200..900&display=swap">'
-      + '<link rel="stylesheet" href="css/hbo-preview.css?v=61">'
+      + '<link rel="stylesheet" href="css/hbo-preview.css?v=62">'
       + '<script src="js/hbo-preview.js?v=23"><\/script>');
   } catch (e) {}
 })();

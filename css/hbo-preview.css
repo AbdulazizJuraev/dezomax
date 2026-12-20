@@ -87,7 +87,7 @@ html.hbo body #h5Rows .h5-top .h5-num { order: -1; font-size: clamp(9rem, 18vw, 
   html.hbo body .h5-nav-in { position: relative; }
   html.hbo body .hbo-burger { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
   html.hbo body .h5-logo { padding-left: 54px; }
-  html.hbo body:has(.h5-hero) .h5-nav { margin-bottom: calc(-1 * var(--hbonav, 72px)); }
+  html.hbo body:has(.h5-hero) .h5-nav { margin-bottom: 0; }   /* telefonda menyu qora — poster uning OSTIDAN boshlanadi, aks holda yuz yopilib qolardi (2026-12-20) */
   html.hbo body .h5-hero { margin-top: 0; }
 }
 
