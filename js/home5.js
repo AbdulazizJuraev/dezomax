@@ -23,8 +23,8 @@
   const filmPath = (m, q) => { const p = typeof FILM_URLS !== 'undefined' && FILM_URLS ? `film/${filmSlug(m)}` : `movie.html?id=${m.id}`; return q ? p + (p.includes('?') ? '&' : '?') + q : p; };
   /* Kinopoisk uslubi — TEST (?kp=1 yoqadi, ?kp=0 o'chiradi): 16:9 kartochkalar, nomsiz, bosilsa qator tagida kino paneli */
   const KP_ON = (() => { const q = (location.search.match(/[?&]kp=([01])/) || [])[1];
-    try { if (q === '0') localStorage.setItem('dzx_kp', '0'); else if (q === '1') localStorage.removeItem('dzx_kp'); return localStorage.getItem('dzx_kp') !== '0'; } catch { return true; } })();   // 2026-11-30: hamma uchun yoqildi (?kp=0 — o'chirish)
-  if (KP_ON) document.documentElement.classList.add('dzx-kp');
+    try { if (q === '0') localStorage.setItem('dzx_kp', '0'); else if (q === '1') localStorage.removeItem('dzx_kp'); return localStorage.getItem('dzx_kp') !== '0' && !document.documentElement.classList.contains('hbo'); } catch { return true; } })();   // 2026-11-30: hamma uchun yoqildi (?kp=0 — o'chirish)
+  if (KP_ON && !document.documentElement.classList.contains('hbo')) document.documentElement.classList.add('dzx-kp');
 
   /* ---------- rasmlar ---------- */
   const okBig = u => !!u && !/dezocloud\.uz|images\/custom\//.test(String(u));
@@ -235,7 +235,21 @@
   const PLAY_SVG = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#04160B"/></svg>';
   const INFO_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
   const MARK_SVG = '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>';
+  // sinov dizayni (?yangi=1): matnsiz keng kadr («cover») va TMDB'ning eng katta o'lchami
+  const HBO = document.documentElement.classList.contains('hbo');
+  function hboArt(m) {
+    const u = [m.cover, m.hposter].find(x => x && (/image\.tmdb\.org/.test(x) || /^images\/(?!custom\/|w\/)/.test(x)));
+    return u ? tmSize(u, 'original') : null;
+  }
+  // sarlavha: asosiy nom qalin, qism raqami / kichik nom ingichka; «(2024)» olib tashlanadi (yil pastda bor)
+  function hboTitle(t) {
+    const s = String(t).replace(/\s*\((19|20)\d\d\)\s*$/, '');
+    const x = s.match(/^(.+?)(?:\s*[:—–]\s+|\s+(?=\d{1,2}(?!\d)))(.+)$/);
+    if (!x) return esc(s);
+    return `${esc(x[1].replace(/[.,]+$/, ''))} <span class="hbo-thin${x[2].length > 3 ? ' is-sub' : ''}">${esc(x[2])}</span>`;
+  }
   function heroArt(m) {
+    if (HBO && !PHONE.matches) { const u = hboArt(m); if (u) return u; }
     // kompyuterda keng kadr (maketdagidek chapga eriydi), telefonda tik poster
     return PHONE.matches ? (tallOf(m, 'w780') || wideOf(m, 'w780')) : (wideOf(m, 'w1280') || tallOf(m, 'w780'));
   }
@@ -249,7 +263,7 @@
     const fresh = last && last.addedAt && Date.now() - last.addedAt < 21 * DAY;
     $('h5Kind').textContent = fresh ? `${L('Yangi qism', 'Новая серия')} · ${parts}` : st === 'uz' ? L('O‘zbek tilida', 'На узбекском') : L('Bugun trendda', 'Сегодня в тренде');
     const h = $('h5Title');
-    h.textContent = title(m);
+    if (HBO) h.innerHTML = hboTitle(title(m)); else h.textContent = title(m);
     h.classList.toggle('is-long', title(m).length > 26);
     $('h5Meta').innerHTML = [
       m.rating ? `<span class="h5-rt">★ ${(+m.rating).toFixed(1)}</span>` : '',
@@ -335,7 +349,7 @@
     let deck = $('h5Deck');
     if (!deck) { deck = document.createElement('div'); deck.className = 'h5-deck'; deck.id = 'h5Deck'; $('h5Hero').querySelector('.h5-hero-body').before(deck); }
     deck.innerHTML = deckHTML();
-    if (!$('h5Dots') && picks.length > 1) { const dots = document.createElement('div'); dots.className = 'h5-dots'; dots.id = 'h5Dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = picks.map(() => '<i></i>').join(''); $('h5Hero').querySelector('.h5-hero-body').appendChild(dots); }
+    if (!$('h5Dots') && picks.length > 1) { const dots = document.createElement('div'); dots.className = 'h5-dots'; dots.id = 'h5Dots'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = picks.map(() => '<i></i>').join(''); $('h5Hero').querySelector('.h5-hero-body').appendChild(dots); dots.style.setProperty('--hd', DELAY + 'ms'); if (HBO) dots.addEventListener('click', e => { const j = [...dots.children].indexOf(e.target); if (j >= 0) { show(j); restart(); } }); if (HBO) dots.children[cur]?.classList.add('is-on'); }
     deck.addEventListener('click', e => {
       const b = e.target.closest('[data-dk]');
       if (!b) return;
@@ -579,7 +593,7 @@
   function playHTML() {
     if (typeof IS_APP !== 'undefined' && IS_APP) return '';
     return `<a class="h5-gplay" href="${PLAY_URL}" target="_blank" rel="noopener" aria-label="${L('DezoMax ilovasini Google Play’dan yuklab olish', 'Скачать приложение DezoMax в Google Play')}">
-      <img class="h5-gplay-ic" src="images/logo/app-icon-2026.png" width="96" height="96" alt="" loading="lazy" decoding="async">
+      <img class="h5-gplay-ic" src="${document.documentElement.classList.contains('hbo') ? 'images/yangi-logo/ilova-128.webp' : 'images/logo/app-icon-2026.png'}" width="96" height="96" alt="" loading="lazy" decoding="async">
       <span class="h5-gplay-copy">
         <span class="h5-gplay-eye">${L('Android uchun ilova', 'Приложение для Android')}</span>
         <strong>${L('DezoMax endi <em>telefoningizda</em>', 'DezoMax теперь <em>в телефоне</em>')}</strong>
@@ -929,6 +943,17 @@
     if (list.length < 6) return '';
     return rowSec(L('Marvel filmlari', 'Фильмы Marvel'), 'marvel.html', list);
   }
+  /* Boshqa studiyalar qatorlari — Marvel tagida (preview, 2026-12-20); ro'yxat window.DZX_STUDIOS, faqat to'liq filmlar */
+  function studioRowsHTML() {
+    if (!HBO) return '';
+    // Transformerlar — qismlar tartibida (2026-12-20)
+    const byId = new Map(MOVIES.map(m => [m.id, m]));
+    const tf = [2205, 2436, 2343, 2613, 2924, 10296].map(id => byId.get(id)).filter(m => m && hasFilm(m));
+    return (tf.length < 3 ? '' : rowSec(L('Transformerlar', 'Трансформеры'), '', tf)) + KS.filter(([k]) => k !== 'marvel').map(([k, n]) => {
+      const list = ksList(k).filter(hasFilm);
+      return list.length < 3 ? '' : rowSec(L(`${n} filmlari`, `Фильмы ${n}`), '', list);
+    }).join('');
+  }
   function nyHTML() {
     const q = new URLSearchParams(location.search).get('ny'), d = new Date();
     const season = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14);
@@ -950,8 +975,8 @@
     const first = films.length ? 'films' : 'toons';
     return `<section class="h5-sec h5-wrap ny-offer" id="nyOffer">
       <div class="h5-head"><span class="ny-offer-k">🎁 ${L('Maxsus taklif', 'Спецпредложение')}</span><h2>${L('Yangi yil kinolari', 'Новогоднее кино')}</h2></div>
-      <div class="ny-tabs" role="group">${films.length ? tab('films', L('Kinolar', 'Фильмы'), films.length, first === 'films') : ''}${toons.length ? tab('toons', L('Multfilmlar', 'Мультфильмы'), toons.length, first === 'toons') : ''}</div>
-      ${films.length ? row('films', films, first === 'films') : ''}${toons.length ? row('toons', toons, first === 'toons') : ''}</section>`;
+      ${HBO ? '' : `<div class="ny-tabs" role="group">${films.length ? tab('films', L('Kinolar', 'Фильмы'), films.length, first === 'films') : ''}${toons.length ? tab('toons', L('Multfilmlar', 'Мультфильмы'), toons.length, first === 'toons') : ''}</div>`}
+      ${films.length ? row('films', films, first === 'films') : ''}${HBO && toons.length ? `<h3 class="ny-sub">${L('Multfilmlar', 'Мультфильмы')}</h3>` : ''}${toons.length ? row('toons', toons, HBO || first === 'toons') : ''}</section>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.ny-tab');
@@ -1040,12 +1065,15 @@
     const push = html => { if (!html) return; out.push(html); if (++shown % 3 === 0) out.push('<div class="ad-slot h5-wrap" data-ad-slot="home"></div>'); };
 
     out.push(nyHTML());   // Yangi yil «Maxsus taklif» — banner ostida, faqat mavsumda
+    const hboUp = document.documentElement.classList.contains('hbo');   // yangi dizaynda ilova + Telegram bannerlari tepada (2026-12-20)
+    if (hboUp) out.push(bannersHTML());
     out.push(marvelHTML());   // Marvel filmlari — Yangi yil kinolaridan keyin
+    out.push(studioRowsHTML());
     out.push(continueHTML());
     out.push('<div id="dzxShorts"></div>');   // Shorts — pastki menyudan shu yerga ko'chdi (2026-12-11), fillShorts() to'ldiradi
     // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
     out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
-    out.push(bannersHTML());   // Android ilova → Google Play (2026-11-29) + Telegram bot (2026-12-04), bitta qatorda
+    if (!hboUp) out.push(bannersHTML());   // Android ilova → Google Play (2026-11-29) + Telegram bot (2026-12-04), bitta qatorda
     // «Yuqori sifatli filmlar» — aniq 4K filmlar (UHD_IDS, js/common.js); 1 ta bo'lsa ham ko'rsatiladi
     { const l = uniq(MOVIES.filter(isHQ).sort((a, b) => is4k(b) - is4k(a)).filter(cardImg)); if (l.length) push(rowSec(L('Yuqori sifatli filmlar', 'Фильмы в высоком качестве'), '', l)); }
     const trending = take('trending'), uzbek = take('uzbek'), popular = take('popular') || take('top'), fresh = take('new');
@@ -1326,7 +1354,7 @@
   /* ---------- Kino paneli (Kinopoisk uslubida, TEST, 2026-11-30) ----------
      Qatordagi kartochka bosilsa — sahifaga o'tmasdan qator tagida katta ma'lumot paneli ochiladi.
      Hozircha faqat test rejimida: ?kp=1 yoqadi (eslab qoladi), ?kp=0 o'chiradi. */
-  const kpOn = () => KP_ON;
+  const kpOn = () => KP_ON || HBO;   // preview: poster bosilsa tagida «Kino haqida» paneli (2026-12-20)
   const CLOSE_SVG = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const SND_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
   const kpDesc = m => {

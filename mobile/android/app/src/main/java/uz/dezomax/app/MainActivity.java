@@ -27,6 +27,7 @@ import java.util.Locale;
 public class MainActivity extends BridgeActivity {
 
     private int lastTopDp = -1, lastBotDp = -1;
+    static volatile long introUntil = 0;   // intro tugaydigan vaqt (uptime) — ochilish reklamasi shuni kutadi (AdsPlugin)
     private ScriptHandler topInsetScript;
 
     /* ---- Xatolar jurnali: ilova yiqilsa yoki sahifa jarayoni o'chsa — sababi saqlanadi,
@@ -85,8 +86,24 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BillingPlugin.class);
         registerPlugin(DownloadPlugin.class);
         registerPlugin(WidgetPlugin.class);
+        registerPlugin(ScreenPlugin.class);
         super.onCreate(savedInstanceState);
+        if (savedInstanceState == null && !getPackageName().endsWith(".admin")) showIntro();
         openFromWidget(getIntent(), 400);   // vidjet yoki bildirishnoma bosilgan bo'lsa — o'sha sahifa
+        // offline sahifada «orqaga»: pleyerni yopadi, ro'yxatda ilovani yig'adi — keshdagi saytga o'tib ketmaydi
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView w = getBridge() != null ? getBridge().getWebView() : null;
+                if (w != null && w.getUrl() != null && w.getUrl().contains("offline.html")) {
+                    w.evaluateJavascript("!!(window.dzxBack && window.dzxBack())", closed -> { if (!"true".equals(closed)) moveTaskToBack(true); });
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
         DezoPushService.subscribe(this);    // Firebase push: «dezomax» mavzusi (ilova yopiq bo'lsa ham bildirishnoma)
 
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
@@ -208,6 +225,28 @@ public class MainActivity extends BridgeActivity {
                     new String[]{ Manifest.permission.CAMERA }, 7002);
             }
         }
+    }
+
+    /* Kirishdagi 5 soniyalik intro: APK ichidagi sahifa (assets/intro), internet kerak emas. Ostida sayt yuklanib turadi */
+    private void showIntro() {
+        try {
+            introUntil = android.os.SystemClock.uptimeMillis() + 5000;
+            final WebView intro = new WebView(this);
+            intro.setBackgroundColor(android.graphics.Color.BLACK);
+            intro.getSettings().setJavaScriptEnabled(true);
+            intro.getSettings().setAllowFileAccess(true);
+            intro.setClickable(true);
+            addContentView(intro, new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            intro.setElevation(10000f);
+            intro.loadUrl("file:///android_asset/intro/index.html");
+            // O harfi ichiga kirishdan oldin fon shaffof bo'ladi — teshik ortidan sayt ko'rinadi
+            intro.postDelayed(() -> intro.setBackgroundColor(android.graphics.Color.TRANSPARENT), 3000);
+            intro.postDelayed(() -> {
+                android.view.ViewGroup parent = (android.view.ViewGroup) intro.getParent();
+                if (parent != null) parent.removeView(intro);
+                intro.destroy();
+            }, 5100);
+        } catch (Exception e) { introUntil = 0; }   // WebView ochilmasa — introsiz davom etadi
     }
 
     /* Bosh ekran vidjeti bosilganda — o'sha sahifa (kino, qidiruv, yuklanganlar...). DzxWidgets.open */

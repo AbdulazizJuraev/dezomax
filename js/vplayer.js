@@ -152,13 +152,13 @@ function mountVideo(box, url, opts = {}) {
 
   let adStarted = false, failed = false;
   const start = async () => {
+    $('#vpCover').classList.add('is-loading');   // bosilgan zahoti yuklanish aylanasi (reklama kutilayotganda ham)
     if (opts.preroll && typeof Ads !== 'undefined') {
       if (adStarted) return;
       adStarted = true;
       await Ads.preroll(box);   // kino oldidan reklama (js/ads.js)
       if (vpActive?.video !== video) return;   // reklama paytida boshqa video tanlangan
     }
-    $('#vpCover').classList.add('is-loading');
     try {
       if (isHls) {
         await loadHlsLib().catch(() => {});

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="43.3493mm" height="43.3493mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 552.81 552.81"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .fil1 {fill:none}
+    .fil2 {fill:#FEFEFE}
+    .fil0 {fill:url(#id1)}
+   ]]>
+  </style>
+    <clipPath id="id0">
+     <path d="M-0 0l552.81 0 0 552.81 -552.81 0 0 -552.81z"/>
+    </clipPath>
+  <linearGradient id="id1" gradientUnits="userSpaceOnUse" x1="276.4" y1="552.81" x2="276.4" y2="0">
+   <stop offset="0" style="stop-opacity:1; stop-color:#074200"/>
+   <stop offset="0.458824" style="stop-opacity:1; stop-color:#107906"/>
+   <stop offset="1" style="stop-opacity:1; stop-color:#1AB00C"/>
+  </linearGradient>
+ </defs>
+ <g id="Слой_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <g id="_2715494969824">
+   <polygon class="fil0" points="-0,0 552.81,0 552.81,552.81 -0,552.81 "/>
+   <g style="clip-path:url(#id0)">
+    <g>
+     <g id="Background">
+      <image id="Gradient_x0020_Fill_x0020_1" x="-0" y="-214.98" width="552.81" height="982.77" xlink:href="ilova uchun_Images\ilova uchun_ImgID1.png"/>
+      <image id="Texture-02" x="-0" y="-214.98" width="552.81" height="982.77" xlink:href="ilova uchun_Images\ilova uchun_ImgID2.png"/>
+      <image id="Texture-01" x="-0" y="-214.98" width="552.81" height="982.77" xlink:href="ilova uchun_Images\ilova uchun_ImgID3.png"/>
+     </g>
+     <image x="269.62" y="82.71" width="378.13" height="560.59" xlink:href="ilova uchun_Images\ilova uchun_ImgID4.png"/>
+     <image transform="matrix(-0.0816046 -0 -0 0.0816046 271.776 82.0165)" x="0" y="0" width="4633.72" height="6869.61" xlink:href="ilova uchun_Images\ilova uchun_ImgID5.png"/>
+    </g>
+   </g>
+   <polygon class="fil1" points="-0,0 552.81,0 552.81,552.81 -0,552.81 "/>
+   <path class="fil2" d="M86.25 297.21l77.54 -71.72c0,0 12.29,-7.7 16.77,0.92 1.88,3.62 7.87,16.57 14.18,30.35l77.4 -70.82c0,0 14.8,-8.49 20.84,4.05 3.37,7.01 16.15,32.72 26.75,54.02l83.34 -75.02c0,0 15.35,-11.45 23.96,2.1l22.39 46.35 21.76 43.72c0,0 3.99,16.08 -8.2,28.69 -12.19,12.61 -99.4,90.86 -99.4,90.86 0,0 -17.21,15.18 -27.2,1.08l-17.45 -36.22 -7.13 -14.18c0,0 19.34,-15.49 20.4,-25.24 0,0 2.14,-9.11 -1.13,-15.76 -0.67,0.87 -1.43,1.74 -2.3,2.63 -9.3,9.44 -98.39,92.19 -98.39,92.19 0,0 -11.98,8.46 -21,-2.54l-15.79 -33.41 13.81 -12.12c0,0 12.06,-11.11 3.71,-25.57l-0 -0c-0.33,0.41 -0.7,0.81 -1.1,1.22 -7.55,7.55 -78.16,72.09 -78.16,72.09 0,0 -10.32,7.8 -16.93,-0.45 -6.61,-8.24 -33.2,-68.4 -33.2,-68.4 0,0 -3.37,-11.64 4.54,-18.84z"/>
+  </g>
+ </g>
+</svg>

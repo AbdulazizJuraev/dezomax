@@ -117,6 +117,7 @@ public class AdsPlugin extends Plugin {
     public void caps(PluginCall call) {
         JSObject out = new JSObject();
         out.put("inline", true);
+        out.put("float", true);   // banner pastki menyu tepasida tura oladi (1.13.0)
         call.resolve(out);
     }
 
@@ -150,12 +151,12 @@ public class AdsPlugin extends Plugin {
 
     @PluginMethod
     public void banner(PluginCall call) {
-        ui(call, v -> v.banner(call.getString("unit", ""), answer(call)));
+        ui(call, v -> v.banner(call.getString("unit", ""), num(call, "above"), num(call, "vw"), answer(call)));
     }
 
     @PluginMethod
     public void bannerVisible(PluginCall call) {
-        ui(call, v -> { v.bannerVisible(Boolean.TRUE.equals(call.getBoolean("on", true))); call.resolve(); });
+        ui(call, v -> { v.bannerVisible(Boolean.TRUE.equals(call.getBoolean("on", true)), num(call, "above"), num(call, "vw")); call.resolve(); });
     }
 
     @PluginMethod
@@ -184,6 +185,9 @@ public class AdsPlugin extends Plugin {
     /* Ilova ochilganda reklama (Yandex App Open) */
     @PluginMethod
     public void appOpen(PluginCall call) {
+        // kirish introsi tugamaguncha ochilish reklamasi chiqmaydi
+        long wait = MainActivity.introUntil - android.os.SystemClock.uptimeMillis();
+        if (wait > 0) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> appOpen(call), wait); return; }
         String unit = call.getString("yandexUnitId");
         if (unit == null || unit.isEmpty()) { call.reject("no_unit"); return; }
         if (busy) { call.reject("busy"); return; }

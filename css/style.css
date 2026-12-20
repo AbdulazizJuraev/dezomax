@@ -6521,8 +6521,8 @@ main .section { content-visibility: auto; contain-intrinsic-size: auto 380px; }
   max-width: 1460px; margin: 0 auto; min-height: calc(100dvh - 32px); padding: 26px; border-radius: 36px; background: #000;
 }
 .al-card::after { content: ''; position: absolute; right: -120px; bottom: -140px; width: 420px; height: 340px; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(232, 74, 20, .55), rgba(232, 74, 20, 0)); }
-.al-art { position: relative; overflow: hidden; border-radius: 28px; border: 1px solid rgba(255, 140, 120, .5); background: #200; min-height: 420px; }
+  background: radial-gradient(closest-side, rgba(75, 201, 12, .4), rgba(75, 201, 12, 0)); }
+.al-art { position: relative; overflow: hidden; border-radius: 28px; border: 1px solid rgba(120, 255, 60, .4); background: #041002; min-height: 420px; }
 .al-art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 50%; }
 .al-logo { position: absolute; top: 24px; left: 30px; width: 60px; height: 60px; border-radius: 14px; box-shadow: 0 4px 18px rgba(0, 0, 0, .5); }
 .al-tabs { position: absolute; top: 30px; right: 32px; display: flex; align-items: center; gap: 10px; color: #fff; }
@@ -6623,8 +6623,8 @@ body.page-account { background: #000; }
 body.page-account::before { content: ''; position: fixed; inset: 0 0 auto; height: 360px; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 100% at 50% 0, rgba(198, 255, 61, .22), rgba(198, 255, 61, 0)); }
 .acc-layout .acc-profile {
-  min-height: 112px; padding: 18px; border-radius: 24px; border: 1px solid rgba(255, 120, 110, .35);
-  background: linear-gradient(90deg, #0b0b0d 38%, rgba(11, 11, 13, .55) 70%, rgba(11, 11, 13, .2)), url('../images/auth-art.webp') 40px 50% / 165% auto no-repeat, #0b0b0d;
+  min-height: 112px; padding: 18px; border-radius: 24px; border: 1px solid rgba(120, 255, 60, .3);
+  background: linear-gradient(90deg, #0b0b0d 38%, rgba(11, 11, 13, .55) 70%, rgba(11, 11, 13, .2)), url('../images/auth-art-yashil.webp') 40px 50% / 165% auto no-repeat, #0b0b0d;
   box-shadow: 0 14px 40px rgba(198, 255, 61, .12);
 }
 .acc-layout .acc-profile .avatar-lg { box-shadow: 0 0 0 2px #c6ff3d, 0 0 22px rgba(198, 255, 61, .45); }

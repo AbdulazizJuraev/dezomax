@@ -451,7 +451,7 @@ function sectionsHTML(skip = []) {
     </nav>`;
 }
 
-/* Kirish sahifasi — yangi dizayn (2026-10-12): chapda DezoMax rasmi (images/auth-art.webp), o'ngda forma.
+/* Kirish sahifasi — yangi dizayn (2026-10-12): chapda DezoMax rasmi (images/auth-art-yashil.webp), o'ngda forma.
    Ishlaydigan kirish — Google (saytda Google'ning o'z tugmasi, ilovada telefondagi akkaunt tanlash).
    Email/parol va Telegram — server qismi hali yo'q: bosilganda Google orqali kirish taklif qilinadi.
    Demo rejimda (Google ulanmagan) email maydoni demo kirish uchun ishlatiladi. */
@@ -479,8 +479,8 @@ function renderLogin(mode = 'login') {
   root.innerHTML = `
     <div class="al-card">
       <div class="al-art">
-        <img class="al-art-img" src="images/auth-art.webp" alt="" decoding="async" fetchpriority="high">
-        <img class="al-logo" src="images/logo/intro-d.webp" alt="DezoMax">
+        <img class="al-art-img" src="images/auth-art-yashil.webp" alt="" decoding="async" fetchpriority="high">
+        <img class="al-logo" src="images/logo/favicon-192.png?v=7" alt="DezoMax">
         <div class="al-tabs">
           <button type="button" data-mode="login" class="${reg ? '' : 'is-on'}">${L.login}</button><span>|</span><button type="button" data-mode="register" class="${reg ? 'is-on' : ''}">${L.register}</button>
         </div>

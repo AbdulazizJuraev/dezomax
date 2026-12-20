@@ -382,7 +382,7 @@ public class DownloadPlugin extends Plugin {
     /* remove({dmId, file}) — yuklashni to'xtatadi va faylni o'chiradi */
     @PluginMethod
     public void remove(PluginCall call) {
-        long id = call.getLong("dmId", -1L);
+        long id = call.getData().optLong("dmId", -1L);   // getLong kichik sonni (Integer) o'qimaydi — yuklash bekor bo'lmay qolardi
         String file = safeName(call.getString("file"));
         if (id >= DownloadService.MIN_ID) DownloadService.cancel(getContext(), id);
         else try { if (id >= 0) dm().remove(id); } catch (Exception ignored) {}

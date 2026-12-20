@@ -67,6 +67,8 @@ class AdViews {
     private BannerAdView banner;
     private String bannerUnit = "";
     private boolean bannerReady = false, bannerAllowed = true;
+    private int bannerAbove = 0;   // >0: banner sahifa ustida, pastdan shuncha balandda (pastki menyu tepasida); 0: sahifa ostida
+    private int navInset = 0;
 
     private static class Slot {
         AdHost host;
@@ -103,19 +105,25 @@ class AdViews {
         return new FrameLayout.LayoutParams(width, height, gravity);
     }
 
-    /* ---------- Banner (pastda) ---------- */
+    /* ---------- Banner (pastki menyu tepasida yoki sahifa ostida) ---------- */
 
-    void banner(String unit, Result result) {
+    private int cssToPx(float css, float viewportCss) {
+        if (viewportCss > 0 && web.getWidth() > 0) cssScale = web.getWidth() / viewportCss;
+        return Math.max(0, Math.round(css * cssScale));
+    }
+
+    void banner(String unit, float above, float viewportCss, Result result) {
+        bannerAbove = cssToPx(above, viewportCss);
         if (unit == null || unit.isEmpty()) { destroyBanner(); result.ok(0); return; }
-        if (unit.equals(bannerUnit) && banner != null) { result.ok(bannerReady ? Math.round(bannerBox.getHeight() / density) : 0); return; }
+        if (unit.equals(bannerUnit) && banner != null) { applyBanner(); result.ok(bannerReady ? Math.round(bannerBox.getHeight() / density) : 0); return; }
         destroyBanner();
         bannerUnit = unit;
         bannerBox = new FrameLayout(activity);
-        bannerBox.setBackgroundColor(Color.parseColor("#07080c"));
         bannerBox.setVisibility(View.INVISIBLE);
         banner = new BannerAdView(activity);
         int widthDp = Math.round(parent().getWidth() / density);
-        banner.setAdSize(BannerAdSize.sticky(activity, widthDp));
+        // ingichka banner (ko'pi bilan 320x50 dp): sticky o'lcham ~100 dp bo'lib, pastki menyuni tepaga surib yuborardi
+        banner.setAdSize(BannerAdSize.inline(activity, Math.min(320, widthDp), 50));
         bannerBox.addView(banner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP));
         parent().addView(bannerBox, params(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
@@ -126,8 +134,7 @@ class AdViews {
                 if (current != banner) return;
                 bannerReady = true;
                 WindowInsetsCompat in = ViewCompat.getRootWindowInsets(activity.getWindow().getDecorView());
-                int nav = in == null ? 0 : in.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
-                bannerBox.setPadding(0, 0, 0, nav);
+                navInset = in == null ? 0 : in.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
                 bannerBox.post(() -> {
                     applyBanner();
                     if (!answered[0]) { answered[0] = true; result.ok(Math.round((current.getAdSize() == null ? 50 : current.getAdSize().getHeight()))); }
@@ -144,20 +151,32 @@ class AdViews {
     }
 
     /* video katta ekranda — banner vaqtincha yashiriladi */
-    void bannerVisible(boolean on) {
-        if (bannerAllowed == on) return;
+    void bannerVisible(boolean on, float above, float viewportCss) {
+        int px = cssToPx(above, viewportCss);
+        if (bannerAllowed == on && bannerAbove == px) return;
         bannerAllowed = on;
+        bannerAbove = px;
         applyBanner();
     }
 
     private void applyBanner() {
         boolean show = bannerBox != null && bannerReady && bannerAllowed;
-        if (bannerBox != null) bannerBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        boolean floating = bannerAbove > 0;
+        if (bannerBox != null) {
+            // ustida turganda atrofi shaffof va bosishlar sahifaga o'tadi; ostida turganda to'liq qora qator
+            bannerBox.setBackgroundColor(floating ? Color.TRANSPARENT : Color.parseColor("#07080c"));
+            bannerBox.setPadding(0, 0, 0, floating ? 0 : navInset);
+            ViewGroup.MarginLayoutParams at = params(floating ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            at.bottomMargin = floating ? bannerAbove : 0;
+            bannerBox.setLayoutParams(at);
+            bannerBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
         ViewGroup.LayoutParams lp = web.getLayoutParams();
         if (lp instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams m = (ViewGroup.MarginLayoutParams) lp;
-            int bottom = show ? bannerBox.getHeight() : 0;
-            if (show && bottom == 0) {
+            int bottom = show && !floating ? bannerBox.getHeight() : 0;
+            if (show && !floating && bottom == 0) {
                 bannerBox.measure(View.MeasureSpec.makeMeasureSpec(parent().getWidth(), View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
                 bottom = bannerBox.getMeasuredHeight();
@@ -246,7 +265,8 @@ class AdViews {
                 result.fail(e.getDescription());
             }
         });
-        feed.preloadAd();
+        // yuklash adapter ulanganda boshlanib bo'lgan bo'lishi mumkin — bu chaqiruv xato bersa ham reklama keladi
+        try { feed.preloadAd(); } catch (Exception ignored) {}
     }
 
     private void attach(Slot slot, View ad) {

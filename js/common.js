@@ -13,7 +13,7 @@ if (SHORTS_OFF) {
 }
 
 /* Kinopoisk uslubi — TEST (bosh sahifada ?kp=1 yoqadi, ?kp=0 o'chiradi; js/home5.js): kartochkalar nomsiz */
-try { if (localStorage.getItem('dzx_kp') !== '0' && !/[?&]kp=0/.test(location.search)) document.documentElement.classList.add('dzx-kp'); } catch (e) {}
+try { if (localStorage.getItem('dzx_kp') !== '0' && !/[?&]kp=0/.test(location.search) && !document.documentElement.classList.contains('hbo')) document.documentElement.classList.add('dzx-kp'); } catch (e) {}
 
 /* ---------- Yengil rejim (ilova va telefon/planshet) — 2026-11-18, «ilovada qotmoqda» ----------
    html.dzx-lite: blur (backdrop-filter) yo'q, doimiy aylanuvchi bloklar to'xtaydi (qo'l bilan suriladi),
@@ -1754,6 +1754,12 @@ if (IS_TV) {
     }
     if (!offline) { el?.remove(); document.documentElement.classList.remove('is-offline'); return; }
     document.documentElement.classList.add('is-offline');
+    // ilova internetsiz ochildi — bosh sahifa o'rniga to'g'ri «Yuklab olinganlar» (bir ochilishda bir marta: keyin bosh sahifaga qaytsa bo'ladi)
+    if (IS_APP && window.top === window && performance.now() < 15000 && /(^\/|\/index\.html)$/.test(location.pathname)) {
+      try {
+        if (!sessionStorage.getItem('dzx_offdl')) { sessionStorage.setItem('dzx_offdl', '1'); location.replace('downloads.html'); return; }
+      } catch (e) {}
+    }
     if (el) return;
     el = document.createElement('div');
     el.id = 'offlineBar';

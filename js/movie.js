@@ -805,6 +805,7 @@ function renderMovie() {
     b.closest('.m5-info').after(c);
     b.setAttribute('aria-expanded', c.classList.toggle('is-open'));
   });
+  if (window.hboMovie) window.hboMovie(page, movie, info, descOf(movie));   // preview (?yangi=1): kino haqida — o'ngda, takliflar va tahlillar — pastda
   const sideEl = page.querySelector('.m5-side');
   if (sideEl) sideEl._html = sideBox;
   bindStills(page);
