@@ -66,11 +66,12 @@ public class DownloadPlugin extends Plugin {
         Bridge bridge = getBridge();
         Context ctx = getContext();
         // sahifa va service worker so'rovlarida /_dzx_offline/ — telefondagi fayl
-        bridge.getWebView().post(() -> bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
+        bridge.getWebView().post(() -> { bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 try {
                     WebResourceResponse r = serveLocal(ctx, request);
+                    if (r == null) r = PackAssets.serve(ctx, request, false);
                     return r != null ? r : super.shouldInterceptRequest(view, request);
                 } catch (Exception e) {
                     MainActivity.noteProblem(ctx, "intercept: " + request.getUrl(), e);
@@ -95,7 +96,15 @@ public class DownloadPlugin extends Plugin {
                 });
                 return true;
             }
-        }));
+        });
+            // Internetsiz ochilganda: birinchi so'rov shu ushlagich o'rnatilmasdan ketib qoladi (offline.html chiqardi) —
+            // APK ichidagi to'plamdan qaytadan ochamiz
+            String start = bridge.getConfig().getServerUrl();
+            if (start != null && PackAssets.offline(ctx)) {
+                // sal kutamiz: birinchi urinishning xatosi offline.html ni ochib ulguradi, keyin ustidan yozilmaydi
+                bridge.getWebView().postDelayed(() -> bridge.getWebView().loadUrl(start), 1200);
+            }
+        });
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
                 ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
@@ -103,6 +112,7 @@ public class DownloadPlugin extends Plugin {
                     public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
                         try {
                             WebResourceResponse r = serveLocal(ctx, request);
+                            if (r == null) r = PackAssets.serve(ctx, request, true);
                             if (r != null) return r;
                             // qolganini Capacitor'ning o'zi qiladigandek (sahifalarga ko'prik skriptini qo'shish)
                             return bridge.getLocalServer().shouldInterceptRequest(request);

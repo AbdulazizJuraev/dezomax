@@ -278,7 +278,11 @@ public class MainActivity extends BridgeActivity {
         if (webView == null) return;
 
         String script = String.format(Locale.US,
-            "(function(){var v='%dpx',b='%dpx';function s(){var d=document.documentElement;if(d){d.style.setProperty('--app-sat',v);d.style.setProperty('--app-sab',b);return true}return false}" +
+            "(function(){var v='%dpx',b='%dpx';function s(){var d=document.documentElement;if(d){d.style.setProperty('--app-sat',v);d.style.setProperty('--app-sab',b);" +
+            // menyu soat qatori ostiga kirib ketmasin — sayt CSS'i nima desa ham ilovaning qoidasi ustun (:not(#_))
+            "if(!document.getElementById('dzx-inset')){var c=document.createElement('style');c.id='dzx-inset';" +
+            "c.textContent='html body header.h5.h5-nav:not(#_){padding-top:max(var(--app-sat,0px),30px)!important}.pack-toast{display:none!important}';d.appendChild(c)}" +
+            "return true}return false}" +
             "if(!s()){new MutationObserver(function(m,o){if(s())o.disconnect()}).observe(document,{childList:true})}})();",
             topDp, botDp);
 

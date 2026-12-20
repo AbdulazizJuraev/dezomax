@@ -30,6 +30,9 @@ console.log('JAVA_HOME   =', JAVA_HOME);
 console.log('ANDROID_HOME=', ANDROID_HOME);
 console.log('gradle', task, '\n');
 
+// internetsiz rejim fayllari APK ichiga (PackAssets.java)
+if (/Site/.test(task)) require('./pack-assets.js');
+
 // Windows'da joriy papkadagi .bat faylni to'liq yo'l bilan chaqirish kerak
 const gradlew = process.platform === 'win32' ? `"${path.join(androidDir, 'gradlew.bat')}"` : './gradlew';
 // Java Windows'da ichki "loopback" ulanish uchun vaqtinchalik papkadan foydalanadi;
