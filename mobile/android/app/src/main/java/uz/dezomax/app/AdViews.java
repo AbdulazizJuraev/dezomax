@@ -246,7 +246,6 @@ class AdViews {
         FeedAd feed = new FeedAd.Builder(activity, new AdRequest.Builder(unit).build(), look).build();
         RecyclerView list = new RecyclerView(activity);
         list.setLayoutManager(new LinearLayoutManager(activity));
-        list.setAdapter(new FeedAdAdapter(feed));
         slot.feed = list;
         final boolean[] answered = { false };
         feed.setLoadListener(new FeedAdLoadListener() {
@@ -265,8 +264,9 @@ class AdViews {
                 result.fail(e.getDescription());
             }
         });
-        // yuklash adapter ulanganda boshlanib bo'lgan bo'lishi mumkin — bu chaqiruv xato bersa ham reklama keladi
-        try { feed.preloadAd(); } catch (Exception ignored) {}
+        // Adapter ulanishi yuklashni o'zi boshlaydi, shuning uchun u tinglovchidan keyin turadi.
+        // preloadAd() chaqirilmaydi: ikkinchi marta so'ralsa SDK onAdFailedToLoad qaytaradi va joy o'chib ketardi
+        list.setAdapter(new FeedAdAdapter(feed));
     }
 
     private void attach(Slot slot, View ad) {
