@@ -29,6 +29,10 @@ jobs:
       - name: Xabarlarni yozish
         run: node tools/auto-notify.js
 
+      - name: Futbol o'yinlari
+        continue-on-error: true   # ESPN javob bermasa kino xabarlari baribir saqlanadi
+        run: node tools/sport-notify.js
+
       - name: Saqlash
         run: |
           git config user.name "github-actions[bot]"

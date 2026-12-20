@@ -4066,7 +4066,7 @@ function notifyMovie(link) {
   const mid = +(String(link || '').match(/movie\.html\?id=(\d+)/) || [])[1];
   return mid ? allMovies().find(x => x.id === mid) || null : null;
 }
-function notifyImage(link) { const m = notifyMovie(link); return m ? notifyUrlOk(m.poster) || notifyUrlOk(m.cover || m.hposter) : ''; }
+function notifyImage(link) { const m = notifyMovie(link); return m ? notifyUrlOk(m.cover || m.hposter) || (m.wide ? notifyUrlOk(m.poster) : '') : ''; }   // faqat yotiq rasm
 function notifyCover(link) { const m = notifyMovie(link); return m ? notifyUrlOk(m.cover || m.hposter) : ''; }
 
 async function renderNotifyView() {

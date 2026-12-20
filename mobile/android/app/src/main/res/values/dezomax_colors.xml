@@ -4,4 +4,5 @@
     <color name="dezomaxBg">#07080C</color>
     <!-- bildirishnoma belgisi va ilova nomi rangi (DezoPushService) -->
     <color name="dzx_lime">#C6FF3D</color>
+    <color name="dzx_green">#4BC90C</color>   <!-- bildirishnoma belgisi -->
 </resources>

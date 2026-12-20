@@ -42,7 +42,7 @@
         </service>
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="dezomax_news" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_dezomax" />
-        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/dzx_lime" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/dzx_green" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

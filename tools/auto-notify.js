@@ -76,7 +76,7 @@ function build(items, pool, now) {
         body: `«${m.title.uz.trim()}» (${m.year}) · ★ ${m.rating.toFixed(1)}. Hoziroq DezoMax’da tomosha qiling!`,
         at: new Date(at).toISOString(),
         url: `movie.html?id=${m.id}`,
-        image: img(m.poster),
+        image: img(m.cover || m.hposter),   // yotiq rasm: tik poster berilsa ilova uni muqova ustiga yopishtiradi
         cover: img(m.cover || m.hposter),
         created: new Date(now).toISOString(),
       });

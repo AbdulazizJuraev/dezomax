@@ -155,7 +155,7 @@ public class DezoPushService extends FirebaseMessagingService {
         String text = body == null ? "" : body;
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_dezomax)
-            .setColor(0xFFC6FF3D)                       // DezoMax laym — belgi va ilova nomi shu rangda
+            .setColor(0xFF4BC90C)                       // DezoMax yashili — belgi va ilova nomi shu rangda
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)
