@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T16:15:34.350Z",
+  "updated": "2026-12-20T16:23:25.779Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -214,6 +214,15 @@
       "at": "2026-12-20T19:45:00.000Z",
       "url": "sport.html",
       "created": "2026-12-20T16:15:32.058Z"
+    },
+    {
+      "id": "manual-20261220-kechki",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Apokalipsis» (2006) · ★ 7.7. Hoziroq DezoMax’da tomosha qiling!",
+      "url": "movie.html?id=11966",
+      "image": "https://image.tmdb.org/t/p/w1280/3Q276Jb01zn5yJkxuukv9sJYllZ.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/3Q276Jb01zn5yJkxuukv9sJYllZ.jpg",
+      "created": "2026-12-20T16:23:25.779Z"
     }
   ]
 }
