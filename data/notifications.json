@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T23:22:33.241Z",
+  "updated": "2026-12-21T03:53:49.162Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -279,6 +279,16 @@
       "at": "2026-12-21T19:45:00.000Z",
       "url": "sport.html",
       "created": "2026-12-20T23:22:32.781Z"
+    },
+    {
+      "id": "update-20261221-201",
+      "title": "Yangilanish keldi! 🚀",
+      "body": "DezoMax’ning yangi dizayni va yangi logosi chiqdi. Play Market’dan ilovani yangilang!",
+      "at": null,
+      "url": "index.html",
+      "image": "",
+      "cover": "",
+      "created": "2026-12-21T03:53:49.162Z"
     }
   ]
 }
