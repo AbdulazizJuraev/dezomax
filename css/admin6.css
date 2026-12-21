@@ -1,0 +1,66 @@
+/* ============================================================
+   DezoMax Admin — yangi logo va yangi dizayn (2026-12-21)
+   admin5.css ustidan yuklanadi: tuzilish va JS o'sha-o'sha, faqat ko'rinish.
+   Brend rangi — logodagi yashil #4BC90C (laym o'rniga), oq matn, chuqur to'q fon.
+   ============================================================ */
+.page-admin {
+  --a-bg: #08090a; --a-s1: #101214; --a-s2: #171a1d; --a-s3: #21252a;
+  --a-ln: #1f2327; --a-ln2: #2e343a;
+  --a-tx: #fafafa; --a-dim: #8d959c; --a-fa: #5b636a;
+  --a-lime: #4bc90c; --a-limes: rgba(75, 201, 12, .13);
+  --a-green: #4bc90c; --a-greens: rgba(75, 201, 12, .13);
+  --a-brand-glow: rgba(75, 201, 12, .22);
+  --bg: #08090a; --bg-2: #101214; --surface: #101214; --surface-2: #171a1d;
+  --line: #1f2327; --line-strong: #2e343a;
+  --accent: #4bc90c;
+  --r: 18px;
+}
+html:has(.page-admin), .page-admin { background: #08090a !important; }
+.page-admin { background-image: radial-gradient(900px 420px at 78% -80px, rgba(75, 201, 12, .08), transparent 70%) !important; background-attachment: fixed; }
+
+/* ---------- logo ---------- */
+.a4-logo { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 4px 6px 16px; }
+.a4-logo .a4-wm { height: 21px; width: auto; max-width: 100%; display: block; }
+.a4-logo .a4-bg { display: none; height: 20px; width: auto; }
+.a4-logo .a4-tag { margin-left: 1px; font-size: 9.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: var(--a-limes); color: var(--a-lime); border: 1px solid rgba(75, 201, 12, .28); }
+.a4.is-mini .a4-logo .a4-wm, .a4.is-mini .a4-logo .a4-tag { display: none; }
+.a4.is-mini .a4-logo .a4-bg { display: block; }
+
+/* ---------- chap panel ---------- */
+.a4-side { background: linear-gradient(180deg, #0b0d0e 0%, #08090a 100%); border-right: 1px solid var(--a-ln); }
+.a4-grp { letter-spacing: .14em; font-size: 10.5px; color: var(--a-fa); }
+.a4-it { border-radius: 12px; transition: background .15s, color .15s, transform .15s; position: relative; }
+.a4-it:hover { background: rgba(255, 255, 255, .045); }
+.a4-it.is-on { background: linear-gradient(90deg, rgba(75, 201, 12, .2), rgba(75, 201, 12, .06)); color: #fff; box-shadow: inset 0 0 0 1px rgba(75, 201, 12, .22); }
+.a4-it.is-on::before { content: ''; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--a-lime); box-shadow: 0 0 12px var(--a-brand-glow); }
+.a4-it.is-on svg { color: var(--a-lime); }
+.a4-it em, .a4-it em.n { background: var(--a-lime); color: #04120a; font-weight: 800; }
+.a4-me { border-top: 1px solid var(--a-ln); }
+.a4-ava { background: linear-gradient(135deg, #4bc90c, #2f8f06); color: #fff; }
+
+/* ---------- kartalar va tugmalar ---------- */
+.a4-card { background: linear-gradient(180deg, rgba(255, 255, 255, .025), rgba(255, 255, 255, 0) 60%), var(--a-s1); border: 1px solid var(--a-ln); border-radius: 18px; box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px rgba(0, 0, 0, .25); transition: border-color .2s, transform .2s; }
+.a4-card:hover { border-color: var(--a-ln2); }
+.a4-head h1 { background: linear-gradient(180deg, #fff, #c9d0d6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.a4-btn { border-radius: 11px; background: var(--a-s2); border-color: var(--a-ln2); transition: background .15s, border-color .15s, transform .1s; }
+.a4-btn:hover { background: var(--a-s3); }
+.a4-btn:active { transform: translateY(1px); }
+.a4-btn.is-pri, .a4-btn.primary, .a4-add, .a4-btn.is-lime { background: var(--a-lime); color: #04120a; border-color: var(--a-lime); font-weight: 800; box-shadow: 0 6px 18px var(--a-brand-glow); }
+.a4-btn.is-pri:hover, .a4-btn.primary:hover, .a4-add:hover, .a4-btn.is-lime:hover { background: #5fdb1f; border-color: #5fdb1f; }
+.a4-btn.is-ars, .ars-open { box-shadow: 0 6px 18px rgba(255, 138, 31, .25); }
+
+/* ---------- maydonlar ---------- */
+.page-admin input:not([type=checkbox]):not([type=radio]):not([type=range]), .page-admin select, .page-admin textarea { background: var(--a-s1); border-color: var(--a-ln2); border-radius: 11px; }
+.page-admin input:focus, .page-admin select:focus, .page-admin textarea:focus { border-color: var(--a-lime); box-shadow: 0 0 0 3px rgba(75, 201, 12, .16); outline: none; }
+.page-admin ::selection { background: rgba(75, 201, 12, .35); }
+.page-admin ::-webkit-scrollbar { width: 10px; height: 10px; }
+.page-admin ::-webkit-scrollbar-thumb { background: #262b30; border-radius: 10px; border: 2px solid var(--a-bg); }
+.page-admin ::-webkit-scrollbar-thumb:hover { background: #343b41; }
+
+/* ---------- yuklanish ekrani ---------- */
+.page-admin .logo-img { filter: drop-shadow(0 0 18px rgba(75, 201, 12, .25)); }
+
+/* ---------- kirish oynasi ---------- */
+.page-admin .adm-token::before { content: none !important; display: none !important; }
+.page-admin .adm-token { border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(75,201,12,.08); }
+.page-admin .adm-tok-logo { height: 30px; width: auto; display: block; margin: 0 0 10px; }

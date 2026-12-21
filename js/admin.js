@@ -370,6 +370,7 @@ function toast(msg, isErr) {
 function renderTokenScreen(err = '') {
   $('#admin').innerHTML = `
     <div class="acc-card adm-token">
+      <img class="adm-tok-logo" src="images/yangi-logo/logo.svg" alt="DezoMax" width="190" height="32">
       <h1>Admin — kino qo‘shish</h1>
       <p class="acc-muted">Kinolar GitHub'dagi saytingizga to‘g‘ridan-to‘g‘ri yoziladi. Buning uchun GitHub token kerak.</p>
       <ol class="adm-steps">
@@ -1142,7 +1143,7 @@ function renderMain() {
   $('#admin').innerHTML = `
     <div class="a4${view === 'home' ? ' is-home' : ''}${view === 'ai' ? ' is-ai' : ''}${localStorage.getItem('a4_mini') === '1' ? ' is-mini' : ''}">
       <aside class="a4-side" id="a4Side">
-        <div class="a4-lrow"><a class="a4-logo" href="admin.html"><span class="a4-mark">D</span><span class="a4-brand">DezoMax<small>Admin</small></span></a><button type="button" class="a4-fold" id="a4Fold" title="Menyuni yig‘ish / yoyish" aria-label="Menyuni yig‘ish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button></div>
+        <div class="a4-lrow"><a class="a4-logo" href="admin.html"><img class="a4-wm" src="images/yangi-logo/logo.svg" alt="DezoMax" width="156" height="26"><img class="a4-bg" src="images/yangi-logo/belgi.svg" alt="DezoMax" width="34" height="20"><span class="a4-tag">Admin</span></a><button type="button" class="a4-fold" id="a4Fold" title="Menyuni yig‘ish / yoyish" aria-label="Menyuni yig‘ish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button></div>
         ${A4_NAV.map(([grp, items]) => `<div class="a4-grp">${grp}</div>` + items.map(([v, ic, label, , cls]) => {
           const n = a4Counts[v];
           return `<button type="button" class="a4-it${isOn(v) ? ' is-on' : ''}${v === 'ai' ? ' is-ai' : ''}" data-view="${v}" title="${label}">${a4Icon(ic)}<span>${label}</span>${n ? `<em class="${cls || ''}">${fmt(n)}</em>` : ''}</button>`;
