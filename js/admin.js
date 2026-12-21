@@ -5738,7 +5738,7 @@ async function checkAdminUpdate() {
 async function boot() {
   checkAdminUpdate();
   if (!token()) return renderTokenScreen();
-  $('#admin').innerHTML = '<div class="mt-loading"><i></i><i></i><i></i></div>';
+  $('#admin').innerHTML = '<div class="adm-boot adm-boot2"><div class="adm-bl"><img src="images/yangi-logo/logo.svg" alt="DezoMax" width="230" height="39"></div><div class="adm-bar"><i></i></div></div>';
   try {
     await loadCustom();
     renderMain();

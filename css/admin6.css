@@ -64,3 +64,18 @@ html:has(.page-admin), .page-admin { background: #08090a !important; }
 .page-admin .adm-token::before { content: none !important; display: none !important; }
 .page-admin .adm-token { border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(75,201,12,.08); }
 .page-admin .adm-tok-logo { height: 30px; width: auto; display: block; margin: 0 0 10px; }
+
+/* ---------- yuklanish animatsiyasi ---------- */
+.adm-boot2 { gap: 22px; min-height: 62vh; }
+.adm-boot2 .adm-bl { position: relative; overflow: hidden; border-radius: 10px; animation: admLogoIn .7s cubic-bezier(.2,.8,.2,1) both, admGlow 2.4s ease-in-out .7s infinite; }
+.adm-boot2 .adm-bl img { display: block; width: min(230px, 62vw); height: auto; }
+.adm-boot2 .adm-bl::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-120%); animation: admShine 2.2s ease-in-out .9s infinite; mix-blend-mode: overlay; }
+.adm-bar { width: min(220px, 56vw); height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.adm-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, transparent, #4bc90c, #8cf24a); animation: admBar 1.3s ease-in-out infinite; }
+.adm-boot2 p { color: var(--a-dim, #8d959c); animation: admFade 1s .5s both; }
+@keyframes admLogoIn { from { opacity: 0; transform: translateY(10px) scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes admGlow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(75,201,12,.15)); } 50% { filter: drop-shadow(0 0 22px rgba(75,201,12,.5)); } }
+@keyframes admShine { to { transform: translateX(120%); } }
+@keyframes admBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@keyframes admFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .adm-boot2 .adm-bl, .adm-boot2 .adm-bl::after, .adm-bar i { animation: none; } .adm-bar i { width: 100%; } }
