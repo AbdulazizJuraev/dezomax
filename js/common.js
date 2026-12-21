@@ -1993,10 +1993,10 @@ window.dzTrack = (function () {
    Yangi versiya Play Marketda E'LON QILINGANDAN KEYIN build (versionCode) va version'ni yozing. build: 0 — hech kimga chiqmaydi.
    Sinash: index.html?updtest=1 */
 const DZX_APP_LATEST = {
-  build: 0,
-  version: '',
-  uz: 'Yangi bayramona ikonka va xatolar tuzatildi.',
-  ru: 'Новая праздничная иконка и исправления в работе приложения.'
+  build: 90,
+  version: '2.0.1',
+  uz: 'Yangi dizayn, yangi logo va reklama xatolari tuzatildi.',
+  ru: 'Новый дизайн, новый логотип и исправлены ошибки с рекламой.'
 };
 (async () => {
   const test = /[?&]updtest=1/.test(location.search);
