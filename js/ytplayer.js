@@ -156,8 +156,14 @@ function vpBindUi(box, clickEl, p) {
     box.classList.add('vp-flashing');   // yon animatsiya paytida o'rtadagi «10» tugmalari ko'rinmaydi (ikkita bo'lib chiqmasin)
     const tri = '<svg viewBox="0 0 12 14"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>';
     el.innerHTML = `<span class="vp-flash-in"><span class="vp-flash-tri">${tri}${tri}${tri}</span><b>${skipSum} ${LANG === 'ru' ? 'секунд' : 'soniya'}</b></span>`;
+    // YouTube'dagidek qizil doira: «+30» / «−20» — yig'ilib boradi
+    let bd = box.querySelector('.vp-skipbadge');
+    if (!bd) { bd = document.createElement('div'); bd.className = 'vp-skipbadge'; box.appendChild(bd); }
+    bd.textContent = (right ? '+' : '−') + skipSum;
+    bd.classList.remove('is-on'); void bd.offsetWidth; bd.classList.add('is-on');
     clearTimeout(flashT);
     flashT = setTimeout(() => { el.classList.remove('is-on'); box.classList.remove('vp-flashing'); }, 700);
+    clearTimeout(bd._t); bd._t = setTimeout(() => bd.classList.remove('is-on'), 1000);
   };
   box._vpFlash = flash;
   clickEl.addEventListener('click', e => {

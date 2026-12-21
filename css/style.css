@@ -4578,6 +4578,10 @@ html[data-fitw] .tabbar { right: auto; width: calc(var(--fit-w) - 2 * max(10px, 
 
 /* ikki marta bosilganda: «10 ▶▶» / «◀◀ 10» belgisi (o'ng yoki chap yarmida) */
 .vp-flash { position: absolute; top: 50%; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 14px 20px; border-radius: 999px; color: #fff; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); font-size: 20px; font-weight: 700; opacity: 0; pointer-events: none; transform: translateY(-50%) scale(.85); transition: opacity .2s, transform .2s; }
+/* oldinga/orqaga o'tkazganda qizil doira (+10, +20 …) */
+.vp-skipbadge { position: absolute; left: 16px; bottom: 110px; z-index: 12; min-width: 54px; height: 54px; padding: 0 10px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px; background: #f03; color: #fff; font: 800 18px/1 'Manrope', sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; transform: scale(.7); transition: opacity .15s, transform .15s; }
+.vp-skipbadge.is-on { opacity: 1; transform: scale(1); }
+@media (max-width: 520px) { .vp-skipbadge { min-width: 46px; height: 46px; font-size: 16px; bottom: 84px; left: 12px; } }
 /* chiziqni sudraganda o'tilayotgan soniya */
 .vp-scrub { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 16px; border-radius: 14px; background: rgba(0,0,0,.62); backdrop-filter: blur(6px); color: #fff; pointer-events: none; text-align: center; }
 .vp-scrub[hidden] { display: none; }
