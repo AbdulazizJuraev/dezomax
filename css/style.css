@@ -4578,6 +4578,12 @@ html[data-fitw] .tabbar { right: auto; width: calc(var(--fit-w) - 2 * max(10px, 
 
 /* ikki marta bosilganda: «10 ▶▶» / «◀◀ 10» belgisi (o'ng yoki chap yarmida) */
 .vp-flash { position: absolute; top: 50%; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 14px 20px; border-radius: 999px; color: #fff; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); font-size: 20px; font-weight: 700; opacity: 0; pointer-events: none; transform: translateY(-50%) scale(.85); transition: opacity .2s, transform .2s; }
+/* chiziqni sudraganda o'tilayotgan soniya */
+.vp-scrub { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 16px; border-radius: 14px; background: rgba(0,0,0,.62); backdrop-filter: blur(6px); color: #fff; pointer-events: none; text-align: center; }
+.vp-scrub[hidden] { display: none; }
+.vp-scrub b { font-size: 17px; font-weight: 800; }
+.vp-scrub span { font-size: 13px; font-weight: 600; opacity: .75; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .vp-scrub { bottom: 78px; padding: 6px 12px; } .vp-scrub b { font-size: 15px; } }
 .vp-flash.is-left { left: 12%; }
 .vp-flash.is-right { right: 12%; }
 .vp-flash.is-on { opacity: 1; transform: translateY(-50%) scale(1); }

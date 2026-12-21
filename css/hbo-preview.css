@@ -294,6 +294,14 @@ html.hbo body .kp-acts .kp-btn:not(.is-go):hover { background: rgba(75, 201, 12,
 html.hbo body .kp-acts .kp-btn.is-ic { width: 48px; }
 @media (max-width: 860px) { html.hbo body .kp-acts .kp-btn.is-go { padding-left: 44px; padding-right: 14px; } }
 @media (min-width: 861px) { html.hbo body .kp-acts .kp-btn.is-go { min-width: 230px; padding-left: 44px; } }
+/* Tor ekranda «Kinoni ko‘rish» matni o‘yin belgisi ostiga kirib ketmasin */
+@media (max-width: 480px) {
+  html.hbo body .kp-acts { gap: 6px; }
+  html.hbo body .kp-acts .kp-btn.is-go { padding: 0 10px 0 42px; font-size: .86rem; letter-spacing: 0; white-space: nowrap; }
+  html.hbo body .kp-acts .kp-btn.is-go svg { width: 30px; height: 30px; padding: 8px 7px 8px 9px; left: 6px; top: 9px; }
+  html.hbo body .kp-acts .kp-btn:not(.is-go):not(.is-ic) { padding: 0 12px; }
+  html.hbo body .kp-acts .kp-btn.is-ic { width: 40px; }
+}
 @media (prefers-reduced-motion: reduce) { html.hbo body .kp-acts .kp-btn.is-go::after { display: none; } }
 html.hbo body .kp-acts .kp-btn.is-go svg path { fill: #fff; }
 

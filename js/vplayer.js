@@ -277,8 +277,28 @@ function mountVideo(box, url, opts = {}) {
 
   let seeking = false;
   const seek = $('#vpSeek');
-  seek.addEventListener('input', () => { seeking = true; $('#vpTime').textContent = fmtTime((video.duration || 0) * seek.value / 1000); });
-  seek.addEventListener('change', () => { video.currentTime = (video.duration || 0) * seek.value / 1000; seeking = false; });
+  // Chiziqni sudraganda: qancha soniya oldinga/orqaga o'tilayotgani va yangi vaqt (YouTube'dagidek)
+  const bub = document.createElement('div');
+  bub.className = 'vp-scrub'; bub.hidden = true;
+  box.appendChild(bub);
+  let seekFrom = 0;
+  const ru = (typeof LANG !== 'undefined' && LANG === 'ru');
+  const scrubText = (d, to) => {
+    const a = Math.abs(Math.round(d)), sign = d < 0 ? '−' : '+';
+    const dist = a < 60 ? `${a} ${ru ? 'сек' : 'soniya'}` : `${Math.floor(a / 60)} ${ru ? 'мин' : 'daqiqa'}${a % 60 ? ' ' + (a % 60) + (ru ? ' сек' : ' soniya') : ''}`;
+    return `<b>${sign}${dist}</b><span>${fmtTime(to)}</span>`;
+  };
+  seek.addEventListener('input', () => {
+    if (!seeking) seekFrom = video.currentTime || 0;
+    seeking = true;
+    const to = (video.duration || 0) * seek.value / 1000;
+    $('#vpTime').textContent = fmtTime(to);
+    bub.innerHTML = scrubText(to - seekFrom, to);
+    bub.hidden = false;
+  });
+  const scrubEnd = () => { bub.hidden = true; };
+  seek.addEventListener('change', () => { video.currentTime = (video.duration || 0) * seek.value / 1000; seeking = false; scrubEnd(); });
+  ['pointerup', 'pointercancel', 'blur'].forEach(ev => seek.addEventListener(ev, () => { if (!seeking) scrubEnd(); }));
 
   /* ---- Televizorga ulash (faqat Android ilovada, Chromecast topilganda) ---- */
   const DezoCast = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.DezoCast : null;
