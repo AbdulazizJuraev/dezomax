@@ -288,15 +288,25 @@ function mountVideo(box, url, opts = {}) {
     const dist = a < 60 ? `${a} ${ru ? 'сек' : 'soniya'}` : `${Math.floor(a / 60)} ${ru ? 'мин' : 'daqiqa'}${a % 60 ? ' ' + (a % 60) + (ru ? ' сек' : ' soniya') : ''}`;
     return `<b>${sign}${dist}</b><span>${fmtTime(to)}</span>`;
   };
+  // qizil tabletka: "+15" / "−8" / "+1:05" — tugmacha o'rnida chiziq ustida yuradi
+  const pillText = d => {
+    const a = Math.abs(Math.round(d)), sign = d < 0 ? '−' : '+';
+    return sign + (a < 60 ? a : Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'));
+  };
   seek.addEventListener('input', () => {
     if (!seeking) seekFrom = video.currentTime || 0;
     seeking = true;
     const to = (video.duration || 0) * seek.value / 1000;
     $('#vpTime').textContent = fmtTime(to);
-    bub.innerHTML = scrubText(to - seekFrom, to);
+    bub.textContent = pillText(to - seekFrom);
     bub.hidden = false;
+    seek.classList.add('is-scrub');
+    const sr = seek.getBoundingClientRect(), br = box.getBoundingClientRect();
+    bub.style.left = (sr.left - br.left + sr.width * seek.value / 1000) + 'px';
+    bub.style.top = (sr.top - br.top + sr.height / 2) + 'px';
+    seek.style.setProperty('--p', (seek.value / 10) + '%');
   });
-  const scrubEnd = () => { bub.hidden = true; };
+  const scrubEnd = () => { bub.hidden = true; seek.classList.remove('is-scrub'); };
   seek.addEventListener('change', () => { video.currentTime = (video.duration || 0) * seek.value / 1000; seeking = false; scrubEnd(); });
   ['pointerup', 'pointercancel', 'blur'].forEach(ev => seek.addEventListener(ev, () => { if (!seeking) scrubEnd(); }));
 

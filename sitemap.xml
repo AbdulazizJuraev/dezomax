@@ -2,175 +2,181 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://dezomax.uz/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/catalog.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dezomax.uz/kinolar.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/kino/index.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/sport.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/tv.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/live.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/qiziqarli.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/toshkent.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/samarqand.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/buxoro.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/andijon.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/namangan.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/fargona.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/qarshi.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/termiz.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/nukus.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/urganch.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/navoiy.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/jizzax.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/guliston.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/ob-havo/nurafshon.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/valyuta.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/about.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/contacts.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/privacy.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/delete-account.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/maqola/index.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -272,307 +278,307 @@
   </url>
   <url>
     <loc>https://dezomax.uz/toplam/ozbek-filmlari.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/toplam/ozbek-komediya.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/toplam/ozbek-seriallari.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/toplam/multfilmlar.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/toplam/konsertlar.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/teg/index.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/studio/dc.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/studio/pixar.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/studio/disney.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/studio/universal.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/iron-man.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/the-avengers.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/guardians-of-the-galaxy.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/captain-america-the-winter-soldier.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/doctor-strange.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/thor-ragnarok.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/black-panther.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/avengers-infinity-war.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/avengers-endgame.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/spider-man-no-way-home.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/deadpool.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/spider-man-into-the-spider-verse.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/the-incredible-hulk.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/iron-man-2.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/thor.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/captain-america-the-first-avenger.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/iron-man-3.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/thor-the-dark-world.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/avengers-age-of-ultron.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/ant-man.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/captain-america-civil-war.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/guardians-of-the-galaxy-vol-2.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/spider-man-homecoming.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/ant-man-and-the-wasp.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/captain-marvel.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/spider-man-far-from-home.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/black-widow.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/shang-chi-and-the-legend-of-the-ten-rings.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/eternals.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/doctor-strange-in-the-multiverse-of-madness.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/thor-love-and-thunder.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/black-panther-wakanda-forever.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/ant-man-and-the-wasp-quantumania.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/guardians-of-the-galaxy-vol-3.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/the-marvels.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/deadpool-and-wolverine.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/captain-america-brave-new-world.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/thunderbolts.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/the-fantastic-four-first-steps.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/spider-man-brand-new-day.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://dezomax.uz/marvel/avengers-doomsday.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1190,7 +1196,7 @@
   </url>
   <url>
     <loc>https://dezomax.uz/film/dozax-chaqiruvi-1-qism-7374.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -3267,12 +3273,6 @@
   <url>
     <loc>https://dezomax.uz/film/nomi-mashinalar-3-qisim-chaqmoq-makvin-3-qisim-orginal-21380.html</loc>
     <lastmod>2026-10-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://dezomax.uz/film/overlord-21539.html</loc>
-    <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

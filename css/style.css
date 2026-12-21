@@ -4583,11 +4583,13 @@ html[data-fitw] .tabbar { right: auto; width: calc(var(--fit-w) - 2 * max(10px, 
 .vp-skipbadge.is-on { opacity: 1; transform: scale(1); }
 @media (max-width: 520px) { .vp-skipbadge { min-width: 46px; height: 46px; font-size: 16px; bottom: 84px; left: 12px; } }
 /* chiziqni sudraganda o'tilayotgan soniya */
-.vp-scrub { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 16px; border-radius: 14px; background: rgba(0,0,0,.62); backdrop-filter: blur(6px); color: #fff; pointer-events: none; text-align: center; }
+/* sudralganda: qizil tabletka (+15) chiziq ustida yuradi */
+.vp-scrub { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); z-index: 12; min-width: 52px; height: 32px; padding: 0 12px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px; background: #f03; color: #fff; font: 800 15px/1 'Manrope', sans-serif; font-variant-numeric: tabular-nums; box-shadow: 0 2px 10px rgba(0,0,0,.45); pointer-events: none; }
 .vp-scrub[hidden] { display: none; }
-.vp-scrub b { font-size: 17px; font-weight: 800; }
-.vp-scrub span { font-size: 13px; font-weight: 600; opacity: .75; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .vp-scrub { bottom: 78px; padding: 6px 12px; } .vp-scrub b { font-size: 15px; } }
+.vp-seek.is-scrub { background: linear-gradient(90deg, #f03 var(--p, 0%), rgba(255,255,255,.4) var(--p, 0%)) !important; }
+.vp-seek.is-scrub::-webkit-slider-thumb { transform: scale(0) !important; }
+.vp-seek.is-scrub::-moz-range-thumb { transform: scale(0) !important; }
+@media (max-width: 520px) { .vp-scrub { min-width: 46px; height: 28px; font-size: 14px; } }
 .vp-flash.is-left { left: 12%; }
 .vp-flash.is-right { right: 12%; }
 .vp-flash.is-on { opacity: 1; transform: translateY(-50%) scale(1); }
