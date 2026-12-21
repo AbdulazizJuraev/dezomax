@@ -1998,6 +1998,17 @@ const DZX_APP_LATEST = {
   uz: 'Yangi dizayn, yangi logo va reklama xatolari tuzatildi.',
   ru: 'Новый дизайн, новый логотип и исправлены ошибки с рекламой.'
 };
+/* Bildirishnomadan «?goplay=1» bilan kirilsa — eski ilovada to'g'ridan-to'g'ri Google Play sahifasi ochiladi
+   (bildirishnoma url'i: index.html?goplay=1). Ilova allaqachon yangi bo'lsa — oddiy bosh sahifa. */
+(async () => {
+  if (!/[?&]goplay=1/.test(location.search)) return;
+  const app = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.App;
+  if (!app) return;
+  try {
+    const info = await app.getInfo();
+    if (info.id === 'uz.dezomax.app' && +info.build < DZX_APP_LATEST.build) location.replace('https://play.google.com/store/apps/details?id=uz.dezomax.app');
+  } catch {}
+})();
 (async () => {
   const test = /[?&]updtest=1/.test(location.search);
   const home = !!document.getElementById('h5Chips') || /(\/|index\.html)$/.test(location.pathname);
