@@ -34,6 +34,11 @@ for (const f of ['js/data.js', 'js/data-channels.js', 'js/data-rutube.js', 'js/d
   try { vm.runInContext(src, ctx, { filename: f }); } catch (e) { console.warn(`${f}: ${e.message}`); }
 }
 const MOVIES = ctx.MOVIES || [];
+// DezoCloud yuklamalarida (TMDB, aktyor, franshiza yo'q) "2026" — haqiqiy chiqish yili emas, yuklangan yil.
+// Bunday kinolarda yilni ko'rsatmaymiz va saralashda hisobga olmaymiz.
+for (const m of MOVIES) {
+  if (m && m.year === 2026 && !m.tmdb && !m.franchise && !(m.cast && m.cast.length) && !m.director && !m.rating) m.year = 0;
+}
 const GENRES = ctx.GENRES || [];
 
 const OFFICIAL = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|upload\.wikimedia\.org|rutube\.ru)\//i;
