@@ -1123,6 +1123,20 @@ const A4_NAV = [
   ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira'], ['odysee', 'server', 'Odysee'], ['server', 'server', 'Server']]]
 ];
 const a4Icon = k => A4_ICONS[k] || NAV_ICONS[k] || '';
+/* Yon menyu qisqartirilgan: o'xshash bo'limlar bitta bandga birlashtirilgan, ichida tablar (.a4-sub) bilan almashadi */
+const A4_SIDE = [
+  ['Asosiy', [{ v: 'home', ic: 'home', label: 'Panel' }, { v: 'ai', ic: 'spark', label: 'Arsenal AI' }]],
+  ['Kontent', [{ v: 'list', ic: 'list', label: 'Kinolar', views: [['list', 'Kinolar'], ['groups', 'Guruhlar'], ['posters', 'Posterlar']] }, { v: 'form', ic: 'plus', label: 'Kino qo‘shish' }]],
+  ['Boshqaruv', [
+    { v: 'tg', ic: 'tg', label: 'Import', views: [['tg', 'Telegram'], ['rutube', 'RuTube'], ['channels', 'Kanallar'], ['langvid', 'Til videolari']] },
+    { v: 'comments', ic: 'chat', label: 'Auditoriya', views: [['comments', 'Sharhlar'], ['notify', 'Bildirishnomalar'], ['promo', 'Promokodlar']] },
+    { v: 'site', ic: 'gear', label: 'Sayt', views: [['site', 'Sozlamalar'], ['logo', 'Video belgisi']] },
+    { v: 'dups', ic: 'shield', label: 'Xizmat', views: [['dups', 'Dublikatlar'], ['clean', 'Tozalash'], ['broken', 'Ishlamaydiganlar'], ['backup', 'Zaxira'], ['odysee', 'Odysee'], ['server', 'Server']] },
+  ]],
+];
+const a4GroupOf = v => A4_SIDE.flatMap(([, it]) => it).find(it => it.views && it.views.some(x => x[0] === v));
+const a4ClsOf = {}; A4_NAV.forEach(([, items]) => items.forEach(([v, , , , cls]) => { if (cls) a4ClsOf[v] = cls; }));
+
 let a4Counts = null;   // badge sonlari — har renderMain'da qayta hisoblanmaydi (13 000+ kino), kino saqlanganda yangilanadi
 function brokenBadCount() {
   const r = brokenLoad();
@@ -1144,9 +1158,12 @@ function renderMain() {
     <div class="a4${view === 'home' ? ' is-home' : ''}${view === 'ai' ? ' is-ai' : ''}${localStorage.getItem('a4_mini') === '1' ? ' is-mini' : ''}">
       <aside class="a4-side" id="a4Side">
         <div class="a4-lrow"><a class="a4-logo" href="admin.html"><img class="a4-wm" src="images/yangi-logo/logo.svg" alt="DezoMax" width="156" height="26"><img class="a4-bg" src="images/yangi-logo/belgi.svg" alt="DezoMax" width="34" height="20"><span class="a4-tag">Admin</span></a><button type="button" class="a4-fold" id="a4Fold" title="Menyuni yig‘ish / yoyish" aria-label="Menyuni yig‘ish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button></div>
-        ${A4_NAV.map(([grp, items]) => `<div class="a4-grp">${grp}</div>` + items.map(([v, ic, label, , cls]) => {
-          const n = a4Counts[v];
-          return `<button type="button" class="a4-it${isOn(v) ? ' is-on' : ''}${v === 'ai' ? ' is-ai' : ''}" data-view="${v}" title="${label}">${a4Icon(ic)}<span>${label}</span>${n ? `<em class="${cls || ''}">${fmt(n)}</em>` : ''}</button>`;
+        ${A4_SIDE.map(([grp, items]) => `<div class="a4-grp">${grp}</div>` + items.map(it => {
+          const vs = it.views ? it.views.map(x => x[0]) : [it.v];
+          const n = vs.reduce((t, x) => t + (a4Counts[x] || 0), 0);
+          const cls = vs.some(x => a4ClsOf[x] === 'w') ? 'w' : (a4ClsOf[it.v] || 'n');
+          const on = vs.some(isOn);
+          return `<button type="button" class="a4-it${on ? ' is-on' : ''}${it.v === 'ai' ? ' is-ai' : ''}" data-view="${it.v}" title="${it.label}">${a4Icon(it.ic)}<span>${it.label}</span>${n ? `<em class="${cls}">${fmt(n)}</em>` : ''}</button>`;
         }).join('')).join('')}
         <div class="a4-me"><span class="a4-ava">A</span><span class="a4-who"><b>Administrator</b><small class="a4-conn${dcKey() ? '' : ' is-off'}">GitHub ✓ · DezoCloud ${dcKey() ? '✓' : '—'}</small><a href="${SITE_URL}" target="_blank" rel="noopener">Saytni ochish ↗</a></span>
           <button type="button" class="a4-out" id="admLogout" title="Chiqish" aria-label="Chiqish">${A4_ICONS.out}</button></div>
@@ -1159,7 +1176,7 @@ function renderMain() {
           <span class="a4-gap"></span>
           <button type="button" class="a4-add" data-view="form">${NAV_ICONS.plus}<span>Kino qo‘shish</span></button>
         </div>
-        <div class="a4-ct"><div id="admView"></div></div>
+        <div class="a4-ct">${(() => { const g = a4GroupOf(view); return g ? `<div class="a4-sub">${g.views.map(([v, l]) => `<button type="button" class="${v === view ? 'is-on' : ''}" data-view="${v}">${l}${a4Counts[v] ? `<em>${fmt(a4Counts[v])}</em>` : ''}</button>`).join('')}</div>` : ''; })()}<div id="admView"></div></div>
       </div>
       <nav class="a4-tabs">
         <button type="button" data-view="home" class="${isOn('home') ? 'is-on' : ''}">${NAV_ICONS.home}<span>Panel</span></button>

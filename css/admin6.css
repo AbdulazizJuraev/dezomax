@@ -79,3 +79,12 @@ html:has(.page-admin), .page-admin { background: #08090a !important; }
 @keyframes admBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 @keyframes admFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .adm-boot2 .adm-bl, .adm-boot2 .adm-bl::after, .adm-bar i { animation: none; } .adm-bar i { width: 100%; } }
+
+/* ---------- birlashtirilgan bo'limlar: ichki tablar ---------- */
+.a4-sub { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 18px; padding: 5px; width: fit-content; max-width: 100%; border: 1px solid var(--a-ln); border-radius: 14px; background: var(--a-s1); overflow-x: auto; scrollbar-width: none; }
+.a4-sub::-webkit-scrollbar { display: none; }
+.a4-sub button { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--a-dim); font: inherit; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.a4-sub button:hover { color: var(--a-tx); background: rgba(255,255,255,.05); }
+.a4-sub button.is-on { background: var(--a-lime); color: #04120a; box-shadow: 0 4px 14px var(--a-brand-glow); }
+.a4-sub button em { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.1); }
+.a4-sub button.is-on em { background: rgba(4,18,10,.18); }
