@@ -29,8 +29,9 @@ const ADS_CONFIG = {
     rect: { key: '10d898272f221ae00aefef0132c53ea0', w: 300, h: 250 },
     // Native Banner: keng ekranda (>=740px) konteyner kengligiga cho'ziladi. Reklama chiqmasa — 728x90 ga qaytadi.
     native: { key: '85bbba5697fe14d7a414aee8180b4349', minWidth: 740, waitMs: 9000 },
-    // Social Bar (ekran burchagida kichik xabar): monetag bilan bir xil sahifalarda, 2026-12-15
-    social: { key: '9059c4e9ce620f2486fcfc27e843d25a', delayMs: 6000 } },
+    // Social Bar 2026-12-21 da o'chirildi: tab sarlavhasida soxta «(1) New Message!» chiqarar edi.
+    // Qayta yoqish: social: { key: '9059c4e9ce620f2486fcfc27e843d25a', delayMs: 6000 } qo'shing.
+  },
   // Banner uchun tarmoqlar tartibi: birinchi sozlangani ishlatiladi
   bannerOrder: ['adsterra', 'yandex', 'adsense'],
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
