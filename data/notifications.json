@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T03:53:49.162Z",
+  "updated": "2026-12-21T21:59:46.440Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -168,54 +168,6 @@
       "created": "2026-12-20T14:24:54.245Z"
     },
     {
-      "id": "sport-401875045",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Genoa — Udinese · 22:00 · Serie A",
-      "at": "2026-12-20T16:45:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-20T16:15:32.058Z"
-    },
-    {
-      "id": "sport-401882766",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Alavés — Elche · 22:30 · LALIGA",
-      "at": "2026-12-20T17:15:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-20T16:15:32.058Z"
-    },
-    {
-      "id": "sport-401882761",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Getafe — Levante · 22:30 · LALIGA",
-      "at": "2026-12-20T17:15:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-20T16:15:32.058Z"
-    },
-    {
-      "id": "sport-401884693",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Schalke 04 — Borussia Mönchengladbach · 23:30 · Bundesliga",
-      "at": "2026-12-20T18:15:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-20T16:15:32.058Z"
-    },
-    {
-      "id": "sport-401874777",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Atalanta — Napoli · 00:45 · Serie A",
-      "at": "2026-12-20T19:30:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-20T16:15:32.058Z"
-    },
-    {
-      "id": "sport-401882763",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Deportivo — Real Madrid · 01:00 · LALIGA",
-      "at": "2026-12-20T19:45:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-20T16:15:32.058Z"
-    },
-    {
       "id": "manual-20261220-kechki",
       "title": "Kechki kino vaqti 🌙",
       "body": "«Apokalipsis» (2006) · ★ 7.7. Hoziroq DezoMax’da tomosha qiling!",
@@ -289,6 +241,46 @@
       "image": "",
       "cover": "",
       "created": "2026-12-21T03:53:49.162Z"
+    },
+    {
+      "id": "auto-20261223-09",
+      "title": "Xayrli tong! ☀️",
+      "body": "«O'rgimchak-odam: Uyga yo'l yo'q» (2021) · ★ 7.9. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-23T04:00:00.000Z",
+      "url": "movie.html?id=7406264",
+      "image": "https://image.tmdb.org/t/p/w1280/z6Asp6SfXEWzSbcX0r6KiLLN7fx.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/z6Asp6SfXEWzSbcX0r6KiLLN7fx.jpg",
+      "created": "2026-12-21T21:59:45.346Z"
+    },
+    {
+      "id": "auto-20261223-13",
+      "title": "Tushlikka kino 🍿",
+      "body": "«Qasoskorlar» (2012) · ★ 8.1. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-23T08:00:00.000Z",
+      "url": "movie.html?id=8216",
+      "image": "https://image.tmdb.org/t/p/w1280/huOmAVZBfXPMIRwjFmyGzZLojHR.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/huOmAVZBfXPMIRwjFmyGzZLojHR.jpg",
+      "created": "2026-12-21T21:59:45.346Z"
+    },
+    {
+      "id": "auto-20261223-17",
+      "title": "Bugun nima ko‘ramiz? 🎬",
+      "body": "«Joker» (2019) · ★ 8.1. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-23T12:00:00.000Z",
+      "url": "movie.html?id=8612",
+      "image": "https://image.tmdb.org/t/p/w1280/nxt5320P4XdkCaRb99FEmFYfMh3.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/nxt5320P4XdkCaRb99FEmFYfMh3.jpg",
+      "created": "2026-12-21T21:59:45.346Z"
+    },
+    {
+      "id": "auto-20261223-21",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Shrek multfilm» (2001) · ★ 7.8. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-23T16:00:00.000Z",
+      "url": "movie.html?id=9548",
+      "image": "https://image.tmdb.org/t/p/w1280/ricS2Yx3sckm4ePbNVebaNOG1mr.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/ricS2Yx3sckm4ePbNVebaNOG1mr.jpg",
+      "created": "2026-12-21T21:59:45.346Z"
     }
   ]
 }
