@@ -72,12 +72,26 @@ const TYPE_UZB = { film: 'Film', serial: 'Serial', multfilm: 'Multfilm', tahlil:
 const TYPE_RU = { film: 'Фильм', serial: 'Сериал', multfilm: 'Мультфильм', tahlil: 'Разбор' };
 const TYPE = new Proxy({}, { get: (o, k) => (L === 'ru' ? TYPE_RU : TYPE_UZB)[k] });
 
+const people = s => String(s || '').split(/,\s*/).map(v => v.trim().toLowerCase()).filter(Boolean);
 function similar(m) {
+  const mDir = people(m.director), mCast = new Set((m.cast || []).map(v => String(v).toLowerCase()));
+  const mCountry = m.country && m.country.uz;
   return list
     .filter(x => x !== m && !x._trailer === !m._trailer && (x.franchise === 'tahlil') === (m.franchise === 'tahlil'))   // treylerlar — treylerlar bilan, filmlar — filmlar bilan
-    .map(x => ({ x, s: (x.genres || []).filter(g => (m.genres || []).includes(g)).length + (m.franchise && x.franchise === m.franchise ? 3 : 0) + (x.audio === m.audio ? 1 : 0) }))
-    .filter(o => o.s > 0)
-    .sort((a, b) => b.s - a.s || (b.x.year || 0) - (a.x.year || 0))
+    .map(x => {
+      const g = (x.genres || []).filter(v => (m.genres || []).includes(v)).length;
+      let s = g + (m.franchise && x.franchise === m.franchise ? 3 : 0);
+      if (mDir.length && people(x.director).some(v => mDir.includes(v))) s += 2;                       // bir rejissyor
+      s += Math.min(2, (x.cast || []).filter(v => mCast.has(String(v).toLowerCase())).length) * 0.75;   // umumiy aktyorlar
+      if (s <= 0 && (m.genres || []).length) return { x, s: 0 };   // janri, olami, ijodkorlari bir xil emas — o'xshash emas
+      if (x.audio === m.audio) s += 1;
+      if (mCountry && x.country && x.country.uz === mCountry) s += 0.5;
+      if (m.type && x.type === m.type) s += 1;                                                          // film — film, serial — serial
+      if (m.year && x.year && Math.abs(m.year - x.year) <= 8) s += 0.5;                                  // bir davr
+      return { x, s };
+    })
+    .filter(o => o.s >= ((m.genres || []).length ? 1 : 2))   // janrsiz kinoda — til va tur mos kelsin; eng yaqin davr va davlat birinchi chiqadi
+    .sort((a, b) => b.s - a.s || (b.x.rating || 0) - (a.x.rating || 0) || (b.x.year || 0) - (a.x.year || 0))
     .slice(0, 12)
     .map(o => o.x);
 }
