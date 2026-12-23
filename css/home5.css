@@ -733,10 +733,10 @@ body.d5 .v4-chip:hover b { color: var(--green-t); }
 
 /* «Siz uchun Qiziqarli» qatori — orqasida rangli panel, kartalar qora fonda yo'qolmasin (2026-11-23; blur'siz, yengil)
    Panel bo'lim ichida chiziladi (.h5-rows > .h5-sec'da content-visibility — tashqariga chiqqan qism kesiladi) */
-#qiziqarli { position: relative; isolation: isolate; padding-bottom: 22px; }
+#qiziqarli { position: relative; isolation: isolate; padding-top: 16px; padding-bottom: 22px; }
 #qiziqarli::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
-  top: calc(clamp(28px, 3.4vw, 48px) - 16px); bottom: 0;
+  top: 0; bottom: 0; /* 12-23: sarlavha panel ichida bo'lsin (avval chiziq sarlavha o'rtasidan o'tardi) */
   left: max(6px, calc(var(--gutter) - 16px)); right: max(6px, calc(var(--gutter) - 16px));
   border-radius: 28px; border: 1px solid rgba(255, 255, 255, .08);
   background:
