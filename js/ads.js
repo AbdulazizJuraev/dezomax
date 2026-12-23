@@ -13,7 +13,7 @@ const ADS_CONFIG = {
   // Yandex RSYa: RTB blok ID'lari ('R-A-1234567-1'). Bir nechta bo'lsa — navbat bilan
   // on: false — Yandex moderatsiyadan o'tmagan (2026-10-07 rad etildi: haftasiga <100 tashrifchi). O'tmaguncha
   // uning ~1,8 MB kodi yuklanmaydi (sahifa tezroq). Qayta tasdiqlangach — on: true.
-  yandex: { banners: ['R-A-20143550-1'], on: false },
+  yandex: { banners: ['R-A-20143550-1'], on: true }, // 12-23: qayta moderatsiya uchun vaqtincha yoqildi
   // Google AdSense: client — hisob ID, slot — banner blok raqami (sayt tasdiqlangach
   // AdSense → Объявления → По рекламным блокам → Медийный блок yaratib, raqamini yozing).
   // Yuklovchi kod va ads.txt har bir sahifada / ildizda turibdi.
@@ -33,7 +33,7 @@ const ADS_CONFIG = {
     // Qayta yoqish: social: { key: '9059c4e9ce620f2486fcfc27e843d25a', delayMs: 6000 } qo'shing.
   },
   // Banner uchun tarmoqlar tartibi: birinchi sozlangani ishlatiladi
-  bannerOrder: ['adsterra', 'yandex', 'adsense'],
+  bannerOrder: ['yandex', 'adsterra', 'adsense'], // moderatsiya o'tgach: ['adsterra','yandex','adsense']
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
   vastUrl: '',
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
