@@ -110,3 +110,23 @@ try { var dzxD = document.documentElement, dzxT = localStorage.getItem('dzx_them
     if (slow) document.documentElement.classList.add('dzx-slow');
   } catch (e) {}
 })();
+
+// Telefon: pastki navbardagi «Qidiruv» bosilganda sahifaga o'tmasdan, navbarning o'zida qidiruv ochiladi (js/tabsearch.js, 2026-12-23)
+(function () {
+  const me = document.currentScript, base = me && me.src ? me.src.replace(/logo\.js(\?.*)?$/, '') : 'js/', ver = me && me.src && (me.src.match(/\?(.*)$/) || [])[1];
+  let loading = false;
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('nav.tabbar a[href$="search.html"]');
+    if (!a || innerWidth > 900 || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    if (/\/search\.html$/.test(location.pathname)) return;
+    e.preventDefault();
+    if (window.dzxTabSearch) return window.dzxTabSearch.open();
+    if (loading) return;
+    loading = true;
+    const s = document.createElement('script');
+    s.src = base + 'tabsearch.js' + (ver ? '?' + ver : '');
+    s.onload = () => { loading = false; window.dzxTabSearch && window.dzxTabSearch.open(); };
+    s.onerror = () => { loading = false; location.href = a.href; };
+    document.head.appendChild(s);
+  }, true);
+})();
