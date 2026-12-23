@@ -175,7 +175,7 @@ html.hbo body .ny-offer .ny-sub { margin-top: 12px; }
 }
 
 /* Posterlar 10% yorqinroq (2026-12-20) */
-html.hbo body :is(.h5-poster, .h5-item, .h5-ks-c, .card, .poster) img:not(.h5-tbg) { filter: brightness(1.1); }
+/* Poster filter: brightness(1.1) olib tashlandi (2026-12-23) — 376 ta rasmda GPU yukini oshirardi */
 
 /* Sichqoncha borganda karta kattalashib qo'shnilarini yopmaydi (2026-12-20) */
 html.hbo body #h5Rows .h5-row > .h5-poster:hover { transform: none !important; box-shadow: none !important; }

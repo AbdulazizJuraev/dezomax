@@ -208,6 +208,6 @@
     requestAnimationFrame(frame);
   }
 
-  const go = () => { garland(); banner(); snow(); };
+  const go = () => { garland(); banner(); setTimeout(snow, 4000); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
