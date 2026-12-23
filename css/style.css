@@ -4585,9 +4585,9 @@ html[data-fitw] .tabbar { right: auto; width: calc(var(--fit-w) - 2 * max(10px, 
 @media (max-width: 520px) { .vp-skipbadge { min-width: 46px; height: 46px; font-size: 16px; bottom: 84px; left: 12px; } }
 /* chiziqni sudraganda o'tilayotgan soniya */
 /* sudralganda: qizil tabletka (+15) chiziq ustida yuradi */
-.vp-scrub { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); z-index: 12; min-width: 52px; height: 32px; padding: 0 12px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px; background: #f03; color: #fff; font: 800 15px/1 'Manrope', sans-serif; font-variant-numeric: tabular-nums; box-shadow: 0 2px 10px rgba(0,0,0,.45); pointer-events: none; }
+.vp-scrub { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); z-index: 12; min-width: 52px; height: 32px; padding: 0 12px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px; background: #8FD62F; color: #0b1a00; font: 800 15px/1 'Manrope', sans-serif; font-variant-numeric: tabular-nums; box-shadow: 0 2px 10px rgba(0,0,0,.45); pointer-events: none; }
 .vp-scrub[hidden] { display: none; }
-.vp-seek.is-scrub { background: linear-gradient(90deg, #f03 var(--p, 0%), rgba(255,255,255,.4) var(--p, 0%)) !important; }
+.vp-seek.is-scrub { background: linear-gradient(90deg, #8FD62F var(--p, 0%), rgba(255,255,255,.4) var(--p, 0%)) !important; }
 .vp-seek.is-scrub::-webkit-slider-thumb { transform: scale(0) !important; }
 .vp-seek.is-scrub::-moz-range-thumb { transform: scale(0) !important; }
 @media (max-width: 520px) { .vp-scrub { min-width: 46px; height: 28px; font-size: 14px; } }
@@ -4726,6 +4726,7 @@ html:not(.dz-ready) body :is(header.header > *, footer, main > .section-head, .s
   .m5 .mv-comments:not(.is-open) { display: none !important; }
   /* pleyer paneli: pastda faqat vaqt (chapda) va to'liq ekran (o'ngda), chiziq — eng pastki chetda */
   html:not(.pv-imm) .m5 .player-wrap.ytp .vp-bottom { flex-direction: column-reverse; gap: 2px; }
+  html:not(.pv-imm) .m5 .player-wrap.ytp .vp-seek { margin-bottom: 10px; }   /* chiziq eng chetda emas, ozgina yuqorida — barmoq bilan oson tegadi */
   html:not(.pv-imm) .m5 .player-wrap.ytp :is(#vpPlay2, .vp-volwrap, #vpRate, #vpTheater, #vpLeft) { display: none !important; }
   html:not(.pv-imm) .m5 .player-wrap.ytp .vp-pill { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
 }
@@ -9692,6 +9693,7 @@ html body :is(.m5, .fun-player) .player-wrap.ytp .vp-mid #vpPlay { background: r
 html body :is(.m5, .fun-player) .player-wrap.ytp .vp-mid #vpPlay :is(svg, path) { fill: #fff; }
 @media (max-width: 860px) {
   html:not(.pv-imm) body .fun-player .player-wrap.ytp .vp-bottom { flex-direction: column-reverse; gap: 2px; }
+  html:not(.pv-imm) body .fun-player .player-wrap.ytp .vp-seek { margin-bottom: 10px; }
   html body .fun-player .player-wrap.ytp :is(#vpPlay2, .vp-volwrap, #vpRate, #vpTheater, #vpLeft) { display: none !important; }
   html body .fun-player .player-wrap.ytp .vp-pill { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
 }
@@ -9821,3 +9823,40 @@ html body:not(#_), html body :is(*, #_):not(svg, svg *, code, kbd, pre), html bo
   html body nav.tabbar.tabbar.tabbar .tabbar-item.is-active { background: #c6ff3d !important; color: #08110a !important; box-shadow: 0 4px 14px rgba(198,255,61,.35) !important; }
   html body nav.tabbar.tabbar.tabbar .tabbar-item.is-active .tabbar-icon svg { stroke: #08110a; }
 }
+
+/* videodagi tashqi "Aralash.net" yozuvini xiralashtirish: shu joydagi kadr kichik kanvasda kattalashtiriladi (js/vplayer.js, WM) */
+.vp-wmblur { position: absolute; left: 70%; top: 86%; width: 25%; height: 11%; z-index: 1; border-radius: 6px; pointer-events: none; filter: blur(3px); }
+
+/* pleyerdagi belgi — yangi logo (images/yangi-logo/logo-menyu.svg, nisbati 9.2:1) */
+.vp-brand { width: clamp(120px, 21%, 260px) !important; padding: 5px 9px; }
+
+/* ⚙ sozlamalar oynasi — yangi dizayn: har bo'lim alohida plitka, sifat belgisi (nechi p ekani) */
+.vp-menu { width: min(320px, calc(100% - 24px)); gap: 10px; padding: 12px; border-radius: 20px;
+  background: linear-gradient(160deg, rgba(14,22,12,.97), rgba(5,9,6,.97)); border: 1px solid rgba(166,226,46,.3);
+  box-shadow: 0 22px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06); }
+.vp-menu-sec { padding: 11px 12px 12px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.06); }
+.vp-menu-sec small { display: flex !important; align-items: center; gap: 7px; margin-bottom: 10px !important; font-size: 11px !important; letter-spacing: .16em !important; color: #B8EC4A !important; }
+.vp-menu-sec small .dzi { margin-right: 0 !important; flex: none; }
+.vp-menu-sec small #vpQNow { margin-left: auto; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
+  color: #07160A !important; background: linear-gradient(135deg,#D4F23C,#8FD62F 55%,#2FA84A); }
+.vp-menu-sec small #vpQNow:empty { display: none; }
+.vp-menu-chips { gap: 7px; }
+.vp-menu-chips button { padding: 7px 14px; border-radius: 11px; background: rgba(255,255,255,.08); border: 1px solid transparent; }
+.vp-menu-chips button.is-active { border-color: rgba(255,255,255,.25); box-shadow: 0 2px 10px rgba(143,214,47,.3); }
+.vp-menu-chips button.is-info { cursor: default; pointer-events: none; }
+.vp-menu-row { border: 1px solid rgba(255,255,255,.06) !important; border-radius: 14px !important; padding: 11px 12px !important; background: rgba(255,255,255,.045); }
+/* ⚙ oyna foni shaffof (shisha) */
+.vp-menu { background: rgba(8,14,9,.38); border-color: rgba(166,226,46,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+.vp-menu-sec, .vp-menu-row { background: rgba(255,255,255,.06) !important; }
+/* ⚙ oyna — minimalizm: plitka va ramkalarsiz, oddiy matn tugmalar, faqat tanlangani yashil */
+.vp-menu { width: min(260px, calc(100% - 24px)); gap: 16px; padding: 14px 16px; border-radius: 16px; border: 0;
+  background: rgba(10,12,10,.42); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: none; }
+.vp-menu-sec, .vp-menu-row { padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; }
+.vp-menu-sec small { margin-bottom: 8px !important; font-size: 10.5px !important; font-weight: 600 !important; letter-spacing: .12em !important; color: rgba(255,255,255,.55) !important; }
+.vp-menu-sec small svg, .vp-menu-sec small .dzi { display: none !important; }
+.vp-menu-sec small #vpQNow { padding: 0; background: none; color: #B8EC4A !important; font-size: 11.5px; font-weight: 700; }
+.vp-menu-chips { gap: 4px; }
+.vp-menu-chips button { padding: 5px 10px; border-radius: 8px; background: none; border: 0; box-shadow: none; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); }
+.vp-menu-chips button:hover { background: rgba(255,255,255,.1); color: #fff; }
+.vp-menu-chips button.is-active { background: rgba(255,255,255,.16); color: #B8EC4A; font-weight: 700; box-shadow: none; border: 0; }
+.vp-menu-row { padding-top: 2px !important; font-size: 13px; color: rgba(255,255,255,.75); }

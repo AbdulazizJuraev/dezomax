@@ -96,7 +96,8 @@ function mountVideo(box, url, opts = {}) {
   box.innerHTML = `
     <div class="ytp-stage vp-stage">
       <video class="vp-video" playsinline preload="metadata" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
-      <span class="vp-brand" aria-hidden="true">${window.dezoLogoSVG ? window.dezoLogoSVG() : '<img src="images/logo/dezomax-logo-2027.webp" alt="" draggable="false">'}</span>   <!-- DezoMax belgisi — pleyer ustida (videoga yopishtirilmaydi) -->
+      <canvas class="vp-wmblur" width="36" height="8" aria-hidden="true"></canvas>   <!-- videodagi "Aralash.net" yozuvini xiralashtiradi -->
+      <span class="vp-brand" aria-hidden="true"><img src="images/yangi-logo/logo-menyu.svg" alt="" width="1459" height="158" draggable="false"></span>   <!-- DezoMax belgisi (yangi logo, sayt sarlavhasidagi bilan bir xil) — pleyer ustida (videoga yopishtirilmaydi) -->
 
       <div class="ytp-click" id="vpClick" hidden></div>
       <div class="vp-spinner" id="vpSpin" hidden><i></i></div>
@@ -143,6 +144,8 @@ function mountVideo(box, url, opts = {}) {
     ? [{ label: opts.mainLabel || (LANG === 'ru' ? 'Основное' : 'Asosiy'), url }, ...extra]
     : null;
 
+  // joriy sifat yozuvi: "720p · HD"
+  const qTxt = h => h ? `${h}p${h >= 2160 ? ' · 4K' : h >= 1080 ? ' · Full HD' : h >= 720 ? ' · HD' : ''}` : '';
   const renderChips = (items, activeIdx) => {
     $('#vpQRow').hidden = !items || items.length < 2;   // sozlamalar menyusida
     if (!items) return;
@@ -179,7 +182,7 @@ function mountVideo(box, url, opts = {}) {
           });
           hls.on(Hls.Events.LEVEL_SWITCHED, (_, d) => {
             const l = hls.levels[d.level];
-            $('#vpQNow').textContent = l?.height ? `${t('player.qNow')}: ${l.height}p` : '';
+            $('#vpQNow').textContent = qTxt(l?.height);
           });
           hls.on(Hls.Events.ERROR, (_, d) => {
             if (!d.fatal) return;
@@ -213,7 +216,7 @@ function mountVideo(box, url, opts = {}) {
       box.querySelectorAll('[data-vq]').forEach(x => x.classList.toggle('is-active', x === b));
       if (vpActive.hls && vpActive.hlsItems) {
         vpActive.hls.currentLevel = vpActive.hlsItems[i].level;   // -1 — avtomatik
-        if (vpActive.hlsItems[i].level === -1) $('#vpQNow').textContent = '';
+        if (vpActive.hlsItems[i].level === -1) $('#vpQNow').textContent = qTxt(vpActive.hls.levels[vpActive.hls.currentLevel]?.height);
       } else if (fileQualities) {
         // mp4: havolani almashtiramiz, vaqt va holat saqlanadi
         const at = video.currentTime, paused = video.paused, rate = video.playbackRate;
@@ -255,6 +258,16 @@ function mountVideo(box, url, opts = {}) {
     msg.querySelector('button').addEventListener('click', () => { msg.hidden = true; video.currentTime = 0; video.play(); });
   });
   onV('error', () => { if (!vpActive?.hls) showMsg(); });
+  // videodagi tashqi yozuv ("Aralash.net") ustiga xiralashtirilgan parcha: shu joydagi kadr kichik kanvasga olinib, kattalashtirib ko'rsatiladi
+  // (telefonda backdrop-filter o'chirilgan, shuning uchun kanvas usuli)
+  const wm = box.querySelector('.vp-wmblur'), wmx = wm && wm.getContext('2d');
+  const WM = { x: 0.70, y: 0.86, w: 0.25, h: 0.11 };
+  const wmDraw = () => {
+    if (!wmx || !video.videoWidth) return;
+    try { wmx.drawImage(video, video.videoWidth * WM.x, video.videoHeight * WM.y, video.videoWidth * WM.w, video.videoHeight * WM.h, 0, 0, wm.width, wm.height); } catch (_) {}
+  };
+  const wmT = setInterval(() => { if (!box.isConnected) { clearInterval(wmT); return; } if (!video.paused) wmDraw(); }, 90);
+  ['seeked', 'pause', 'loadeddata'].forEach(ev => onV(ev, wmDraw));
   onV('volumechange', () => {
     $('#vpMute').innerHTML = video.muted || video.volume === 0 ? YT_ICONS.mute : YT_ICONS.vol;
     box.classList.toggle('is-muted', video.muted);
@@ -265,6 +278,8 @@ function mountVideo(box, url, opts = {}) {
   const jump = d => { video.currentTime = Math.max(0, Math.min((video.duration || 0), video.currentTime + d)); };
   const ui = vpBindUi(box, $('#vpClick'), {
     toggle, jump,
+    time: () => [video.currentTime || 0, video.duration || 0],
+    seekTo: t => { video.currentTime = t; },
     speed: r => { video.playbackRate = r; },
     wake: () => wake(),
     hide: () => { clearTimeout(idleT); box.classList.add('ytp-idle'); },
@@ -366,9 +381,15 @@ function mountVideo(box, url, opts = {}) {
       $('#vpDur').textContent = fmtTime(dur);
       $('#vpLeft').textContent = fmtTime(dur);
     }
-    if (!vpActive.hls && fileQualities) {
+    if (!vpActive.hls) {
       const h = video.videoHeight;
-      $('#vpQNow').textContent = h ? `${t('player.qNow')}: ${h}p` : '';
+      $('#vpQNow').textContent = qTxt(h);
+      // bitta sifatli video: bo'lim har doim ko'rinadi — faqat nechi sifatda ekani (bosilmaydigan belgi)
+      if (h && !fileQualities && vpActive.qInfoH !== h) {
+        vpActive.qInfoH = h;
+        $('#vpQRow').hidden = false;
+        $('#vpQChips').innerHTML = `<button type="button" class="ytp-qchip is-active is-info" tabindex="-1">${h}p</button>`;
+      }
     }
   }, 500);
 }

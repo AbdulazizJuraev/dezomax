@@ -157,16 +157,81 @@ function vpBindUi(box, clickEl, p) {
     const tri = '<svg viewBox="0 0 12 14"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>';
     el.innerHTML = `<span class="vp-flash-in"><span class="vp-flash-tri">${tri}${tri}${tri}</span><b>${skipSum} ${LANG === 'ru' ? 'секунд' : 'soniya'}</b></span>`;
     // YouTube'dagidek qizil doira: «+30» / «−20» — yig'ilib boradi
-    let bd = box.querySelector('.vp-skipbadge');
-    if (!bd) { bd = document.createElement('div'); bd.className = 'vp-skipbadge'; box.appendChild(bd); }
+    // qizil tabletka — pastki chiziq ustida, joriy joyda (surishdagi bilan bir xil)
+    let bd = box.querySelector('.vp-scrub.vp-skippill');
+    if (!bd) { bd = document.createElement('div'); bd.className = 'vp-scrub vp-skippill'; bd.hidden = true; box.appendChild(bd); }
     bd.textContent = (right ? '+' : '−') + skipSum;
-    bd.classList.remove('is-on'); void bd.offsetWidth; bd.classList.add('is-on');
+    bd.hidden = false;
+    const seekEl = $('#vpSeek');
+    if (seekEl && p.time) {
+      const [cur, dur] = p.time(), pct = dur ? Math.max(0, Math.min(1, cur / dur)) : 0;
+      const sr = seekEl.getBoundingClientRect(), br = box.getBoundingClientRect();
+      bd.style.left = (sr.left - br.left + sr.width * pct) + 'px';
+      bd.style.top = (sr.top - br.top + sr.height / 2) + 'px';
+    }
     clearTimeout(flashT);
     flashT = setTimeout(() => { el.classList.remove('is-on'); box.classList.remove('vp-flashing'); }, 700);
-    clearTimeout(bd._t); bd._t = setTimeout(() => bd.classList.remove('is-on'), 1000);
+    clearTimeout(bd._t); bd._t = setTimeout(() => { bd.hidden = true; }, 1000);
   };
   box._vpFlash = flash;
+
+  // bosib turib o'ngga/chapga surish — video bo'ylab suriladi, chiziq ustida qizil "+40" tabletka ko'rinadi
+  let drag = null, dragged = false;
+  const dragPill = () => {
+    let b = box.querySelector('.vp-scrub.vp-dragpill');
+    if (!b) { b = document.createElement('div'); b.className = 'vp-scrub vp-dragpill'; b.hidden = true; box.appendChild(b); }
+    return b;
+  };
+  const dragShow = (to, from) => {
+    const seekEl = $('#vpSeek'), dur = drag.dur, bub = dragPill();
+    const a = Math.abs(Math.round(to - from)), sign = to < from ? '−' : '+';
+    bub.textContent = sign + (a < 60 ? a : Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'));
+    bub.hidden = false;
+    const pct = dur ? to / dur * 100 : 0;
+    seekEl.classList.add('is-scrub');
+    seekEl.value = Math.round(pct * 10);
+    seekEl.style.setProperty('--p', pct + '%');
+    const sr = seekEl.getBoundingClientRect(), br = box.getBoundingClientRect();
+    bub.style.left = (sr.left - br.left + sr.width * pct / 100) + 'px';
+    bub.style.top = (sr.top - br.top + sr.height / 2) + 'px';
+    const tm = $('#vpTime'); if (tm) tm.textContent = fmtTime(to);
+    p.wake();
+  };
+  const dragEnd = apply => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    dragPill().hidden = true;
+    $('#vpSeek').classList.remove('is-scrub');
+    if (d.active && apply && p.seekTo) p.seekTo(d.to);
+  };
+  if (p.time && p.seekTo) {
+    clickEl.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const [cur, dur] = p.time();
+      drag = { x: e.clientX, y: e.clientY, cur, dur: dur || 0, to: cur, active: false, id: e.pointerId };
+      dragged = false;
+    });
+    clickEl.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.2 || !drag.dur) return;
+        drag.active = true; dragged = true;
+        try { clickEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const w = box.getBoundingClientRect().width || 1;
+      // butun eni ≈ 2 daqiqa (qisqa video bo'lsa — butun video)
+      drag.to = Math.max(0, Math.min(drag.dur, drag.cur + dx / w * Math.min(drag.dur, 120)));
+      dragShow(drag.to, drag.cur);
+      e.preventDefault();
+    });
+    clickEl.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) dragEnd(true); });
+    clickEl.addEventListener('pointercancel', () => dragEnd(false));
+    clickEl.style.touchAction = 'pan-y';
+  }
+
   clickEl.addEventListener('click', e => {
+    if (dragged) { dragged = false; e.stopPropagation(); return; }   // surishdan keyingi "click" hisobga olinmaydi
     const now = Date.now();
     const r = box.getBoundingClientRect(), right = e.clientX > r.left + r.width / 2;
     // o'rtani bosish (eniga o'rtadagi 1/3, bo'yiga o'rtadagi 60%) — darhol pauza / davom ettirish (2026-12-01)

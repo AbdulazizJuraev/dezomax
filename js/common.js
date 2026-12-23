@@ -2128,7 +2128,6 @@ function promoBannerHTML() {
       <span class="dzx-promo-ic"><img src="images/logo/app-icon-2026.png" width="44" height="44" alt="" loading="lazy" decoding="async"></span>
       <span class="dzx-promo-tx"><b>${L('DezoMax ilovasi', 'Приложение DezoMax')}</b><small>${L('Kinolarni yuklab olib internetsiz ko‘ring', 'Скачивайте фильмы и смотрите без интернета')}</small></span>
       <span class="dzx-promo-go">Google Play</span></a>`}
-    <button type="button" class="dzx-promo-x" aria-label="${L('Yopish', 'Закрыть')}">✕</button>
   </div>`;
 }
 /* Video tugaganda: kichik ikkita tugma */
