@@ -13,7 +13,16 @@ const ADS_CONFIG = {
   // Yandex RSYa: RTB blok ID'lari ('R-A-1234567-1'). Bir nechta bo'lsa — navbat bilan
   // on: false — Yandex moderatsiyadan o'tmagan (2026-10-07 rad etildi: haftasiga <100 tashrifchi). O'tmaguncha
   // uning ~1,8 MB kodi yuklanmaydi (sahifa tezroq). Qayta tasdiqlangach — on: true.
-  yandex: { banners: ['R-A-20143550-1'], on: true }, // 12-23: qayta moderatsiya uchun vaqtincha yoqildi
+  // 2026-12-24: dezomax.uz tasdiqlandi — kabinetdagi 12 ta blokning hammasi ulandi.
+  yandex: {
+    on: true,
+    // sahifadagi .ad-slot joylariga navbat bilan
+    banners: ['R-A-20143550-1', 'R-A-20143550-2', 'R-A-20143550-3', 'R-A-20143550-4', 'R-A-20143550-5', 'R-A-20143550-6'],
+    fullscreen: { desktop: 'R-A-20143550-7', touch: 'R-A-20143550-8' },   // to'liq ekranli
+    floorAd: { desktop: 'R-A-20143550-9', touch: 'R-A-20143550-10' },     // pastga yopishadigan
+    topAd: { touch: 'R-A-20143550-11' },                                  // tepaga yopishadigan (faqat telefon)
+    feed: 'R-A-20143550-12'                                               // lenta: bosh sahifa va kino sahifasi oxirida
+  },
   // Google AdSense: client — hisob ID, slot — banner blok raqami (sayt tasdiqlangach
   // AdSense → Объявления → По рекламным блокам → Медийный блок yaratib, raqamini yozing).
   // Yuklovchi kod va ads.txt har bir sahifada / ildizda turibdi.
@@ -136,7 +145,7 @@ const Ads = (() => {
           try {
             Ya.Context.AdvManager.render({
               blockId, renderTo: body.id,
-              ...(ids.length === 1 && n > 1 ? { pageNumber: n } : {}),
+              ...(n > ids.length ? { pageNumber: Math.ceil(n / ids.length) } : {}),   // blok takrorlansa
               onRender: () => slot.classList.remove('is-pending'),
               onError: fallback
             });
@@ -573,6 +582,56 @@ const Ads = (() => {
     }
   }
 
+  /* Yopishadigan reklama sahifa menyusini bekitmasin: pastdagisi pastki menyuning TEPASIGA ko'tariladi,
+     tepadagisi chiqsa sarlavha pastga suriladi (reklama yopilsa joyiga qaytadi) */
+  function makeRoomForSticky() {
+    setInterval(() => {
+      const nav = document.querySelector('.h5-nav, header.header'), tab = document.querySelector('nav.tabbar');
+      const tr = tab && tab.getBoundingClientRect();
+      const lift = tr && tr.height && tr.top < innerHeight ? Math.round(innerHeight - tr.top) + 4 : 0;
+      let top = 0;
+      for (const el of document.body.children) {
+        if (el.tagName !== 'DIV' || +getComputedStyle(el).zIndex < 2147483000) continue;
+        const box = [...el.querySelectorAll('div')].find(d => getComputedStyle(d).position === 'fixed') || el;
+        const r = box.getBoundingClientRect();
+        if (!r.height || r.width < innerWidth / 2 || r.height > innerHeight / 2) continue;   // to'liq ekranli emas
+        if (r.top <= 1) top = Math.max(top, r.bottom);
+        else if (r.top > innerHeight / 2) el.style.translate = lift ? `0 -${lift}px` : '';
+      }
+      if (nav) nav.style.translate = top ? `0 ${Math.round(top) + 22}px` : '';        // 22px — yopish tugmasi
+    }, 500);
+  }
+
+  /* ---------- Yandex: to'liq ekranli, yopishadigan va lenta bloklari (faqat sayt, monetag bilan bir xil sahifalar) ---------- */
+  let extrasDone = false;
+  function yandexExtras() {
+    const Y = C.yandex, M = C.monetag;
+    if (extrasDone || Y.on === false || !M || native() || ytPage()) return;
+    const path = location.pathname.replace(/^\/ru(?=\/|$)/, '').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+    if (!M.pages.includes(path) && !(M.prefixes || []).some(p => path.startsWith(p))) return;
+    try { if (kidsMode()) return; } catch {}
+    if (adFree()) return;
+    extrasDone = true;
+    window.yaContextCb = window.yaContextCb || [];
+    loadOnce('ya', 'https://yandex.ru/ads/system/context.js');
+    window.yaContextCb.push(() => {
+      const show = opts => { try { Ya.Context.AdvManager.render(opts); } catch {} };
+      makeRoomForSticky();
+      const platform = Ya.Context.AdvManager.getPlatform() === 'desktop' ? 'desktop' : 'touch';
+      for (const type of ['fullscreen', 'floorAd', 'topAd']) {
+        const blockId = Y[type] && Y[type][platform];
+        if (blockId) show({ blockId, type, platform });
+      }
+      const foot = document.querySelector('footer');
+      if (!Y.feed || !foot || !['', 'index', 'movie'].includes(path) && !/^(film|kino)\//.test(path)) return;
+      const box = document.createElement('div');
+      box.id = 'yaFeed';
+      box.style.cssText = 'padding:0 12px';
+      foot.before(box);
+      show({ blockId: Y.feed, renderTo: box.id, type: 'feed', onError: () => box.remove() });
+    });
+  }
+
   /* ---------- Monetag In-Page Push (faqat sayt, tanlangan sahifalar) ---------- */
   let monetagDone = false;
   function monetag() {
@@ -611,8 +670,8 @@ const Ads = (() => {
     }, S.delayMs || 0);
   }
 
-  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); monetag(); socialBar(); });
-  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); monetag(); socialBar(); }
+  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); monetag(); socialBar(); yandexExtras(); });
+  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); monetag(); socialBar(); yandexExtras(); }
   // obuna olinganda — sahifadagi reklamalar darhol yo'qoladi
   document.addEventListener('profilechange', () => { if (adFree()) document.querySelectorAll('.ad-slot').forEach(s => s.remove()); });
 

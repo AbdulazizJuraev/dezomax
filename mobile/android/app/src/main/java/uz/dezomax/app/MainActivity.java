@@ -87,6 +87,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DownloadPlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(ScreenPlugin.class);
+        registerPlugin(UpdatePlugin.class);
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null && !getPackageName().endsWith(".admin")) showIntro();
         openFromWidget(getIntent(), 400);   // vidjet yoki bildirishnoma bosilgan bo'lsa — o'sha sahifa
@@ -104,7 +105,9 @@ public class MainActivity extends BridgeActivity {
                 setEnabled(true);
             }
         });
-        DezoPushService.subscribe(this);    // Firebase push: «dezomax» mavzusi (ilova yopiq bo'lsa ham bildirishnoma)
+        // Firebase push: «dezomax» mavzusi (ilova yopiq bo'lsa ham bildirishnoma). Intro paytida asosiy oqimni band qilmaslik uchun keyinroq, fon oqimida
+        final android.content.Context appCtx = getApplicationContext();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> new Thread(() -> DezoPushService.subscribe(appCtx)).start(), 3000);
 
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
 
@@ -239,6 +242,12 @@ public class MainActivity extends BridgeActivity {
             addContentView(intro, new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
             intro.setElevation(10000f);
             intro.loadUrl("file:///android_asset/intro/index.html");
+            // Intro ostida sayt GPU'da birinchi kadrlarini chizsa (Vulkan, 130–450 ms) intro qotadi — sayt yuklanadi, lekin chizilishi intro oxirigacha kutadi
+            final WebView site = getBridge() != null ? getBridge().getWebView() : null;
+            if (site != null) {
+                site.setVisibility(android.view.View.INVISIBLE);
+                site.postDelayed(() -> site.setVisibility(android.view.View.VISIBLE), 4200);
+            }
             // O harfi ichiga kirishdan oldin fon shaffof bo'ladi — teshik ortidan sayt ko'rinadi
             intro.postDelayed(() -> intro.setBackgroundColor(android.graphics.Color.TRANSPARENT), 3000);
             intro.postDelayed(() -> {

@@ -14,8 +14,8 @@ android {
         applicationId "uz.dezomax.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 90
-        versionName "2.0.1"
+        versionCode 91
+        versionName "2.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // faqat telefon protsessorlari (x86 — kompyuter emulyatorlari uchun, APK hajmini oshiradi)
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
@@ -96,6 +96,8 @@ dependencies {
     implementation "androidx.recyclerview:recyclerview:1.3.2"
     // Google Play Billing — ilovada tarif obunasi (BillingPlugin.java)
     implementation "com.android.billingclient:billing:8.3.0"
+    // Ilova ichida yangilash (flexible)
+    implementation "com.google.android.play:app-update:2.1.0"
     // Bildirishnomalar — Firebase push (DezoPushService.java). google-services.json bo'lmasa ham yig'iladi, faqat push ishlamaydi
     implementation "com.google.firebase:firebase-messaging:24.1.0"
     implementation project(':capacitor-android')

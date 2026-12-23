@@ -1993,10 +1993,10 @@ window.dzTrack = (function () {
    Yangi versiya Play Marketda E'LON QILINGANDAN KEYIN build (versionCode) va version'ni yozing. build: 0 — hech kimga chiqmaydi.
    Sinash: index.html?updtest=1 */
 const DZX_APP_LATEST = {
-  build: 90,
-  version: '2.0.1',
-  uz: 'Yangi dizayn, yangi logo va reklama xatolari tuzatildi.',
-  ru: 'Новый дизайн, новый логотип и исправлены ошибки с рекламой.'
+  build: 91,
+  version: '2.0.2',
+  uz: 'Yangi dizayn va logo, endi yangilanishlar ilova ichida yuklanadi.',
+  ru: 'Новый дизайн и логотип, обновления теперь загружаются прямо в приложении.'
 };
 /* Bildirishnomadan «?goplay=1» bilan kirilsa — eski ilovada to'g'ridan-to'g'ri Google Play sahifasi ochiladi
    (bildirishnoma url'i: index.html?goplay=1). Ilova allaqachon yangi bo'lsa — oddiy bosh sahifa. */
@@ -2007,6 +2007,32 @@ const DZX_APP_LATEST = {
   try {
     const info = await app.getInfo();
     if (info.id === 'uz.dezomax.app' && +info.build < DZX_APP_LATEST.build) location.replace('https://play.google.com/store/apps/details?id=uz.dezomax.app');
+  } catch {}
+})();
+/* Ilova ichida avto-yangilash (Google Play In-App Updates, «flexible»; ilova 2.0.2+, build 91+).
+   Yangi versiya chiqsa orqa fonda yuklanadi, tayyor bo'lgach pastda «Qayta ishga tushirish» chiqadi.
+   Eski ilovada (plugin yo'q) hech narsa qilmaydi. 6 soatda bir martadan ko'p tekshirmaydi. */
+(async () => {
+  const U = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.DezoUpdate;
+  if (!U) return;
+  const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+  const bar = () => {
+    if (document.getElementById('dzxUpdBar')) return;
+    const b = document.createElement('div');
+    b.id = 'dzxUpdBar';
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(86px + var(--sab,0px));z-index:100001;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#1f1f1f;color:#fff;font:600 14px Roboto,Manrope,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+    b.innerHTML = `<span style="flex:1">${ru ? 'Обновление загружено' : 'Yangilanish yuklab olindi'}</span><button type="button" style="border:0;background:#4BC90C;color:#041002;font:800 14px inherit;padding:9px 16px;border-radius:99px;cursor:pointer">${ru ? 'Перезапустить' : 'Qayta ishga tushirish'}</button>`;
+    b.querySelector('button').onclick = () => U.complete().catch(() => {});
+    document.body.appendChild(b);
+  };
+  try { U.addListener('downloaded', bar); } catch {}
+  try {
+    if (Date.now() - +(localStorage.getItem('dzx_inapp_chk') || 0) < 6 * 36e5) return;
+    const r = await U.check();
+    if (r.downloaded) return bar();
+    if (!r.available) return;
+    localStorage.setItem('dzx_inapp_chk', String(Date.now()));
+    U.start().catch(() => {});
   } catch {}
 })();
 (async () => {
@@ -2051,7 +2077,7 @@ const DZX_APP_LATEST = {
       <div class="u-h"><b>DezoMax</b><button type="button" class="u-x" aria-label="${T('Yopish', 'Закрыть')}">✕</button></div>
       <h3 id="dzxUpdT">${T('Yangilanish mavjud', 'Доступно обновление')}</h3>
       <p>${T('Ilovaning yangi versiyasi chiqdi. Yangilab oling.', 'Вышла новая версия приложения. Обновите его.')}</p>
-      <div class="u-a"><img src="images/logo/app-icon-2026.png" alt=""><div><b>Dezo Max: seriallar, kino, TV</b><span>Dezo Studio${DZX_APP_LATEST.version ? ' · ' + DZX_APP_LATEST.version : ''}</span></div></div>
+      <div class="u-a"><img src="images/yangi-logo/play-512.png" alt=""><div><b>Dezo Max: seriallar, kino, TV</b><span>Dezo Studio${DZX_APP_LATEST.version ? ' · ' + DZX_APP_LATEST.version : ''}</span></div></div>
       <h4>${T('Yangiliklar', 'Что нового')}</h4>
       <p>${T(DZX_APP_LATEST.uz, DZX_APP_LATEST.ru)}</p>
       <div class="u-b"><button type="button" class="u-later">${T('Hozir emas', 'Не сейчас')}</button><button type="button" class="u-go">${T('Yangilash', 'Обновить')}</button></div>

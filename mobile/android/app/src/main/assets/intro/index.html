@@ -1,43 +1,23 @@
 <!doctype html>
-<!-- Ilova ochilishidagi 5 soniyalik intro (internetsiz, APK ichida). MainActivity.showIntro -->
+<!-- Ilova ochilishidagi 5 soniyalik intro (internetsiz, APK ichida). MainActivity.showIntro
+     Yengil variant: faqat transform/opacity (GPU qatlamida), blur, niqob va JS-animatsiya yo'q — sayt yuklanayotganda qotmaydi. -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>html,body{margin:0;background:transparent}#dzxIntro{position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}#dzxIntro i{position:absolute;left:50%;top:50%}#dzxIntro .l{width:86vw;height:2px;margin:-1px 0 0 -43vw;background:linear-gradient(90deg,transparent,#4bc90c 35%,#fff 50%,#4bc90c 65%,transparent);transform:scaleX(0);animation:dzxL 1.3s cubic-bezier(.7,0,.2,1) forwards}#dzxIntro .g{width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:radial-gradient(circle,rgba(75,201,12,.30) 0,rgba(75,201,12,.12) 22%,transparent 48%);opacity:0;animation:dzxG 4.2s ease .8s forwards}#dzxIntro .w{position:relative;width:min(84vw,520px);opacity:0;transform:scale(1.5);filter:blur(16px);animation:dzxW 1.2s cubic-bezier(.2,.8,.2,1) .9s forwards,dzxZ 2.9s linear 2.1s forwards}#dzxIntro .w img{display:block;width:100%;height:auto}#dzxIntro .s{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:150% 0;-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat;animation:dzxS 1.1s ease-in-out 2.3s forwards}#dzxIntro p{position:relative;margin:22px 0 0;color:#fff;font:600 13px/1.4 sans-serif,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;opacity:0;animation:dzxP .9s ease 2.6s forwards}#dzxIntro b{position:absolute;left:50%;bottom:calc(9vh + env(safe-area-inset-bottom));width:132px;height:3px;margin-left:-66px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}#dzxIntro b:after{content:"";position:absolute;inset:0;background:#4bc90c;transform-origin:left;transform:scaleX(0);animation:dzxB 5s linear forwards}@keyframes dzxL{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1) scaleY(.2);opacity:0}}@keyframes dzxG{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1)}100%{opacity:.75;transform:scale(1.12)}}@keyframes dzxW{to{opacity:1;transform:scale(1);filter:blur(0)}}@keyframes dzxZ{from{transform:scale(1);opacity:1;filter:none}to{transform:scale(1.07);opacity:1;filter:none}}@keyframes dzxS{to{background-position:-60% 0}}@keyframes dzxP{from{opacity:0;transform:translateY(10px)}to{opacity:.72;transform:none}}@keyframes dzxB{to{transform:scaleX(1)}}</style>
-<div id="dzxIntro"><i class="g"></i><i class="l"></i><div class="w"><img src="logo.svg" alt=""><span class="s"></span></div><b></b></div>
-<script>
-/* Logo chiqqach (3.5 s) O harfi ichiga kirib ketadi: O teshigi kattalashadi va ortidan ilova ko'rinadi.
-   O markazi logo.svg da (957, 80), ichki radiusi ~40 (viewBox 1458.87 x 245.47) */
-(function(){
-  var box=document.getElementById("dzxIntro"), w=box.querySelector(".w"), bar=box.querySelector("b"), g=null;
-  function tayyorla(){
-    var s0=new DOMMatrix(getComputedStyle(w).transform).a||1;
-    w.style.animation="none"; w.style.opacity=1; w.style.filter="none"; w.style.transform="none";
-    var r=w.getBoundingClientRect(), k=r.width/1458.87, ox=r.left+957*k, oy=r.top+80*k;
-    w.style.transformOrigin=(957*k)+"px "+(80*k)+"px";
-    var uzoq=Math.hypot(window.innerWidth/2,window.innerHeight/2), teshik=40*k;
-    g={s0:s0,ox:ox,oy:oy,teshik:teshik,S:uzoq/teshik*1.15};
-  }
-  function kadr(t){
-    if(!g) tayyorla();
-    var p=t*t*(3-2*t), s=g.s0*Math.pow(g.S/g.s0,t*t);
-    var x=(window.innerWidth/2-g.ox)*p, y=(window.innerHeight/2-g.oy)*p;
-    w.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";
-    var R=g.teshik*s*Math.max(0,Math.min(1,(t-.25)/.45));
-    if(R>0){
-      var m="radial-gradient(circle at "+(g.ox+x)+"px "+(g.oy+y)+"px,transparent "+R+"px,#000 "+(R+1.5)+"px)";
-      box.style.webkitMaskImage=m; box.style.maskImage=m;
-    }
-    bar.style.opacity=Math.max(0,1-t*4);
-    if(t>=1) box.style.display="none";
-  }
-  window.dzxKadr=kadr;
-  setTimeout(function(){
-    var boshi=null;
-    requestAnimationFrame(function qadam(n){
-      if(boshi===null) boshi=n;
-      var t=Math.min(1,(n-boshi)/1350);
-      kadr(t);
-      if(t<1) requestAnimationFrame(qadam);
-    });
-  },3500);
-})();
-</script>
+<style>
+html,body{margin:0;background:transparent}
+#dzxIntro{position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:dzxO .7s ease 4.3s forwards}
+#dzxIntro i{position:absolute;left:50%;top:50%}
+#dzxIntro .l{width:86vw;height:2px;margin:-1px 0 0 -43vw;background:linear-gradient(90deg,transparent,#4bc90c 35%,#fff 50%,#4bc90c 65%,transparent);transform:scaleX(0);animation:dzxL 1.3s cubic-bezier(.7,0,.2,1) forwards}
+#dzxIntro .g{width:150vw;height:150vw;margin:-75vw 0 0 -75vw;background:radial-gradient(circle,rgba(75,201,12,.30) 0,rgba(75,201,12,.12) 22%,transparent 48%);opacity:0;will-change:auto;animation:dzxG 1.4s ease .8s forwards}
+#dzxIntro .w{position:relative;width:min(84vw,520px);opacity:0;transform:scale(1.25);will-change:transform,opacity;animation:dzxW 1s cubic-bezier(.2,.8,.2,1) .9s forwards,dzxZ 1.4s cubic-bezier(.5,0,.8,.4) 3.5s forwards}
+#dzxIntro .w img{display:block;width:100%;height:auto}
+#dzxIntro p{position:relative;margin:22px 0 0;color:#fff;font:600 13px/1.4 sans-serif,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;opacity:0}
+#dzxIntro b{position:absolute;left:50%;bottom:calc(9vh + env(safe-area-inset-bottom));width:132px;height:3px;margin-left:-66px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+#dzxIntro b:after{content:"";position:absolute;inset:0;background:#4bc90c;transform-origin:left;transform:scaleX(0);will-change:transform;animation:dzxB 3.6s linear forwards}
+@keyframes dzxL{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1) scaleY(.2);opacity:0}}
+@keyframes dzxG{0%{opacity:0}100%{opacity:.8}}
+@keyframes dzxW{to{opacity:1;transform:scale(1)}}
+@keyframes dzxZ{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(2.4)}}
+@keyframes dzxB{to{transform:scaleX(1)}}
+@keyframes dzxO{to{opacity:0}}
+</style>
+<div id="dzxIntro"><i class="g"></i><i class="l"></i><div class="w"><img src="logo.svg" alt=""></div><b></b></div>

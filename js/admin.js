@@ -1131,7 +1131,7 @@ const A4_SIDE = [
     { v: 'tg', ic: 'tg', label: 'Import', views: [['tg', 'Telegram'], ['rutube', 'RuTube'], ['channels', 'Kanallar'], ['langvid', 'Til videolari']] },
     { v: 'comments', ic: 'chat', label: 'Auditoriya', views: [['comments', 'Sharhlar'], ['notify', 'Bildirishnomalar'], ['promo', 'Promokodlar']] },
     { v: 'site', ic: 'gear', label: 'Sayt', views: [['site', 'Sozlamalar'], ['logo', 'Video belgisi']] },
-    { v: 'dups', ic: 'shield', label: 'Xizmat', views: [['dups', 'Dublikatlar'], ['clean', 'Tozalash'], ['broken', 'Ishlamaydiganlar'], ['backup', 'Zaxira'], ['odysee', 'Odysee'], ['server', 'Server']] },
+    { v: 'dups', ic: 'shield', label: 'Xizmat', views: [['dups', 'Dublikatlar'], ['clean', 'Tozalash'], ['broken', 'Ishlamaydiganlar'], ['backup', 'Zaxira'], ['odysee', 'Odysee'], ['finance', 'Moliya'], ['server', 'Server']] },
   ]],
 ];
 const a4GroupOf = v => A4_SIDE.flatMap(([, it]) => it).find(it => it.views && it.views.some(x => x[0] === v));
@@ -1223,6 +1223,7 @@ function renderMain() {
   else if (view === 'groups') renderGroupsView();
   else if (view === 'backup') renderBackupView();
   else if (view === 'odysee') renderOdyseeView();
+  else if (view === 'finance') renderFinanceView();
   else if (view === 'server') renderServerView();
   else if (view === 'dups') renderDupView();
   else if (view === 'broken') renderBrokenView();
