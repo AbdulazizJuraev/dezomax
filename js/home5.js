@@ -1182,18 +1182,21 @@
     const pal = $('h5Pal'), inp = $('h5PalQ'), res = $('h5PalRes');
     let items = [], sel = 0;
     const hay = m => norm([m.title.uz, m.title.ru, m.title.en, ...(m.tags || []), m.year, m.director, ...(m.cast || [])].filter(Boolean).join(' '));
-    const pool = () => MOVIES.filter(m => watchStatus(m) !== 'none' || m.franchise === 'tahlil');
+    // qidiruv oynasida faqat kino/serial/multfilm; «Kino tahlillari» natijalarda chiqmaydi (2026-12-23, foydalanuvchi so'rovi)
+    const pool = () => MOVIES.filter(m => watchStatus(m) !== 'none' && m.franchise !== 'tahlil');
+    const QUICK = `<div class="h5-pal-q">${[['catalog.html?type=film', L('Filmlar', 'Фильмы')], ['catalog.html?type=serial', L('Seriallar', 'Сериалы')], ['catalog.html?type=multfilm', L('Multfilmlar', 'Мультфильмы')], ['catalog.html?franchise=anime', 'Anime'], ['marvel.html', 'Marvel'], ['catalog.html?franchise=tahlil', L('Kino tahlillari', 'Разборы')], ['catalog.html?sort=new', L('Yangilar', 'Новинки')]].map(([h, n]) => `<a href="${h}">${esc(n)}</a>`).join('')}</div>`;
     const render = () => {
       const q = norm(inp.value.trim());
       items = q ? pool().filter(m => hay(m).includes(q)).sort((a, b) => (norm(title(b)).startsWith(q) - norm(title(a)).startsWith(q)) || rt(b) - rt(a)).slice(0, 8)
         : tallFirst(ROW_SOURCES.popular.list()).slice(0, 6);
       sel = 0;
       pal.classList.toggle('has-q', !!q);
-      res.innerHTML = items.length ? `<div class="h5-pal-h">${q ? L('NATIJALAR', 'РЕЗУЛЬТАТЫ') : L('MASHHUR', 'ПОПУЛЯРНОЕ')}</div>` + items.map((m, k) => {
-        const img = (matchMedia('(min-width: 861px)').matches && tallOf(m, 'w185')) || wideOf(m, 'w300') || cardImg(m);   // kompyuterda — tik poster
+      res.innerHTML = (q ? '' : QUICK) + (items.length ? `<div class="h5-pal-h">${q ? L('NATIJALAR', 'РЕЗУЛЬТАТЫ') : L('MASHHUR', 'ПОПУЛЯРНОЕ')}</div>` + items.map((m, k) => {
+        const tallImg = matchMedia('(min-width: 861px)').matches && tallOf(m, 'w185');
+        const img = tallImg || wideOf(m, 'w300') || cardImg(m);   // kompyuterda — tik poster; bo'lmasa yotiq rasm (to'liq, kesilmasdan)
         return `<a class="h5-pal-it${k ? '' : ' is-on'}" role="option" href="${movieHref(m)}" data-k="${k}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="h5-pal-ph"></span>'}
           <span><b>${langTag(m)}${esc(title(m))}</b><small>${m.rating ? `<i class="h5-pal-rt">★ ${(+m.rating).toFixed(1)}</i>` : ''}${esc(subOf(m))}</small>${m.cast && m.cast.length ? `<small>${esc(m.cast.slice(0, 3).join(', '))}</small>` : ''}</span><span class="h5-go">${L('Ochish', 'Открыть')} ↵</span></a>`;
-      }).join('') : `<div class="h5-pal-empty">«${esc(inp.value)}» ${L('bo‘yicha hech narsa topilmadi.', '— ничего не найдено.')}</div>`;
+      }).join('') : `<div class="h5-pal-empty">«${esc(inp.value)}» ${L('bo‘yicha hech narsa topilmadi.', '— ничего не найдено.')}</div>`);
       $('h5PalAll').href = 'search.html' + (inp.value.trim() ? '?q=' + encodeURIComponent(inp.value.trim()) : '');
     };
     const mark = () => res.querySelectorAll('.h5-pal-it').forEach((e, k) => { e.classList.toggle('is-on', k === sel); if (k === sel) e.scrollIntoView({ block: 'nearest' }); });
@@ -1208,14 +1211,24 @@
       pal.style.setProperty('--pal-t', Math.round(r.top) + 'px');                 // maydon navbar ichida, tugma bilan bir qatorda
       pal.style.setProperty('--pal-h', Math.round(r.height) + 'px');
       pal.style.setProperty('--pal-r', Math.max(12, Math.round(innerWidth - r.right)) + 'px');
-      pal.style.setProperty('--pal-w', Math.round(Math.min(560, Math.max(320, r.right - left))) + 'px');
+      pal.style.setProperty('--pal-w', Math.round(Math.min(620, Math.max(320, r.right - left))) + 'px');
     };
-    const open = () => { anchor(); document.documentElement.classList.toggle('h5-searching', DESK.matches); pal.hidden = false; inp.value = ''; render(); setTimeout(() => inp.focus(), 10); if (!DESK.matches) document.documentElement.style.overflow = 'hidden';
+    const open = () => { if (closing) { clearTimeout(closing); closing = null; } pal.classList.remove('is-closing'); anchor(); document.documentElement.classList.toggle('h5-searching', DESK.matches); pal.hidden = false; inp.value = ''; render(); setTimeout(() => inp.focus(), 10); if (!DESK.matches) document.documentElement.style.overflow = 'hidden';
       // bosh sahifada yengil ro'yxat — qidiruv butun katalog bo'yicha bo'lsin: to'liq ro'yxat fonda yuklanadi, kelgach natijalar yangilanadi
       if (window.DZX_HOME_PART && window.dzxLoadFull) window.dzxLoadFull().then(ok => { if (ok && !pal.hidden) render(); });
     };
     addEventListener('resize', () => { if (!pal.hidden) anchor(); });
-    const close = () => { pal.hidden = true; document.documentElement.style.overflow = ''; document.documentElement.classList.remove('h5-searching'); };
+    // yopilganda ham animatsiya: .is-closing (CSS) tugagach yashiriladi
+    let closing = null;
+    const close = () => {
+      if (pal.hidden || closing) return;
+      document.documentElement.style.overflow = '';
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pal.hidden = true; document.documentElement.classList.remove('h5-searching'); return; }
+      pal.classList.add('is-closing');
+      closing = setTimeout(() => { closing = null; pal.classList.remove('is-closing'); pal.hidden = true; document.documentElement.classList.remove('h5-searching'); }, 190);
+    };
+    const kb = pal.querySelector('.h5-pal-in kbd');
+    if (kb) { const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'h5-pal-x'; xb.setAttribute('aria-label', L('Yopish', 'Закрыть')); xb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'; xb.addEventListener('click', close); kb.replaceWith(xb); }
     $('h5Search').addEventListener('click', open);
     pal.addEventListener('click', e => { if (e.target === pal) close(); });
     res.addEventListener('mousemove', e => { const it = e.target.closest('.h5-pal-it'); if (it && +it.dataset.k !== sel) { sel = +it.dataset.k; mark(); } });
