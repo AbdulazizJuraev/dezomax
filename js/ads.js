@@ -129,7 +129,7 @@ const Ads = (() => {
         // reklama haqiqatan chizilmaguncha joy yashirin — bo'sh "Reklama" qutisi ko'rinmasin
         slot.classList.add('is-pending');
         // Yandex reklama bermasa (moderatsiya, reklama yo'q) — AdSense sozlangan bo'lsa o'shani qo'yamiz
-        const fallback = () => { if (adsenseReady()) { slot.classList.remove('is-pending'); renderAdsense(body); } else slot.remove(); };
+        const fallback = () => { if (C.adsterra && C.adsterra.on !== false && !kids) { slot.classList.remove('is-pending'); renderAdsterra(slot, body); } else if (adsenseReady()) { slot.classList.remove('is-pending'); renderAdsense(body); } else slot.remove(); };
         window.yaContextCb = window.yaContextCb || [];
         loadOnce('ya', 'https://yandex.ru/ads/system/context.js');
         window.yaContextCb.push(() => {
