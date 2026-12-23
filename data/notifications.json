@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T20:20:55.747Z",
+  "updated": "2026-12-23T19:53:35.918Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -116,46 +116,6 @@
       "image": "https://image.tmdb.org/t/p/w500/lUKcrcO3wEPhNnzGq06JIX7GIEb.jpg",
       "cover": "",
       "created": "2026-12-19T03:44:05.594Z"
-    },
-    {
-      "id": "auto-20261221-09",
-      "title": "Xayrli tong! ☀️",
-      "body": "«Apokalipsis» (2006) · ★ 7.7. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-21T04:00:00.000Z",
-      "url": "movie.html?id=11966",
-      "image": "https://image.tmdb.org/t/p/w1280/3Q276Jb01zn5yJkxuukv9sJYllZ.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/3Q276Jb01zn5yJkxuukv9sJYllZ.jpg",
-      "created": "2026-12-20T14:24:54.245Z"
-    },
-    {
-      "id": "auto-20261221-13",
-      "title": "Tushlikka kino 🍿",
-      "body": "«Malefisenta» (2014) · ★ 7.1. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-21T08:00:00.000Z",
-      "url": "movie.html?id=23987",
-      "image": "https://image.tmdb.org/t/p/w1280/zYrHQLfUHnuk0XZ6cXBQ6K6RALK.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/zYrHQLfUHnuk0XZ6cXBQ6K6RALK.jpg",
-      "created": "2026-12-20T14:24:54.245Z"
-    },
-    {
-      "id": "auto-20261221-17",
-      "title": "Bugun nima ko‘ramiz? 🎬",
-      "body": "«Menyu» (2022) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-21T12:00:00.000Z",
-      "url": "movie.html?id=17386",
-      "image": "https://image.tmdb.org/t/p/w1280/41lDbWLwjYYUubhg04REGg8Yv8U.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/41lDbWLwjYYUubhg04REGg8Yv8U.jpg",
-      "created": "2026-12-20T14:24:54.245Z"
-    },
-    {
-      "id": "auto-20261221-21",
-      "title": "Kechki kino vaqti 🌙",
-      "body": "«Ip Man 3» (2015) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-21T16:00:00.000Z",
-      "url": "movie.html?id=18282",
-      "image": "https://image.tmdb.org/t/p/w1280/x9VtC7BHZL3bk9nTIhnhcdFUKTF.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/x9VtC7BHZL3bk9nTIhnhcdFUKTF.jpg",
-      "created": "2026-12-20T14:24:54.245Z"
     },
     {
       "id": "manual-20261220-kechki",
@@ -295,6 +255,46 @@
       "image": "https://image.tmdb.org/t/p/w1280/3QVSM3DYxvov57j25vxDNJGHUpQ.jpg",
       "cover": "https://image.tmdb.org/t/p/w1280/3QVSM3DYxvov57j25vxDNJGHUpQ.jpg",
       "created": "2026-12-22T20:20:55.347Z"
+    },
+    {
+      "id": "auto-20261225-09",
+      "title": "Xayrli tong! ☀️",
+      "body": "«Qora Qoplon» (2018) · ★ 7.4. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-25T04:00:00.000Z",
+      "url": "movie.html?id=9306",
+      "image": "https://image.tmdb.org/t/p/w1280/iwKlrK1FJJy6wnJVu8YQgNq3Ort.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/iwKlrK1FJJy6wnJVu8YQgNq3Ort.jpg",
+      "created": "2026-12-23T19:53:35.900Z"
+    },
+    {
+      "id": "auto-20261225-13",
+      "title": "Tushlikka kino 🍿",
+      "body": "«O‘rgimchak odam 2» (2004) · ★ 7.3. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-25T08:00:00.000Z",
+      "url": "movie.html?id=11163",
+      "image": "https://image.tmdb.org/t/p/w1280/mVnqWRyC7Qkg7eyLkko8aYBDxb8.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/mVnqWRyC7Qkg7eyLkko8aYBDxb8.jpg",
+      "created": "2026-12-23T19:53:35.900Z"
+    },
+    {
+      "id": "auto-20261225-17",
+      "title": "Bugun nima ko‘ramiz? 🎬",
+      "body": "«Enkanto» (2021) · ★ 7.6. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-25T12:00:00.000Z",
+      "url": "movie.html?id=10849",
+      "image": "https://image.tmdb.org/t/p/w1280/1wv9TV3nSHT5UBYwxG6r0UAEVe2.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/1wv9TV3nSHT5UBYwxG6r0UAEVe2.jpg",
+      "created": "2026-12-23T19:53:35.900Z"
+    },
+    {
+      "id": "auto-20261225-21",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Vivo» (2021) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-25T16:00:00.000Z",
+      "url": "movie.html?id=10157",
+      "image": "https://image.tmdb.org/t/p/w1280/8oRTEfDYB5Zo3eR2xqRLR2U42mc.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/8oRTEfDYB5Zo3eR2xqRLR2U42mc.jpg",
+      "created": "2026-12-23T19:53:35.900Z"
     }
   ]
 }
