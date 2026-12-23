@@ -20,7 +20,7 @@ const ADS_CONFIG = {
     banners: ['R-A-20143550-1', 'R-A-20143550-2', 'R-A-20143550-3', 'R-A-20143550-4', 'R-A-20143550-5', 'R-A-20143550-6'],
     fullscreen: { desktop: 'R-A-20143550-7', touch: 'R-A-20143550-8' },   // to'liq ekranli
     floorAd: { desktop: 'R-A-20143550-9', touch: 'R-A-20143550-10' },     // pastga yopishadigan
-    topAd: { touch: 'R-A-20143550-11' },                                  // tepaga yopishadigan (faqat telefon)
+    // topAd (R-A-20143550-11, tepaga yopishadigan) 2026-12-24 o'chirildi: sarlavhani surar va pastdagi floorAd chiqmas edi
     feed: 'R-A-20143550-12'                                               // lenta: bosh sahifa va kino sahifasi oxirida
   },
   // Google AdSense: client — hisob ID, slot — banner blok raqami (sayt tasdiqlangach
