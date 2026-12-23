@@ -15,6 +15,8 @@
   css.textContent = `
   html body nav.tabbar.tabbar.tabbar.is-search { left: max(14px, env(safe-area-inset-left)) !important; right: max(14px, env(safe-area-inset-right)) !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 6px !important; z-index: 1200 !important; }
   html body nav.tabbar.is-search .tabbar-item { display: none !important; }
+  /* common.js klaviatura ochilganda .tabbar'ni yashiradi (html.dzx-kb) — qidiruv ochiqligida yashirmaymiz, aks holda maydon fokusni yo'qotadi */
+  html.dzx-kb body nav.tabbar.tabbar.tabbar.is-search { display: flex !important; }
   .tb-sf { display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 0 4px 0 14px; transform-origin: 50% 50%; animation: tbSfIn .28s cubic-bezier(.2, .9, .3, 1) both; }
   .tb-sf.is-out { animation: tbSfOut .18s ease both; }
   .tb-sf > svg { flex: none; width: 21px; height: 21px; fill: none; stroke: #c6ff3d; stroke-width: 2.2; stroke-linecap: round; }
