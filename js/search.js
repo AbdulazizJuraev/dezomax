@@ -66,7 +66,8 @@ function searchTextOf(m) {
 function searchMovies(query) {
   const q = norm(query);
   if (!q) return [];
-  return MOVIES.filter(m => !isTrailerOnly(m)).map(m => {
+  // 12-23: kino tahlillari (kanal videolari) qidiruvda chiqmaydi — faqat o'z bo'limida («Kino tahlillari»)
+  return MOVIES.filter(m => !isTrailerOnly(m) && !isExtraVideo(m)).map(m => {
     const { titles, rest } = searchTextOf(m);
     const score = matchesQ(titles, q) ? (titles.startsWith(q) ? 3 : 2) : matchesQ(rest, q) ? 1 : 0;
     return { m, score };
