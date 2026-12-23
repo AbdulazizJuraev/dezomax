@@ -1103,7 +1103,7 @@
     if (popular) push(top10HTML(L('Bugungi TOP 10', 'ТОП-10 сегодня')));
     push(hoverHTML());
     push(fanHTML());
-    if (fresh) { const l = uniq(tallFirst(ROW_SOURCES.new.list().filter(cardImg)).slice(0, 40)).slice(0, 14); if (l.length >= 4) push(gridSec(L('Yangi kinolar', 'Новые фильмы'), ROW_SOURCES.new.all, l)); }
+    // «Yangi kinolar» to'ri bosh sahifadan olib tashlandi (foydalanuvchi so'rovi, 2026-12-23); yangilar — catalog.html?sort=new
     // Rus / ingliz tilidagi kinolar (2026-11-19) — kamida 4 ta bo'lsa chiqadi
     for (const [src, l] of [['english', 'en']]) {
       const list = uniq(ROW_SOURCES[src].list().filter(cardImg)).slice(0, 18);

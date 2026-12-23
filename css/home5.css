@@ -1062,3 +1062,49 @@ html body .h5-nav .h5-apps { color: rgba(255, 255, 255, .95); }
 
 /* Kino studiyalar: nom 4 qatorgacha to‘liq sig‘adi, pastdan chiqib qolmaydi — bo‘shliq padding emas, bottom bilan (2026-12-20) */
 .h5-ks-c .h5-sc { bottom: 11px; padding: 0 7px; -webkit-line-clamp: 4; font-size: .76rem; }
+
+/* ===== 2026-12-23: foydalanuvchi so'rovi — janrlar 2 qator, bento va «Cheksiz tomosha» yaxshilandi ===== */
+/* Janr bo'yicha — kompyuterda 6 ustun x 2 qator (12 janr) */
+@media (min-width: 1100px) {
+  .h5-genres:not(.is-stack) { grid-template-columns: repeat(6, 1fr); }
+  .h5-genres:not(.is-stack) .h5-genre { height: clamp(150px, 12.5vw, 215px); padding: 14px 16px; }
+  .h5-genres:not(.is-stack) .h5-genre b { font-size: clamp(1.05rem, 1.4vw, 1.4rem); }
+  .h5-genres:not(.is-stack) .h5-genre::before { background: linear-gradient(0deg, rgba(3, 6, 4, .78) 0%, rgba(3, 6, 4, .15) 55%, transparent 100%); }
+  .h5-genres:not(.is-stack) .h5-stack { right: 10px; top: 40%; width: 62%; }
+  .h5-genres:not(.is-stack) .h5-stack img { height: clamp(88px, 7.6vw, 132px); }
+  .h5-genres:not(.is-stack) .h5-stack img:last-child:not(:first-child) { right: clamp(30px, 3vw, 46px); }
+}
+
+/* «Har kayfiyatga» (bento) — o'qilishi yaxshi, chuqurroq soya, ko'tarilish effekti */
+@media (min-width: 1001px) {
+  .h5-bento { gap: 16px; }
+  .h5-bc { border: 1px solid rgba(255, 255, 255, .08); border-radius: 22px; padding: 26px; box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .8); transition: transform .3s, border-color .3s, box-shadow .3s; }
+  .h5-bc:hover { transform: translateY(-4px); border-color: rgba(139, 224, 78, .55); box-shadow: 0 24px 50px -20px rgba(93, 187, 58, .35); }
+  .h5-bc h3 { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 2px 14px rgba(0, 0, 0, .7); }
+  .h5-bc p { font-size: .92rem; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .h5-bc:not(.is-big)::before { background: linear-gradient(180deg, rgba(5, 8, 6, .35) 0%, rgba(5, 8, 6, .62) 45%, rgba(5, 8, 6, .92) 100%); }
+  .h5-bc.is-big::before { background: linear-gradient(180deg, rgba(5, 8, 6, .75) 0%, rgba(5, 8, 6, .1) 42%, rgba(5, 8, 6, .55) 100%); }
+  .h5-bc.is-big h3 { font-size: clamp(1.6rem, 2.3vw, 2.2rem); font-weight: 800; }
+  .h5-bc.is-wide::before { background: linear-gradient(90deg, rgba(5, 8, 6, .92) 0%, rgba(5, 8, 6, .55) 55%, rgba(5, 8, 6, .2) 100%); }
+  .h5-bc .h5-pill { display: inline-flex; align-items: center; gap: .5em; padding: .6em 1.1em; font-weight: 700; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, .18); }
+  .h5-bc .h5-pill::after { content: '→'; transition: transform .25s; }
+  .h5-bc:hover .h5-pill::after { transform: translateX(4px); }
+}
+
+/* «Cheksiz tomosha» — yashil nur, kattaroq posterlar, sarlavha yorqinroq */
+.h5-fan {
+  background-color: #121512;
+  background-image:
+    radial-gradient(60% 120% at 82% 50%, rgba(139, 224, 78, .20), transparent 65%),
+    radial-gradient(45% 90% at 0% 0%, rgba(93, 187, 58, .14), transparent 65%),
+    radial-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px);
+  background-size: auto, auto, 18px 18px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 24px;
+}
+.h5-fan h2 b { text-shadow: 0 0 40px rgba(139, 224, 78, .35); }
+@media (min-width: 1001px) {
+  .h5-fan-cards { width: 58%; right: 1%; }
+  .h5-fan-c { width: clamp(170px, 15.5vw, 250px); box-shadow: -10px 10px 34px rgba(0, 0, 0, .6); border: 1px solid rgba(255, 255, 255, .12); }
+  .h5-fan-c span { padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .5); backdrop-filter: blur(4px); }
+}
