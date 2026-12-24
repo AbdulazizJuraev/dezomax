@@ -18,7 +18,7 @@ const ADS_CONFIG = {
     on: true,
     // sahifadagi .ad-slot joylariga navbat bilan
     banners: ['R-A-20143550-1', 'R-A-20143550-2', 'R-A-20143550-3', 'R-A-20143550-4', 'R-A-20143550-5', 'R-A-20143550-6'],
-    fullscreen: { desktop: 'R-A-20143550-7', touch: 'R-A-20143550-8' },   // to'liq ekranli
+    fullscreen: { desktop: 'R-A-20143550-7', touch: 'R-A-20143550-8' },   // to'liq ekranli — faqat «Ko'rish» bosilganda (kino oldidan)
     floorAd: { desktop: 'R-A-20143550-9', touch: 'R-A-20143550-10' },     // pastga yopishadigan
     // topAd (R-A-20143550-11, tepaga yopishadigan) 2026-12-24 o'chirildi: sarlavhani surar va pastdagi floorAd chiqmas edi
     feed: 'R-A-20143550-12'                                               // lenta: bosh sahifa va kino sahifasi oxirida
@@ -227,7 +227,48 @@ const Ads = (() => {
   /* Hozir kino oldidan reklama ko'rsatiladimi (tashqi pleyerlar muqova chizish uchun so'raydi) */
   function wantsPreroll() {
     if (!AD_TEST && (adFree() || !prerollDue())) return false;
-    return native() ? !!((C.yandexApp.interstitial || C.admob.interstitial) && window.Capacitor?.Plugins?.DezoAds) : !!C.vastUrl;
+    if (native()) return !!((C.yandexApp.interstitial || C.admob.interstitial) && window.Capacitor?.Plugins?.DezoAds);
+    return !!C.vastUrl || yandexPrerollOn();
+  }
+
+  /* Saytda kino oldidan: Yandex to'liq ekranli bloki (InStream yo'q) */
+  function yandexPrerollOn() {
+    if (C.yandex.on === false || !C.yandex.fullscreen || ytPage()) return false;
+    try { if (kidsMode()) return false; } catch {}
+    return true;
+  }
+
+  /* Ekran markazida Yandex qatlami turgan bo'lsa — to'liq ekranli reklama ochiq */
+  const fullAdOpen = () => {
+    let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    while (el && el.parentElement !== document.body) el = el.parentElement;
+    return !!el && el.tagName === 'DIV' && +getComputedStyle(el).zIndex >= 2147483000;
+  };
+
+  /* Reklama ochilib yopilguncha kutadi; 6 s ichida ochilmasa yoki xato bo'lsa — kino darhol boshlanadi */
+  let fullN = 0;
+  function yandexPreroll() {
+    return new Promise(resolve => {
+      let shown = false, done = false, timer = 0;
+      const t0 = Date.now();
+      const finish = () => { if (done) return; done = true; clearInterval(timer); resolve(); };
+      window.yaContextCb = window.yaContextCb || [];
+      loadOnce('ya', 'https://yandex.ru/ads/system/context.js');
+      window.yaContextCb.push(() => {
+        if (done) return;
+        try {
+          const platform = Ya.Context.AdvManager.getPlatform() === 'desktop' ? 'desktop' : 'touch';
+          const n = ++fullN;
+          Ya.Context.AdvManager.render({ blockId: C.yandex.fullscreen[platform], type: 'fullscreen', platform,
+            ...(n > 1 ? { pageNumber: n } : {}), onError: finish });
+        } catch { finish(); }
+      });
+      timer = setInterval(() => {
+        const open = fullAdOpen();
+        if (open && !shown) { shown = true; markShown(); }
+        else if (!open && (shown || Date.now() - t0 > 6000)) finish();
+      }, 300);
+    });
   }
 
   /* box — pleyer (.player-wrap). Reklama (bo'lsa), keyin DezoMax intro'si; tugagach / o'tkazilganda / xato bo'lsa resolve bo'ladi */
@@ -244,6 +285,7 @@ const Ads = (() => {
       try { await withTimeout(plugin.interstitial({ yandexUnitId: C.yandexApp.interstitial, adUnitId: C.admob.interstitial }), 20000); markShown(); } catch {}
       return;
     }
+    if (!C.vastUrl) { await yandexPreroll(); return; }
     let ad;
     try { ad = await withTimeout(loadVast(C.vastUrl), 4000); } catch { return; }
     if (!ad) return;
@@ -618,7 +660,7 @@ const Ads = (() => {
       const show = opts => { try { Ya.Context.AdvManager.render(opts); } catch {} };
       makeRoomForSticky();
       const platform = Ya.Context.AdvManager.getPlatform() === 'desktop' ? 'desktop' : 'touch';
-      for (const type of ['fullscreen', 'floorAd', 'topAd']) {
+      for (const type of ['floorAd', 'topAd']) {
         const blockId = Y[type] && Y[type][platform];
         if (blockId) show({ blockId, type, platform });
       }
