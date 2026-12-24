@@ -117,7 +117,7 @@ const ArsenalAI = (() => {
     }));
     // atrofdagi cho'g' zarralari
     const embers = Array.from({ length: small ? 45 : 80 }, () => ({
-      a: rnd() * TAU, d: rand(1.1, 1.46), s: rand(.6, 2.6), sp: rand(-.09, .09), ph: rnd() * TAU
+      a: rnd() * TAU, d: rand(1.1, 1.36), s: rand(.6, 2.6), sp: rand(-.09, .09), ph: rnd() * TAU
     }));
     const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
 
@@ -147,6 +147,8 @@ const ArsenalAI = (() => {
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
 
+      // kichik ekranda yozuv va zarralar ham kichrayib, kamayadi (1 — katta shar)
+      const sc = Math.max(.15, Math.min(1, R / 280));
       const view = mul(rotX(pitch - .14), rotY(yaw));
       const build = ease((now - born) / 700);
       const spin = 1 + level * 2.5;
@@ -208,7 +210,8 @@ const ArsenalAI = (() => {
 
       // sirtdagi yozuvlar
       const lists = Array.from({ length: B }, () => []);
-      for (let i = 0; i < tags.length; i += quality > 1 ? 2 : 1) {
+      const nTags = Math.max(28, tags.length * sc * sc | 0);
+      for (let i = 0; i < nTags; i += quality > 1 ? 2 : 1) {
         const g = tags[i], a = g.lon + t * g.sp * spin, c = Math.cos(g.lat);
         const [x, y, z] = P(view, [c * Math.cos(a), Math.sin(g.lat), c * Math.sin(a)], rad * g.r);
         if (Math.random() < dt / g.sw) g.txt = TAGS[Math.random() * TAGS.length | 0];
@@ -216,12 +219,12 @@ const ArsenalAI = (() => {
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       lists.forEach((list, b) => {
-        const k = b / (B - 1), h = R / 120 * (2.4 + k * 2);
+        const k = b / (B - 1), h = Math.max(4 + k * 3, R / 120 * (2.4 + k * 2));
         ctx.font = `600 ${h}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.fillStyle = `rgba(255,${120 + k * 85 | 0},${15 + k * 45 | 0},${.22 + k * (.6 + level * .18)})`;
         for (let i = 0; i < list.length; i += 3) {
           ctx.fillText(list[i + 2], list[i], list[i + 1]);
-          if (b === B - 1 && i % 12 === 0) ctx.fillRect(list[i] - h * 3, list[i + 1] + h * .8, h * 2.4, 1.2);
+          if (b === B - 1 && i % 12 === 0) ctx.fillRect(list[i] - h * 3, list[i + 1] + h * .8, h * 2.4, 1.2 * sc);
         }
       });
 
@@ -256,12 +259,13 @@ const ArsenalAI = (() => {
       glow(cx, cy, cr * 2.6, [[0, 'rgba(255,240,150,.95)'], [.25, 'rgba(255,205,50,.8)'], [.42, `rgba(255,150,15,${.4 + level * .3})`], [1, 'rgba(255,80,0,0)']]);
 
       // cho'g' zarralari
-      for (const e of embers) {
+      for (let i = 0, n = Math.max(14, embers.length * sc | 0); i < n; i++) {
+        const e = embers[i], es = e.s * sc;
         const a = e.a + t * e.sp, d = rad * (e.d + Math.sin(t * .6 + e.ph) * .04);
         const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
         const k = build * (.35 + .65 * Math.abs(Math.sin(t * 1.3 + e.ph)));
-        ctx.fillStyle = `rgba(255,95,10,${k * .2})`; ctx.beginPath(); ctx.arc(x, y, e.s * 3, 0, TAU); ctx.fill();
-        ctx.fillStyle = `rgba(255,150,30,${k * .85})`; ctx.beginPath(); ctx.arc(x, y, e.s, 0, TAU); ctx.fill();
+        ctx.fillStyle = `rgba(255,95,10,${k * .2})`; ctx.beginPath(); ctx.arc(x, y, es * 2.6, 0, TAU); ctx.fill();
+        ctx.fillStyle = `rgba(255,150,30,${k * .85})`; ctx.beginPath(); ctx.arc(x, y, es, 0, TAU); ctx.fill();
       }
 
       // ishlamayotgan dasturlar orbitasi: oddiy ustma-ust chizish (qo'shib chizilsa oltin ustida to'q sariqqa aylanadi)
@@ -275,7 +279,7 @@ const ArsenalAI = (() => {
       if (quality === 0) {
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.filter = `blur(${(small ? 4 : 6) * Math.min(devicePixelRatio || 1, 2)}px)`;
+        ctx.filter = `blur(${Math.max(1.5, (small ? 4 : 6) * sc) * Math.min(devicePixelRatio || 1, 2)}px)`;
         ctx.globalAlpha = .2 + level * .1;
         ctx.drawImage(cv, 0, 0);
         ctx.restore();
