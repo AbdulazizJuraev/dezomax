@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T19:53:35.918Z",
+  "updated": "2026-12-24T19:54:56.891Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -125,46 +125,6 @@
       "image": "https://image.tmdb.org/t/p/w1280/3Q276Jb01zn5yJkxuukv9sJYllZ.jpg",
       "cover": "https://image.tmdb.org/t/p/w1280/3Q276Jb01zn5yJkxuukv9sJYllZ.jpg",
       "created": "2026-12-20T16:23:25.779Z"
-    },
-    {
-      "id": "auto-20261222-09",
-      "title": "Xayrli tong! ☀️",
-      "body": "«Moana 2» (2024) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-22T04:00:00.000Z",
-      "url": "movie.html?id=10178",
-      "image": "https://image.tmdb.org/t/p/w1280/5CAf9N4EfFYBJQPh3J4cbJxM088.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/5CAf9N4EfFYBJQPh3J4cbJxM088.jpg",
-      "created": "2026-12-20T23:22:32.484Z"
-    },
-    {
-      "id": "auto-20261222-13",
-      "title": "Tushlikka kino 🍿",
-      "body": "«Klaus» (2019) · ★ 8.2. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-22T08:00:00.000Z",
-      "url": "movie.html?id=10831",
-      "image": "https://image.tmdb.org/t/p/w1280/m1K7yNXS0HdGENFl7Z5beJ4NsPc.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/m1K7yNXS0HdGENFl7Z5beJ4NsPc.jpg",
-      "created": "2026-12-20T23:22:32.484Z"
-    },
-    {
-      "id": "auto-20261222-17",
-      "title": "Bugun nima ko‘ramiz? 🎬",
-      "body": "«808» (2015) · ★ 7.3. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-22T12:00:00.000Z",
-      "url": "movie.html?id=21364",
-      "image": "https://image.tmdb.org/t/p/w1280/hUJuTB2aIuuVaaOSun3TN4C1dFr.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/hUJuTB2aIuuVaaOSun3TN4C1dFr.jpg",
-      "created": "2026-12-20T23:22:32.484Z"
-    },
-    {
-      "id": "auto-20261222-21",
-      "title": "Kechki kino vaqti 🌙",
-      "body": "«Sisu 2022» (2022) · ★ 7.4. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-22T16:00:00.000Z",
-      "url": "movie.html?id=21650",
-      "image": "https://image.tmdb.org/t/p/w1280/zMEzHI7ndg5Lf9W9N2jIZiB3WHv.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/zMEzHI7ndg5Lf9W9N2jIZiB3WHv.jpg",
-      "created": "2026-12-20T23:22:32.484Z"
     },
     {
       "id": "update-20261221-201",
@@ -295,6 +255,94 @@
       "image": "https://image.tmdb.org/t/p/w1280/8oRTEfDYB5Zo3eR2xqRLR2U42mc.jpg",
       "cover": "https://image.tmdb.org/t/p/w1280/8oRTEfDYB5Zo3eR2xqRLR2U42mc.jpg",
       "created": "2026-12-23T19:53:35.900Z"
+    },
+    {
+      "id": "auto-20261226-09",
+      "title": "Xayrli tong! ☀️",
+      "body": "«Agora» (2009) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-26T04:00:00.000Z",
+      "url": "movie.html?id=24040",
+      "image": "https://image.tmdb.org/t/p/w1280/hvLnVicIo2Nn57Ler4Dimr1vdIb.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/hvLnVicIo2Nn57Ler4Dimr1vdIb.jpg",
+      "created": "2026-12-24T19:54:56.387Z"
+    },
+    {
+      "id": "auto-20261226-13",
+      "title": "Tushlikka kino 🍿",
+      "body": "«Qasoskorlar: Abadiyat Jangi» (2018) · ★ 8.2. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-26T08:00:00.000Z",
+      "url": "movie.html?id=7222691",
+      "image": "https://image.tmdb.org/t/p/w1280/icUSGFn22cP2BQ0tXCIsykWVCQ.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/icUSGFn22cP2BQ0tXCIsykWVCQ.jpg",
+      "created": "2026-12-24T19:54:56.387Z"
+    },
+    {
+      "id": "auto-20261226-17",
+      "title": "Bugun nima ko‘ramiz? 🎬",
+      "body": "«Ronaldo» (2015) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-26T12:00:00.000Z",
+      "url": "movie.html?id=21321",
+      "image": "https://image.tmdb.org/t/p/w1280/yXq5MQqoJ7pw0nLK4IIDMl9VqbX.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/yXq5MQqoJ7pw0nLK4IIDMl9VqbX.jpg",
+      "created": "2026-12-24T19:54:56.387Z"
+    },
+    {
+      "id": "auto-20261226-21",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Adalin davri» (2015) · ★ 7.5. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-26T16:00:00.000Z",
+      "url": "movie.html?id=3413",
+      "image": "https://image.tmdb.org/t/p/w1280/4NRwZuUlbS7FLjVM1o5Zj9covxw.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/4NRwZuUlbS7FLjVM1o5Zj9covxw.jpg",
+      "created": "2026-12-24T19:54:56.387Z"
+    },
+    {
+      "id": "sport-401878737",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Aston Villa — Leeds United · 17:30 · English Premier League",
+      "at": "2026-12-26T12:15:00.000Z",
+      "url": "sport.html",
+      "created": "2026-12-24T19:54:56.490Z"
+    },
+    {
+      "id": "sport-401879197",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Everton — Sunderland · 20:00 · English Premier League",
+      "at": "2026-12-26T14:45:00.000Z",
+      "url": "sport.html",
+      "created": "2026-12-24T19:54:56.490Z"
+    },
+    {
+      "id": "sport-401878734",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Fulham — Brighton & Hove Albion · 20:00 · English Premier League",
+      "at": "2026-12-26T14:45:00.000Z",
+      "url": "sport.html",
+      "created": "2026-12-24T19:54:56.490Z"
+    },
+    {
+      "id": "sport-401879196",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Ipswich Town — Brentford · 20:00 · English Premier League",
+      "at": "2026-12-26T14:45:00.000Z",
+      "url": "sport.html",
+      "created": "2026-12-24T19:54:56.490Z"
+    },
+    {
+      "id": "sport-401878731",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Tottenham Hotspur — AFC Bournemouth · 20:00 · English Premier League",
+      "at": "2026-12-26T14:45:00.000Z",
+      "url": "sport.html",
+      "created": "2026-12-24T19:54:56.490Z"
+    },
+    {
+      "id": "sport-401878733",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Hull City — Liverpool · 22:30 · English Premier League",
+      "at": "2026-12-26T17:15:00.000Z",
+      "url": "sport.html",
+      "created": "2026-12-24T19:54:56.490Z"
     }
   ]
 }
