@@ -323,12 +323,35 @@ function initSocial(m, part, opts = {}) {
   document.addEventListener('keydown', e => { const mm = document.getElementById('socMoreMenu'); if (e.key === 'Escape' && mm) mm.hidden = true; });
   const favOn = () => typeof isFav === 'function' && isFav(m.id);
 
-  /* ---- Shikoyat: sabab + izoh → pay.dezomax.uz/feedback (admin «Sharhlar»ga tushadi, saytda ko'rinmaydi) ---- */
+  /* ---- Shikoyat: Google bilan kirish → sabab + skrinshot + izoh → pay.dezomax.uz/feedback (admin «Sharhlar»ga tushadi, saytda ko'rinmaydi) ---- */
+  /* rasmni kichraytirib JPEG qiladi — server 700 KB gacha qabul qiladi */
+  function shrinkShot(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(u);
+        let max = 1280, out = '';
+        do {
+          const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/jpeg', .72);
+          max = Math.round(max * .75);
+        } while (out.length > 600000 && max > 300);
+        resolve(out);
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); reject(new Error('img')); };
+      img.src = u;
+    });
+  }
+
   function openReport() {
     closeInfo();
     const ru = LANG === 'ru';
     const R = ru ? ['Видео не воспроизводится', 'Плохой звук или перевод', 'Не тот фильм', 'Неприемлемый контент', 'Другое']
       : ['Video ishlamayapti', 'Ovoz yoki tarjima yomon', 'Boshqa kino qo‘yilgan', 'Nomaqbul kontent', 'Boshqa'];
+    const signed = typeof Pay !== 'undefined' && Pay.hasSession();
     const el = document.createElement('div');
     el.className = 'soc-sheet-wrap';
     el.innerHTML = `
@@ -338,10 +361,14 @@ function initSocial(m, part, opts = {}) {
         <div class="soc-sheet-head"><h3>${ru ? 'Пожаловаться' : 'Shikoyat qilish'}</h3><button type="button" class="soc-sheet-x" data-close aria-label="×">✕</button></div>
         <div class="soc-sheet-body">
           <h4>${esc(opts.title || title(m))}</h4>
-          <div class="soc-rep-list">${R.map((r, i) => `<label class="soc-rep"><input type="radio" name="why" value="${esc(r)}"${i ? '' : ' checked'}><span>${esc(r)}</span></label>`).join('')}</div>
+          ${signed ? `<div class="soc-rep-list">${R.map((r, i) => `<label class="soc-rep"><input type="radio" name="why" value="${esc(r)}"${i ? '' : ' checked'}><span>${esc(r)}</span></label>`).join('')}</div>
+          <label class="soc-rep-shot"><input type="file" accept="image/*"><span>${ru ? '📷 Прикрепить скриншот проблемы' : '📷 Muammo skrinshotini biriktiring'}</span><img alt="" hidden></label>
           <textarea class="soc-rep-text" maxlength="500" placeholder="${ru ? 'Подробнее (необязательно)' : 'Batafsil (ixtiyoriy)'}"></textarea>
           <p class="soc-rep-err" hidden></p>
-          <button type="submit" class="soc-rep-send">${ru ? 'Отправить' : 'Yuborish'}</button>
+          <button type="submit" class="soc-rep-send">${ru ? 'Отправить' : 'Yuborish'}</button>`
+          : `<p class="soc-rep-note">${ru ? 'Чтобы отправить жалобу, войдите через Google.' : 'Shikoyat yuborish uchun Google akkauntingiz bilan kiring.'}</p>
+          <div class="soc-rep-google"></div>
+          <p class="soc-rep-err" hidden></p>`}
         </div>
       </form>`;
     document.body.appendChild(el);
@@ -350,19 +377,48 @@ function initSocial(m, part, opts = {}) {
     el.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeInfo));
     el._key = e => { if (e.key === 'Escape') closeInfo(); };
     document.addEventListener('keydown', el._key);
-    const form = el.querySelector('form'), err = el.querySelector('.soc-rep-err'), send = el.querySelector('.soc-rep-send');
-    form.addEventListener('submit', e => {
+    const form = el.querySelector('form'), err = el.querySelector('.soc-rep-err');
+    const fail = msg => { err.textContent = msg; err.hidden = false; };
+    if (!signed) return reportLogin(el.querySelector('.soc-rep-google'), fail);
+
+    const send = el.querySelector('.soc-rep-send'), pick = el.querySelector('.soc-rep-shot input'), prev = el.querySelector('.soc-rep-shot img');
+    let shot = '';
+    pick.addEventListener('change', async () => {
+      shot = ''; prev.hidden = true; err.hidden = true;
+      if (!pick.files[0]) return;
+      try { shot = await shrinkShot(pick.files[0]); prev.src = shot; prev.hidden = false; }
+      catch (_) { fail(ru ? 'Не удалось открыть картинку' : 'Rasmni ochib bo‘lmadi'); }
+    });
+    form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (!shot) return fail(ru ? 'Прикрепите скриншот' : 'Skrinshot biriktiring');
       const why = form.why.value, more = el.querySelector('textarea').value.trim();
       const text = `Shikoyat: ${why}\nKino: ${opts.title || title(m)} (#${m.id}${part ? ', ' + part + '-qism' : ''})\n${location.href}${more ? '\n\n' + more : ''}`;
-      const headers = { 'content-type': 'application/json' };
-      let user = null;
-      try { const tok = localStorage.getItem('dezomax_pay_token'); if (tok) headers.authorization = 'Bearer ' + tok; user = JSON.parse(localStorage.getItem('dezomax_user') || 'null'); } catch (_) {}
       send.disabled = true; err.hidden = true;
-      fetch('https://pay.dezomax.uz/feedback', { method: 'POST', headers, body: JSON.stringify({ text, kind: 'xato', name: user && user.name ? user.name : '', contact: '', src: /DezoMaxApp/.test(navigator.userAgent) || window.Capacitor ? 'app' : 'web' }) })
-        .then(r => { if (!r.ok) throw new Error(); closeInfo(); socToast(ru ? 'Спасибо! Жалоба отправлена' : 'Rahmat! Shikoyatingiz yuborildi'); })
-        .catch(() => { err.textContent = ru ? 'Не удалось отправить. Попробуйте позже.' : 'Yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.'; err.hidden = false; send.disabled = false; });
+      try {
+        await deviceModelReady;   // telefon modeli (Android Chrome) — auth.js
+        const r = await fetch('https://pay.dezomax.uz/feedback', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + Pay.token() },
+          body: JSON.stringify({ text, kind: 'xato', report: true, shot, device: deviceInfo(), src: /DezoMaxApp/.test(navigator.userAgent) || window.Capacitor ? 'app' : 'web' }) });
+        if (r.status === 401) { Pay.clear(); return openReport(); }   // sessiya eskirgan — qayta kirish
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || '');
+        closeInfo(); socToast(ru ? 'Спасибо! Жалоба отправлена' : 'Rahmat! Shikoyatingiz yuborildi');
+      } catch (er) {
+        fail((!ru && er.message && !/fetch/i.test(er.message)) ? er.message : (ru ? 'Не удалось отправить. Попробуйте позже.' : 'Yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.'));
+        send.disabled = false;
+      }
     });
+  }
+
+  /* shikoyat oynasidagi Google kirish: saytda Google tugmasi, ilovada telefondagi akkaunt tanlash */
+  function reportLogin(box, fail) {
+    const ru = LANG === 'ru';
+    const no = () => fail(ru ? 'Не удалось войти. Попробуйте ещё раз.' : 'Kirib bo‘lmadi. Qayta urinib ko‘ring.');
+    const done = () => { if (Pay.hasSession()) openReport(); else no(); };
+    if (typeof Auth === 'undefined' || typeof Pay === 'undefined') return no();
+    if (Auth.native) {
+      box.innerHTML = `<button type="button" class="soc-rep-send">${ru ? 'Войти через Google' : 'Google orqali kirish'}</button>`;
+      box.firstChild.addEventListener('click', () => Auth.signInGoogle().then(done, no));
+    } else Auth.renderGoogleButton(box, done, no).then(ok => { if (!ok) no(); }, no);
   }
 
   /* ---- pleyer panelida ham like/dislike (fonsiz, vaqt va «1x» orasida) ---- */

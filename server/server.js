@@ -69,6 +69,8 @@ function openDb(file) {
       id INTEGER PRIMARY KEY AUTOINCREMENT, movie_id INTEGER NOT NULL, uid TEXT NOT NULL REFERENCES users(uid),
       name TEXT, text TEXT NOT NULL, at INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0);
     CREATE INDEX IF NOT EXISTS comments_movie ON comments(movie_id, hidden, at DESC);
+    -- kino shikoyatiga biriktirilgan skrinshot (faqat admin ko'radi)
+    CREATE TABLE IF NOT EXISTS feedback_shots (id INTEGER PRIMARY KEY, img BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS views (movie_id INTEGER PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
     -- kunlik ko'rishlar (TOP 10: kunlik / haftalik / oylik); day — 1970-yildan beri kun (UTC+5, Toshkent)
     CREATE TABLE IF NOT EXISTS views_daily (movie_id INTEGER NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (movie_id, day));
@@ -437,6 +439,9 @@ function createApp(cfg, deps = {}) {
     addFeedback: db.prepare('INSERT INTO comments (movie_id, uid, name, text, at, kind, rating, contact, src) VALUES (0, ?, ?, ?, ?, ?, ?, ?, ?)'),
     adminCounts: db.prepare('SELECT SUM(hidden = 0) AS "all", SUM(hidden = 1) AS hidden, SUM(hidden = 0 AND at > ?) AS day, SUM(hidden = 0 AND at > ?) AS week, SUM(hidden = 0 AND movie_id = 0) AS fb, SUM(hidden = 0 AND movie_id = 0 AND at > ?) AS fbday FROM comments'),
     adminTop: db.prepare('SELECT movie_id AS movie, COUNT(*) AS n FROM comments WHERE hidden = 0 AND movie_id > 0 AND at > ? GROUP BY movie_id ORDER BY n DESC LIMIT 8'),
+    addShot: db.prepare('INSERT INTO feedback_shots (id, img) VALUES (?, ?)'),
+    shot: db.prepare('SELECT img FROM feedback_shots WHERE id = ?'),
+    delShot: db.prepare('DELETE FROM feedback_shots WHERE id = ?'),
     setCommentMeta: db.prepare('UPDATE comments SET ip = ?, device = ?, ua = ? WHERE id = ?'),
     sessionDevice: db.prepare('SELECT device FROM sessions WHERE token_hash = ?'),
     lastSessionOf: db.prepare('SELECT ip, device FROM sessions WHERE uid = ? ORDER BY last_seen DESC LIMIT 1'),
@@ -732,13 +737,14 @@ function createApp(cfg, deps = {}) {
     const app = /DezoMaxApp/.test(ua) ? 'DezoMax App' : /YaBrowser/.test(ua) ? 'Yandex' : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
     return { os, app, model, type };
   };
-  const commentMeta = (id, req, user) => {
+  const commentMeta = (id, req, user, sent) => {
     try {
       const ua = String(req.headers['user-agent'] || '').slice(0, 300);
       let d = null;
       if (user && user.th) { try { d = JSON.parse(q.sessionDevice.get(user.th)?.device || 'null'); } catch {} }
       const u = uaDevice(ua);
       if (!d || !d.os) d = u; else if (!d.model && u.model) d.model = u.model;
+      if (sent) d = { ...sent, model: sent.model || d.model };   // shikoyat yuborilayotgan qurilmaning o'zi aytgan model
       q.setCommentMeta.run(realIp(req) || null, JSON.stringify({ os: d.os || '', app: d.app || '', model: d.model || '', type: d.type || 'phone' }), ua, id);
     } catch (e) { console.error('commentMeta', e.message); }
   };
@@ -780,9 +786,9 @@ function createApp(cfg, deps = {}) {
   const ytInfoCache = new Map();
   const send = (res, code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
 
-  const readBody = req => new Promise((resolve, reject) => {
+  const readBody = (req, max = 16384) => new Promise((resolve, reject) => {
     let n = 0; const chunks = [];
-    req.on('data', c => { n += c.length; if (n > 16384) { reject(new Error('body katta')); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { n += c.length; if (n > max) { reject(new Error('body katta')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => {
       const raw = Buffer.concat(chunks).toString('utf8');
       try {
@@ -931,16 +937,26 @@ function createApp(cfg, deps = {}) {
         if (limited(req, 'feedback', 3)) return send(res, 429, { error: 'Juda tez yuboryapsiz — biroz kuting' });
         const ip = ipOf(req), hr = Math.floor(now() / 3600000), fh = fbHits.get(ip);
         if (fh && fh.h === hr && fh.n >= 10) return send(res, 429, { error: 'Bir soatda 10 tadan ortiq fikr yuborib bo‘lmaydi' });
-        const b = await readBody(req).catch(() => ({}));
+        const b = await readBody(req, 700000).catch(() => ({}));   // skrinshot bilan
         const text = cleanText(b.text);
+        // kino shikoyati: faqat Google bilan kirgan foydalanuvchi va skrinshot bilan
+        const report = !!b.report || text.startsWith('Shikoyat:');
+        let shot = null;
+        if (report) {
+          if (!user) return send(res, 401, { error: 'Shikoyat yuborish uchun Google orqali kiring' });
+          const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.shot || ''));
+          shot = m ? Buffer.from(m[1], 'base64') : null;
+          if (!shot || shot.length < 100 || shot[0] !== 0xFF || shot[1] !== 0xD8) return send(res, 400, { error: 'Skrinshot biriktiring' });
+        }
         if (text.length < 5) return send(res, 400, { error: 'Fikringizni biroz batafsilroq yozing' });
         const kind = ['taklif', 'xato', 'maqtov', 'boshqa'].includes(b.kind) ? b.kind : 'boshqa';
         const rating = [1, 2, 3, 4, 5].includes(Number(b.rating)) ? Number(b.rating) : null;
-        const contact = cleanText(b.contact).replace(/\n/g, ' ').slice(0, 80) || null;
+        const contact = (report ? String(user.email || '') : cleanText(b.contact).replace(/\n/g, ' ')).slice(0, 80) || null;
         const src = b.src === 'app' ? 'app' : 'web';
         const name = (user ? String(user.name || '') : cleanText(b.name).replace(/\n/g, ' ')).trim().slice(0, 60) || 'Mehmon';
         const id = Number(q.addFeedback.run(user ? user.uid : 'guest', name, text, now(), kind, rating, contact, src).lastInsertRowid);
-        commentMeta(id, req, user);
+        commentMeta(id, req, user, report ? deviceOf(b.device) : null);
+        if (shot) q.addShot.run(id, shot);
         fbHits.set(ip, { h: hr, n: fh && fh.h === hr ? fh.n + 1 : 1 }); if (fbHits.size > 5000) fbHits.clear();
         return send(res, 200, { ok: true, id });
       }
@@ -962,13 +978,13 @@ function createApp(cfg, deps = {}) {
           if (movie) { where.push('movie_id = ?'); args.push(movie); }
           if (qs) { where.push('(text LIKE ? OR name LIKE ?)'); args.push(`%${qs}%`, `%${qs}%`); }
           if (before) { where.push('id < ?'); args.push(before); }
-          const items = db.prepare(`SELECT id, movie_id AS movie, uid, name, text, at, hidden, kind, rating, contact, src, ip, device, ua FROM comments WHERE ${where.join(' AND ')} ORDER BY id DESC LIMIT ?`).all(...args, limit)
+          const items = db.prepare(`SELECT id, movie_id AS movie, uid, name, text, at, hidden, kind, rating, contact, src, ip, device, ua, EXISTS(SELECT 1 FROM feedback_shots s WHERE s.id = comments.id) AS shot FROM comments WHERE ${where.join(' AND ')} ORDER BY id DESC LIMIT ?`).all(...args, limit)
             .map(r => {
               // eski sharhlar (2026-12-05 gacha) — IP/qurilma yozilmagan: akkauntning oxirgi kirgan qurilmasi ko'rsatiladi (taxminiy)
               let approx = false, ip = r.ip, dev = r.device;
               if (!ip && r.uid && r.uid !== 'guest') { const s = q.lastSessionOf.get(r.uid); if (s) { ip = s.ip; dev = s.device; approx = true; } }
               let device = null; try { device = dev ? JSON.parse(dev) : null; } catch {}
-              return { ...r, ip: ip || '', device, approx, name: r.name || 'Tomoshabin', hidden: !!r.hidden };
+              return { ...r, ip: ip || '', device, approx, name: r.name || 'Tomoshabin', hidden: !!r.hidden, shot: !!r.shot };
             });
           const c = q.adminCounts.get(now() - DAY, now() - 7 * DAY, now() - DAY);
           return send(res, 200, {
@@ -977,13 +993,21 @@ function createApp(cfg, deps = {}) {
             top: q.adminTop.all(now() - 30 * DAY).map(r => ({ movie: r.movie, n: r.n }))
           });
         }
+        if (path === '/admin/shot' && req.method === 'GET') {
+          const r = q.shot.get(Number(url.searchParams.get('id')) || 0);
+          if (!r) return send(res, 404, { error: 'Izoh topilmadi' });
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'image/jpeg');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          return res.end(Buffer.from(r.img));
+        }
         if (path === '/admin/comment' && req.method === 'POST') {
           const b = await readBody(req);
           const c = q.comment.get(Number(b.id) || 0);
           if (!c) return send(res, 404, { error: 'Izoh topilmadi' });
           if (b.action === 'hide') q.hideComment.run(c.id);
           else if (b.action === 'show') q.showComment.run(c.id);
-          else if (b.action === 'delete') q.delComment.run(c.id);
+          else if (b.action === 'delete') { q.delShot.run(c.id); q.delComment.run(c.id); }
           else return send(res, 400, { error: 'action: hide | show | delete' });
           return send(res, 200, { ok: true });
         }

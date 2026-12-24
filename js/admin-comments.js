@@ -75,6 +75,7 @@ function cmHTML(c, compact) {
     <div class="pz-c-b">
       <div class="pz-c-h"><b>${esc(c.name)}</b>${where}${isNew ? '<span class="pz-chip is-new">Yangi</span>' : ''}${c.hidden ? `<span class="pz-chip">${fb ? 'Arxivda' : 'Yashirilgan'}</span>` : ''}</div>
       <p class="pz-c-t">${esc(c.text)}</p>
+      ${c.shot && !compact ? '<button class="pz-act" type="button" data-shot>🖼 Skrinshotni ko‘rish</button>' : ''}
       ${who}
       <div class="pz-c-f"><span class="pz-time">${cmAgo(c.at)}${extra ? ' · ' + extra : ''}</span>${acts}</div>
     </div></article>`;
@@ -189,6 +190,8 @@ function renderCommentsView() {
     cmLoadMovie(+li.dataset.movie);
   });
   $('#pzCmList').addEventListener('click', async e => {
+    const sh = e.target.closest('[data-shot]');
+    if (sh) return cmShowShot(sh);
     const b = e.target.closest('[data-cm]'); if (!b) return;
     const art = b.closest('.pz-c'), id = +art.dataset.id, action = b.dataset.cm;
     if (action === 'delete' && !confirm('Sharh butunlay o‘chirilsinmi? Uni qaytarib bo‘lmaydi.')) return;
@@ -211,6 +214,21 @@ function renderCommentsView() {
       cmPaintList();
     } catch (er) { b.disabled = false; toast(er.message, true); }
   });
+}
+
+/* shikoyat skrinshoti — GitHub token bilan olinadi (ochiq havolasi yo'q) */
+async function cmShowShot(btn) {
+  const id = +btn.closest('.pz-c').dataset.id;
+  btn.disabled = true;
+  try {
+    const r = await fetch(CM_API + '/admin/shot?id=' + id, { headers: { authorization: 'GitHub ' + token() }, cache: 'no-store' });
+    if (!r.ok) throw new Error('Rasm ochilmadi (' + r.status + ')');
+    const img = new Image();
+    img.style.cssText = 'display:block;max-width:100%;max-height:70vh;margin:8px 0;border-radius:10px';
+    img.alt = 'Shikoyat skrinshoti';
+    img.src = URL.createObjectURL(await r.blob());
+    btn.replaceWith(img);
+  } catch (er) { btn.disabled = false; toast(er.message, true); }
 }
 
 async function cmLoadMovie(movie) {

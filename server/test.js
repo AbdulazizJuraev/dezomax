@@ -243,6 +243,24 @@ const comp = (o, prepId, amount, extra = {}) => {
   assert.ok(g2 && g2.kind === 'boshqa' && g2.rating === null && g2.src === 'web' && g2.name !== 'boshqa ism');
   assert.equal(fl.items.every(c => c.movie === 0), true); assert.ok(fl.counts.feedback >= 2 && fl.counts.feedbackNew >= 2); ok('fikr: admin «Fikrlar»da, noto‘g‘ri tur/baho tozalandi, kirgan foydalanuvchi ismi');
   assert.ok(!(await gh('GET', '/admin/comments')).json.top.find(t => t.movie === 0)); ok('fikr «Ko‘p muhokama qilingan»ga kirmaydi');
+  // --- kino shikoyati: Google kirish + skrinshot + telefon modeli ---
+  {
+    const post = (body, token, ip) => fetch(base + '/feedback', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip, ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, json: await r.json() }));
+    const jpg = Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(40000, 7)]);
+    const body = { text: 'Shikoyat: Nomaqbul kontent\nKino: X (#5)', kind: 'xato', report: true, shot: 'data:image/jpeg;base64,' + jpg.toString('base64'), device: { id: 'dabc12345', os: 'Android', app: 'Chrome', model: 'SM-A155F', type: 'phone' } };
+    assert.equal((await post(body, null, '10.9.0.1')).status, 401); ok('shikoyat: kirmagan — 401');
+    assert.equal((await post({ ...body, shot: '' }, tk, '10.9.0.2')).status, 400); ok('shikoyat: skrinshotsiz — 400');
+    const r = await post(body, tk, '10.9.0.3');
+    assert.equal(r.status, 200);
+    const it = (await gh('GET', '/admin/comments?f=feedback')).json.items.find(c => c.id === r.json.id);
+    assert.ok(it.shot && it.device.model === 'SM-A155F' && it.uid !== 'guest'); ok('shikoyat: skrinshot va model adminda');
+    const adm = () => fetch(base + '/admin/shot?id=' + r.json.id, { headers: { authorization: 'GitHub ghp_TESTADMINTOKEN_0000000000' } });
+    const img = await adm();
+    assert.equal(img.status, 200); assert.ok(Buffer.from(await img.arrayBuffer()).equals(jpg)); ok('shikoyat rasmini admin oladi');
+    assert.equal((await fetch(base + '/admin/shot?id=' + r.json.id)).status, 401); ok('shikoyat rasmi tokensiz ochilmaydi');
+    await gh('POST', '/admin/comment', { id: r.json.id, action: 'delete' });
+    assert.equal((await adm()).status, 404); ok('shikoyat o‘chsa rasm ham o‘chadi');
+  }
   assert.equal((await call('GET', '/social?movie=0')).status, 400); ok('fikrlar saytda ochiq ko‘rinmaydi');
   const pre = await fetch(base + '/admin/comments', { method: 'OPTIONS', headers: { origin: 'https://dezocloud.uz' } });
   assert.equal(pre.status, 204); assert.equal(pre.headers.get('access-control-allow-origin'), '*'); ok('admin API: CORS preflight');
