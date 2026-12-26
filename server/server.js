@@ -965,6 +965,49 @@ function createApp(cfg, deps = {}) {
       if (path.startsWith('/admin/')) {
         if (limited(req, 'admin', 120)) return send(res, 429, { error: 'Ko‘p so‘rov' });
         if (!(await isRepoAdmin(req))) return send(res, 401, { error: 'GitHub token tasdiqlanmadi' });
+        /* Shartnomalar (admin.html → «Shartnomalar»): yopiq papkada, faqat admin ko'radi */
+        if (path === '/admin/contracts' || path === '/admin/contract') {
+          const fs = await import('node:fs');
+          const dir = process.env.CONTRACT_DIR || '/opt/dezomax-data/contracts';
+          fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+          const idx = dir + '/index.json';
+          const list = () => { try { return JSON.parse(fs.readFileSync(idx, 'utf8')); } catch { return []; } };
+          const save = a => { fs.writeFileSync(idx + '.tmp', JSON.stringify(a), { mode: 0o600 }); fs.renameSync(idx + '.tmp', idx); };
+          if (path === '/admin/contracts' && req.method === 'GET') return send(res, 200, { items: list() });
+          const id = String(url.searchParams.get('id') || '');
+          if (path === '/admin/contract' && req.method === 'GET') {
+            const it = list().find(x => x.id === id);
+            if (!it) return send(res, 404, { error: 'Fayl topilmadi' });
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/octet-stream');
+            res.setHeader('Content-Disposition', 'attachment');
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+            return res.end(fs.readFileSync(dir + '/' + it.id + '.' + it.ext));
+          }
+          if (path === '/admin/contract' && req.method === 'POST') {
+            if (url.searchParams.get('action') === 'delete') {
+              const all = list(), it = all.find(x => x.id === id);
+              if (!it) return send(res, 404, { error: 'Fayl topilmadi' });
+              fs.rmSync(dir + '/' + it.id + '.' + it.ext, { force: true });
+              save(all.filter(x => x.id !== it.id));
+              return send(res, 200, { ok: true });
+            }
+            const name = String(url.searchParams.get('name') || '').replace(/[\u0000-\u001f]/g, '').slice(-160);
+            const ext = (name.split('.').pop() || '').toLowerCase();
+            if (!['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'].includes(ext)) return send(res, 400, { error: 'Faqat PDF, rasm yoki Word fayli' });
+            const buf = await new Promise((ok, no) => {
+              let n = 0; const chunks = [];
+              req.on('data', c => { n += c.length; if (n > 15 * 1048576) { no(new Error('Fayl 15 MB dan katta')); req.destroy(); } else chunks.push(c); });
+              req.on('end', () => ok(Buffer.concat(chunks)));
+              req.on('error', no);
+            });
+            if (!buf.length) return send(res, 400, { error: 'Fayl bo‘sh' });
+            const it = { id: now().toString(36) + Math.random().toString(36).slice(2, 8), name, ext, size: buf.length, at: now(), note: String(url.searchParams.get('note') || '').slice(0, 300) };
+            fs.writeFileSync(dir + '/' + it.id + '.' + ext, buf, { mode: 0o600 });
+            save([it, ...list()]);
+            return send(res, 200, { ok: true, item: it });
+          }
+        }
         if (path === '/admin/comments' && req.method === 'GET') {
           const f = url.searchParams.get('f') || 'all';
           const qs = String(url.searchParams.get('q') || '').trim().slice(0, 80);

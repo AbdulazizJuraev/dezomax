@@ -1118,7 +1118,7 @@ const A4_NAV = [
   ['Asosiy', [['home', 'home', 'Panel'], ['ai', 'spark', 'Arsenal AI', () => draftIds().size, 'n']]],
   ['Kontent', [['list', 'list', 'Kinolar', () => allMovies().length], ['form', 'plus', 'Kino qo‘shish'], ['groups', 'group', 'Guruhlar'], ['posters', 'film', 'Posterlar', () => posterBadCount(), 'w']]],
   ['Import', [['tg', 'tg', 'Telegram'], ['rutube', 'rutube', 'RuTube'], ['channels', 'yt', 'Kanallar'], ['langvid', 'lang', 'Til videolari']]],
-  ['Auditoriya', [['comments', 'chat', 'Sharhlar', () => (typeof cm !== 'undefined' && cm.counts ? cm.counts.new : 0), 'n'], ['notify', 'bell', 'Bildirishnomalar'], ['promo', 'chat', 'Promokodlar']]],
+  ['Auditoriya', [['comments', 'chat', 'Sharhlar', () => (typeof cm !== 'undefined' && cm.counts ? cm.counts.new : 0), 'n'], ['notify', 'bell', 'Bildirishnomalar'], ['promo', 'chat', 'Promokodlar'], ['contracts', 'shield', 'Shartnomalar']]],
   ['Sayt', [['site', 'gear', 'Sozlamalar'], ['logo', 'film', 'Video belgisi']]],
   ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira'], ['odysee', 'server', 'Odysee'], ['server', 'server', 'Server']]]
 ];
@@ -1129,7 +1129,7 @@ const A4_SIDE = [
   ['Kontent', [{ v: 'list', ic: 'list', label: 'Kinolar', views: [['list', 'Kinolar'], ['groups', 'Guruhlar'], ['posters', 'Posterlar']] }, { v: 'form', ic: 'plus', label: 'Kino qo‘shish' }]],
   ['Boshqaruv', [
     { v: 'tg', ic: 'tg', label: 'Import', views: [['tg', 'Telegram'], ['rutube', 'RuTube'], ['channels', 'Kanallar'], ['langvid', 'Til videolari']] },
-    { v: 'comments', ic: 'chat', label: 'Auditoriya', views: [['comments', 'Sharhlar'], ['notify', 'Bildirishnomalar'], ['promo', 'Promokodlar']] },
+    { v: 'comments', ic: 'chat', label: 'Auditoriya', views: [['comments', 'Sharhlar'], ['notify', 'Bildirishnomalar'], ['promo', 'Promokodlar'], ['contracts', 'Shartnomalar']] },
     { v: 'site', ic: 'gear', label: 'Sayt', views: [['site', 'Sozlamalar'], ['logo', 'Video belgisi']] },
     { v: 'dups', ic: 'shield', label: 'Xizmat', views: [['dups', 'Dublikatlar'], ['clean', 'Tozalash'], ['broken', 'Ishlamaydiganlar'], ['backup', 'Zaxira'], ['odysee', 'Odysee'], ['finance', 'Moliya'], ['server', 'Server']] },
   ]],
@@ -1215,6 +1215,7 @@ function renderMain() {
   if (view === 'home') renderHome();
   else if (view === 'comments') renderCommentsView();
   else if (view === 'promo') renderPromoView();
+  else if (view === 'contracts') renderContractsView();
   else if (view === 'list') renderListView();
   else if (view === 'site') renderSiteView();
   else if (view === 'notify') renderNotifyView();
