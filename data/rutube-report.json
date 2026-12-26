@@ -1,18 +1,21 @@
 {
- "at": "2026-10-15T05:53:58.426Z",
+ "at": "2026-12-26T17:28:00.384Z",
  "sources": [
   {
    "id": 25963146,
    "name": "Киноконцерн «Мосфильм»",
    "rights": "owner",
    "kind": "film",
-   "listed": 799,
-   "candidates": 0,
-   "published": 0,
+   "listed": 806,
+   "candidates": 15,
+   "published": 12,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 799
+    "parcha/treyler/maxsus versiya": 4,
+    "40 daqiqadan qisqa": 1,
+    "avval ko‘rilgan / saytda bor": 786,
+    "saytda bor": 3
    }
   },
   {
@@ -20,13 +23,14 @@
    "name": "Киностудия Горького",
    "rights": "owner",
    "kind": "film",
-   "listed": 535,
-   "candidates": 4,
-   "published": 4,
+   "listed": 557,
+   "candidates": 27,
+   "published": 27,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 531
+    "pullik/18+/yopiq": 1,
+    "avval ko‘rilgan / saytda bor": 529
    }
   },
   {
@@ -48,14 +52,16 @@
    "name": "Союзмультфильм",
    "rights": "owner",
    "kind": "multfilm",
-   "listed": 2168,
-   "candidates": 1,
-   "published": 1,
+   "listed": 2571,
+   "candidates": 328,
+   "published": 44,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "4 daqiqadan qisqa": 2,
-    "avval ko‘rilgan / saytda bor": 2165
+    "4 daqiqadan qisqa": 69,
+    "parcha/treyler/maxsus versiya": 8,
+    "avval ko‘rilgan / saytda bor": 2166,
+    "ishlamaydi: joylash taqiqlangan": 284
    }
   },
   {
@@ -77,12 +83,13 @@
    "name": "Госфильмофонд России",
    "rights": "review",
    "kind": "film",
-   "listed": 513,
+   "listed": 515,
    "candidates": 0,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
+    "40 daqiqadan qisqa": 2,
     "avval ko‘rilgan / saytda bor": 513
    }
   },
@@ -105,36 +112,157 @@
    "name": "Фонд кино Армении",
    "rights": "review",
    "kind": "film",
-   "listed": 50,
-   "candidates": 1,
+   "listed": 67,
+   "candidates": 16,
    "published": 0,
    "attached": 0,
-   "queued": 1,
+   "queued": 16,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 49
+    "40 daqiqadan qisqa": 1,
+    "avval ko‘rilgan / saytda bor": 50
+   }
+  },
+  {
+   "id": 141565,
+   "name": "Star Media",
+   "rights": "owner",
+   "kind": "film",
+   "listed": 2839,
+   "candidates": 2569,
+   "published": 2065,
+   "attached": 0,
+   "queued": 0,
+   "skipped": {
+    "pullik/18+/yopiq": 18,
+    "40 daqiqadan qisqa": 234,
+    "parcha/treyler/maxsus versiya": 7,
+    "kanalda takror": 11,
+    "saytda bor": 2
+   }
+  },
+  {
+   "id": 29207414,
+   "name": "Марс Медиа",
+   "rights": "owner",
+   "kind": "film",
+   "listed": 1187,
+   "candidates": 987,
+   "published": 983,
+   "attached": 0,
+   "queued": 0,
+   "skipped": {
+    "pullik/18+/yopiq": 30,
+    "parcha/treyler/maxsus versiya": 130,
+    "40 daqiqadan qisqa": 39,
+    "kanalda takror": 1,
+    "ishlamaydi: joylash taqiqlangan": 4
+   }
+  },
+  {
+   "id": 24620649,
+   "name": "Телеканал Культура",
+   "rights": "review",
+   "kind": "film",
+   "listed": 243,
+   "candidates": 213,
+   "published": 0,
+   "attached": 0,
+   "queued": 213,
+   "skipped": {
+    "40 daqiqadan qisqa": 23,
+    "parcha/treyler/maxsus versiya": 5,
+    "kanalda takror": 2
+   }
+  },
+  {
+   "id": 23178409,
+   "name": "НТВ",
+   "rights": "review",
+   "kind": "film",
+   "listed": 4000,
+   "candidates": 1376,
+   "published": 0,
+   "attached": 0,
+   "queued": 1236,
+   "skipped": {
+    "40 daqiqadan qisqa": 2620,
+    "kanalda takror": 4,
+    "ishlamaydi: joylash taqiqlangan": 140
+   }
+  },
+  {
+   "id": 42945571,
+   "name": "ПРИОРитетное кино",
+   "rights": "review",
+   "kind": "film",
+   "listed": 1019,
+   "candidates": 814,
+   "published": 0,
+   "attached": 0,
+   "queued": 814,
+   "skipped": {
+    "pullik/18+/yopiq": 31,
+    "40 daqiqadan qisqa": 88,
+    "parcha/treyler/maxsus versiya": 86
+   }
+  },
+  {
+   "id": 56273839,
+   "name": "Иви | Турция",
+   "rights": "review",
+   "kind": "film",
+   "listed": 2091,
+   "candidates": 90,
+   "published": 0,
+   "attached": 0,
+   "queued": 90,
+   "skipped": {
+    "40 daqiqadan qisqa": 1650,
+    "kanalda takror": 327,
+    "parcha/treyler/maxsus versiya": 24
+   }
+  },
+  {
+   "id": 32181632,
+   "name": "Фильмач — фильмы и сериалы онлайн",
+   "rights": "review",
+   "kind": "film",
+   "listed": 4000,
+   "candidates": 3195,
+   "published": 0,
+   "attached": 0,
+   "queued": 14,
+   "skipped": {
+    "40 daqiqadan qisqa": 796,
+    "avval ko‘rilgan / saytda bor": 2,
+    "kanalda takror": 7,
+    "ishlamaydi: joylash taqiqlangan": 2052,
+    "ishlamaydi: O‘zbekistonda yopiq": 1
    }
   }
  ],
  "totals": {
-  "found": 5142,
-  "candidates": 6,
-  "checked": 6,
-  "working": 6,
-  "notWorking": 0,
-  "published": 5,
+  "found": 20972,
+  "candidates": 9630,
+  "checked": 8000,
+  "working": 5519,
+  "notWorking": 2481,
+  "published": 3131,
   "attached": 0,
-  "queued": 1,
-  "duplicates": 0,
-  "recheckOk": 157,
-  "recheckFail": 243,
-  "removedBroken": 163
+  "queued": 2383,
+  "duplicates": 357,
+  "recheckOk": 210,
+  "recheckFail": 190,
+  "removedBroken": 80
  },
- "notes": [],
+ "notes": [
+  "1630 ta video keyingi ishga qoldi (bir ishda 8000 ta tekshiriladi)"
+ ],
  "catalog": {
-  "total": 2993,
-  "film": 2123,
-  "multfilm": 855,
-  "serial": 15
+  "total": 4890,
+  "film": 3594,
+  "multfilm": 818,
+  "serial": 478
  },
- "seconds": 212
+ "seconds": 1318
 }
