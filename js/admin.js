@@ -7037,6 +7037,8 @@ function srvNext() {
     document.addEventListener('visibilitychange', () => { if (view === 'server') renderServerView(); }, { once: true });
   }, 5000);
 }
+// 2026-12-26: loyihalar ikki serverga bo'lingan — bu sahifa video serverni ko'rsatadi, unda faqat shu servislar ishlashi kerak
+const SRV_HERE = ['dezo-cloud', 'nginx'];
 async function renderServerView() {
   clearTimeout(srvTimer);
   const box = $('#admView');
@@ -7055,15 +7057,16 @@ async function renderServerView() {
   }
   if (view !== 'server' || !$('#srvBody')) return;
   const c = d.cache || {}, dk = c.disk || {};
-  const units = (d.units || []).map(u => {
+  const here = (d.units || []).filter(u => SRV_HERE.includes(u.id));
+  const units = here.map(u => {
     const ok = u.state === 'active';
     return `<div class="srv-unit"><i class="srv-dot ${ok ? 'is-ok' : 'is-bad'}"></i><span>${esc(SRV_NAMES[u.id] || u.id)}</span>
       <small>${ok ? 'ishlayapti' : esc({ failed: 'xato bilan to‘xtagan', inactive: 'o‘chiq', activating: 'ishga tushmoqda', deactivating: 'to‘xtamoqda' }[u.state] || u.state || 'noma’lum')}${u.mem ? ' · ' + srvGb(u.mem) + ' RAM' : ''}${u.since ? ' · ' + srvUp((d.at - u.since) / 1000) + ' dan beri' : ''}${u.restarts ? ` · ${u.restarts} marta qayta ishga tushgan` : ''}</small></div>`;
   }).join('');
-  const down = (d.units || []).filter(u => u.state !== 'active').length;
+  const down = here.filter(u => u.state !== 'active').length;
   $('#srvBody').innerHTML = `
     <div class="srv-hero ${down ? 'is-bad' : ''}"><b>${down ? `⚠ ${down} ta servis ishlamayapti` : '✓ Hammasi ishlayapti'}</b>
-      <span>Server ${srvUp(d.host.uptime)} dan beri yoqiq · ${d.host.cores} yadro · Helsinki</span></div>
+      <span>Server ${srvUp(d.host.uptime)} dan beri yoqiq · ${d.host.cores} yadro · video server, Montreal</span></div>
     <div class="srv-kpis">
       <div class="srv-kpi"><b>${d.streams}</b><span>hozir video ko‘rilmoqda</span></div>
       <div class="srv-kpi"><b>${srvMbit(d.net.txRate)}</b><span>chiquvchi trafik (chegara ~1000)</span></div>
