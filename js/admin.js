@@ -1450,6 +1450,15 @@ function renderHome() {
   const dayLabel = i => R <= 7 ? (i === R - 1 ? 'Bugun' : WD[days[i].d.getDay()]) : (i % (R > 14 ? 5 : 2) ? '' : days[i].d.getDate() + '-' + UZ_MON[days[i].d.getMonth()].slice(0, 3));
 
   $('#admView').innerHTML = `
+    <div class="dz-hero">
+      <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${att.length ? `${att.length} ta ish bor` : 'Hammasi joyida'}</h1>
+      <div class="dz-badges"><span><b>KINO</b>${fmt(active.length)}</span><span><b>YASHIRIN</b>${fmt(hiddenList.length)}</span></div>
+    </div>
+    <div class="dz-ovals">
+      <button type="button" data-go="list">${NAV_ICONS.list}Kinolar</button>
+      <button type="button" data-go="rutube">${A4_ICONS.rutube}RuTube</button>
+      <button type="button" data-go="site">${A4_ICONS.layout}Sayt</button>
+    </div>
     <header class="pz-top">
       <div><h1>Panel</h1><p class="a4-sub" id="a4Deploy">${uzDate(new Date())}</p></div>
       <div class="pz-top-r">
@@ -6684,6 +6693,7 @@ async function renderRutubeView() {
   const T = rep && rep.totals;
   box.innerHTML = `
     <section class="adm-sec rtq">
+      <div id="rtLib"></div>
       ${T ? `
       <div class="rtq-report">
         <div class="adm-sec-head"><span class="adm-sec-icon">${NAV_ICONS.clock}</span><h3>Avtomatik import</h3><small>har kuni · oxirgisi: ${esc(fmtDateTime(rep.at))}</small></div>
@@ -6733,6 +6743,7 @@ async function renderRutubeView() {
 
   const drawResults = () => { $('#rtqResults').innerHTML = rtqResultsHTML(queue); };
   drawResults();
+  renderRtLibrary();
   rtqLoadPosters(queue);
   $('#rtqForm').addEventListener('submit', async e => {
     e.preventDefault();
