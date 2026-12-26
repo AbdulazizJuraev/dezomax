@@ -98,6 +98,13 @@
       "kind": "film",
       "rights": "review",
       "country": "tr"
+    },
+    {
+      "id": 32181632,
+      "name": "Фильмач — фильмы и сериалы онлайн",
+      "kind": "film",
+      "rights": "review",
+      "country": "ru"
     }
   ]
 }
