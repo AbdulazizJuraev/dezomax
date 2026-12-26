@@ -2171,3 +2171,24 @@ document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('[data-promo]');
   if (a) { try { window.dzTrack && dzTrack.event('promo_click', { to: a.dataset.promo, page: location.pathname }); } catch (er) {} }
 });
+
+/* ---------- Texnik ishlar e'loni (2026-12-26, 15:00–16:00 Toshkent): vaqt o'tgach o'zi yo'qoladi ---------- */
+(function () {
+  const from = Date.parse('2026-12-26T15:00:00+05:00'), to = Date.parse('2026-12-26T16:00:00+05:00'), KEY = 'dzx_maint_x_20261226';
+  if (Date.now() >= to) return;
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  const show = () => {
+    const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+    const box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:560px;margin:0 auto;z-index:2147483000;display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:16px;background:#c6ff3d;color:#0f0f0f;font:700 14px/1.4 Manrope,system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.45)';
+    box.innerHTML = '<span style="flex:1"></span><button type="button" aria-label="Yopish" style="border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:26px;height:26px;cursor:pointer;flex:none">✕</button>';
+    box.firstChild.textContent = ru
+      ? '⚠️ Сегодня, 26 декабря, с 15:00 до 16:00 на сервере профилактические работы: кино будет временно недоступно.'
+      : '⚠️ Bugun, 26-dekabr, soat 15:00 dan 16:00 gacha serverda profilaktika ishlari: kino saytida texnik uzilish bo‘ladi.';
+    box.lastChild.onclick = () => { box.remove(); try { sessionStorage.setItem(KEY, '1'); } catch (e) {} };
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), Math.max(0, to - Date.now()));
+  };
+  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+})();

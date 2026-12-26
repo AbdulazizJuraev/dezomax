@@ -8,6 +8,7 @@
 
 const AUTH_USER_KEY = 'dezomax_user';
 const AUTH_LAST_KEY = 'dezomax_last_account';
+const AUTH_OUT_KEY = 'dezomax_signed_out';
 const DEVICE_KEY    = 'dezomax_device_id';
 const PROFILE_KEY   = uid => 'dezomax_profile_' + uid;
 
@@ -387,7 +388,9 @@ const Auth = {
     google.accounts.id.initialize({
       client_id: GOOGLE_ID,
       ux_mode: 'popup',
-      auto_select: false,
+      // shu qurilmada avval kirgan va o'zi chiqmagan bo'lsa — Google o'zi kiritadi
+      auto_select: !!this.lastAccount() && !localStorage.getItem(AUTH_OUT_KEY),
+      use_fedcm_for_prompt: true,
       callback: async resp => {
         try {
           const p = decodeJwt(resp.credential);
@@ -401,6 +404,7 @@ const Auth = {
       width: Math.min(400, Math.max(200, el.clientWidth || 300)),
       locale: LANG === 'ru' ? 'ru' : 'uz'
     });
+    if (!this.user()) google.accounts.id.prompt();     // bir bosishda kirish (One Tap)
     return true;
   },
 
@@ -439,6 +443,7 @@ const Auth = {
     if (Pay.enabled() && !idToken) Pay.lastError = 'Google token kelmadi';
     if (Pay.enabled() && idToken) { try { await Pay.login(idToken); } catch (e) { Pay.lastError = e.message || String(e); console.warn('pay login', e.message); } }
     writeJSON(AUTH_USER_KEY, user);
+    localStorage.removeItem(AUTH_OUT_KEY);
     // keyingi safar tezkor kirish uchun Google akkaunt eslab qolinadi
     writeJSON(AUTH_LAST_KEY, { method: 'google', email: user.email, name: user.name || '', photo: user.photo || '' });
 
@@ -457,6 +462,7 @@ const Auth = {
       else if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
     } catch {}
     localStorage.removeItem(AUTH_USER_KEY);
+    localStorage.setItem(AUTH_OUT_KEY, '1');           // o'zi chiqdi — avtomatik qayta kiritilmaydi
     Pay.clear();
     renderAccountButtons();
   },

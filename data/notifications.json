@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T19:42:54.522Z",
+  "updated": "2026-12-26T08:55:37.884Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -375,6 +375,14 @@
       "at": "2026-12-27T16:15:00.000Z",
       "url": "sport.html",
       "created": "2026-12-25T19:42:54.271Z"
+    },
+    {
+      "id": "maint-20261226",
+      "title": "Texnik ishlar ⚠️",
+      "body": "Bugun soat 15:00 dan 16:00 gacha serverda profilaktika ishlari: kino saytida texnik uzilish bo‘ladi.",
+      "at": null,
+      "url": "",
+      "created": "2026-12-26T08:55:37.884Z"
     }
   ]
 }
