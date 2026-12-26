@@ -121,3 +121,15 @@ html body.page-admin { background: transparent !important; }
 }
 .page-admin #rtLib .rtq-tabs::-webkit-scrollbar { display: none; }
 .page-admin #rtLib .rtq-tabs { scrollbar-width: none; }
+
+/* ---------- tasdiq oynasi (dzConfirm) ---------- */
+.dz-ask { width: min(420px, calc(100% - 32px)); margin: auto; padding: 0; border: 1px solid rgba(255, 255, 255, .12); border-radius: 32px; background: #1c1e32; color: #f3f5f9; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+.dz-ask::backdrop { background: rgba(8, 9, 20, .75); }
+.dz-ask form { padding: 26px 22px 18px; }
+.dz-ask h3 { margin: 0 0 12px; font-size: 19px; line-height: 1.35; }
+.dz-ask p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #98a1b1; }
+.dz-ask form > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+.dz-ask .btn { justify-content: center; min-height: 48px; border-radius: 999px; }
+.page-admin .a4-top { background: #14162b !important; }
+.page-admin #rtLib .rt-ch { grid-column: 1 / -1; margin: 14px 0 0; font-size: 16px; line-height: 1.35; }
+.page-admin #rtLib .rt-ch small { font-weight: 500; font-size: 13px; color: var(--a-dim); }

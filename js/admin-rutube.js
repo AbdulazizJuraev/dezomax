@@ -62,10 +62,13 @@ function renderRtLibrary() {
     const q = rtLib.q.toLowerCase();
     const list = (rtLib.tab === 'on' ? on : off).filter(x => (!rtLib.ch || x.ch === rtLib.ch) &&
       (!q || `${x.m.title?.uz || ''} ${x.m.title?.ru || ''}`.toLowerCase().includes(q)));
+    // kanal bo'yicha tartib (chiplar tartibida — ko'p videoli kanal tepada), kanal ichida nom bo'yicha
+    const rank = new Map([...channels].sort((a, b) => b[1].on - a[1].on).map(([id], i) => [id, i]));
+    list.sort((a, b) => rank.get(a.ch) - rank.get(b.ch) || String(a.m.title?.uz || '').localeCompare(String(b.m.title?.uz || ''), 'ru', { numeric: true }));
     visible = list.slice(0, rtLib.shown);
     $('#rtLibList').innerHTML = !list.length ? '<p class="acc-muted">Bo‘sh.</p>' : `
       <p class="acc-muted">${list.length} ta</p>
-      <div class="rtq-grid6">${visible.map(({ m, name }) => `
+      <div class="rtq-grid6">${visible.map(({ m, ch, name }, i) => `${visible[i - 1]?.ch === ch ? '' : `<h4 class="rt-ch">${esc(channels.get(ch).name)} <small>${channels.get(ch)[rtLib.tab]} ta</small></h4>`}
         <div class="rtq-c" data-mid="${m.id}">
           ${rtLib.tab === 'on' ? `<label class="rtq-c-sel" title="Tanlash"><input type="checkbox" data-lsel="${m.id}"${rtLib.sel.has(m.id) ? ' checked' : ''}></label>` : ''}
           <a class="rtq-c-pos" href="${esc(m.video || '#')}" target="_blank" rel="noopener" title="RuTube’da ochish"><img src="${esc(m.poster || m.hposter || '')}" alt="" loading="lazy"></a>
@@ -116,20 +119,21 @@ function renderRtLibrary() {
     if (i.checked) rtLib.sel.add(+i.dataset.lsel); else rtLib.sel.delete(+i.dataset.lsel);
     drawSel();
   });
-  $('#rtLibList').addEventListener('click', e => {
+  $('#rtLibList').addEventListener('click', async e => {
     const b = e.target.closest('[data-lact]');
     if (!b) return;
     const id = +b.closest('[data-mid]').dataset.mid;
     const title = all.find(x => x.m.id === id)?.m.title?.uz || String(id);
     const hide = b.dataset.lact === 'hide';
-    if (hide && !confirm(`«${title}» saytdan olib tashlansinmi? (Keyin qaytarish mumkin)`)) return;
+    if (hide && !await dzConfirm(`«${title}» saytdan olib tashlansinmi? (Keyin qaytarish mumkin)`)) return;
     setHidden(withParts(id), hide, title, b);
   });
   $('#rtLibSelAll').addEventListener('click', () => { visible.forEach(x => rtLib.sel.add(x.m.id)); draw(); });
-  $('#rtLibBulk').addEventListener('click', e => {
+  $('#rtLibBulk').addEventListener('click', async e => {
+    const btn = e.currentTarget;
     const ids = [...new Set([...rtLib.sel].flatMap(withParts))];
-    if (!ids.length || !confirm(`${ids.length} ta video saytdan olib tashlansinmi? (Keyin qaytarish mumkin)`)) return;
-    setHidden(ids, true, `${ids.length} ta`, e.currentTarget);
+    if (!ids.length || !await dzConfirm(`${ids.length} ta video saytdan olib tashlansinmi? (Keyin qaytarish mumkin)`)) return;
+    setHidden(ids, true, `${ids.length} ta`, btn);
   });
 
   // havola orqali qo'shish: tekshiruv → «Kutilmoqda» navbati (tasdiqlash pastda, ✓ tugmasi)
@@ -208,7 +212,7 @@ async function rtConnectChannel(url, kind) {
   const ch = await rtChannelFrom(url);
   if ((await loadRtSources()).data.sources.some(s => s.id === ch.id)) throw new Error('Bu kanal allaqachon ulangan');
   if (!ch.name) throw new Error('Kanal topilmadi yoki unda video yo‘q');
-  if (!confirm(`«${ch.name}» kanali ulansinmi?\n\nVideolari ertalabki importda «Kutilmoqda» navbatiga tushadi. Tasdiqlashdan oldin ko‘rsatish huquqi borligini tekshiring.`)) return false;
+  if (!await dzConfirm(`«${ch.name}» kanali ulansinmi?\n\nVideolari ertalabki importda «Kutilmoqda» navbatiga tushadi. Tasdiqlashdan oldin ko‘rsatish huquqi borligini tekshiring.`)) return false;
   await saveRtSources(items => items.some(s => s.id === ch.id) ? items : [...items, { id: ch.id, name: ch.name, kind, rights: 'review', country: 'ru' }], `RuTube kanali ulandi: ${ch.name}`);
   toast('Kanal ulandi — videolari ertalab 06:17 da navbatga tushadi');
   return true;
@@ -246,9 +250,24 @@ async function renderRtSources() {
   });
   box.querySelectorAll('[data-unsrc]').forEach(b => b.addEventListener('click', async () => {
     const id = +b.dataset.unsrc, s = list.find(x => x.id === id);
-    if (!confirm(`«${s?.name}» kanali uzilsinmi?\n\nYangi videolar olinmaydi. Saytdagi kinolari qoladi — ularni pastdagi ro‘yxatdan olib tashlaysiz.`)) return;
+    if (!await dzConfirm(`«${s?.name}» kanali uzilsinmi?\n\nYangi videolar olinmaydi. Saytdagi kinolari qoladi — ularni pastdagi ro‘yxatdan olib tashlaysiz.`)) return;
     b.disabled = true;
     try { await saveRtSources(items => items.filter(x => x.id !== id), `RuTube kanali uzildi: ${s?.name}`); toast('Kanal uzildi'); renderRtSources(); }
     catch (ex) { toast(friendlyError(ex), true); b.disabled = false; }
   }));
+}
+
+/* Brauzerning oddiy confirm() oynasi o'rniga admin uslubidagi oyna. true — tasdiqlandi */
+function dzConfirm(text, ok = 'Tasdiqlash') {
+  return new Promise(done => {
+    const [title, ...rest] = String(text).split('\n\n');
+    const d = document.createElement('dialog');
+    d.className = 'dz-ask';
+    d.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>${rest.map(p => `<p>${esc(p)}</p>`).join('')}
+      <div><button class="btn btn-ghost" value="">Bekor qilish</button><button class="btn btn-primary" value="ok">${esc(ok)}</button></div></form>`;
+    d.addEventListener('close', () => { d.remove(); done(d.returnValue === 'ok'); });
+    d.addEventListener('click', e => { if (e.target === d) d.close(''); });
+    document.body.appendChild(d);
+    d.showModal();
+  });
 }

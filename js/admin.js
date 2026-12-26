@@ -6809,16 +6809,16 @@ async function renderRutubeView() {
           await saveRtQueue(items => items.map(x => x.id === it.id ? { ...x, check: c } : x), `RuTube navbati: ${it.title} — tekshiruvdan o‘tmadi`);
           throw new Error('Video hozir tekshiruvdan o‘tmadi (o‘chirilgan, yopiq yoki joylash taqiqlangan) — tasdiqlab bo‘lmaydi');
         }
-        if (!c.official && !c.licensed && !confirm('Bu kanal RuTube’da rasmiy deb belgilanmagan.\n\nFilmni ko‘rsatish huquqi (egasining ruxsati yoki litsenziya) borligini o‘zingiz tekshirdingizmi?')) { rtqBusy = false; b.disabled = false; return; }
+        if (!c.official && !c.licensed && !await dzConfirm('Bu kanal RuTube’da rasmiy deb belgilanmagan.\n\nFilmni ko‘rsatish huquqi (egasining ruxsati yoki litsenziya) borligini o‘zingiz tekshirdingizmi?')) { rtqBusy = false; b.disabled = false; return; }
         const d = rtDupes(it.id, it.title, it.year);
         if (d.same.length) throw new Error(`Bu video saytda allaqachon bor: ${d.same.join(', ')}`);
-        if (act === 'approve' && d.similar.length && !confirm(`Saytda shu nomli film bor: ${d.similar.map(m => `«${m.title?.uz}»${m.year ? ` (${m.year})` : ''}`).join(', ')}.
+        if (act === 'approve' && d.similar.length && !await dzConfirm(`Saytda shu nomli film bor: ${d.similar.map(m => `«${m.title?.uz}»${m.year ? ` (${m.year})` : ''}`).join(', ')}.
 
 Dublikat bo‘lmasligi uchun «…ga biriktirish» tugmasi tavsiya etiladi. Baribir yangi kino sifatida qo‘shasizmi?`)) { rtqBusy = false; b.disabled = false; return; }
         if (act === 'attach') {
           const m = currentMovie(Number(b.dataset.movie));
           if (!m) throw new Error('Film topilmadi');
-          if (!confirm(`«${m.title?.uz}» filmiga ruscha video sifatida biriktiriladi (yangi kino yaratilmaydi).\n\nKo‘rsatish huquqi borligini tasdiqlaysizmi?`)) { rtqBusy = false; b.disabled = false; return; }
+          if (!await dzConfirm(`«${m.title?.uz}» filmiga ruscha video sifatida biriktiriladi (yangi kino yaratilmaydi).\n\nKo‘rsatish huquqi borligini tasdiqlaysizmi?`)) { rtqBusy = false; b.disabled = false; return; }
           await saveLangVideos(dd => { dd[`movie:${m.id}`] = { ...(dd[`movie:${m.id}`] || {}), [it.lang || 'ru']: { rt: it.id, ok: true, at: c.at } }; return dd; },
             `Til videolari: ${m.title?.uz} — ${it.lang || 'ru'} (RuTube navbatidan)`);
           await rtqSet(it.id, { status: 'approved', movieId: m.id, check: c, attached: true });
@@ -6913,7 +6913,7 @@ const rtqSel = new Set();
 async function rtqBulkApprove(queue, btn) {
   const pick = queue.filter(x => x.status === 'pending' && rtqSel.has(x.id));
   if (!pick.length || rtqBusy) return;
-  if (!confirm(`${pick.length} ta video tekshirilib, saytga yangi kino sifatida qo‘shiladi.\n\nRasmiy deb belgilanmagan kanallar, tekshiruvdan o‘tmaganlar va saytda o‘xshashi borlar o‘tkazib yuboriladi (ularni alohida ko‘ring).`)) return;
+  if (!await dzConfirm(`${pick.length} ta video tekshirilib, saytga yangi kino sifatida qo‘shiladi.\n\nRasmiy deb belgilanmagan kanallar, tekshiruvdan o‘tmaganlar va saytda o‘xshashi borlar o‘tkazib yuboriladi (ularni alohida ko‘ring).`)) return;
   rtqBusy = true; btn.disabled = true;
   const pos = rtqPosMap(), add = [], skip = { 'tekshiruvdan o‘tmadi': 0, 'rasmiy emas': 0, 'saytda bor/o‘xshash': 0 };
   let id = nextId();
