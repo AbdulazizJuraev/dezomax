@@ -503,3 +503,26 @@ ol.pz-list li[data-movie] .pz-pst { width: 30px; height: 44px; }
 @media (max-width: 900px) { .ody-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ody-q { position: absolute; top: 8px; right: 8px; padding: 2px 6px; border-radius: 6px; background: #000000c0; color: #fff; font-size: 11px; font-weight: 700; }
 .ody-q.is-4k, .ody-q.is-1080 { background: #c8f542; color: #111; }
+
+/* Arsenal oynasi: telefonga moslash (12-25) */
+.adm-aichat-head .ars-hbtn { width: auto; height: 30px; border-radius: 999px; flex: none; }
+.adm-aichat-head button { flex: none; }
+.adm-aichat-head small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-aichat-foot { flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.adm-aichat-foot .acc-link { white-space: nowrap; }
+.adm-aichat-foot .ars-brain { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.adm-aichat-foot .ars-mbtn { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; }
+.adm-aichat:not(.is-page) .adm-aichat-form .acc-input { min-width: 0; font-size: 16px; }
+.adm-aichat:not(.is-page) .adm-aichat-form > .btn { flex: none; min-height: 44px; }
+.adm-aichat:not(.is-page) .adm-aichat-form > .ars-mic { align-self: center; }
+@media (max-width: 600px) {
+  .page-admin .adm-aichat:not(.is-page) { left: 8px; right: 8px; width: auto; bottom: calc(86px + var(--sab, 0px)); height: calc(100dvh - 100px - var(--sab, 0px) - var(--sat, 0px)); max-height: none; }
+  /* oyna ochiqda suzuvchi tugma uni to'smasin */
+  .page-admin:has(.adm-aichat:not([hidden]):not(.is-page)) .adm-aichat-btn { display: none; }
+  /* tarix va yangi suhbat tepada bor — pastda takrorlanmasin */
+  .adm-aichat:not(.is-page) .adm-aichat-head small { display: none; }
+  .adm-aichat:not(.is-page) .adm-aichat-head b { margin-right: auto; }
+  .adm-aichat:not(.is-page) .adm-aichat-head .ars-hbtn { margin-left: 0; }
+  .adm-aichat:not(.is-page) .adm-aichat-foot > .acc-link[data-clear],
+  .adm-aichat:not(.is-page) .adm-aichat-foot > .acc-link[data-hist] { display: none; }
+}
