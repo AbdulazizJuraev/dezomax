@@ -6857,6 +6857,13 @@ Dublikat bo‘lmasligi uchun «…ga biriktirish» tugmasi tavsiya etiladi. Bari
   };
   for (const id of [...rtqSel]) if (!pendIds.includes(id)) rtqSel.delete(id);
   drawSel();
+  $('#rtqList').addEventListener('click', e => {
+    if (!e.target.closest('#rtqMore')) return;
+    rtqShown += 60;
+    $('#rtqList').innerHTML = rtqGridHTML(queue);
+    drawSel();
+    rtqLoadPosters(queue);
+  });
   $('#rtqList').addEventListener('change', e => {
     const i = e.target.closest('[data-sel]');
     if (!i) return;
@@ -6912,6 +6919,7 @@ function rtqResultsHTML(queue) {
 /* Navbat — 6 ustunli ixcham to'r: rasmiy poster (TMDB, kadr emas), nomi, yili, holat nuqtasi, 3 ta belgi-tugma.
    Poster ko'ringanda TMDB'dan qidiriladi va shu brauzerda eslab qolinadi (dzxRtqPoster) */
 const rtqSel = new Set();
+let rtqShown = 60;   // navbat minglab bo'lishi mumkin — bo'lib ko'rsatiladi
 async function rtqBulkApprove(queue, btn) {
   const pick = queue.filter(x => x.status === 'pending' && rtqSel.has(x.id));
   if (!pick.length || rtqBusy) return;
@@ -6966,7 +6974,7 @@ function rtqGridHTML(queue) {
   const list = queue.filter(x => x.status === rtqTab);
   if (!list.length) return `<p class="acc-muted">${rtqTab === 'pending' ? 'Tasdiq kutayotgan video yo‘q. Yuqorida qidirib qo‘shing.' : 'Bo‘sh.'}</p>`;
   const pos = rtqPosMap();
-  return `<div class="rtq-grid6">${list.map(it => {
+  return `<div class="rtq-grid6">${list.slice(0, rtqShown).map(it => {
     const d = rtqTab === 'pending' ? rtDupes(it.id, it.title, it.year) : { same: [], similar: [] };
     const c = it.check || null;
     const p = pos[it.id];
@@ -6992,7 +7000,7 @@ function rtqGridHTML(queue) {
         : it.status === 'rejected' ? '<button class="rtq-i" type="button" data-act="restore" title="Navbatga qaytarish">↺</button>' : ''}
       </div>
     </div>`;
-  }).join('')}</div>`;
+  }).join('')}</div>${list.length > rtqShown ? `<button type="button" class="rt-more-btn" id="rtqMore">Yana ko‘rsatish (${list.length - rtqShown})</button>` : ''}`;
 }
 // ko'ringan kartalar uchun rasmiy poster (TMDB): kadr o'rniga
 let rtqPosObs = null;
