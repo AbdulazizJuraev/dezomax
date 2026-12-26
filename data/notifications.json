@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T08:55:37.884Z",
+  "updated": "2026-12-26T23:33:43.412Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -135,46 +135,6 @@
       "image": "",
       "cover": "",
       "created": "2026-12-21T03:53:49.162Z"
-    },
-    {
-      "id": "auto-20261224-09",
-      "title": "Xayrli tong! ☀️",
-      "body": "«Qora Beva» (2021) · ★ 7.1. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-24T04:00:00.000Z",
-      "url": "movie.html?id=9307",
-      "image": "https://image.tmdb.org/t/p/w1280/uT6W6g2M7v50YzMbCUivFj6cdnC.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/uT6W6g2M7v50YzMbCUivFj6cdnC.jpg",
-      "created": "2026-12-22T20:20:55.347Z"
-    },
-    {
-      "id": "auto-20261224-13",
-      "title": "Tushlikka kino 🍿",
-      "body": "«Ip Man 2» (2010) · ★ 7.5. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-24T08:00:00.000Z",
-      "url": "movie.html?id=18284",
-      "image": "https://image.tmdb.org/t/p/w1280/lFhTEHBphkHw5hDsuRLYAXZB3u4.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/lFhTEHBphkHw5hDsuRLYAXZB3u4.jpg",
-      "created": "2026-12-22T20:20:55.347Z"
-    },
-    {
-      "id": "auto-20261224-17",
-      "title": "Bugun nima ko‘ramiz? 🎬",
-      "body": "«Temir Odam» (2008) · ★ 7.7. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-24T12:00:00.000Z",
-      "url": "movie.html?id=9320",
-      "image": "https://image.tmdb.org/t/p/w1280/A1m5BJznmmsDyj25AnhDyFbBSJJ.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/A1m5BJznmmsDyj25AnhDyFbBSJJ.jpg",
-      "created": "2026-12-22T20:20:55.347Z"
-    },
-    {
-      "id": "auto-20261224-21",
-      "title": "Kechki kino vaqti 🌙",
-      "body": "«T-34» (2018) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-24T16:00:00.000Z",
-      "url": "movie.html?id=12895",
-      "image": "https://image.tmdb.org/t/p/w1280/3QVSM3DYxvov57j25vxDNJGHUpQ.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/3QVSM3DYxvov57j25vxDNJGHUpQ.jpg",
-      "created": "2026-12-22T20:20:55.347Z"
     },
     {
       "id": "auto-20261225-09",
@@ -353,12 +313,60 @@
       "created": "2026-12-25T19:42:54.271Z"
     },
     {
+      "id": "maint-20261226",
+      "title": "Texnik ishlar ⚠️",
+      "body": "Bugun soat 15:00 dan 16:00 gacha serverda profilaktika ishlari: kino saytida texnik uzilish bo‘ladi.",
+      "at": null,
+      "url": "",
+      "created": "2026-12-26T08:55:37.884Z"
+    },
+    {
+      "id": "auto-20261228-09",
+      "title": "Xayrli tong! ☀️",
+      "body": "«Aviator» (2004) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-28T04:00:00.000Z",
+      "url": "movie.html?id=11586",
+      "image": "https://image.tmdb.org/t/p/w1280/smCxORGf5kKMeI2WI42PHJXrPWj.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/smCxORGf5kKMeI2WI42PHJXrPWj.jpg",
+      "created": "2026-12-26T23:33:42.978Z"
+    },
+    {
+      "id": "auto-20261228-13",
+      "title": "Tushlikka kino 🍿",
+      "body": "«Amaran» (2024) · ★ 7.4. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-28T08:00:00.000Z",
+      "url": "movie.html?id=21832",
+      "image": "https://image.tmdb.org/t/p/w1280/7cNE2qydew1c8fqnlhWjkE3DHc2.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/7cNE2qydew1c8fqnlhWjkE3DHc2.jpg",
+      "created": "2026-12-26T23:33:42.978Z"
+    },
+    {
+      "id": "auto-20261228-17",
+      "title": "Bugun nima ko‘ramiz? 🎬",
+      "body": "«Yangi kino: Messi» (2014) · ★ 7.5. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-28T12:00:00.000Z",
+      "url": "movie.html?id=23918",
+      "image": "https://image.tmdb.org/t/p/w1280/f8snY0RVua2uFd7RtytcdpFCTMX.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/f8snY0RVua2uFd7RtytcdpFCTMX.jpg",
+      "created": "2026-12-26T23:33:42.978Z"
+    },
+    {
+      "id": "auto-20261228-21",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Galaktika himoyachilari» (2014) · ★ 7.9. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-28T16:00:00.000Z",
+      "url": "movie.html?id=9312",
+      "image": "https://image.tmdb.org/t/p/w1280/29GPA8PGPwiVVSxNmuk0oPiAXNz.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/29GPA8PGPwiVVSxNmuk0oPiAXNz.jpg",
+      "created": "2026-12-26T23:33:42.978Z"
+    },
+    {
       "id": "sport-401878736",
       "title": "⚽ Futbol boshlanyapti",
       "body": "Coventry City — Chelsea · 19:00 · English Premier League",
       "at": "2026-12-27T13:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
+      "created": "2026-12-26T23:33:43.079Z"
     },
     {
       "id": "sport-401912622",
@@ -366,7 +374,7 @@
       "body": "Al Nassr — Al Wasl · 21:00 · AFC Champions League Elite",
       "at": "2026-12-27T15:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
+      "created": "2026-12-26T23:33:43.079Z"
     },
     {
       "id": "sport-401879195",
@@ -374,15 +382,15 @@
       "body": "Manchester United — Nottingham Forest · 21:30 · English Premier League",
       "at": "2026-12-27T16:15:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
+      "created": "2026-12-26T23:33:43.079Z"
     },
     {
-      "id": "maint-20261226",
-      "title": "Texnik ishlar ⚠️",
-      "body": "Bugun soat 15:00 dan 16:00 gacha serverda profilaktika ishlari: kino saytida texnik uzilish bo‘ladi.",
-      "at": null,
-      "url": "",
-      "created": "2026-12-26T08:55:37.884Z"
+      "id": "sport-401878735",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Crystal Palace — Arsenal · 00:00 · English Premier League",
+      "at": "2026-12-27T18:45:00.000Z",
+      "url": "sport.html",
+      "created": "2026-12-26T23:33:43.079Z"
     }
   ]
 }
