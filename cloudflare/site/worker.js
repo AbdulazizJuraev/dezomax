@@ -492,7 +492,7 @@ export default {
     }
 
     // /_rt/… → RuTube'ning ochiq API'si (admin → «RuTube» qidiruvi; brauzer to'g'ridan-to'g'ri ololmaydi — CORS).
-    // Faqat 3 ta manzil: qidiruv, video ma'lumoti, pleyer ruxsati (embed mumkinmi). Boshqa hech narsa o'tkazilmaydi.
+    // Faqat 4 ta manzil: qidiruv, video ma'lumoti, pleyer ruxsati (embed mumkinmi), kanal videolari. Boshqa hech narsa o'tkazilmaydi.
     if (url.pathname.startsWith('/_rt/')) {
       const p = url.pathname.slice(5);
       let target = null, m;
@@ -502,6 +502,8 @@ export default {
         if (q) target = `https://rutube.ru/api/search/video/?query=${encodeURIComponent(q)}&page=${page}`;
       } else if ((m = p.match(/^video\/([0-9a-f]{32})$/))) {
         target = `https://rutube.ru/api/video/${m[1]}/`;
+      } else if ((m = p.match(/^person\/(\d{1,12})$/))) {
+        target = `https://rutube.ru/api/video/person/${m[1]}/?page=1`;
       } else if ((m = p.match(/^options\/([0-9a-f]{32})$/))) {
         target = `https://rutube.ru/api/play/options/${m[1]}/?no_404=true&referer=${encodeURIComponent('https://dezomax.uz/')}`;
       }

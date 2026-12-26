@@ -6693,6 +6693,7 @@ async function renderRutubeView() {
   const T = rep && rep.totals;
   box.innerHTML = `
     <section class="adm-sec rtq">
+      <div id="rtSrc"></div>
       <div id="rtLib"></div>
       ${T ? `
       <div class="rtq-report">
@@ -6743,6 +6744,7 @@ async function renderRutubeView() {
 
   const drawResults = () => { $('#rtqResults').innerHTML = rtqResultsHTML(queue); };
   drawResults();
+  renderRtSources();
   renderRtLibrary();
   rtqLoadPosters(queue);
   $('#rtqForm').addEventListener('submit', async e => {

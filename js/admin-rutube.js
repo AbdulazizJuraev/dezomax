@@ -36,7 +36,7 @@ function renderRtLibrary() {
         `<button type="button" class="chip${rtLib.ch === id ? ' is-active' : ''}" data-lch="${esc(id)}">${esc(c.name)} (${c.on})</button>`).join('')}
     </div>
     <form class="rtq-search" id="rtLibAdd">
-      <input class="acc-input adm-search" id="rtLibUrl" type="url" placeholder="Qo‘shish: https://rutube.ru/video/… havolasini qo‘ying">
+      <input class="acc-input adm-search" id="rtLibUrl" type="url" placeholder="Video yoki kanal havolasini qo‘ying">
       <button class="btn btn-primary" type="submit">Qo‘shish</button>
     </form>
     <input class="acc-input adm-search" id="rtLibQ" type="search" placeholder="Ro‘yxatdan nomi bo‘yicha qidirish" value="${esc(rtLib.q)}">
@@ -136,6 +136,15 @@ function renderRtLibrary() {
   $('#rtLibAdd').addEventListener('submit', async e => {
     e.preventDefault();
     const url = $('#rtLibUrl').value.trim();
+    // kanal havolasi ham shu maydondan ulanadi
+    if (/rutube\.ru\/(channel|video\/person)\/\d+/.test(url)) {
+      const btn = e.target.querySelector('button');
+      btn.disabled = true; btn.textContent = 'Tekshirilmoqda…';
+      try { if (await rtConnectChannel(url, 'film')) { $('#rtLibUrl').value = ''; renderRtSources(); } }
+      catch (ex) { toast(friendlyError(ex), true); }
+      btn.disabled = false; btn.textContent = 'Qo‘shish';
+      return;
+    }
     const rt = /rutube\.ru\//.test(url) ? rtParse(url)?.rt : '';
     if (!rt) return toast('Bu RuTube video havolasi emas (rutube.ru/video/…)', true);
     const same = rtDupes(rt, '', null).same;
@@ -158,4 +167,88 @@ function renderRtLibrary() {
     rtLib.busy = false;
     btn.disabled = false; btn.textContent = 'Qo‘shish';
   });
+}
+
+/* ---------- Ulangan kanallar (data/rutube-sources.json) — havola orqali ulash / uzish.
+   Admin ulagan kanal doim rights: 'review' — videolari navbatga tushadi, saytga o'zi chiqmaydi.
+   Ro'yxatni kunlik import (tools/rutube-import.js) o'qiydi. ---------- */
+const RTS_PATH = 'data/rutube-sources.json';
+
+async function loadRtSources() {
+  const f = await getFile(RTS_PATH);
+  if (!f) throw new Error('rutube-sources.json topilmadi');
+  return { sha: f.sha, data: JSON.parse(b64decode(f.content)) };
+}
+async function saveRtSources(mutate, message) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const cur = await loadRtSources();
+    cur.data.sources = mutate(cur.data.sources || []);
+    try { await putFile(RTS_PATH, b64encode(JSON.stringify(cur.data, null, 2) + '\n'), message, cur.sha); return; }
+    catch (e) { if (e.status !== 409 || attempt) throw e; }
+  }
+}
+/* Kanal havolasi (rutube.ru/channel/ID) yoki shu kanaldagi istalgan video havolasi → { id, name } */
+async function rtChannelFrom(url) {
+  if (!/(^|\/\/|\.)rutube\.ru\//.test(url)) throw new Error('Bu RuTube havolasi emas');
+  let id = +((url.match(/rutube\.ru\/(?:channel|video\/person)\/(\d+)/) || [])[1] || 0);
+  let name = '';
+  if (!id) {
+    const rt = rtParse(url)?.rt;
+    if (!rt) throw new Error('Kanal havolasi rutube.ru/channel/123456/ ko‘rinishida bo‘lishi kerak (yoki shu kanaldagi video havolasi)');
+    const v = await rtApi(`video/${rt}`);
+    id = v.author?.id || 0; name = v.author?.name || '';
+    if (!id) throw new Error('Videodan kanal aniqlanmadi');
+  }
+  if (!name) name = (await rtApi(`person/${id}`).catch(() => null))?.results?.[0]?.author?.name || '';
+  return { id, name };
+}
+
+/* Kanalni ulash (rights: 'review' — videolar navbatga). Admin rad etsa false */
+async function rtConnectChannel(url, kind) {
+  const ch = await rtChannelFrom(url);
+  if ((await loadRtSources()).data.sources.some(s => s.id === ch.id)) throw new Error('Bu kanal allaqachon ulangan');
+  if (!ch.name) throw new Error('Kanal topilmadi yoki unda video yo‘q');
+  if (!confirm(`«${ch.name}» kanali ulansinmi?\n\nVideolari ertalabki importda «Kutilmoqda» navbatiga tushadi. Tasdiqlashdan oldin ko‘rsatish huquqi borligini tekshiring.`)) return false;
+  await saveRtSources(items => items.some(s => s.id === ch.id) ? items : [...items, { id: ch.id, name: ch.name, kind, rights: 'review', country: 'ru' }], `RuTube kanali ulandi: ${ch.name}`);
+  toast('Kanal ulandi — videolari ertalab 06:17 da navbatga tushadi');
+  return true;
+}
+
+async function renderRtSources() {
+  const box = $('#rtSrc');
+  if (!box) return;
+  let list;
+  try { list = (await loadRtSources()).data.sources || []; }
+  catch (ex) { box.innerHTML = `<p class="acc-error">${esc(friendlyError(ex))}</p>`; return; }
+  box.innerHTML = `
+    <div class="adm-sec-head"><span class="adm-sec-icon">${NAV_ICONS.yt}</span><h3>Ulangan kanallar</h3><small>${list.length} ta</small></div>
+    <form class="rtq-search" id="rtSrcAdd">
+      <input class="acc-input adm-search" id="rtSrcUrl" type="url" placeholder="https://rutube.ru/channel/123456/">
+      <select class="acc-input" id="rtSrcKind" style="max-width:150px"><option value="film">Film</option><option value="multfilm">Multfilm</option></select>
+      <button class="btn btn-primary" type="submit">Ulash</button>
+    </form>
+    <p class="acc-muted">Yangi kanal videolari har kuni 06:17 da «Kutilmoqda» navbatiga tushadi — siz tasdiqlamaguningizcha saytga chiqmaydi.</p>
+    <details><summary>Kanallar ro‘yxati</summary><ul class="rtq-srcs">${list.map(s => `
+      <li><a href="https://rutube.ru/channel/${+s.id}/" target="_blank" rel="noopener"><b>${esc(s.name)}</b></a>
+        ${s.rights === 'owner' ? '<span class="rtq-b is-ok">avto</span>' : '<span class="rtq-b is-warn">navbat</span>'} ${s.kind === 'multfilm' ? 'multfilm' : 'film'}
+        <button type="button" class="acc-link" data-unsrc="${+s.id}">uzish</button></li>`).join('')}</ul></details>`;
+
+  $('#rtSrcAdd').addEventListener('submit', async e => {
+    e.preventDefault();
+    const url = $('#rtSrcUrl').value.trim(), kind = $('#rtSrcKind').value;
+    if (!url) return;
+    const btn = e.target.querySelector('button');
+    btn.disabled = true; btn.textContent = 'Tekshirilmoqda…';
+    try {
+      if (!await rtConnectChannel(url, kind)) { btn.disabled = false; btn.textContent = 'Ulash'; return; }
+      renderRtSources();
+    } catch (ex) { toast(friendlyError(ex), true); btn.disabled = false; btn.textContent = 'Ulash'; }
+  });
+  box.querySelectorAll('[data-unsrc]').forEach(b => b.addEventListener('click', async () => {
+    const id = +b.dataset.unsrc, s = list.find(x => x.id === id);
+    if (!confirm(`«${s?.name}» kanali uzilsinmi?\n\nYangi videolar olinmaydi. Saytdagi kinolari qoladi — ularni pastdagi ro‘yxatdan olib tashlaysiz.`)) return;
+    b.disabled = true;
+    try { await saveRtSources(items => items.filter(x => x.id !== id), `RuTube kanali uzildi: ${s?.name}`); toast('Kanal uzildi'); renderRtSources(); }
+    catch (ex) { toast(friendlyError(ex), true); b.disabled = false; }
+  }));
 }

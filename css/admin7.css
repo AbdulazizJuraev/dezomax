@@ -106,3 +106,18 @@ html body.page-admin { background: transparent !important; }
   .page-admin #rtLib .rtq-tabs:has([data-lch]) .chip { flex: none; }
   .page-admin .a4-sub:has(button) { flex-wrap: nowrap; }
 }
+
+/* ---------- pastki menyu: to'liq shaffofsiz, ostidagi matn ko'rinmaydi ---------- */
+@media (max-width: 900px) {
+  html body.page-admin .a4 nav.a4-tabs { background: #22242f !important; border: 1px solid rgba(255, 255, 255, .1) !important; z-index: 60; }
+  /* menyu ortidagi va ostidagi kontent fonga singib ketadi */
+  .page-admin .a4::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom)); z-index: 40; pointer-events: none;
+    background: linear-gradient(180deg, transparent, #1f212f 45%, #1f212f); }
+  /* Arsenal — kartani yopmasin: faqat dumaloq belgi */
+  html body.page-admin .adm-aichat-btn { width: 50px; height: 50px; padding: 0; gap: 0; justify-content: center; overflow: hidden; border-radius: 50%; font-size: 0; right: 16px; }
+  html body.page-admin .adm-aichat-btn > span:not(:first-child) { display: none; }
+  .page-admin .pz-kpi .pz-kf { white-space: normal; }
+  .page-admin .pz-kpi .pz-kv b { border-radius: 999px; padding: 2px 8px; }
+}
+.page-admin #rtLib .rtq-tabs::-webkit-scrollbar { display: none; }
+.page-admin #rtLib .rtq-tabs { scrollbar-width: none; }
