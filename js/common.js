@@ -2181,7 +2181,7 @@ document.addEventListener('click', e => {
     const ru = typeof LANG !== 'undefined' && LANG === 'ru';
     const box = document.createElement('div');
     box.setAttribute('role', 'alert');
-    box.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:560px;margin:0 auto;z-index:2147483000;display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:16px;background:#c6ff3d;color:#0f0f0f;font:700 14px/1.4 Manrope,system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.45)';
+    box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(' + (innerWidth < 900 ? 96 : 20) + 'px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:2147483000;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:#c6ff3d;color:#0f0f0f;font:700 12.5px/1.35 Manrope,system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.45)';
     box.innerHTML = '<span style="flex:1"></span><button type="button" aria-label="Yopish" style="border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:26px;height:26px;cursor:pointer;flex:none">✕</button>';
     box.firstChild.textContent = ru
       ? '⚠️ Сегодня, 26 декабря, с 15:00 до 16:00 на сервере профилактические работы: кино будет временно недоступно.'
