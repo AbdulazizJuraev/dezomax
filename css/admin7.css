@@ -133,3 +133,76 @@ html body.page-admin { background: transparent !important; }
 .page-admin .a4-top { background: #14162b !important; }
 .page-admin #rtLib .rt-ch { grid-column: 1 / -1; margin: 14px 0 0; font-size: 16px; line-height: 1.35; }
 .page-admin #rtLib .rt-ch small { font-weight: 500; font-size: 13px; color: var(--a-dim); }
+
+/* menyu: belgi va yozuv tugma o'rtasida; pastdan masofa yon tomonlar bilan teng */
+@media (max-width: 900px) {
+  html body.page-admin .a4 nav.a4-tabs { align-items: center; padding: 7px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  html body.page-admin .a4 nav.a4-tabs > button { justify-content: center; height: 56px; min-height: 56px; margin: 0; padding: 0; line-height: 1.2; }
+  html body.page-admin .a4 nav.a4-tabs > button.a4-plus { display: grid; place-content: center; width: 52px; height: 52px; min-height: 52px; margin: 0; box-shadow: none; }
+}
+
+/* yon menyu: shaffof emas, pastki menyu ustida ochiladi */
+.page-admin .a4-side { background: #0f1022 !important; }
+@media (max-width: 900px) {
+  html body.page-admin .a4 .a4-scrim { z-index: 65; }
+  html body.page-admin .a4 .a4-side { z-index: 70; overflow-y: auto; }
+  .page-admin .adm-savebar { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+/* Sayt bo'limi: kartalar orasida bo'shliq, saqlash qatori dumaloq */
+.page-admin .a4-sitemain .adm-sec { margin-bottom: 10px; }
+.page-admin .adm-savebar { border-radius: 999px; border: 1px solid var(--a-ln); padding: 8px; margin: 10px 0; }
+.page-admin .adm-savebar-row { margin: 0; }
+body.page-admin:has(.a4-side.is-open) .adm-aichat-btn { display: none !important; }
+
+/* ---------- RuTube: minimal ko'rinish (kanallar → kinolar) ---------- */
+.page-admin .adm-sec.rtq { background: none; border: 0; padding: 0; border-radius: 0; }
+#rtLib { max-width: 720px; }
+.rt-add { display: flex; gap: 8px; margin-bottom: 18px; }
+.page-admin .rt-add input { flex: 1; min-width: 0; height: 52px; padding: 0 20px; border-radius: 999px; font-size: 15px; }
+.rt-add button { flex: none; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--a-lime); color: var(--dz-ink); display: grid; place-items: center; cursor: pointer; }
+.rt-add button svg { width: 24px; height: 24px; }
+.rt-add button.is-busy { opacity: .4; }
+.rt-total { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
+.rt-total div { min-width: 0; padding: 16px 14px; border-radius: 26px; color: var(--dz-ink); background: var(--a-lime); }
+.rt-total div:first-child { background: var(--dz-coral); }
+.rt-total div:last-child { background: var(--dz-blue); }
+.rt-total b { display: block; font-size: 26px; line-height: 1.1; letter-spacing: -.5px; }
+.rt-total span { font-size: 13px; opacity: .65; }
+.rt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.page-admin .rt-card { display: block; width: 100%; min-width: 0; padding: 16px; border: 1px solid var(--a-ln); border-radius: 28px; background: var(--a-s1); color: var(--a-tx); text-align: left; font: inherit; cursor: pointer; }
+.rt-card-top { display: flex; align-items: center; gap: 12px; }
+.rt-ava { position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--a-s3); font-size: 19px; font-weight: 700; }
+.rt-ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rt-name { flex: 1; min-width: 0; line-height: 1.3; font-size: 15px; font-weight: 600; }
+.rt-name small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--a-dim); }
+.rt-card i { font-style: normal; font-size: 22px; color: var(--a-fa); }
+.rt-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
+.rt-shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--a-s2); }
+.rt-nums { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; color: var(--a-dim); }
+.rt-nums b { font-size: 20px; color: var(--a-tx); margin-right: 2px; font-variant-numeric: tabular-nums; }
+.rt-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.rt-head button { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--a-s2); color: var(--a-tx); font-size: 26px; line-height: 1; cursor: pointer; }
+.page-admin .rt-head h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+.rt-head span { color: var(--a-dim); font-size: 13px; }
+.rt-tools { display: flex; gap: 8px; margin-bottom: 14px; }
+.page-admin .rt-tools input { flex: 1; min-width: 0; height: 46px; padding: 0 18px; border-radius: 999px; }
+.rt-tools button { flex: none; height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--a-s2); color: var(--a-tx); font: inherit; cursor: pointer; }
+.rt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; }
+@media (min-width: 700px) { .rt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rt-grid figure { margin: 0; min-width: 0; cursor: pointer; }
+.rt-grid figure > div { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--a-s2); }
+.rt-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rt-grid button { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(8, 9, 20, .78); color: #fff; font-size: 13px; cursor: pointer; }
+.rt-grid figure.is-sel > div { outline: 3px solid var(--a-lime); outline-offset: -3px; }
+.rt-grid figure.is-sel > div::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--a-lime); color: var(--dz-ink); font-weight: 800; }
+.rt-grid figcaption { margin-top: 6px; font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rt-empty { color: var(--a-dim); text-align: center; padding: 30px 0; }
+.rt-more-btn, .rt-unsrc { display: block; margin: 18px auto 0; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--a-s2); color: var(--a-tx); font: inherit; cursor: pointer; }
+.rt-unsrc { background: none; color: #ff8a8a; }
+.rt-bulk { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); display: block; width: 100%; height: 52px; margin-top: 16px; border: 0; border-radius: 999px; background: var(--a-lime); color: var(--dz-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.rt-extra { margin-top: 18px; }
+.rt-extra > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border: 1px solid var(--a-ln); border-radius: 28px; background: var(--a-s1); cursor: pointer; font-size: 15px; }
+.rt-extra > summary::after { content: '›'; margin-left: auto; font-size: 22px; color: var(--a-fa); }
+.rt-extra > summary em { font-style: normal; margin-left: 10px; padding: 1px 9px; border-radius: 999px; background: var(--a-lime); color: var(--dz-ink); font-size: 12px; font-weight: 800; }
+.rt-extra[open] > summary { margin-bottom: 14px; }
+.rt-extra[open] > summary::after { transform: rotate(90deg); }

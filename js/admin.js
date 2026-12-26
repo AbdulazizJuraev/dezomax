@@ -6695,6 +6695,7 @@ async function renderRutubeView() {
     <section class="adm-sec rtq">
       <div id="rtSrc"></div>
       <div id="rtLib"></div>
+      <details class="rt-extra"${rtLib.open ? ' open' : ''} ontoggle="rtLib.open = this.open"><summary>Qidiruv va navbat${counts('pending') ? ` <em>${counts('pending')}</em>` : ''}</summary>
       ${T ? `
       <div class="rtq-report">
         <div class="adm-sec-head"><span class="adm-sec-icon">${NAV_ICONS.clock}</span><h3>Avtomatik import</h3><small>har kuni · oxirgisi: ${esc(fmtDateTime(rep.at))}</small></div>
@@ -6740,6 +6741,7 @@ async function renderRutubeView() {
           <button type="button" class="btn btn-ghost btn-sm" id="rtqRecheck">Hammasini qayta tekshirish</button></span>` : ''}
       </div>
       <div class="rtq-list" id="rtqList">${rtqGridHTML(queue)}</div>
+      </details>
     </section>`;
 
   const drawResults = () => { $('#rtqResults').innerHTML = rtqResultsHTML(queue); };
