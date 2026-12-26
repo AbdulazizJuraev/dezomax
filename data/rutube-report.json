@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T17:28:00.384Z",
+ "at": "2026-12-26T17:53:51.679Z",
  "sources": [
   {
    "id": 25963146,
@@ -7,15 +7,12 @@
    "rights": "owner",
    "kind": "film",
    "listed": 806,
-   "candidates": 15,
-   "published": 12,
+   "candidates": 0,
+   "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "parcha/treyler/maxsus versiya": 4,
-    "40 daqiqadan qisqa": 1,
-    "avval ko‘rilgan / saytda bor": 786,
-    "saytda bor": 3
+    "avval ko‘rilgan / saytda bor": 806
    }
   },
   {
@@ -24,13 +21,12 @@
    "rights": "owner",
    "kind": "film",
    "listed": 557,
-   "candidates": 27,
-   "published": 27,
+   "candidates": 0,
+   "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "pullik/18+/yopiq": 1,
-    "avval ko‘rilgan / saytda bor": 529
+    "avval ko‘rilgan / saytda bor": 557
    }
   },
   {
@@ -53,15 +49,12 @@
    "rights": "owner",
    "kind": "multfilm",
    "listed": 2571,
-   "candidates": 328,
-   "published": 44,
+   "candidates": 0,
+   "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "4 daqiqadan qisqa": 69,
-    "parcha/treyler/maxsus versiya": 8,
-    "avval ko‘rilgan / saytda bor": 2166,
-    "ishlamaydi: joylash taqiqlangan": 284
+    "avval ko‘rilgan / saytda bor": 2571
    }
   },
   {
@@ -89,8 +82,7 @@
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 2,
-    "avval ko‘rilgan / saytda bor": 513
+    "avval ko‘rilgan / saytda bor": 515
    }
   },
   {
@@ -113,13 +105,12 @@
    "rights": "review",
    "kind": "film",
    "listed": 67,
-   "candidates": 16,
+   "candidates": 0,
    "published": 0,
    "attached": 0,
-   "queued": 16,
+   "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 1,
-    "avval ko‘rilgan / saytda bor": 50
+    "avval ko‘rilgan / saytda bor": 67
    }
   },
   {
@@ -128,16 +119,12 @@
    "rights": "owner",
    "kind": "film",
    "listed": 2839,
-   "candidates": 2569,
-   "published": 2065,
+   "candidates": 502,
+   "published": 502,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "pullik/18+/yopiq": 18,
-    "40 daqiqadan qisqa": 234,
-    "parcha/treyler/maxsus versiya": 7,
-    "kanalda takror": 11,
-    "saytda bor": 2
+    "avval ko‘rilgan / saytda bor": 2337
    }
   },
   {
@@ -146,16 +133,12 @@
    "rights": "owner",
    "kind": "film",
    "listed": 1187,
-   "candidates": 987,
-   "published": 983,
+   "candidates": 0,
+   "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "pullik/18+/yopiq": 30,
-    "parcha/treyler/maxsus versiya": 130,
-    "40 daqiqadan qisqa": 39,
-    "kanalda takror": 1,
-    "ishlamaydi: joylash taqiqlangan": 4
+    "avval ko‘rilgan / saytda bor": 1187
    }
   },
   {
@@ -164,14 +147,12 @@
    "rights": "review",
    "kind": "film",
    "listed": 243,
-   "candidates": 213,
+   "candidates": 0,
    "published": 0,
    "attached": 0,
-   "queued": 213,
+   "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 23,
-    "parcha/treyler/maxsus versiya": 5,
-    "kanalda takror": 2
+    "avval ko‘rilgan / saytda bor": 243
    }
   },
   {
@@ -180,14 +161,13 @@
    "rights": "review",
    "kind": "film",
    "listed": 4000,
-   "candidates": 1376,
+   "candidates": 2,
    "published": 0,
    "attached": 0,
-   "queued": 1236,
+   "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 2620,
-    "kanalda takror": 4,
-    "ishlamaydi: joylash taqiqlangan": 140
+    "avval ko‘rilgan / saytda bor": 3998,
+    "ishlamaydi: joylash taqiqlangan": 2
    }
   },
   {
@@ -196,14 +176,12 @@
    "rights": "review",
    "kind": "film",
    "listed": 1019,
-   "candidates": 814,
+   "candidates": 0,
    "published": 0,
    "attached": 0,
-   "queued": 814,
+   "queued": 0,
    "skipped": {
-    "pullik/18+/yopiq": 31,
-    "40 daqiqadan qisqa": 88,
-    "parcha/treyler/maxsus versiya": 86
+    "avval ko‘rilgan / saytda bor": 1019
    }
   },
   {
@@ -212,14 +190,12 @@
    "rights": "review",
    "kind": "film",
    "listed": 2091,
-   "candidates": 90,
+   "candidates": 0,
    "published": 0,
    "attached": 0,
-   "queued": 90,
+   "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 1650,
-    "kanalda takror": 327,
-    "parcha/treyler/maxsus versiya": 24
+    "avval ko‘rilgan / saytda bor": 2091
    }
   },
   {
@@ -228,41 +204,39 @@
    "rights": "review",
    "kind": "film",
    "listed": 4000,
-   "candidates": 3195,
+   "candidates": 1124,
    "published": 0,
    "attached": 0,
-   "queued": 14,
+   "queued": 32,
    "skipped": {
-    "40 daqiqadan qisqa": 796,
-    "avval ko‘rilgan / saytda bor": 2,
-    "kanalda takror": 7,
-    "ishlamaydi: joylash taqiqlangan": 2052,
-    "ishlamaydi: O‘zbekistonda yopiq": 1
+    "avval ko‘rilgan / saytda bor": 2868,
+    "40 daqiqadan qisqa": 2,
+    "kanalda takror": 6,
+    "ishlamaydi: joylash taqiqlangan": 1064,
+    "ishlamaydi: O‘zbekistonda yopiq": 28
    }
   }
  ],
  "totals": {
   "found": 20972,
-  "candidates": 9630,
-  "checked": 8000,
-  "working": 5519,
-  "notWorking": 2481,
-  "published": 3131,
+  "candidates": 1628,
+  "checked": 1628,
+  "working": 534,
+  "notWorking": 1094,
+  "published": 502,
   "attached": 0,
-  "queued": 2383,
-  "duplicates": 357,
-  "recheckOk": 210,
-  "recheckFail": 190,
-  "removedBroken": 80
+  "queued": 32,
+  "duplicates": 6,
+  "recheckOk": 201,
+  "recheckFail": 199,
+  "removedBroken": 107
  },
- "notes": [
-  "1630 ta video keyingi ishga qoldi (bir ishda 8000 ta tekshiriladi)"
- ],
+ "notes": [],
  "catalog": {
-  "total": 4890,
-  "film": 3594,
-  "multfilm": 818,
+  "total": 5285,
+  "film": 4096,
+  "multfilm": 711,
   "serial": 478
  },
- "seconds": 1318
+ "seconds": 967
 }
