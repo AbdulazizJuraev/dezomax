@@ -269,3 +269,43 @@ function dzConfirm(text, ok = 'Tasdiqlash') {
     d.showModal();
   });
 }
+
+/* ---------- Jonli yangilanish (2026-12-27) ----------
+   Har soniyada admin.html (1,5 KB) so'raladi. Unda data-rutube.js versiyasi o'zgargan bo'lsa (yangi kinolar chiqdi),
+   fayl sahifani yangilamasdan qayta o'qiladi va ro'yxat joyida almashtiriladi. Sahifa ko'rinmasa so'ramaydi. */
+let rtLiveVer = (document.querySelector('script[src*="js/data-rutube.js"]')?.getAttribute('src').match(/v=([\w-]+)/) || [])[1] || '';
+let rtLiveBusy = false;
+
+async function rtLiveApply(ver) {
+  const res = await fetch(`js/data-rutube.js?v=${ver}`);
+  if (!res.ok) return;
+  const json = ((await res.text()).match(/\/\*RTDATA\*\/([\s\S]*?)\/\*ENDRTDATA\*\//) || [])[1];
+  if (!json) return;
+  const next = JSON.parse(json);
+  for (const m of next) if (!m.title.ru) m.title.ru = m.title.uz;
+  const old = new Set(RUTUBE_MOVIES.map(m => m.id)), fresh = new Set(next.map(m => m.id));
+  for (const list of new Set([window.BASE_MOVIES, MOVIES])) {
+    if (!list) continue;
+    const keep = list.filter(m => !old.has(m.id) && !fresh.has(m.id));
+    list.length = 0;
+    for (const m of keep) list.push(m);
+    for (const m of next) list.push(m);
+  }
+  RUTUBE_MOVIES = next;
+  allCache = null; baseMap = null;   // admin.js keshlari
+  rtLiveVer = ver;
+  const added = next.filter(m => !old.has(m.id)).length;
+  if (added) toast(`${added.toLocaleString('ru-RU')} ta yangi kino qo‘shildi`);
+  // qidiruv yoki havola yozilayotgan bo'lsa — chizmaymiz, keyingi bosishda yangisi chiqadi
+  if ($('#rtLib') && !document.activeElement?.matches('#rtLib input')) renderRtLibrary();
+}
+
+setInterval(async () => {
+  if (rtLiveBusy || document.hidden || !rtLiveVer || typeof RUTUBE_MOVIES === 'undefined') return;
+  rtLiveBusy = true;
+  try {
+    const html = await (await fetch(`admin.html?live=${Date.now()}`, { cache: 'no-store' })).text();
+    const ver = (html.match(/js\/data-rutube\.js\?v=([\w-]+)/) || [])[1];
+    if (ver && ver !== rtLiveVer) await rtLiveApply(ver);
+  } catch {} finally { rtLiveBusy = false; }
+}, 1000);
