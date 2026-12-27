@@ -22,7 +22,7 @@ const DIR = process.env.EFIR_DIR || '/var/lib/dezomax-efir/hls';
 const ADMINS = new Set(((process.env.ADMIN_UIDS || '') + ',' + (process.env.EFIR_ADMIN_UIDS || '')).split(',').map(s => s.trim()).filter(Boolean));
 const OBS_DIR = process.env.EFIR_OBS_DIR || '/var/lib/dezomax-efir-obs';      // nginx-rtmp HLS (OBS)
 const KEY_FILE = path.join(path.dirname(DIR), 'obs-key.json');                 // OBS efir kaliti (faqat serverda)
-const RTMP_URL = process.env.EFIR_RTMP_URL || 'rtmp://2.29.52.42/live';
+const RTMP_URL = process.env.EFIR_RTMP_URL || 'rtmp://68.233.123.110/live';
 const ORIGINS = /^https:\/\/(dezomax\.uz|www\.dezomax\.uz|[\w-]+\.github\.io)$|^http:\/\/localhost(:\d+)?$/;
 
 fs.mkdirSync(DIR, { recursive: true });

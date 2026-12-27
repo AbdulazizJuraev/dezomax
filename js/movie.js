@@ -152,6 +152,18 @@ function ytThumbFix(img) {
   if (img.complete && (img.naturalWidth === 0 || img.naturalWidth <= 120)) next();
 }
 
+/* Hub uchun «necha daqiqa qoldi»: DezoCloud kinosi o'ynayotganda har 30 s da joylashuvni yuboradi. */
+let posSent = 0;
+document.addEventListener('timeupdate', e => {
+  const v = e.target;
+  if (v.paused || !(v.duration > 600) || !isFinite(v.duration) || Date.now() - posSent < 30000) return;
+  const rx = /dezocloud\.uz\/(?:s|v)\/([\w-]+)/;
+  const m = rx.exec(v.currentSrc || '') || (/^blob:|dezocloud\.uz\//.test(v.currentSrc || '') && rx.exec(window.dzxNowUrl || ''));
+  if (!m) return;
+  posSent = Date.now();
+  fetch(`https://dezocloud.uz/pos?v=${m[1]}&t=${Math.floor(v.currentTime)}&d=${Math.floor(v.duration)}`, { mode: 'no-cors', keepalive: true }).catch(() => {});
+}, true);
+
 function mountPlayer(url) {
   const isFull = !!movie && url !== movie.trailer;   // film yoki serial qismi (treyler emas) — oldidan intro
   window.dzxNowUrl = url;              // «Davom ettirish» (pastda) — faqat to'liq film kuzatiladi, treyler emas
