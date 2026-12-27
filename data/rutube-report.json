@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T05:34:55.007Z",
+ "at": "2026-12-27T07:09:31.363Z",
  "sources": [
   {
    "id": 25963146,
@@ -166,7 +166,8 @@
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 4000
+    "40 daqiqadan qisqa": 1,
+    "avval ko‘rilgan / saytda bor": 3999
    }
   },
   {
@@ -202,34 +203,29 @@
    "name": "Фильмач — фильмы и сериалы онлайн",
    "rights": "owner",
    "kind": "film",
-   "listed": 39999,
-   "candidates": 21441,
-   "published": 3664,
-   "attached": 35,
+   "listed": 4000,
+   "candidates": 2,
+   "published": 0,
+   "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 11984,
-    "kanalda takror": 141,
-    "40 daqiqadan qisqa": 6395,
-    "pullik/18+/yopiq": 34,
-    "parcha/treyler/maxsus versiya": 4,
-    "ishlamaydi: joylash taqiqlangan": 16626,
-    "ishlamaydi: O‘zbekistonda yopiq": 1116
+    "avval ko‘rilgan / saytda bor": 3998,
+    "chet eldan tekshirib bo‘lmadi": 2
    }
   }
  ],
  "totals": {
-  "found": 56973,
-  "candidates": 21441,
-  "checked": 21441,
-  "working": 3699,
-  "notWorking": 17742,
-  "published": 3664,
-  "attached": 35,
+  "found": 20974,
+  "candidates": 2,
+  "checked": 2,
+  "working": 0,
+  "notWorking": 0,
+  "published": 0,
+  "attached": 0,
   "queued": 0,
-  "duplicates": 141,
-  "recheckOk": 0,
-  "recheckFail": 0,
+  "duplicates": 0,
+  "recheckOk": 204,
+  "recheckFail": 1,
   "removedBroken": 0
  },
  "notes": [],
@@ -239,5 +235,5 @@
   "multfilm": 1322,
   "serial": 487
  },
- "seconds": 4027
+ "seconds": 739
 }
