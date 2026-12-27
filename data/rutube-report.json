@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T17:53:51.679Z",
+ "at": "2026-12-27T04:20:00.798Z",
  "sources": [
   {
    "id": 25963146,
@@ -21,12 +21,14 @@
    "rights": "owner",
    "kind": "film",
    "listed": 557,
-   "candidates": 0,
+   "candidates": 37,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 557
+    "avval ko‘rilgan / saytda bor": 519,
+    "kanalda takror": 1,
+    "ishlamaydi: joylash taqiqlangan": 37
    }
   },
   {
@@ -35,12 +37,12 @@
    "rights": "owner",
    "kind": "film",
    "listed": 27,
-   "candidates": 0,
-   "published": 0,
+   "candidates": 23,
+   "published": 23,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 27
+    "avval ko‘rilgan / saytda bor": 4
    }
   },
   {
@@ -49,12 +51,12 @@
    "rights": "owner",
    "kind": "multfilm",
    "listed": 2571,
-   "candidates": 0,
-   "published": 0,
+   "candidates": 319,
+   "published": 319,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 2571
+    "avval ko‘rilgan / saytda bor": 2252
    }
   },
   {
@@ -63,12 +65,13 @@
    "rights": "owner",
    "kind": "multfilm",
    "listed": 960,
-   "candidates": 0,
-   "published": 0,
+   "candidates": 105,
+   "published": 105,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 960
+    "avval ko‘rilgan / saytda bor": 854,
+    "kanalda takror": 1
    }
   },
   {
@@ -119,12 +122,12 @@
    "rights": "owner",
    "kind": "film",
    "listed": 2839,
-   "candidates": 502,
-   "published": 502,
+   "candidates": 0,
+   "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 2337
+    "avval ko‘rilgan / saytda bor": 2839
    }
   },
   {
@@ -133,12 +136,12 @@
    "rights": "owner",
    "kind": "film",
    "listed": 1187,
-   "candidates": 0,
-   "published": 0,
+   "candidates": 4,
+   "published": 4,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 1187
+    "avval ko‘rilgan / saytda bor": 1183
    }
   },
   {
@@ -161,13 +164,14 @@
    "rights": "review",
    "kind": "film",
    "listed": 4000,
-   "candidates": 2,
+   "candidates": 145,
    "published": 0,
    "attached": 0,
-   "queued": 0,
+   "queued": 5,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 3998,
-    "ishlamaydi: joylash taqiqlangan": 2
+    "avval ko‘rilgan / saytda bor": 3853,
+    "kanalda takror": 2,
+    "ishlamaydi: joylash taqiqlangan": 140
    }
   },
   {
@@ -175,13 +179,13 @@
    "name": "ПРИОРитетное кино",
    "rights": "review",
    "kind": "film",
-   "listed": 1019,
+   "listed": 1018,
    "candidates": 0,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 1019
+    "avval ko‘rilgan / saytda bor": 1018
    }
   },
   {
@@ -189,12 +193,13 @@
    "name": "Иви | Турция",
    "rights": "review",
    "kind": "film",
-   "listed": 2091,
+   "listed": 2094,
    "candidates": 0,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
+    "40 daqiqadan qisqa": 3,
     "avval ko‘rilgan / saytda bor": 2091
    }
   },
@@ -204,39 +209,38 @@
    "rights": "review",
    "kind": "film",
    "listed": 4000,
-   "candidates": 1124,
+   "candidates": 3142,
    "published": 0,
    "attached": 0,
-   "queued": 32,
+   "queued": 2392,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 2868,
-    "40 daqiqadan qisqa": 2,
-    "kanalda takror": 6,
-    "ishlamaydi: joylash taqiqlangan": 1064,
-    "ishlamaydi: O‘zbekistonda yopiq": 28
+    "avval ko‘rilgan / saytda bor": 848,
+    "kanalda takror": 10,
+    "ishlamaydi: joylash taqiqlangan": 707,
+    "ishlamaydi: O‘zbekistonda yopiq": 43
    }
   }
  ],
  "totals": {
-  "found": 20972,
-  "candidates": 1628,
-  "checked": 1628,
-  "working": 534,
-  "notWorking": 1094,
-  "published": 502,
+  "found": 20974,
+  "candidates": 3775,
+  "checked": 3775,
+  "working": 2848,
+  "notWorking": 927,
+  "published": 451,
   "attached": 0,
-  "queued": 32,
-  "duplicates": 6,
-  "recheckOk": 201,
-  "recheckFail": 199,
-  "removedBroken": 107
+  "queued": 2397,
+  "duplicates": 14,
+  "recheckOk": 0,
+  "recheckFail": 0,
+  "removedBroken": 0
  },
  "notes": [],
  "catalog": {
-  "total": 5285,
-  "film": 4096,
-  "multfilm": 711,
-  "serial": 478
+  "total": 5923,
+  "film": 4114,
+  "multfilm": 1322,
+  "serial": 487
  },
- "seconds": 967
+ "seconds": 940
 }

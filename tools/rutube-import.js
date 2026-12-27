@@ -24,6 +24,8 @@ const root = path.join(__dirname, '..');
 const P = f => path.join(root, f);
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? Number(a.split('=')[1]) : d; };
 const DRY = process.argv.includes('--dry');
+// GitHub serveri chet elda: RuTube unga pleyerni «blocking_rule» deb yopadi, O‘zbekistonda esa video ochiq
+const ABROAD = !!process.env.GITHUB_ACTIONS;
 const MAX_NEW = arg('max-new', 400), RECHECK = arg('recheck', 250), MAX_PAGES = arg('max-pages', 200);
 const today = new Date().toISOString().slice(0, 10);
 
@@ -60,10 +62,13 @@ async function check(id) {
     exists: !!(v && v.id) && !v.detail, deleted: !!v.is_deleted, hidden: !!v.is_hidden, paid: !!v.is_paid, adult: !!v.is_adult,
     uz: !restricted.includes('UZ') && (!allowed.length || allowed.includes('UZ')),
     embed: !!(o && !o.detail && o.has_video !== false && (!o.acl_access || o.acl_access.allowed !== false)),
-    official: !!v.is_official, licensed: !!(v.is_licensed || o.is_licensed)
+    official: !!v.is_official, licensed: !!(v.is_licensed || o.is_licensed),
+    geo: o?.detail?.type === 'blocking_rule'
   };
   c.ok = c.exists && !c.deleted && !c.hidden && !c.paid && !c.adult && c.uz && c.embed;
   c.why = !c.exists || c.deleted ? 'video yo‘q' : c.hidden ? 'yopiq' : !c.embed ? 'joylash taqiqlangan' : c.paid ? 'pullik' : c.adult ? '18+' : !c.uz ? 'O‘zbekistonda yopiq' : '';
+  // chet eldan pleyer yopiqligi video ishlamasligini bildirmaydi — boshqa belgilari joyida bo'lsa, hukm chiqarilmaydi
+  c.unknown = ABROAD && c.geo && c.exists && !c.deleted && !c.hidden && !c.paid && !c.adult && c.uz;
   return { c, v };
 }
 async function pool(items, n, fn) {
@@ -239,7 +244,9 @@ async function main() {
     const best = new Map();   // kanal ichida bir film ikki marta (4K va oddiy) — bittasi
     for (const v of vids) {
       if (!v || !/^[0-9a-f]{32}$/.test(v.id || '')) continue;
-      if (state.seen[v.id] || usedRt.has(v.id)) { skip(src, 'avval ko‘rilgan / saytda bor'); continue; }
+      // 'geo' — GitHub tekshirolmagan: u yerda o'tkaziladi, O'zbekistondan ishga tushirilganda qayta tekshiriladi
+      const seen = state.seen[v.id];
+      if ((seen && (seen !== 'geo' || ABROAD)) || usedRt.has(v.id)) { skip(src, 'avval ko‘rilgan / saytda bor'); continue; }
       const d = durSec(v);
       if (SKIP_TITLE.test(v.title)) { skip(src, 'parcha/treyler/maxsus versiya'); state.seen[v.id] = 'skip:clip'; continue; }
       if (s.kind === 'film' ? d < 40 * 60 : d < 4 * 60) { skip(src, s.kind === 'film' ? '40 daqiqadan qisqa' : '4 daqiqadan qisqa'); state.seen[v.id] = 'skip:short'; continue; }
@@ -276,6 +283,7 @@ async function main() {
   for (const r of results) {
     T.checked++;
     const { v, s, src, pt, c } = r;
+    if (c.unknown) { skip(src, 'chet eldan tekshirib bo‘lmadi'); state.seen[v.id] = 'geo'; continue; }
     if (!c.ok) { T.notWorking++; skip(src, `ishlamaydi: ${c.why}`); state.seen[v.id] = `skip:${c.why}`; continue; }
     T.working++;
     const full = r.v;   // tekshiruvdagi to'liq ma'lumot
@@ -370,7 +378,7 @@ async function main() {
   const broken = new Set();
   await pool(old, 5, async m => {
     let ok = false;
-    try { ok = (await check(m.rt.id)).c.ok; } catch { return; }   // tarmoq xatosi — bu safar hisoblanmaydi
+    try { const { c } = await check(m.rt.id); if (c.unknown) return; ok = c.ok; } catch { return; }   // tarmoq xatosi yoki chet eldan yopiq — hisoblanmaydi
     if (ok) { m.rt.checked = today; delete state.fails[m.rt.id]; T.recheckOk++; return; }
     T.recheckFail++;
     state.fails[m.rt.id] = (state.fails[m.rt.id] || 0) + 1;
@@ -419,5 +427,5 @@ async function main() {
 }
 
 // tools/yt-studio-import.js ham shu fayl bilan ishlaydi
-module.exports = { readRutubeFile, writeRutubeFile, loadSite, readJSON, key, slugOf };
+module.exports = { check, pool, readRutubeFile, writeRutubeFile, loadSite, readJSON, key, slugOf };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
