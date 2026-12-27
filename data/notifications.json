@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T23:33:43.412Z",
+  "updated": "2026-12-27T18:48:15.040Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -255,54 +255,6 @@
       "image": "https://image.tmdb.org/t/p/w1280/5pNJmIpM861Uq89S9eRW0vA8i8A.jpg",
       "cover": "https://image.tmdb.org/t/p/w1280/5pNJmIpM861Uq89S9eRW0vA8i8A.jpg",
       "created": "2026-12-25T19:42:54.194Z"
-    },
-    {
-      "id": "sport-401878737",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Aston Villa — Leeds United · 17:30 · English Premier League",
-      "at": "2026-12-26T12:15:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
-    },
-    {
-      "id": "sport-401879197",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Everton — Sunderland · 20:00 · English Premier League",
-      "at": "2026-12-26T14:45:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
-    },
-    {
-      "id": "sport-401878734",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Fulham — Brighton & Hove Albion · 20:00 · English Premier League",
-      "at": "2026-12-26T14:45:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
-    },
-    {
-      "id": "sport-401879196",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Ipswich Town — Brentford · 20:00 · English Premier League",
-      "at": "2026-12-26T14:45:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
-    },
-    {
-      "id": "sport-401878731",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Tottenham Hotspur — AFC Bournemouth · 20:00 · English Premier League",
-      "at": "2026-12-26T14:45:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
-    },
-    {
-      "id": "sport-401878733",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Hull City — Liverpool · 22:30 · English Premier League",
-      "at": "2026-12-26T17:15:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
     },
     {
       "id": "sport-401878732",
