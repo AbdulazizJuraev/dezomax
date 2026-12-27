@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T04:45:42.073Z",
+ "at": "2026-12-27T05:34:55.007Z",
  "sources": [
   {
    "id": 25963146,
@@ -161,13 +161,12 @@
    "rights": "review",
    "kind": "film",
    "listed": 4000,
-   "candidates": 2,
+   "candidates": 0,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 3998,
-    "ishlamaydi: joylash taqiqlangan": 2
+    "avval ko‘rilgan / saytda bor": 4000
    }
   },
   {
@@ -203,42 +202,42 @@
    "name": "Фильмач — фильмы и сериалы онлайн",
    "rights": "owner",
    "kind": "film",
-   "listed": 12000,
-   "candidates": 8662,
-   "published": 3536,
-   "attached": 6,
+   "listed": 39999,
+   "candidates": 21441,
+   "published": 3664,
+   "attached": 35,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 1561,
-    "kanalda takror": 64,
-    "40 daqiqadan qisqa": 1698,
-    "parcha/treyler/maxsus versiya": 5,
-    "pullik/18+/yopiq": 10,
-    "ishlamaydi: joylash taqiqlangan": 4818,
-    "ishlamaydi: O‘zbekistonda yopiq": 302
+    "avval ko‘rilgan / saytda bor": 11984,
+    "kanalda takror": 141,
+    "40 daqiqadan qisqa": 6395,
+    "pullik/18+/yopiq": 34,
+    "parcha/treyler/maxsus versiya": 4,
+    "ishlamaydi: joylash taqiqlangan": 16626,
+    "ishlamaydi: O‘zbekistonda yopiq": 1116
    }
   }
  ],
  "totals": {
-  "found": 28974,
-  "candidates": 8664,
-  "checked": 8664,
-  "working": 3542,
-  "notWorking": 5122,
-  "published": 3536,
-  "attached": 6,
+  "found": 56973,
+  "candidates": 21441,
+  "checked": 21441,
+  "working": 3699,
+  "notWorking": 17742,
+  "published": 3664,
+  "attached": 35,
   "queued": 0,
-  "duplicates": 64,
+  "duplicates": 141,
   "recheckOk": 0,
   "recheckFail": 0,
   "removedBroken": 0
  },
  "notes": [],
  "catalog": {
-  "total": 9459,
-  "film": 7650,
+  "total": 13123,
+  "film": 11314,
   "multfilm": 1322,
   "serial": 487
  },
- "seconds": 1647
+ "seconds": 4027
 }
