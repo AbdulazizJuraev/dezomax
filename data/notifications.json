@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T18:48:15.040Z",
+  "updated": "2026-12-27T23:42:14.057Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -137,46 +137,6 @@
       "created": "2026-12-21T03:53:49.162Z"
     },
     {
-      "id": "auto-20261225-09",
-      "title": "Xayrli tong! ☀️",
-      "body": "«Qora Qoplon» (2018) · ★ 7.4. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-25T04:00:00.000Z",
-      "url": "movie.html?id=9306",
-      "image": "https://image.tmdb.org/t/p/w1280/iwKlrK1FJJy6wnJVu8YQgNq3Ort.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/iwKlrK1FJJy6wnJVu8YQgNq3Ort.jpg",
-      "created": "2026-12-23T19:53:35.900Z"
-    },
-    {
-      "id": "auto-20261225-13",
-      "title": "Tushlikka kino 🍿",
-      "body": "«O‘rgimchak odam 2» (2004) · ★ 7.3. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-25T08:00:00.000Z",
-      "url": "movie.html?id=11163",
-      "image": "https://image.tmdb.org/t/p/w1280/mVnqWRyC7Qkg7eyLkko8aYBDxb8.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/mVnqWRyC7Qkg7eyLkko8aYBDxb8.jpg",
-      "created": "2026-12-23T19:53:35.900Z"
-    },
-    {
-      "id": "auto-20261225-17",
-      "title": "Bugun nima ko‘ramiz? 🎬",
-      "body": "«Enkanto» (2021) · ★ 7.6. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-25T12:00:00.000Z",
-      "url": "movie.html?id=10849",
-      "image": "https://image.tmdb.org/t/p/w1280/1wv9TV3nSHT5UBYwxG6r0UAEVe2.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/1wv9TV3nSHT5UBYwxG6r0UAEVe2.jpg",
-      "created": "2026-12-23T19:53:35.900Z"
-    },
-    {
-      "id": "auto-20261225-21",
-      "title": "Kechki kino vaqti 🌙",
-      "body": "«Vivo» (2021) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-25T16:00:00.000Z",
-      "url": "movie.html?id=10157",
-      "image": "https://image.tmdb.org/t/p/w1280/8oRTEfDYB5Zo3eR2xqRLR2U42mc.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/8oRTEfDYB5Zo3eR2xqRLR2U42mc.jpg",
-      "created": "2026-12-23T19:53:35.900Z"
-    },
-    {
       "id": "auto-20261226-09",
       "title": "Xayrli tong! ☀️",
       "body": "«Agora» (2009) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
@@ -257,14 +217,6 @@
       "created": "2026-12-25T19:42:54.194Z"
     },
     {
-      "id": "sport-401878732",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Newcastle United — Manchester City · 01:00 · English Premier League",
-      "at": "2026-12-26T19:45:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-25T19:42:54.271Z"
-    },
-    {
       "id": "maint-20261226",
       "title": "Texnik ishlar ⚠️",
       "body": "Bugun soat 15:00 dan 16:00 gacha serverda profilaktika ishlari: kino saytida texnik uzilish bo‘ladi.",
@@ -343,6 +295,46 @@
       "at": "2026-12-27T18:45:00.000Z",
       "url": "sport.html",
       "created": "2026-12-26T23:33:43.079Z"
+    },
+    {
+      "id": "auto-20261229-09",
+      "title": "Xayrli tong! ☀️",
+      "body": "«Kapitan Amerika: Birinchi Qasoskor» (2011) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-29T04:00:00.000Z",
+      "url": "movie.html?id=9322",
+      "image": "https://image.tmdb.org/t/p/w1280/89AW01kPjrDMBiDHMucHgi6IknO.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/89AW01kPjrDMBiDHMucHgi6IknO.jpg",
+      "created": "2026-12-27T23:42:13.428Z"
+    },
+    {
+      "id": "auto-20261229-13",
+      "title": "Tushlikka kino 🍿",
+      "body": "«Tor: Ragnarok» (2017) · ★ 7.6. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-29T08:00:00.000Z",
+      "url": "movie.html?id=9303",
+      "image": "https://image.tmdb.org/t/p/w1280/bE6nIeLY1nLdX3JFQ10wGhvBEmv.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/bE6nIeLY1nLdX3JFQ10wGhvBEmv.jpg",
+      "created": "2026-12-27T23:42:13.428Z"
+    },
+    {
+      "id": "auto-20261229-17",
+      "title": "Bugun nima ko‘ramiz? 🎬",
+      "body": "«So'nggi 10 yil» (2022) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-29T12:00:00.000Z",
+      "url": "movie.html?id=15171",
+      "image": "https://image.tmdb.org/t/p/w1280/6y7SbCRyHfB9NbJT2U6BjgbfqBG.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/6y7SbCRyHfB9NbJT2U6BjgbfqBG.jpg",
+      "created": "2026-12-27T23:42:13.428Z"
+    },
+    {
+      "id": "auto-20261229-21",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Gladiator» (2000) · ★ 8.2. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2026-12-29T16:00:00.000Z",
+      "url": "movie.html?id=24192",
+      "image": "https://image.tmdb.org/t/p/w1280/frr6oKQFw2Py0D48fgnEzYdWs5F.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/frr6oKQFw2Py0D48fgnEzYdWs5F.jpg",
+      "created": "2026-12-27T23:42:13.428Z"
     }
   ]
 }
