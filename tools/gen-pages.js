@@ -45,7 +45,8 @@ const OFFICIAL = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|upload\.wi
 const inGroup = new Set();
 for (const m of MOVIES) if (Array.isArray(m.parts) && m.parts.length > 1) for (const id of m.parts) if (id !== m.id) inGroup.add(id);
 
-const list = MOVIES.filter(m => m && m.id != null && m.title && OFFICIAL.test(String(m.video || '').trim()) && !inGroup.has(m.id));
+// source.nopage — alohida HTML sahifa yasalmaydi (Cloudflare 20 000 fayl chegarasi); movie.html?id= orqali ochiladi
+const list = MOVIES.filter(m => m && m.id != null && m.title && !m.source?.nopage && OFFICIAL.test(String(m.video || '').trim()) && !inGroup.has(m.id));
 
 // Kinostudiyalarning rasmiy treylerlari (tools/fetch-studio-trailers.js, admin → «Kanallar»): to'liq kino emas —
 // faqat treyler sahifasi («Elio treyler», «Элио трейлер» qidiruvlari uchun) + studio/<key>.html ro'yxati

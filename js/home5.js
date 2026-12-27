@@ -206,7 +206,7 @@
     if (!window.DZX_HOME_PART || !window.DZX_BASE) return Promise.resolve(false);
     return fullP || (fullP = (async () => {
       const v = (document.querySelector('script[src*="data-home.js"]')?.src.split('?')[1]) || '';
-      const urls = ['data-channels', 'data-rutube', 'data-site'].map(n => `js/${n}.js${v ? '?' + v : ''}`);
+      const urls = ['data-channels', 'data-site'].map(n => `js/${n}.js${v ? '?' + v : ''}`);
       const codes = await Promise.all(urls.map(u => fetch(u).then(r => r.ok ? r.text() : null, () => null)));
       if (!codes.every(Boolean)) { fullP = null; return false; }
       const keep = MOVIES.slice();

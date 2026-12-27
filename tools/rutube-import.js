@@ -41,9 +41,9 @@ async function api(url, tries = 3) {
   }
   throw new Error('RuTube javob bermadi: ' + url);
 }
-async function listChannel(id) {
+async function listChannel(id, pages = MAX_PAGES) {
   const out = [];
-  for (let page = 1; page <= MAX_PAGES; page++) {
+  for (let page = 1; page <= pages; page++) {
     const j = await api(`https://rutube.ru/api/video/person/${id}/?page=${page}`);
     const res = (j && j.results) || [];
     out.push(...res);
@@ -239,7 +239,7 @@ async function main() {
     const src = { id: s.id, name: s.name, rights: s.rights, kind: s.kind, listed: 0, candidates: 0, published: 0, attached: 0, queued: 0, skipped: {} };
     report.sources.push(src);
     let vids = [];
-    try { vids = await listChannel(s.id); } catch (e) { report.notes.push(`${s.name}: ro‘yxat olinmadi — ${e.message}`); continue; }
+    try { vids = await listChannel(s.id, s.pages); } catch (e) { report.notes.push(`${s.name}: ro‘yxat olinmadi — ${e.message}`); continue; }
     src.listed = vids.length; T.found += vids.length;
     const best = new Map();   // kanal ichida bir film ikki marta (4K va oddiy) — bittasi
     for (const v of vids) {
@@ -292,7 +292,8 @@ async function main() {
     const year = pt.year || pd.year || null;
     const titleKey = key(pt.title);
 
-    if (s.rights !== 'owner' || !(c.official || c.licensed)) {
+    // permission — kanal egasidan ruxsat olingan: rasmiy/litsenziya belgisi talab qilinmaydi
+    if (s.rights !== 'owner' || !(s.permission || c.official || c.licensed)) {
       // huquqi noma'lum — faqat navbatga (admin tasdiqlaydi)
       queue.items = queue.items || [];
       queue.items.unshift({
@@ -336,7 +337,7 @@ async function main() {
       cast: pd.cast, desc: { uz: pd.desc, ru: pd.desc },
       poster: det.thumbnail_url || '', hposter: det.thumbnail_url || '',
       trailer: '', video: `https://rutube.ru/video/${v.id}/`,
-      source: { name: s.name, url: `https://rutube.ru/channel/${s.id}/`, official: true },
+      source: { name: s.name, url: `https://rutube.ru/channel/${s.id}/`, official: true, ...(s.nopage ? { nopage: true } : {}) },
       rt: { id: v.id, checked: today, ep: det.episode || 0, season: det.season || 0, serial: !!det.is_serial, raw: v.title },
       addedAt: Date.now()
     };

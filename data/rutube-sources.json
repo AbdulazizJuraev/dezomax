@@ -103,7 +103,10 @@
       "id": 32181632,
       "name": "Фильмач — фильмы и сериалы онлайн",
       "kind": "film",
-      "rights": "review",
+      "rights": "owner",
+      "permission": "2026-12-27: foydalanuvchi aytdi — kanal egasidan ruxsat bor",
+      "pages": 600,
+      "nopage": true,
       "country": "ru"
     }
   ]

@@ -8,6 +8,7 @@ const path = require('path');
 const vm = require('vm');
 const { buildSiteData } = require('../js/site-data-build.js');
 const { cleanDesc } = require('./clean-desc.js');
+const { readRutubeFile } = require('./rutube-import.js');
 
 const root = path.join(__dirname, '..');
 const js = f => path.join(root, 'js', f);
@@ -17,17 +18,18 @@ vm.createContext(ctx);
 vm.runInContext(src.replace(/^(const|let) /gm, 'var '), ctx);
 if (!Array.isArray(ctx.CUSTOM_MOVIES)) throw new Error('data-custom.js o‘qilmadi');
 
-// asosiy ro'yxat id'lari (data.js, kanallar, RuTube) — shularni almashtiruvchi kinolar birinchi bo'lakka
+// asosiy ro'yxat id'lari (data.js, kanallar) — shularni almashtiruvchi kinolar birinchi bo'lakka
 const bctx = { window: {} };
 vm.createContext(bctx);
-for (const f of ['data.js', 'data-channels.js', 'data-rutube.js']) {
+for (const f of ['data.js', 'data-channels.js']) {
   if (fs.existsSync(js(f))) vm.runInContext(fs.readFileSync(js(f), 'utf8').replace(/^(const|let) /gm, 'var '), bctx);
 }
 const baseIds = new Set((bctx.MOVIES || []).map(m => m.id));
 
 // Telegram reklamasi tavsifdan olib tashlanadi (manba o‘zgarmaydi)
 for (const m of ctx.CUSTOM_MOVIES) if (m.desc) m.desc = Object.fromEntries(Object.entries(m.desc).map(([k, v]) => [k, cleanDesc(v)]));
-const { site, desc, shards, descShards } = buildSiteData(ctx.CUSTOM_MOVIES, ctx.HIDDEN_MOVIES || [], { baseIds });
+const { site, desc, shards, descShards } = // RuTube kinolari ham shu bo'laklarga: js/data-rutube.js (9 MB) sahifalarga ulanmaydi (2026-12-27)
+buildSiteData([...readRutubeFile(), ...ctx.CUSTOM_MOVIES], ctx.HIDDEN_MOVIES || [], { baseIds });
 const writeIfChanged = (p, s) => { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) fs.writeFileSync(p, s); };
 writeIfChanged(js('data-site.js'), site);
 writeIfChanged(js('data-desc.js'), desc);

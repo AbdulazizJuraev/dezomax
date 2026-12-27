@@ -51,7 +51,8 @@
      Bo'lak chegaralari o'zgarmaydi: yangi kino faqat oxirgi bo'lakka tushadi, qolganlari keshda qoladi.
      Guruh qismlari (parts) guruh kartasi bilan bitta bo'lakda (kino sahifasi bitta bo'lak bilan ochiladi). */
   const BUCKET = 2500;
-  const keyOf = id => (id >= 0 && id < 1e6 ? String(Math.floor(id / BUCKET)) : 'x');
+  // RuTube kinolari (tools/rutube-import.js id'lari: 93 000 000 …) — alohida 16 bo'lakda (r0…r15)
+  const keyOf = id => (id >= 93e6 && id < 99.9e6 ? 'r' + (id % 16) : id >= 0 && id < 1e6 ? String(Math.floor(id / BUCKET)) : 'x');
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
   // id tartibi ixcham: ayirmalar (36-lik), ketma-ket +1 lar — «~n»
   function encodeOrder(ids) {
@@ -175,7 +176,7 @@ if (window.dzxData && window.dzxData.wantDesc) window.dzxData.wantDesc();
     };
     var keyOf = function (id) {
       var k = S.parts[id];
-      return k != null ? k : (id >= 0 && id < 1e6 ? String(Math.floor(id / S.b)) : 'x');
+      return k != null ? k : (id >= 93e6 && id < 99.9e6 ? 'r' + (id % 16) : id >= 0 && id < 1e6 ? String(Math.floor(id / S.b)) : 'x');
     };
     var put = function (list) { for (var i = 0; i < list.length; i++) known.set(list[i].id, fix(list[i])); };
     put(CUSTOM_MOVIES);
