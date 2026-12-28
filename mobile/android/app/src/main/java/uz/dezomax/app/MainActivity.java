@@ -269,6 +269,13 @@ public class MainActivity extends BridgeActivity {
     private void openFromWidget(android.content.Intent intent, long delay) {
         if (intent == null) return;
         String path = intent.getStringExtra(DzxWidgets.EXTRA_PATH);
+        // QR kirish havolasi: dezomax://tv?code=XXXXXXXX — hisob sahifasi tasdiqlashni so'raydi (o'zi ruxsat bermaydi)
+        android.net.Uri link = intent.getData();
+        if (link != null && "dezomax".equals(link.getScheme()) && "tv".equals(link.getHost())) {
+            String code = link.getQueryParameter("code");
+            if (code != null && code.matches("[A-Z0-9]{8}")) path = "account.html?tvcode=" + code;
+            intent.setData(null);
+        }
         if (path == null || path.isEmpty() || !path.matches("[\\w./?=&%-]+")) return;
         intent.removeExtra(DzxWidgets.EXTRA_PATH);       // ekran burilganda qayta ochilmasin
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;

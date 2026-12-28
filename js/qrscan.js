@@ -75,10 +75,30 @@ function showTvApprove(code) {
 /* Havola bilan kelinganda (telefon kamerasi): hisobga kirilmagan bo'lsa — kirgandan keyin so'raladi */
 (() => {
   let code = tvCodeOf(location.search);
+  // Android telefon brauzeri (kamera bilan skanerlangan): tasdiqlash ilovada; ilova yo'q bo'lsa — Play Market
+  const ua = navigator.userAgent;
+  if (code && /Android/i.test(ua) && !/DezoMax|; wv\)/.test(ua) && !window.Capacitor?.isNativePlatform?.()
+      && !document.documentElement.classList.contains('tv-mode')) { openInApp(code); return; }
   try { if (code) sessionStorage.setItem('dzx_tvcode', code); else code = sessionStorage.getItem('dzx_tvcode') || ''; } catch {}
   if (!code) return;
   const wait = setInterval(() => { if (Pay.hasSession()) { clearInterval(wait); showTvApprove(code); } }, 1000);
 })();
+
+/* Ilovani ochish; o'rnatilmagan bo'lsa Android o'zi Play Market sahifasiga olib boradi (browser_fallback_url) */
+function openInApp(code) {
+  const ru = LANG === 'ru', el = document.createElement('div');
+  const store = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
+  const link = `intent://tv?code=${code}#Intent;scheme=dezomax;package=uz.dezomax.app;S.browser_fallback_url=${encodeURIComponent(store)};end`;
+  el.setAttribute('role', 'dialog');
+  el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#07090d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center';
+  el.innerHTML = `
+    <h2>${ru ? 'Вход по QR' : 'QR bilan kirish'}</h2>
+    <p style="max-width:340px">${ru ? 'Подтвердите вход в приложении DezoMax. Если его нет, откроется Play Маркет.' : 'Kirishni DezoMax ilovasida tasdiqlang. Ilova bo‘lmasa, Play Market ochiladi.'}</p>
+    <a class="btn btn-primary" href="${link}">${ru ? 'Открыть приложение' : 'Ilovada ochish'}</a>
+    <p style="max-width:340px;font-size:13px;opacity:.65">${ru ? 'Если приложение уже установлено, но не открылось: обновите его или отсканируйте код внутри приложения (Профиль → QR-сканер).' : 'Ilova bor bo‘lsa-yu ochilmasa: uni yangilang yoki kodni ilova ichida skanerlang (Profil → QR skaner).'}</p>`;
+  document.body.appendChild(el);
+  setTimeout(() => { location.href = link; }, 300);   // brauzer to'ssa — tugma qoladi
+}
 
 async function openQrScanner() {
   let stream = null;

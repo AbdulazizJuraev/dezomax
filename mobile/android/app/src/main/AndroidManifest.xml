@@ -30,6 +30,13 @@
                 <!-- Android TV ilovalar ro'yxatida ham ko'rinsin -->
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
+            <!-- TV/kompyuterdagi QR kirish: saytdan dezomax://tv?code=XXXXXXXX ilovani ochadi (js/qrscan.js) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dezomax" android:host="tv" />
+            </intent-filter>
         </activity>
 
         <!-- Firebase push (FCM): bildirishnomalar ilova yopiq bo'lsa ham darhol keladi — DezoPushService.java -->
