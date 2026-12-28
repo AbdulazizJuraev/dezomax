@@ -225,7 +225,9 @@
     if (!el) return;
     el.focus({ preventScroll: true });
     // gorizontal qatorlar (karusellar) ichida ham ko'rinadigan joyga suriladi
-    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+    // shakl (kirish oynasi) ichida faqat ko'rinmay qolsa suriladi — aks holda har bosishda butun oyna qimirlaydi
+    const pos = el.closest('.al-card, form') ? 'nearest' : 'center';
+    el.scrollIntoView({ block: pos, inline: pos, behavior: 'smooth' });
   }
 
   function firstFocus() {
