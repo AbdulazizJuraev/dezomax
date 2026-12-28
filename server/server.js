@@ -499,8 +499,7 @@ function createApp(cfg, deps = {}) {
   const seen = new Map();
   const VIEW_MS = 6 * 3600000;
   function addView(req, movie) {
-    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-    const k = ip + '|' + movie, t = now();
+    const k = ipOf(req) + '|' + movie, t = now();
     if ((seen.get(k) || 0) > t - VIEW_MS) return false;
     if (seen.size > 100000) for (const [kk, tt] of seen) { if (tt <= t - VIEW_MS) seen.delete(kk); }
     if (seen.size > 100000) seen.clear();
@@ -657,7 +656,10 @@ function createApp(cfg, deps = {}) {
   }
 
   /* --- Sessiya --- */
-  const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim().replace(/^::ffff:/, '').slice(0, 45);
+  // Mijoz IP'si: CF-Connecting-IP ni Cloudflare o'zi yozadi. X-Forwarded-For ning BOSHIDAGI qiymatlarni mijoz o'zi
+  // yozib yuborishi mumkin, shuning uchun zaxirada faqat oxirgisi (proksi qo'shgani) olinadi.
+  const ipOf = req => String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()
+    || req.socket?.remoteAddress || '').trim().replace(/^::ffff:/, '').slice(0, 45);
   const authUser = req => {
     const m = /^Bearer\s+([\w-]{20,})$/.exec(req.headers.authorization || '');
     if (!m) return null;
@@ -720,9 +722,8 @@ function createApp(cfg, deps = {}) {
   };
 
   /* --- Sharh yozilgan IP va qurilma (2026-12-05) ---
-     IP — Cloudflare'ning CF-Connecting-IP sarlavhasidan (soxtalashtirib bo'lmaydi). Qurilma — akkauntga kirilgan
-     sessiyadagi ma'lumot (model Chrome'ning getHighEntropyValues'idan), bo'lmasa User-Agent'dan taxmin. */
-  const realIp = req => String(req.headers['cf-connecting-ip'] || '').trim().slice(0, 45) || ipOf(req);
+     IP — ipOf (yuqorida). Qurilma — akkauntga kirilgan sessiyadagi ma'lumot (model Chrome'ning
+     getHighEntropyValues'idan), bo'lmasa User-Agent'dan taxmin. */
   const uaDevice = ua => {
     ua = String(ua || '');
     let os = '', model = '', type = /Mobi|iPhone|Android/.test(ua) ? 'phone' : 'desktop';
@@ -745,15 +746,14 @@ function createApp(cfg, deps = {}) {
       const u = uaDevice(ua);
       if (!d || !d.os) d = u; else if (!d.model && u.model) d.model = u.model;
       if (sent) d = { ...sent, model: sent.model || d.model };   // shikoyat yuborilayotgan qurilmaning o'zi aytgan model
-      q.setCommentMeta.run(realIp(req) || null, JSON.stringify({ os: d.os || '', app: d.app || '', model: d.model || '', type: d.type || 'phone' }), ua, id);
+      q.setCommentMeta.run(ipOf(req) || null, JSON.stringify({ os: d.os || '', app: d.app || '', model: d.model || '', type: d.type || 'phone' }), ua, id);
     } catch (e) { console.error('commentMeta', e.message); }
   };
 
   /* --- Oddiy tezlik cheklovi (IP bo'yicha, daqiqada) --- */
   const hits = new Map();
   const limited = (req, key, max) => {
-    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-    const k = key + '|' + ip, t = Math.floor(now() / 60000), h = hits.get(k);
+    const k = key + '|' + ipOf(req), t = Math.floor(now() / 60000), h = hits.get(k);
     if (!h || h.t !== t) { hits.set(k, { t, n: 1 }); if (hits.size > 5000) hits.clear(); return false; }
     return ++h.n > max;
   };

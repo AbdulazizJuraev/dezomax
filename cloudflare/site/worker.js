@@ -432,6 +432,9 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // buzuq %-kodlangan manzil (masalan /video/%E0%A4%A) — 500 emas, 404
+    try { decodeURIComponent(url.pathname); } catch (e) { return movieNotFound(request, env, url); }
+
     // Legacy query URLs permanently redirect to the one canonical movie URL.
     // Clean /film/<slug>-<id>.html routes are served from the metadata shard and movie shell.
     const isMovieGet = request.method === 'GET' || request.method === 'HEAD';

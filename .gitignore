@@ -38,3 +38,9 @@ _site/
 .wrangler/
 cloudflare/site/.wrangler/
 tools/.cache/
+
+# Shaxsiy hujjatlar (buyruq, hisobot jadvallari) — sayt ommaviy, GitHub'ga yuklanmasin
+/docs-*.txt
+/docs-*.xlsx
+/docs-*.docx
+/docs-*.pdf
