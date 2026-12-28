@@ -53,9 +53,9 @@ function showTvApprove(code) {
   el.setAttribute('role', 'dialog');
   el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center';
   el.innerHTML = `
-    <h2>${ru ? 'Войти на телевизоре?' : 'Televizorga kirilsinmi?'}</h2>
+    <h2>${ru ? 'Войти на другом устройстве?' : 'Boshqa qurilmada kirilsinmi?'}</h2>
     <b style="font-size:30px;letter-spacing:4px">${code}</b>
-    <p style="max-width:340px">${ru ? 'Разрешайте, только если этот код сейчас на экране вашего телевизора. Телевизор получит доступ к вашему аккаунту.' : 'Faqat shu kod hozir o‘z televizoringiz ekranida turgan bo‘lsa ruxsat bering. Televizor hisobingizga kiradi.'}</p>
+    <p style="max-width:340px">${ru ? 'Разрешайте, только если этот код сейчас на экране вашего телевизора или компьютера. Это устройство получит доступ к вашему аккаунту.' : 'Faqat shu kod hozir o‘z televizoringiz yoki kompyuteringiz ekranida turgan bo‘lsa ruxsat bering. O‘sha qurilma hisobingizga kiradi.'}</p>
     <button type="button" class="btn btn-primary" data-ok>${ru ? 'Разрешить' : 'Ruxsat berish'}</button>
     <button type="button" class="btn" data-no>${ru ? 'Отмена' : 'Bekor qilish'}</button>`;
   document.body.appendChild(el);
@@ -63,9 +63,9 @@ function showTvApprove(code) {
   el.querySelector('[data-no]').addEventListener('click', done);
   el.querySelector('[data-ok]').addEventListener('click', async e => {
     e.target.disabled = true;
-    let msg = ru ? 'Готово — смотрите на телевизоре' : 'Tayyor — televizorga qarang';
+    let msg = ru ? 'Готово — посмотрите на тот экран' : 'Tayyor — o‘sha ekranga qarang';
     try { await Pay._req('POST', '/api/tv/approve', { code }); }
-    catch { msg = ru ? 'Не получилось. Обновите код на телевизоре или войдите заново.' : 'Bo‘lmadi. Televizordagi kodni yangilang yoki hisobga qayta kiring.'; }
+    catch { msg = ru ? 'Не получилось. Обновите код на том экране или войдите заново.' : 'Bo‘lmadi. O‘sha ekrandagi kodni yangilang yoki hisobga qayta kiring.'; }
     el.querySelector('h2').textContent = msg;
     e.target.remove();
     el.querySelector('[data-no]').textContent = ru ? 'Закрыть' : 'Yopish';
