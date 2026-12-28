@@ -54,6 +54,8 @@ function openDb(file) {
     CREATE TABLE IF NOT EXISTS tg_tickets (
       ticket TEXT PRIMARY KEY, code_hash TEXT, tg_id TEXT, tg_name TEXT,
       created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, used INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS tv_codes (
+      code TEXT PRIMARY KEY, secret_hash TEXT NOT NULL UNIQUE, uid TEXT, device TEXT, expires_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS payments (
       id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL REFERENCES users(uid), at INTEGER NOT NULL,
       amount INTEGER NOT NULL, kind TEXT NOT NULL, method TEXT, ref TEXT, plan TEXT, days INTEGER);
@@ -379,6 +381,7 @@ function createApp(cfg, deps = {}) {
   const now = deps.now || (() => Date.now());
   const MIN = cfg.minAmount || 1000, MAX = cfg.maxAmount || 5000000;
   const SESSION_MS = 60 * 86400000;
+  const TV_CODE_MS = 5 * 60000;             // TV kirish kodi (QR) 5 daqiqa yashaydi
 
   const q = {
     user: db.prepare('SELECT * FROM users WHERE uid = ?'),
@@ -421,6 +424,11 @@ function createApp(cfg, deps = {}) {
     ticketTry: db.prepare('UPDATE tg_tickets SET tries = tries + 1 WHERE ticket = ?'),
     ticketUsed: db.prepare("UPDATE tg_tickets SET used = 1 WHERE ticket = ?"),
     dropTickets: db.prepare('DELETE FROM tg_tickets WHERE expires_at <= ?'),
+    addTv: db.prepare('INSERT INTO tv_codes (code, secret_hash, device, expires_at) VALUES (?, ?, ?, ?)'),
+    tvBySecret: db.prepare('SELECT * FROM tv_codes WHERE secret_hash = ? AND expires_at > ?'),
+    approveTv: db.prepare('UPDATE tv_codes SET uid = ? WHERE code = ? AND uid IS NULL AND expires_at > ?'),
+    dropTv: db.prepare('DELETE FROM tv_codes WHERE code = ?'),
+    dropOldTv: db.prepare('DELETE FROM tv_codes WHERE expires_at <= ?'),
     reactCounts: db.prepare('SELECT SUM(value = 1) AS likes, SUM(value = -1) AS dislikes FROM (SELECT value FROM reactions WHERE movie_id = ? UNION ALL SELECT value FROM guest_reactions WHERE movie_id = ?)'),
     myGuest: db.prepare('SELECT value FROM guest_reactions WHERE movie_id = ? AND gid = ?'),
     setGuest: db.prepare('INSERT INTO guest_reactions (movie_id, gid, value, at) VALUES (?, ?, ?, ?) ON CONFLICT(movie_id, gid) DO UPDATE SET value = excluded.value, at = excluded.at'),
@@ -908,7 +916,44 @@ function createApp(cfg, deps = {}) {
         return send(res, 200, { token, uid, balance: q.user.get(uid).balance });
       }
 
+      /* --- Televizorga QR kod bilan kirish ---
+         1) TV: /api/tv/start → code (QR ichida, ekranda ko'rinadi) va secret (faqat TVda qoladi)
+         2) telefon (kirgan foydalanuvchi): /api/tv/approve {code}
+         3) TV: /api/tv/poll {secret} → sessiya tokeni (bir marta) */
+      if (path === '/api/tv/start' && req.method === 'POST') {
+        if (limited(req, 'tvstart', 10)) return send(res, 429, { error: 'Ko‘p urinish' });
+        const b = await readBody(req).catch(() => ({}));
+        q.dropOldTv.run(now());
+        const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';      // O/0, I/1 yo'q
+        const code = Array.from({ length: 8 }, () => abc[crypto.randomInt(abc.length)]).join('');
+        const secret = crypto.randomBytes(32).toString('base64url'), expires = now() + TV_CODE_MS;
+        const dev = deviceOf(b.device);
+        q.addTv.run(code, sha256(secret), dev ? JSON.stringify(dev) : null, expires);
+        return send(res, 200, { code, secret, expires });
+      }
+      if (path === '/api/tv/poll' && req.method === 'POST') {
+        if (limited(req, 'tvpoll', 90)) return send(res, 429, { error: 'Ko‘p so‘rov' });
+        const b = await readBody(req).catch(() => ({}));
+        const row = q.tvBySecret.get(sha256(String(b.secret || '')), now());
+        if (!row) return send(res, 410, { error: 'Kod eskirgan' });
+        if (!row.uid) return send(res, 200, { pending: true });
+        q.dropTv.run(row.code);
+        const token = crypto.randomBytes(32).toString('base64url'), th = sha256(token);
+        q.addSession.run(th, row.uid, now() + SESSION_MS);
+        const dev = row.device ? JSON.parse(row.device) : null;
+        q.setDevice.run(dev ? dev.id : null, row.device, now(), now(), th);
+        const u = q.user.get(row.uid);
+        return send(res, 200, { token, uid: u.uid, email: u.email || '', name: u.name || '' });
+      }
+
       const user = authUser(req);
+      if (path === '/api/tv/approve' && req.method === 'POST') {
+        if (!user) return send(res, 401, { error: 'Avval hisobga kiring' });
+        if (limited(req, 'tvapprove', 10)) return send(res, 429, { error: 'Ko‘p urinish' });
+        const b = await readBody(req).catch(() => ({}));
+        const ok = q.approveTv.run(user.uid, String(b.code || '').toUpperCase(), now()).changes;
+        return ok ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Kod eskirgan' });
+      }
       if (path === '/social' && req.method === 'GET') {
         if (limited(req, 'social', 120)) return send(res, 429, { error: 'Ko‘p so‘rov' });
         const movie = movieIdOf(url.searchParams.get('movie'));

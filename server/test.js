@@ -128,6 +128,17 @@ const comp = (o, prepId, amount, extra = {}) => {
   assert.ok(!sent.some(m => /TEST_BOT_TOKEN/.test(m.text))); ok('bot xabarida token yoq');
 
 
+  // --- televizorga QR bilan kirish ---
+  const tv = (await call('POST', '/api/tv/start', { body: {} })).json;
+  assert.ok(/^[A-Z2-9]{8}$/.test(tv.code) && tv.secret); ok('TV: kod berildi');
+  assert.equal((await call('POST', '/api/tv/poll', { body: { secret: tv.secret } })).json.pending, true); ok('TV: tasdiqlanmaguncha kutadi');
+  assert.equal((await call('POST', '/api/tv/approve', { body: { code: tv.code } })).status, 401); ok('TV: tokensiz tasdiqlab bo‘lmaydi');
+  assert.equal((await call('POST', '/api/tv/approve', { token: tk, body: { code: tv.code } })).status, 200); ok('TV: telefon tasdiqladi');
+  assert.equal((await call('POST', '/api/tv/approve', { token: tk, body: { code: tv.code } })).status, 404); ok('TV: kod ikkinchi marta o‘tmaydi');
+  const tvs = (await call('POST', '/api/tv/poll', { body: { secret: tv.secret } })).json;
+  assert.equal((await call('GET', '/api/me', { token: tvs.token })).json.uid, tvs.uid); ok('TV: sessiya ochildi');
+  assert.equal((await call('POST', '/api/tv/poll', { body: { secret: tv.secret } })).status, 410); ok('TV: token bir marta beriladi');
+
   // --- like/dislike va izohlar ---
   const s0 = (await call('GET', '/social?movie=42')).json;
   assert.deepEqual([s0.likes, s0.dislikes, s0.mine, s0.total, s0.comments.length], [0, 0, 0, 0, 0]); ok('ijtimoiy: bo‘sh holat, tokensiz ochiq');

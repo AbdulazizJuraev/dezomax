@@ -44,6 +44,42 @@ function ownSiteUrl(text) {
   } catch { return null; }
 }
 
+/* ---------- Televizorga kirish: TV ekranidagi QR (account.html?tvcode=XXXXXXXX) ----------
+   Ruxsat faqat foydalanuvchi tasdiqlagach beriladi (begona QR hisobni bermasin). */
+const tvCodeOf = text => (/[?&]tvcode=([A-Z0-9]{8})\b/.exec(String(text || '')) || [])[1] || '';
+
+function showTvApprove(code) {
+  const ru = LANG === 'ru', el = document.createElement('div');
+  el.setAttribute('role', 'dialog');
+  el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center';
+  el.innerHTML = `
+    <h2>${ru ? 'Войти на телевизоре?' : 'Televizorga kirilsinmi?'}</h2>
+    <b style="font-size:30px;letter-spacing:4px">${code}</b>
+    <p style="max-width:340px">${ru ? 'Разрешайте, только если этот код сейчас на экране вашего телевизора. Телевизор получит доступ к вашему аккаунту.' : 'Faqat shu kod hozir o‘z televizoringiz ekranida turgan bo‘lsa ruxsat bering. Televizor hisobingizga kiradi.'}</p>
+    <button type="button" class="btn btn-primary" data-ok>${ru ? 'Разрешить' : 'Ruxsat berish'}</button>
+    <button type="button" class="btn" data-no>${ru ? 'Отмена' : 'Bekor qilish'}</button>`;
+  document.body.appendChild(el);
+  const done = () => { try { sessionStorage.removeItem('dzx_tvcode'); } catch {} el.remove(); };
+  el.querySelector('[data-no]').addEventListener('click', done);
+  el.querySelector('[data-ok]').addEventListener('click', async e => {
+    e.target.disabled = true;
+    let msg = ru ? 'Готово — смотрите на телевизоре' : 'Tayyor — televizorga qarang';
+    try { await Pay._req('POST', '/api/tv/approve', { code }); }
+    catch { msg = ru ? 'Не получилось. Обновите код на телевизоре или войдите заново.' : 'Bo‘lmadi. Televizordagi kodni yangilang yoki hisobga qayta kiring.'; }
+    el.querySelector('h2').textContent = msg;
+    e.target.remove();
+    el.querySelector('[data-no]').textContent = ru ? 'Закрыть' : 'Yopish';
+  });
+}
+
+/* Havola bilan kelinganda (telefon kamerasi): hisobga kirilmagan bo'lsa — kirgandan keyin so'raladi */
+(() => {
+  let code = tvCodeOf(location.search);
+  try { if (code) sessionStorage.setItem('dzx_tvcode', code); else code = sessionStorage.getItem('dzx_tvcode') || ''; } catch {}
+  if (!code) return;
+  const wait = setInterval(() => { if (Pay.hasSession()) { clearInterval(wait); showTvApprove(code); } }, 1000);
+})();
+
 async function openQrScanner() {
   let stream = null;
   const el = document.createElement('div');
@@ -103,6 +139,7 @@ async function openQrScanner() {
     cancelAnimationFrame(raf);
     try { stream.getTracks().forEach(tr => tr.stop()); } catch {}
     const own = ownSiteUrl(text);
+    if (own && tvCodeOf(own)) { close(); showTvApprove(tvCodeOf(own)); return; }   // ilovadan chiqmasdan
     if (own) { location.href = own; return; }
     if (/^https?:\/\//i.test(text)) { window.open(text, '_blank', 'noopener'); close(); return; }
 

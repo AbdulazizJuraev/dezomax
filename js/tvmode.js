@@ -27,8 +27,158 @@
   const css = document.createElement('style');
   css.textContent = `html.tv-mode a[href*="play.google.com"]{display:none!important}
     html.tv-mode.ytp-lock header, html.tv-mode.ytp-lock nav:not(.player-wrap nav){display:none!important}
-    html.tv-mode #playerBox.ytp-pseudo-fs{width:100%!important;height:100%!important;min-height:0!important;margin:0!important}`;
+    html.tv-mode #playerBox.ytp-pseudo-fs{width:100%!important;height:100%!important;min-height:0!important;margin:0!important}
+    #tvGate button{font-family:inherit;font-weight:700;font-size:1.5vw;padding:1vw 2.2vw;border-radius:.6vw;border:.2vw solid #3a4150;background:#161b24;color:#fff;cursor:pointer}
+    #tvGate button:focus{background:#7ddc3c;border-color:#fff;color:#07090d;outline:none}`;
   document.head.appendChild(css);
+
+  /* ---------- Televizorda ko'rish — faqat obuna bilan ----------
+     Ro'yxat, qidiruv va hisob sahifalari ochiq; qolgan sahifalarda (film, serial, TV, sport) obuna serverdan
+     tekshiriladi. Obuna Android ilovada (Google Play) sotiladi, televizorda o'sha Google hisob bilan kiriladi. */
+  (function gate() {
+    if (/(^|\/)(index|tvhome|search|catalog|account|plans|privacy|terms)?(\.html)?$/.test(location.pathname)) return;
+    const OK = 'dzx_tv_sub';
+    let token = '';
+    try {
+      token = localStorage.getItem('dezomax_pay_token') || '';
+      if (token && +sessionStorage.getItem(OK) > Date.now()) return;
+    } catch (e) {}
+
+    const L = (uz, ru) => (typeof LANG !== 'undefined' && LANG === 'ru' ? ru : uz);
+    const box = document.createElement('div');
+    box.id = 'tvGate';
+    box.setAttribute('role', 'dialog');
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#07090d;color:#fff;overflow:hidden';
+    const content = document.createElement('div');
+    content.style.cssText = 'position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vw;text-align:center;padding:0 10vw;text-shadow:0 .2vw 1vw #000';
+    // obuna tasdiqlanmaguncha hech narsa ijro etilmaydi
+    const hush = () => {
+      document.querySelectorAll('video, audio').forEach(v => v.pause());
+      document.querySelectorAll('iframe').forEach(f => f.remove());
+      // pleyer fokusni olib qo'ymasin — pult doim shu oynada
+      if (!box.contains(document.activeElement)) box.querySelector('button')?.focus();
+    };
+    document.addEventListener('play', e => e.target.pause(), true);
+    setInterval(hush, 500);
+
+    /* Orqa fon: qiya terilgan posterlar devori, o'rtasi qoraytirilgan (matn va QR aniq ko'rinsin) */
+    function wall() {
+      if (typeof MOVIES === 'undefined') return;
+      // faqat haqiqiy afishalar (TMDB) — video kadrlari va bo'sh rasmlar tushmasin
+      const list = MOVIES.filter(m => /image\.tmdb\.org/.test(m.vposter || m.poster) && m.franchise !== 'tahlil')
+        .map(m => String(m.vposter || m.poster).replace(/\/t\/p\/\w+\//, '/t/p/w185/'));
+      const grid = document.createElement('div');
+      grid.style.cssText = 'position:absolute;left:-20vw;top:-24vw;width:140vw;display:grid;grid-template-columns:repeat(14,1fr);gap:.8vw;transform:rotate(-12deg);opacity:.75';
+      for (let i = 0; i < 98 && list.length; i++) {
+        const img = new Image();
+        img.alt = '';
+        img.style.cssText = 'width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:.5vw;background:#161b24';
+        img.onerror = () => { img.style.visibility = 'hidden'; };
+        img.src = list.splice(Math.floor(Math.random() * list.length), 1)[0];
+        grid.appendChild(img);
+      }
+      const shade = document.createElement('div');
+      shade.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(7,9,13,.94) 0%,rgba(7,9,13,.86) 42%,rgba(7,9,13,.35) 100%)';
+      box.prepend(grid, shade);
+    }
+
+    function draw(title, text, buttons) {
+      content.innerHTML = `<div style="font-size:3vw;font-weight:800">${title}</div>
+        <div style="font-size:1.5vw;line-height:1.6;color:#b9c0cc">${text}</div><div style="display:flex;gap:1.2vw;margin-top:1vw"></div>`;
+      for (const [label, fn] of buttons) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.onclick = fn;
+        content.lastElementChild.appendChild(b);
+      }
+      box.querySelector('button')?.focus();
+    }
+
+    const login = [L('Google bilan kirish', 'Войти через Google'), () => { location.href = new URL('account.html?next=tvhome.html', document.baseURI).href; }];
+    const other = [L('Boshqa hisob', 'Другой аккаунт'), () => { try { localStorage.removeItem('dezomax_pay_token'); } catch (e) {} check(); }];
+    const apiUrl = () => (typeof PAY_API !== 'undefined' && PAY_API ? PAY_API : 'https://pay.dezomax.uz');
+    const post = async (path, body) => {
+      const r = await fetch(apiUrl() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw r.status;
+      return r.json();
+    };
+
+    /* QR bilan kirish: telefondagi DezoMax ilovasi skanerlaydi. Server eski bo'lsa (404) — faqat Google tugmasi qoladi */
+    let qrRun = 0;
+    async function qrLogin() {
+      const run = qrRun, alive = () => run === qrRun && box.isConnected;
+      try {
+        if (typeof dzxQR !== 'function') await new Promise((ok, no) => {
+          const s = document.createElement('script');
+          s.src = new URL('js/qrgen.js?v=1', document.baseURI).href;
+          s.onload = ok; s.onerror = no;
+          document.head.appendChild(s);
+        });
+        const t = await post('/api/tv/start', { device: typeof deviceInfo === 'function' ? deviceInfo() : null });
+        if (!alive()) return;
+        const holder = document.createElement('div');
+        holder.style.cssText = 'display:flex;align-items:center;gap:2vw;text-align:left';
+        holder.innerHTML = `<div style="width:15vw;height:15vw;border-radius:.6vw;overflow:hidden">${dzxQR('https://dezomax.uz/account.html?tvcode=' + t.code)}</div>
+          <div style="font-size:1.4vw;line-height:1.7;color:#b9c0cc;max-width:30vw">${L('Telefonda DezoMax ilovasini oching → Profil → QR skaner va shu kodni skanerlang.', 'Откройте приложение DezoMax на телефоне → Профиль → QR-сканер и отсканируйте код.')}
+          <div style="font-size:2vw;font-weight:800;letter-spacing:.3vw;color:#fff">${t.code}</div></div>`;
+        content.lastElementChild.before(holder);
+        // qolgan vaqt. Muddat TV soatidan hisoblanadi (soati noto'g'ri TVda kod darhol "eskirmasin")
+        const until = Date.now() + 5 * 60000, left = document.createElement('div');
+        left.style.cssText = 'font-size:1.4vw;margin-top:.6vw;color:#7ddc3c';
+        holder.lastElementChild.appendChild(left);
+        const tick = () => {
+          const s = Math.max(0, Math.round((until - Date.now()) / 1000));
+          left.textContent = L('Kod amal qiladi: ', 'Код действует: ') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+          if (!left.isConnected) clearInterval(timer);
+        };
+        const timer = setInterval(tick, 1000);
+        tick();
+        while (alive() && Date.now() < until) {
+          await new Promise(ok => setTimeout(ok, 3000));
+          let p;
+          try { p = await post('/api/tv/poll', { secret: t.secret }); } catch (e) { if (e === 410) break; continue; }
+          if (!p.token || !alive()) continue;
+          localStorage.setItem('dezomax_pay_token', p.token);
+          localStorage.setItem('dezomax_user', JSON.stringify({ uid: p.uid, method: p.uid.startsWith('tg_') ? 'telegram' : 'google', email: p.email, name: p.name, at: Date.now() }));
+          return check();
+        }
+        if (alive()) check();   // kod eskirdi — yangisi
+      } catch (e) {}
+    }
+    const home = [L('Bosh sahifa', 'На главную'), () => { location.href = new URL('tvhome.html', document.baseURI).href; }];
+    const retry = [L('Qayta tekshirish', 'Проверить ещё раз'), check];
+    const howTo = L('Televizorda ko‘rish uchun obuna kerak. Obuna DezoMax Android ilovasida (Google Play) rasmiylashtiriladi,<br>keyin televizorda o‘sha hisob bilan kiring.',
+      'Для просмотра на телевизоре нужна подписка. Оформите её в приложении DezoMax для Android (Google Play),<br>затем войдите на телевизоре с тем же аккаунтом.');
+
+    async function check() {
+      try { token = localStorage.getItem('dezomax_pay_token') || ''; } catch (e) {}
+      qrRun++;
+      if (!token) { draw(L('Faqat obuna bilan', 'Только по подписке'), howTo, [login, home]); return qrLogin(); }
+      draw(L('Obuna tekshirilmoqda…', 'Проверяем подписку…'), '', [home]);
+      try {
+        const api = typeof PAY_API !== 'undefined' && PAY_API ? PAY_API : 'https://pay.dezomax.uz';
+        const r = await fetch(api + '/api/me', { headers: { Authorization: 'Bearer ' + token } });
+        if (r.status === 401) { localStorage.removeItem('dezomax_pay_token'); return check(); }
+        if (!r.ok) throw 0;
+        const me = await r.json();
+        const until = Math.max(...[me.play, me.promo].map(s => (s && s.plan && s.until) || 0));
+        if (until > Date.now()) {
+          sessionStorage.setItem(OK, Math.min(until, Date.now() + 10 * 60000));
+          location.reload();   // sahifa qaytadan ochiladi — kino o'zi boshlanadi
+          return;
+        }
+        draw(L('Obuna topilmadi', 'Подписка не найдена'), howTo, [retry, other, home]);
+      } catch (e) {
+        draw(L('Serverga ulanib bo‘lmadi', 'Нет связи с сервером'), L('Internetni tekshirib, qayta urinib ko‘ring.', 'Проверьте интернет и повторите.'), [retry, home]);
+      }
+    }
+
+    box.appendChild(content);
+    wall();
+    document.body.appendChild(box);
+    check();
+  })();
 
   const visible = el => {
     if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
@@ -89,6 +239,10 @@
   }
 
   function back() {
+    if (document.getElementById('tvGate')) {   // obuna oynasi: orqaga yoki bosh sahifaga
+      if (history.length > 1) history.back(); else location.href = new URL('tvhome.html', document.baseURI).href;
+      return;
+    }
     const modal = document.querySelector('.offline-modal');
     if (modal) { modal.remove(); return; }
     const sheet = document.querySelector('.soc-sheet-wrap [data-close]');
@@ -130,7 +284,7 @@
     if (k === KEY.BACK || k === KEY.LG_BACK || k === KEY.ESC ||(k === KEY.BACKSPACE && !typing)) { stop(e); back(); return; }
 
     // katta ekrandagi pleyer: ←/→ — 10 s (pleyerning o'zi qiladi), OK — pauza, ↑/↓ — panel
-    const fp = fullPlayer();
+    const fp = document.getElementById('tvGate') ? null : fullPlayer();
     const menuOpen = document.querySelector('.vp-menu:not([hidden])');
     if (fp && !menuOpen) {
       const box = fp.closest ? (fp.closest('.player-wrap') || fp) : fp;

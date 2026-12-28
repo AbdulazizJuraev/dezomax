@@ -75,6 +75,7 @@ const Ads = (() => {
 
   /* Faol pullik yoki sinov obunasi bor — reklama yo'q */
   function adFree() {
+    if (document.documentElement.classList.contains('tv-mode')) return true;   // televizorda reklama umuman yo'q
     try {
       const u = typeof Auth !== 'undefined' && Auth.user();
       if (!u) return false;
