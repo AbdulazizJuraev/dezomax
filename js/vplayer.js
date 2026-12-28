@@ -266,6 +266,28 @@ function mountVideo(box, url, opts = {}) {
     if (!wmx || !video.videoWidth) return;
     try { wmx.drawImage(video, video.videoWidth * WM.x, video.videoHeight * WM.y, video.videoWidth * WM.w, video.videoHeight * WM.h, 0, 0, wm.width, wm.height); } catch (_) {}
   };
+  /* Keng formatli kinoda tepa/pastda qora hoshiya bor: manbaning yozuvi (TOPFILMS va h.k.) rasm burchagida turadi,
+     shuning uchun DezoMax belgisi va xiralashtirish ham ekran emas, RASM burchagiga qo'yiladi */
+  const fitMarks = () => {
+    if (!box.isConnected || !video.videoWidth) return;
+    const W = video.clientWidth, H = video.clientHeight;
+    const k = Math.min(W / video.videoWidth, H / video.videoHeight), pw = video.videoWidth * k, ph = video.videoHeight * k;
+    const boxed = !box.classList.contains('ytp-fill') && (H - ph > 8 || W - pw > 8);
+    const px = boxed ? (W - pw) / 2 : 0, py = boxed ? (H - ph) / 2 : 0;
+    applyBrandStyle(brand, box);
+    if (boxed) {
+      const L = logoSettings();
+      brand.style.setProperty(L.pos[0] === 't' ? 'top' : 'bottom', Math.round(py + ph * 0.01) + 'px', 'important');
+      brand.style.setProperty(L.pos[1] === 'l' ? 'left' : 'right', Math.round(px + pw * 0.005) + 'px', 'important');
+    }
+    WM.w = boxed ? 0.30 : 0.25;   // hoshiyali kinoda xiralashtirish rasmning o'ng chetigacha
+    if (wm) Object.assign(wm.style, boxed
+      ? { left: px + pw * WM.x + 'px', top: py + ph * WM.y + 'px', width: pw * WM.w + 'px', height: ph * WM.h + 'px' }
+      : { left: '', top: '', width: '', height: '' });
+  };
+  onV('loadedmetadata', fitMarks);
+  onV('resize', fitMarks);
+  if (window.ResizeObserver) new ResizeObserver(fitMarks).observe(video);
   const wmT = setInterval(() => { if (!box.isConnected) { clearInterval(wmT); return; } if (!video.paused) wmDraw(); }, 90);
   ['seeked', 'pause', 'loadeddata'].forEach(ev => onV(ev, wmDraw));
   onV('volumechange', () => {

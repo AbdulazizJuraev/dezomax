@@ -22,6 +22,14 @@
       .forEach(k => { try { tvi.registerKey(k); } catch (e) {} });
   } catch (e) {}
 
+  // televizorda: Play Market havolalari yo'q; to'liq ekranda saytning tepa/past menyusi video ustiga chiqmaydi;
+  // «keng ko'rinish» (vp-theater) yoqilgan bo'lsa ham to'liq ekran butun ekranni egallaydi
+  const css = document.createElement('style');
+  css.textContent = `html.tv-mode a[href*="play.google.com"]{display:none!important}
+    html.tv-mode.ytp-lock header, html.tv-mode.ytp-lock nav:not(.player-wrap nav){display:none!important}
+    html.tv-mode #playerBox.ytp-pseudo-fs{width:100%!important;height:100%!important;min-height:0!important;margin:0!important}`;
+  document.head.appendChild(css);
+
   const visible = el => {
     if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
     const r = el.getBoundingClientRect();
@@ -73,7 +81,8 @@
   function firstFocus() {
     const root = scopeRoot();
     const pref = root === document
-      ? document.querySelector('.hero .btn-primary, .hero a.btn, main a.card, main .btn-primary, main a, main button')
+      // kino sahifasida avval pleyerning «play» tugmasi — bitta OK bilan qo'yiladi
+      ? document.querySelector('#player .ytp-cover:not([hidden])') || document.querySelector('.hero .btn-primary, .hero a.btn, main a.card, main .btn-primary, main a, main button')
       : null;
     const el = (pref && visible(pref)) ? pref : candidates(root)[0];
     focusEl(el);

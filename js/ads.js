@@ -299,7 +299,7 @@ const Ads = (() => {
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
   const mobile = () => native() || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || matchMedia('(pointer: coarse) and (hover: none)').matches;
   function brandIntro(box) {
-    if (mobile() || /[?&]nointro\b/.test(location.search)) return Promise.resolve();
+    if (mobile() || document.documentElement.classList.contains('tv-mode') || /[?&]nointro\b/.test(location.search)) return Promise.resolve();   // televizorda Play Market reklamasi yo'q
     return new Promise(resolve => {
       const layer = document.createElement('div');
       layer.className = 'ad-preroll dz-film-intro is-promo';
@@ -720,7 +720,8 @@ const Ads = (() => {
     const mo = new MutationObserver(() => { if (!h.classList.contains('welcome-lock')) { mo.disconnect(); fn(); } });
     mo.observe(h, { attributes: true, attributeFilter: ['class'] });
   }
-  const floating = () => afterWelcome(() => { monetag(); socialBar(); yandexExtras(); });
+  // Televizorda yopishadigan/suzuvchi reklama yo'q — pult bilan yopib bo'lmaydi va ekranni to'sadi
+  const floating = () => afterWelcome(() => { if (document.documentElement.classList.contains('tv-mode')) return; monetag(); socialBar(); yandexExtras(); });
 
   document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); floating(); });
   if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); floating(); }

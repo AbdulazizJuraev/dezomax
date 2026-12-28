@@ -27,7 +27,7 @@ if (partRedirect) {
   const parentM = MOVIES.find(m => m.id === partRedirect.parent);
   let idx = partsOf(parentM).findIndex(p => p.id === movieId);
   if (idx < 0 && typeof dzxFilmPartIdx === 'function') idx = dzxFilmPartIdx(parentM, movieId);
-  location.replace(groupPath(MOVIES.find(m => m.id === partRedirect.parent) || { id: partRedirect.parent }, `part=${idx > -1 ? idx + 1 : partRedirect.n}${qp.get('play') ? '&play=1' : ''}`));
+  location.replace(groupPath(MOVIES.find(m => m.id === partRedirect.parent) || { id: partRedirect.parent }, `part=${idx > -1 ? idx + 1 : partRedirect.n}${qp.get('play') ? '&play=1' : ''}${qp.get('auto') ? '&auto=1' : ''}`));
 }
 const group = partRedirect ? null : MOVIES.find(m => m.id === movieId);
 // fasllarga bo'lingan qismli serial (seasonSizes: [20, 22]) — har qismga fasl raqami (sec) beriladi

@@ -1713,6 +1713,11 @@ const IS_TV = (() => {
   } catch (e) {}
   return /Tizen|SMART-TV|SmartTV|Web0S|webOS|NetCast|HbbTV|BRAVIA|VIDAA|AFTB|AFTS|AFTT|DezoMaxTV/i.test(navigator.userAgent);
 })();
+// Televizorda bosh sahifa o'rniga alohida TV sahifasi (tvhome.html). Bolalar rejimida oddiy sahifa qoladi (filtr o'sha yerda).
+if (IS_TV) try {
+  const base = (document.querySelector('script[src*="js/common.js"]')?.getAttribute('src') || '').split('js/common.js')[0];
+  if (new URL(base || './', location.href).pathname === location.pathname.replace(/index\.html$/, '') && !kidsMode()) location.replace(base + 'tvhome.html');
+} catch (e) {}
 if (IS_TV) {
   document.documentElement.classList.add('tv-mode');
   const s = document.createElement('script');
@@ -2100,6 +2105,7 @@ const PROMO_TG = 'https://t.me/dezomaxuz';
 const PROMO_PLAY = 'https://play.google.com/store/apps/details?id=uz.dezomax.app';
 const PROMO_X_KEY = 'dzx_promo_x';
 function promoOn() {
+  if (IS_TV) return false;   // televizorda Google Play / Telegram bloklari yo'q — pult bilan ochib bo'lmaydi
   try { if (typeof kidsMode === 'function' && kidsMode()) return false; } catch (e) {}
   return true;
 }

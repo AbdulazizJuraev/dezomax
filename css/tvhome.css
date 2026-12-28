@@ -1,0 +1,39 @@
+/* DezoMax TV — televizor uchun alohida bosh sahifa (tvhome.html). O'lchamlar vw'da: 720p, 1080p, 4K'da bir xil ko'rinadi.
+   Eski televizor brauzerlari uchun flex «gap» va «inset» ishlatilmaydi. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: #07080c; color: #fff; font-family: Montserrat, "Samsung One", Arial, sans-serif; }
+
+/* tepadagi katta rasm: butun eni bo'ylab, kartochkalar qatorigacha ochiq */
+.bg, .shade { position: fixed; top: 0; left: 0; right: 0; height: 46vw; max-height: 100%; }
+.bg { background: #07080c center 20% / cover no-repeat; }
+.shade { background: linear-gradient(90deg, rgba(7,8,12,.88) 0%, rgba(7,8,12,.45) 32%, rgba(7,8,12,0) 58%),
+                     linear-gradient(0deg, #07080c 0%, rgba(7,8,12,.75) 18%, rgba(7,8,12,0) 45%),
+                     linear-gradient(180deg, rgba(7,8,12,.6) 0%, rgba(7,8,12,0) 16%); }
+
+.menu { position: fixed; top: 0; left: 0; right: 0; height: 7vw; padding: 0 4vw; display: flex; align-items: center; z-index: 2; }
+.logo { width: 13vw; margin-right: 3vw; }
+.menu button { font-family: inherit; font-weight: 700; font-size: 1.45vw; line-height: 1; color: #d5dbe6; background: none; border: 0; border-radius: 3vw; padding: .8vw 1.3vw; margin-right: .5vw; cursor: pointer; outline: none; }
+.menu button.on { color: #6ee01f; }
+.menu button.focus { background: #fff; color: #07080c; }
+
+.info { position: fixed; bottom: calc(100% - 34vw); left: 4vw; width: 46vw; z-index: 1; text-shadow: 0 .2vw .8vw rgba(0,0,0,.8); }
+.info h1 { font-size: 4.2vw; line-height: 1.1; max-height: 9.4vw; overflow: hidden; }
+.meta { margin-top: 1vw; font-size: 1.4vw; font-weight: 700; color: #c9d1de; }
+.meta b { color: #b6f24a; margin-right: 1.2vw; }
+.desc { margin-top: .9vw; font-size: 1.25vw; line-height: 1.5; color: #aab3c2; max-height: 3.8vw; overflow: hidden; }
+
+.rows { position: fixed; left: 0; right: 0; bottom: 0; height: calc(100% - 35vw); overflow: hidden; z-index: 1; }
+#rows { transition: transform .25s ease; }
+.row { height: 15.6vw; }
+.row h2 { font-size: 1.6vw; padding: 0 4vw; height: 2.6vw; line-height: 2.6vw; }
+.track { display: flex; padding: 1vw 4vw; transition: transform .25s ease; }
+.card { flex: 0 0 18vw; margin-right: 1.3vw; cursor: pointer; }
+/* 16:9 — keng kadr; nomi rasm ustida pastda */
+.poster { position: relative; width: 18vw; height: 10.125vw; border-radius: .7vw; overflow: hidden; background: #1a2130; border: .25vw solid transparent; transition: transform .18s ease; }
+.poster img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+.poster img:not([src]) { visibility: hidden; }
+.poster span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2vw .8vw .6vw; font-size: 1.05vw; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+               background: linear-gradient(0deg, rgba(7,8,12,.92), rgba(7,8,12,0)); }
+.card.focus .poster { border-color: #fff; transform: scale(1.1); box-shadow: 0 1vw 2.5vw rgba(0,0,0,.7); }
+.row { opacity: 1; transition: opacity .2s; }
+.row.past { opacity: 0; }
