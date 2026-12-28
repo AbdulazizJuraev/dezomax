@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>DezoMax</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07080c; color: #e8ecf3; font-family: Arial, sans-serif; overflow: hidden; }
+  .box { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .logo { font-size: 96px; font-weight: 900; margin-bottom: 28px; }
+  .logo b { color: #38b6ff; }
+  .spin { width: 64px; height: 64px; border-radius: 50%; border: 6px solid rgba(255,255,255,.15); border-top-color: #38b6ff; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h1 { margin: 0 0 20px; font-size: 44px; }
+  p { margin: 0 0 40px; max-width: 1100px; font-size: 30px; line-height: 1.5; color: #9aa4b5; }
+  button { padding: 22px 56px; border: 0; border-radius: 999px; font-size: 30px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #0a93dc, #0668a8); }
+  button:focus { outline: 6px solid #fff; outline-offset: 6px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">DEZO<b>MAX</b></div>
+  <div class="spin" id="spin"></div>
+  <div id="off" hidden>
+    <h1>Internet yo‘q</h1>
+    <p>DezoMax’ni ko‘rish uchun televizorni internetga ulang, keyin «Qayta urinish» tugmasini bosing.</p>
+    <button type="button" id="retry">Qayta urinish</button>
+  </div>
+</div>
+<script>
+  /* LG webOS ilovasi — Samsung (tv/) bilan bir xil: sayt televizor rejimida ochiladi (?tv=1 → js/tvmode.js).
+     Eski webOS televizorlar uchun faqat ES5. */
+  var SITE = 'https://dezomax.uz/?tv=1';
+
+  function open() {
+    document.getElementById('spin').hidden = false;
+    document.getElementById('off').hidden = true;
+    if (navigator.onLine === false) return offline();
+    var img = new Image(), done = false;
+    var t = setTimeout(function () { if (!done) { done = true; offline(); } }, 12000);
+    img.onload = function () { if (done) return; done = true; clearTimeout(t); location.replace(SITE); };
+    img.onerror = function () { if (done) return; done = true; clearTimeout(t); offline(); };
+    img.src = 'https://dezomax.uz/favicon.ico?t=' + Date.now();
+  }
+  function offline() {
+    document.getElementById('spin').hidden = true;
+    document.getElementById('off').hidden = false;
+    document.getElementById('retry').focus();
+  }
+  document.getElementById('retry').addEventListener('click', open);
+  // 461 — LG pultidagi «Orqaga» tugmasi
+  document.addEventListener('keydown', function (e) { if (e.keyCode === 461) window.close(); });
+  window.addEventListener('online', open);
+  open();
+</script>
+</body>
+</html>

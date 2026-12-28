@@ -10,7 +10,7 @@
    ============================================================ */
 
 (function () {
-  const KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, ENTER: 13, BACK: 10009, ESC: 27, BACKSPACE: 8,
+  const KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, ENTER: 13, BACK: 10009, LG_BACK: 461, ESC: 27, BACKSPACE: 8,
                 PLAY_PAUSE: 10252, PLAY: 415, PAUSE: 19, STOP: 413, REW: 412, FF: 417 };
   const DIRS = { [KEY.LEFT]: 'left', [KEY.RIGHT]: 'right', [KEY.UP]: 'up', [KEY.DOWN]: 'down' };
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -89,8 +89,11 @@
     const fp = fullPlayer();
     if (fp && typeof ytToggleFullscreen === 'function') { ytToggleFullscreen(fp.closest('.player-wrap') || fp); return; }
     if (history.length > 1 && !/(^|\/)(index\.html)?$/.test(location.pathname)) { history.back(); return; }
-    // bosh sahifada — Tizen ilovasidan chiqish
-    try { if (window.tizen) tizen.application.getCurrentApplication().exit(); } catch (e) {}
+    // bosh sahifada — ilovadan chiqish (Samsung Tizen / LG webOS)
+    try {
+      if (window.tizen) tizen.application.getCurrentApplication().exit();
+      else if (/Web0S|webOS/i.test(navigator.userAgent)) window.close();
+    } catch (e) {}
   }
 
   /* Pleyerga buyruq: faol pleyer konteyneriga klaviatura hodisasi yuboriladi (vplayer/ytplayer o'zi tinglaydi) */
@@ -115,7 +118,7 @@
     if (k === KEY.FF) { if (playerKey('ArrowRight')) stop(e); return; }
     if (k === KEY.STOP) { const fp = fullPlayer(); if (fp) back(); return; }
 
-    if (k === KEY.BACK || k === KEY.ESC || (k === KEY.BACKSPACE && !typing)) { stop(e); back(); return; }
+    if (k === KEY.BACK || k === KEY.LG_BACK || k === KEY.ESC ||(k === KEY.BACKSPACE && !typing)) { stop(e); back(); return; }
 
     // katta ekrandagi pleyer: ←/→ — 10 s (pleyerning o'zi qiladi), OK — pauza, ↑/↓ — panel
     const fp = fullPlayer();
