@@ -712,8 +712,18 @@ const Ads = (() => {
     }, S.delayMs || 0);
   }
 
-  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); monetag(); socialBar(); yandexExtras(); });
-  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); monetag(); socialBar(); yandexExtras(); }
+  /* Birinchi kirish oynasi (js/welcome.js) ochiq turganda yopishadigan/suzuvchi reklama chiqmaydi — u «Keyingi»,
+     «O‘tkazib yuborish», «Keyinroq» tugmalarini yopib qo'yardi. Oyna yopilgach yuklanadi. */
+  function afterWelcome(fn) {
+    const h = document.documentElement;
+    if (!h.classList.contains('welcome-lock')) return fn();
+    const mo = new MutationObserver(() => { if (!h.classList.contains('welcome-lock')) { mo.disconnect(); fn(); } });
+    mo.observe(h, { attributes: true, attributeFilter: ['class'] });
+  }
+  const floating = () => afterWelcome(() => { monetag(); socialBar(); yandexExtras(); });
+
+  document.addEventListener('DOMContentLoaded', () => { fill(); appOpen(); appDock(); floating(); });
+  if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); floating(); }
   // obuna olinganda — sahifadagi reklamalar darhol yo'qoladi
   document.addEventListener('profilechange', () => { if (adFree()) document.querySelectorAll('.ad-slot').forEach(s => s.remove()); });
 
