@@ -29,8 +29,175 @@
     html.tv-mode.ytp-lock header, html.tv-mode.ytp-lock nav:not(.player-wrap nav){display:none!important}
     html.tv-mode #playerBox.ytp-pseudo-fs{width:100%!important;height:100%!important;min-height:0!important;margin:0!important}
     #tvGate button{font-family:inherit;font-weight:700;font-size:1.5vw;padding:1vw 2.2vw;border-radius:.6vw;border:.2vw solid #3a4150;background:#161b24;color:#fff;cursor:pointer}
-    #tvGate button:focus{background:#7ddc3c;border-color:#fff;color:#07090d;outline:none}`;
+    #tvGate button:focus{background:#7ddc3c;border-color:#fff;color:#07090d;outline:none}
+    #tvKb{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;padding:1vw 2vw 1.4vw;background:rgba(10,13,18,.97);border-top:.15vw solid #2a303b}
+    #tvKb div{display:flex;justify-content:center;gap:.5vw;margin-top:.5vw}
+    #tvKb button{min-width:4.6vw;height:3.6vw;padding:0 .8vw;font-family:inherit;font-weight:700;font-size:1.4vw;border-radius:.5vw;border:.15vw solid #3a4150;background:#161b24;color:#fff;cursor:pointer}
+    #tvKb button:focus{background:#7ddc3c!important;border-color:#fff!important;color:#07090d!important;outline:none!important}`;
   document.head.appendChild(css);
+
+  /* ---------- QR bilan kirish: telefondagi DezoMax ilovasi skanerlaydi ----------
+     place(holder) — QR blokini sahifaga qo'yadi; alive() false bo'lsa to'xtaydi; done() — kirildi; expired() — yangi kod kerak.
+     Server eski bo'lsa (404) hech narsa chizilmaydi. */
+  const apiUrl = () => (typeof PAY_API !== 'undefined' && PAY_API ? PAY_API : 'https://pay.dezomax.uz');
+  const post = async (path, body) => {
+    const r = await fetch(apiUrl() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw r.status;
+    return r.json();
+  };
+  async function tvQr({ size, font, place, alive, done, expired }) {
+    const L = (uz, ru) => (typeof LANG !== 'undefined' && LANG === 'ru' ? ru : uz);
+    try {
+      if (typeof dzxQR !== 'function') await new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = new URL('js/qrgen.js?v=1', document.baseURI).href;
+        s.onload = ok; s.onerror = no;
+        document.head.appendChild(s);
+      });
+      const t = await post('/api/tv/start', { device: typeof deviceInfo === 'function' ? deviceInfo() : null });
+      if (!alive()) return;
+      const holder = document.createElement('div');
+      holder.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:2vw;text-align:left';
+      holder.innerHTML = `<div style="flex:none;width:${size};height:${size};border-radius:.6vw;overflow:hidden">${dzxQR('https://dezomax.uz/account.html?tvcode=' + t.code)}</div>
+        <div style="font-size:${font};line-height:1.7;color:#b9c0cc;max-width:30vw">${L('Telefonda DezoMax ilovasini oching → Profil → QR skaner va shu kodni skanerlang.', 'Откройте приложение DezoMax на телефоне → Профиль → QR-сканер и отсканируйте код.')}
+        <div style="font-size:1.4em;font-weight:800;letter-spacing:.3vw;color:#fff">${t.code}</div></div>`;
+      place(holder);
+      // qolgan vaqt. Muddat TV soatidan hisoblanadi (soati noto'g'ri TVda kod darhol "eskirmasin")
+      const until = Date.now() + 5 * 60000, left = document.createElement('div');
+      left.style.cssText = 'margin-top:.6vw;color:#7ddc3c';
+      holder.lastElementChild.appendChild(left);
+      const tick = () => {
+        const s = Math.max(0, Math.round((until - Date.now()) / 1000));
+        left.textContent = L('Kod amal qiladi: ', 'Код действует: ') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        if (!left.isConnected) clearInterval(timer);
+      };
+      const timer = setInterval(tick, 1000);
+      tick();
+      while (alive() && Date.now() < until) {
+        await new Promise(ok => setTimeout(ok, 3000));
+        let p;
+        try { p = await post('/api/tv/poll', { secret: t.secret }); } catch (e) { if (e === 410) break; continue; }
+        if (!p.token || !alive()) continue;
+        localStorage.setItem('dezomax_pay_token', p.token);
+        localStorage.setItem('dezomax_user', JSON.stringify({ uid: p.uid, method: p.uid.startsWith('tg_') ? 'telegram' : 'google', email: p.email, name: p.name, at: Date.now() }));
+        return done();
+      }
+      if (alive()) expired();
+    } catch (e) {}
+  }
+
+  /* Kirish sahifasi (televizorda): chapdagi rasm o'rnida QR */
+  (function loginQr() {
+    if (!/(^|\/)account(\.html)?$/.test(location.pathname)) return;
+    const mount = () => {
+      const art = document.querySelector('.al-art');
+      if (!art || art.dataset.qr) return;
+      art.dataset.qr = '1';
+      const run = () => tvQr({
+        size: '14vw', font: '1.1vw',
+        alive: () => art.isConnected,
+        place: holder => {
+          art.querySelector('.tv-qr')?.remove();
+          holder.className = 'tv-qr';
+          holder.style.cssText += ';position:absolute;left:0;right:0;top:80px;bottom:0;flex-direction:column;gap:1vw;padding:0 2vw 1vw;text-align:center;background:rgba(4,16,2,.94)';
+          art.appendChild(holder);
+        },
+        done: () => {
+          const next = new URLSearchParams(location.search).get('next');
+          location.href = new URL(next && /^[a-z]+\.html$/.test(next) ? next : 'tvhome.html', document.baseURI).href;
+        },
+        expired: run
+      });
+      run();
+    };
+    const start = () => {
+      const root = document.getElementById('account');
+      if (!root) return;
+      new MutationObserver(mount).observe(root, { childList: true });
+      mount();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+
+  /* ---------- Qidiruv: ekran klaviaturasi (pult bilan yozish) ----------
+     Qidiruv sahifasi ochilganda yoki maydonda OK bosilganda pastda chiqadi. «Tayyor» yoki Orqaga — yopadi. */
+  (function searchKeyboard() {
+    if (!/(^|\/)search(\.html)?$/.test(location.pathname)) return;
+    const LAYOUTS = {
+      uz: ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
+      ru: ['1234567890', 'йцукенгшщзхъ', 'фывапролджэ', 'ячсмитьбюё']
+    };
+    const start = () => {
+      const input = document.getElementById('searchInput');
+      if (!input) return;
+      input.readOnly = true;   // televizorning o'z klaviaturasi ustma-ust chiqmasin
+      let lang = typeof LANG !== 'undefined' && LANG === 'ru' ? 'ru' : 'uz';
+      const set = v => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); };
+      const box = () => document.getElementById('tvKb');
+
+      function close() {
+        box()?.remove();
+        document.body.style.paddingBottom = '';
+        input.focus({ preventScroll: true });
+      }
+      function draw(focusLabel) {
+        const L = (uz, ru) => (lang === 'ru' ? ru : uz);
+        const kb = box() || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tvKb' }));
+        kb.setAttribute('role', 'dialog');
+        kb.innerHTML = '';
+        const row = keys => {
+          const r = document.createElement('div');
+          for (const [label, fn, wide] of keys) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = label;
+            if (wide) b.style.minWidth = wide;
+            b.onclick = fn;
+            r.appendChild(b);
+          }
+          kb.appendChild(r);
+        };
+        const chars = list => [...list].map(c => [c, () => set(input.value + c)]);
+        const [digits, a, b, c] = LAYOUTS[lang];
+        row(chars(digits));
+        row(chars(a));
+        row(lang === 'uz' ? [...chars(b), ['o‘', () => set(input.value + 'o‘')], ['g‘', () => set(input.value + 'g‘')]] : chars(b));
+        row(chars(c));
+        row([
+          [lang === 'uz' ? 'РУ' : 'UZ', () => { lang = lang === 'uz' ? 'ru' : 'uz'; draw(lang === 'uz' ? 'РУ' : 'UZ'); }, '7vw'],
+          [L('Bo‘sh joy', 'Пробел'), () => set(input.value + ' '), '22vw'],
+          [L('O‘chirish', 'Стереть'), () => set(input.value.slice(0, -1)), '10vw'],
+          [L('Tozalash', 'Очистить'), () => set(''), '10vw'],
+          [L('Tayyor', 'Готово'), close, '10vw']
+        ]);
+        const all = [...kb.querySelectorAll('button')];
+        (all.find(x => x.textContent === focusLabel) || all.find(x => x.textContent === (lang === 'uz' ? 'q' : 'й')))?.focus({ preventScroll: true });
+      }
+      function open() {
+        if (box()) return;
+        draw();
+        // natijalar klaviatura ustida ko'rinsin
+        document.body.style.paddingBottom = box().offsetHeight + 'px';
+        scrollTo(0, Math.max(0, input.getBoundingClientRect().top + scrollY - innerHeight * 0.12));
+      }
+
+      input.addEventListener('click', open);
+      // window + capture: pultning umumiy boshqaruvidan oldin ishlaydi
+      addEventListener('keydown', e => {
+        const k = e.keyCode, take = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+        if (!box()) {
+          if (k === KEY.ENTER && document.activeElement === input) { take(); open(); }
+          return;
+        }
+        if (k === KEY.BACK || k === KEY.LG_BACK || k === KEY.ESC) { take(); close(); }
+        else if (k === KEY.BACKSPACE) { take(); set(input.value.slice(0, -1)); }
+        else if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { take(); set(input.value + e.key); }   // oddiy klaviatura ham ishlaydi
+      }, true);
+
+      if (!new URLSearchParams(location.search).get('q')) setTimeout(open, 800);
+    };
+    if (document.readyState === 'complete') start(); else addEventListener('load', start);
+  })();
 
   /* ---------- Televizorda ko'rish — faqat obuna bilan ----------
      Ro'yxat, qidiruv va hisob sahifalari ochiq; qolgan sahifalarda (film, serial, TV, sport) obuna serverdan
@@ -97,54 +264,12 @@
 
     const login = [L('Google bilan kirish', 'Войти через Google'), () => { location.href = new URL('account.html?next=tvhome.html', document.baseURI).href; }];
     const other = [L('Boshqa hisob', 'Другой аккаунт'), () => { try { localStorage.removeItem('dezomax_pay_token'); } catch (e) {} check(); }];
-    const apiUrl = () => (typeof PAY_API !== 'undefined' && PAY_API ? PAY_API : 'https://pay.dezomax.uz');
-    const post = async (path, body) => {
-      const r = await fetch(apiUrl() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (!r.ok) throw r.status;
-      return r.json();
-    };
-
-    /* QR bilan kirish: telefondagi DezoMax ilovasi skanerlaydi. Server eski bo'lsa (404) — faqat Google tugmasi qoladi */
+    /* QR bilan kirish. Server eski bo'lsa — faqat Google tugmasi qoladi */
     let qrRun = 0;
-    async function qrLogin() {
-      const run = qrRun, alive = () => run === qrRun && box.isConnected;
-      try {
-        if (typeof dzxQR !== 'function') await new Promise((ok, no) => {
-          const s = document.createElement('script');
-          s.src = new URL('js/qrgen.js?v=1', document.baseURI).href;
-          s.onload = ok; s.onerror = no;
-          document.head.appendChild(s);
-        });
-        const t = await post('/api/tv/start', { device: typeof deviceInfo === 'function' ? deviceInfo() : null });
-        if (!alive()) return;
-        const holder = document.createElement('div');
-        holder.style.cssText = 'display:flex;align-items:center;gap:2vw;text-align:left';
-        holder.innerHTML = `<div style="width:15vw;height:15vw;border-radius:.6vw;overflow:hidden">${dzxQR('https://dezomax.uz/account.html?tvcode=' + t.code)}</div>
-          <div style="font-size:1.4vw;line-height:1.7;color:#b9c0cc;max-width:30vw">${L('Telefonda DezoMax ilovasini oching → Profil → QR skaner va shu kodni skanerlang.', 'Откройте приложение DezoMax на телефоне → Профиль → QR-сканер и отсканируйте код.')}
-          <div style="font-size:2vw;font-weight:800;letter-spacing:.3vw;color:#fff">${t.code}</div></div>`;
-        content.lastElementChild.before(holder);
-        // qolgan vaqt. Muddat TV soatidan hisoblanadi (soati noto'g'ri TVda kod darhol "eskirmasin")
-        const until = Date.now() + 5 * 60000, left = document.createElement('div');
-        left.style.cssText = 'font-size:1.4vw;margin-top:.6vw;color:#7ddc3c';
-        holder.lastElementChild.appendChild(left);
-        const tick = () => {
-          const s = Math.max(0, Math.round((until - Date.now()) / 1000));
-          left.textContent = L('Kod amal qiladi: ', 'Код действует: ') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-          if (!left.isConnected) clearInterval(timer);
-        };
-        const timer = setInterval(tick, 1000);
-        tick();
-        while (alive() && Date.now() < until) {
-          await new Promise(ok => setTimeout(ok, 3000));
-          let p;
-          try { p = await post('/api/tv/poll', { secret: t.secret }); } catch (e) { if (e === 410) break; continue; }
-          if (!p.token || !alive()) continue;
-          localStorage.setItem('dezomax_pay_token', p.token);
-          localStorage.setItem('dezomax_user', JSON.stringify({ uid: p.uid, method: p.uid.startsWith('tg_') ? 'telegram' : 'google', email: p.email, name: p.name, at: Date.now() }));
-          return check();
-        }
-        if (alive()) check();   // kod eskirdi — yangisi
-      } catch (e) {}
+    function qrLogin() {
+      const run = qrRun;
+      tvQr({ size: '15vw', font: '1.4vw', place: h => content.lastElementChild.before(h),
+        alive: () => run === qrRun && box.isConnected, done: () => check(), expired: () => check() });
     }
     const home = [L('Bosh sahifa', 'На главную'), () => { location.href = new URL('tvhome.html', document.baseURI).href; }];
     const retry = [L('Qayta tekshirish', 'Проверить ещё раз'), check];

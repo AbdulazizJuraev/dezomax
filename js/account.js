@@ -453,7 +453,7 @@ function sectionsHTML(skip = []) {
 
 /* Kirish sahifasi — yangi dizayn (2026-10-12): chapda DezoMax rasmi (images/auth-art-yashil.webp), o'ngda forma.
    Ishlaydigan kirish — Google (saytda Google'ning o'z tugmasi, ilovada telefondagi akkaunt tanlash).
-   Email/parol va Telegram — server qismi hali yo'q: bosilganda Google orqali kirish taklif qilinadi.
+   Email/parol — server qismi hali yo'q: bosilganda Google orqali kirish taklif qilinadi.
    Demo rejimda (Google ulanmagan) email maydoni demo kirish uchun ishlatiladi. */
 function renderLogin(mode = 'login') {
   const root = document.getElementById('account');
@@ -463,15 +463,14 @@ function renderLogin(mode = 'login') {
   const L = ru ? {
     login: 'Вход', register: 'Регистрация', home: 'Главная', title: reg ? 'Регистрация' : 'Вход в аккаунт', sub: 'Платформа фильмов и сериалов',
     name: 'Ваше имя', email: 'Email:', pass: 'Пароль', passPh: 'пароль…', btn: reg ? 'Создать' : 'Войти', or: 'или',
-    google: 'Войти через Google', tg: 'Войти через Telegram', no: 'Нет аккаунта?', have: 'Уже есть аккаунт?',
-    soon: 'Вход по email и паролю скоро заработает — пока войдите через Google', tgSoon: 'Вход через Telegram скоро заработает — пока войдите через Google'
+    google: 'Войти через Google', no: 'Нет аккаунта?', have: 'Уже есть аккаунт?',
+    soon: 'Вход по email и паролю скоро заработает — пока войдите через Google'
   } : {
     login: 'Kirish', register: 'Ro‘yxatdan o‘tish', home: 'Bosh sahifa', title: reg ? 'Ro‘yxatdan o‘tish' : 'Hisobga kirish', sub: 'Kinolar va seriallar platformasi',
     name: 'Ismingiz', email: 'Email:', pass: 'Parolingiz', passPh: 'parolingiz…', btn: reg ? 'Ro‘yxatdan o‘tish' : 'Kirish', or: 'yoki',
-    google: 'Google akkaunt orqali kirish', tg: 'Telegram akkaunt orqali kirish', no: 'Hisobingiz yo‘qmi?', have: 'Hisobingiz bormi?',
-    soon: 'Email va parol bilan kirish tez orada ishga tushadi — hozircha Google orqali kiring', tgSoon: 'Telegram orqali kirish tez orada ishga tushadi — hozircha Google orqali kiring'
+    google: 'Google akkaunt orqali kirish', no: 'Hisobingiz yo‘qmi?', have: 'Hisobingiz bormi?',
+    soon: 'Email va parol bilan kirish tez orada ishga tushadi — hozircha Google orqali kiring'
   };
-  const TG = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3L18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4z"/></svg>';
   const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
 
   document.body.classList.add('acc-login-page');
@@ -504,12 +503,11 @@ function renderLogin(mode = 'login') {
             <button class="al-submit" type="submit">${L.btn}</button>
           </form>
           <div class="al-or"><span>${L.or}</span></div>
-          <div class="al-social">
+          <div class="al-social" style="grid-template-columns:1fr">
             <div class="al-gwrap">
               <button class="al-google" id="gBtn" type="button">${AI.google}<span>${L.google}</span></button>
               <div class="al-gsi" id="gsiBtn" hidden></div>
             </div>
-            <button class="al-tg" id="alTg" type="button">${TG}<span>${L.tg}</span></button>
           </div>
           <p class="al-switch">${reg ? L.have : L.no} <button type="button" data-mode="${reg ? 'login' : 'register'}">${reg ? L.login : L.register}</button></p>
           ${demo ? `<p class="acc-note">${ICONS.info}<span>${t('acc.demoNote')}</span></p>` : ''}
@@ -549,7 +547,6 @@ function renderLogin(mode = 'login') {
       .catch(() => { box.hidden = true; showErr(t('acc.errGoogleLoad')); });
   }
   $('#gBtn').addEventListener('click', () => google());
-  $('#alTg').addEventListener('click', () => showErr(L.tgSoon));
 
   $('#alForm').addEventListener('submit', e => {
     e.preventDefault();
