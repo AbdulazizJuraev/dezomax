@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T07:09:31.363Z",
+ "at": "2026-12-28T08:03:59.801Z",
  "sources": [
   {
    "id": 25963146,
@@ -48,12 +48,13 @@
    "name": "Союзмультфильм",
    "rights": "owner",
    "kind": "multfilm",
-   "listed": 2571,
-   "candidates": 0,
-   "published": 0,
+   "listed": 2575,
+   "candidates": 2,
+   "published": 2,
    "attached": 0,
    "queued": 0,
    "skipped": {
+    "4 daqiqadan qisqa": 2,
     "avval ko‘rilgan / saytda bor": 2571
    }
   },
@@ -118,13 +119,14 @@
    "name": "Star Media",
    "rights": "owner",
    "kind": "film",
-   "listed": 2839,
-   "candidates": 0,
-   "published": 0,
+   "listed": 2841,
+   "candidates": 3,
+   "published": 3,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 2839
+    "pullik/18+/yopiq": 1,
+    "avval ko‘rilgan / saytda bor": 2837
    }
   },
   {
@@ -132,9 +134,9 @@
    "name": "Марс Медиа",
    "rights": "owner",
    "kind": "film",
-   "listed": 1187,
-   "candidates": 0,
-   "published": 0,
+   "listed": 1188,
+   "candidates": 1,
+   "published": 1,
    "attached": 0,
    "queued": 0,
    "skipped": {
@@ -161,13 +163,13 @@
    "rights": "review",
    "kind": "film",
    "listed": 4000,
-   "candidates": 0,
+   "candidates": 11,
    "published": 0,
    "attached": 0,
-   "queued": 0,
+   "queued": 11,
    "skipped": {
-    "40 daqiqadan qisqa": 1,
-    "avval ko‘rilgan / saytda bor": 3999
+    "40 daqiqadan qisqa": 14,
+    "avval ko‘rilgan / saytda bor": 3975
    }
   },
   {
@@ -175,11 +177,11 @@
    "name": "ПРИОРитетное кино",
    "rights": "review",
    "kind": "film",
-   "listed": 1018,
-   "candidates": 0,
+   "listed": 1019,
+   "candidates": 1,
    "published": 0,
    "attached": 0,
-   "queued": 0,
+   "queued": 1,
    "skipped": {
     "avval ko‘rilgan / saytda bor": 1018
    }
@@ -189,12 +191,13 @@
    "name": "Иви | Турция",
    "rights": "review",
    "kind": "film",
-   "listed": 2094,
+   "listed": 2097,
    "candidates": 0,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
+    "40 daqiqadan qisqa": 3,
     "avval ko‘rilgan / saytda bor": 2094
    }
   },
@@ -204,36 +207,38 @@
    "rights": "owner",
    "kind": "film",
    "listed": 4000,
-   "candidates": 2,
+   "candidates": 63,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 3998,
-    "chet eldan tekshirib bo‘lmadi": 2
+    "40 daqiqadan qisqa": 73,
+    "avval ko‘rilgan / saytda bor": 3864,
+    "chet eldan tekshirib bo‘lmadi": 62,
+    "ishlamaydi: joylash taqiqlangan": 1
    }
   }
  ],
  "totals": {
-  "found": 20974,
-  "candidates": 2,
-  "checked": 2,
-  "working": 0,
-  "notWorking": 0,
-  "published": 0,
+  "found": 20985,
+  "candidates": 81,
+  "checked": 81,
+  "working": 18,
+  "notWorking": 1,
+  "published": 6,
   "attached": 0,
-  "queued": 0,
+  "queued": 12,
   "duplicates": 0,
-  "recheckOk": 204,
+  "recheckOk": 19,
   "recheckFail": 1,
-  "removedBroken": 0
+  "removedBroken": 1
  },
  "notes": [],
  "catalog": {
-  "total": 13123,
-  "film": 11314,
-  "multfilm": 1322,
+  "total": 13128,
+  "film": 11317,
+  "multfilm": 1324,
   "serial": 487
  },
- "seconds": 739
+ "seconds": 955
 }
