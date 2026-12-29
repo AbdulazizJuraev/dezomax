@@ -1,244 +1,42 @@
 {
- "at": "2026-12-28T08:03:59.801Z",
+ "at": "2026-12-29T08:11:55.617Z",
  "sources": [
   {
-   "id": 25963146,
-   "name": "Киноконцерн «Мосфильм»",
-   "rights": "owner",
-   "kind": "film",
-   "listed": 806,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 806
-   }
-  },
-  {
-   "id": 48160110,
-   "name": "Киностудия Горького",
-   "rights": "owner",
-   "kind": "film",
-   "listed": 557,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 557
-   }
-  },
-  {
-   "id": 1028413,
-   "name": "Беларусьфильм",
-   "rights": "owner",
-   "kind": "film",
-   "listed": 27,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 27
-   }
-  },
-  {
-   "id": 12056,
-   "name": "Союзмультфильм",
+   "id": 34608299,
+   "name": "Мультач — лучшие мультфильмы",
    "rights": "owner",
    "kind": "multfilm",
-   "listed": 2575,
-   "candidates": 2,
-   "published": 2,
+   "listed": 300,
+   "candidates": 294,
+   "published": 294,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "4 daqiqadan qisqa": 2,
-    "avval ko‘rilgan / saytda bor": 2571
-   }
-  },
-  {
-   "id": 80482456,
-   "name": "Союзмультфильм – мультики для детей",
-   "rights": "owner",
-   "kind": "multfilm",
-   "listed": 960,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 960
-   }
-  },
-  {
-   "id": 23635314,
-   "name": "Госфильмофонд России",
-   "rights": "review",
-   "kind": "film",
-   "listed": 515,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 515
-   }
-  },
-  {
-   "id": 1792500,
-   "name": "Киностудия Ленфильм",
-   "rights": "review",
-   "kind": "film",
-   "listed": 90,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 90
-   }
-  },
-  {
-   "id": 78896220,
-   "name": "Фонд кино Армении",
-   "rights": "review",
-   "kind": "film",
-   "listed": 67,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 67
-   }
-  },
-  {
-   "id": 141565,
-   "name": "Star Media",
-   "rights": "owner",
-   "kind": "film",
-   "listed": 2841,
-   "candidates": 3,
-   "published": 3,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "pullik/18+/yopiq": 1,
-    "avval ko‘rilgan / saytda bor": 2837
-   }
-  },
-  {
-   "id": 29207414,
-   "name": "Марс Медиа",
-   "rights": "owner",
-   "kind": "film",
-   "listed": 1188,
-   "candidates": 1,
-   "published": 1,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 1187
-   }
-  },
-  {
-   "id": 24620649,
-   "name": "Телеканал Культура",
-   "rights": "review",
-   "kind": "film",
-   "listed": 243,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 243
-   }
-  },
-  {
-   "id": 23178409,
-   "name": "НТВ",
-   "rights": "review",
-   "kind": "film",
-   "listed": 4000,
-   "candidates": 11,
-   "published": 0,
-   "attached": 0,
-   "queued": 11,
-   "skipped": {
-    "40 daqiqadan qisqa": 14,
-    "avval ko‘rilgan / saytda bor": 3975
-   }
-  },
-  {
-   "id": 42945571,
-   "name": "ПРИОРитетное кино",
-   "rights": "review",
-   "kind": "film",
-   "listed": 1019,
-   "candidates": 1,
-   "published": 0,
-   "attached": 0,
-   "queued": 1,
-   "skipped": {
-    "avval ko‘rilgan / saytda bor": 1018
-   }
-  },
-  {
-   "id": 56273839,
-   "name": "Иви | Турция",
-   "rights": "review",
-   "kind": "film",
-   "listed": 2097,
-   "candidates": 0,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "40 daqiqadan qisqa": 3,
-    "avval ko‘rilgan / saytda bor": 2094
-   }
-  },
-  {
-   "id": 32181632,
-   "name": "Фильмач — фильмы и сериалы онлайн",
-   "rights": "owner",
-   "kind": "film",
-   "listed": 4000,
-   "candidates": 63,
-   "published": 0,
-   "attached": 0,
-   "queued": 0,
-   "skipped": {
-    "40 daqiqadan qisqa": 73,
-    "avval ko‘rilgan / saytda bor": 3864,
-    "chet eldan tekshirib bo‘lmadi": 62,
-    "ishlamaydi: joylash taqiqlangan": 1
+    "4 daqiqadan qisqa": 4,
+    "kanalda takror": 2
    }
   }
  ],
  "totals": {
-  "found": 20985,
-  "candidates": 81,
-  "checked": 81,
-  "working": 18,
-  "notWorking": 1,
-  "published": 6,
+  "found": 300,
+  "candidates": 294,
+  "checked": 294,
+  "working": 294,
+  "notWorking": 0,
+  "published": 294,
   "attached": 0,
-  "queued": 12,
-  "duplicates": 0,
-  "recheckOk": 19,
-  "recheckFail": 1,
-  "removedBroken": 1
+  "queued": 0,
+  "duplicates": 2,
+  "recheckOk": 0,
+  "recheckFail": 0,
+  "removedBroken": 0
  },
  "notes": [],
  "catalog": {
-  "total": 13128,
+  "total": 13422,
   "film": 11317,
-  "multfilm": 1324,
+  "multfilm": 1618,
   "serial": 487
  },
- "seconds": 955
+ "seconds": 28
 }

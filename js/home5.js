@@ -43,7 +43,10 @@
   }
   const isFrame = u => /rtbcdn\.ru|i\.ytimg\.com/.test(String(u || ''));
   // tik poster (2:3): TMDB / vposter / o'zimizdagi poster; YouTube/RuTube kadri — tik poster emas
+  // YouTube'dan kelgan, o'z tik posteri yo'q seriallar — TMDB'dagi asl posteri (2026-12-29). Import fayllari qayta yozilsa ham saqlanadi
+  const TALL_FIX = { 7306129: 'https://image.tmdb.org/t/p/w780/ctiscB2Ld4knyXADjE6IkdR7G5K.jpg' };   // Meni tingla (Duy Beni)
   function tallOf(m, size = 'w500') {
+    if (TALL_FIX[m.id]) return tmSize(TALL_FIX[m.id], size);
     if (okBig(m.vposter)) return tmSize(m.vposter, size);
     if (m.poster && /image\.tmdb\.org/.test(m.poster)) return tmSize(m.poster, size);
     if (m.poster && !isFrame(m.poster)) return imgSmall(m.poster) || m.poster;
@@ -450,7 +453,8 @@
   // rasmning haqiqiy shakli yuklangach aniqlanadi (h5Fit o'rniga): yotiq bo'lsa is-wide10
   const t10Poster = (m, extra = '') => posterHTML(m, extra)
     .replace(' onload="h5Fit(this)"', ' onload="this.naturalWidth>this.naturalHeight&&this.parentNode.classList.add(\'is-wide10\')"')
-    .replace(/<a [^>]*>/, a => `${a}<img class="h5-t10bg" src="${esc(cardImg(m))}" alt="" loading="lazy" aria-hidden="true">`);
+    .replace(/<a [^>]*>/, a => `${a}<img class="h5-t10bg" src="${esc(cardImg(m))}" alt="" loading="lazy" aria-hidden="true">`)
+    .replace(/<\/a>\s*$/, `<b class="h5-t10name">${esc(String(title(m)).replace(/\s*\(.*$/, '').replace(/\s+(barcha\s+)?qismlar\b.*$/i, ''))}</b></a>`);   // yotiq rasm tagidagi nom
   const t10Cards = list => list.filter(cardImg).slice(0, 10).map((m, i) => `<div class="h5-item"><span class="h5-num" aria-hidden="true">${i + 1}</span>${t10Poster(m)}</div>`).join('');
   function top10HTML(t) {
     return `<section class="h5-sec h5-wrap h5-top" id="h5Top">${headHTML(t, null, '', `<div class="h5-tabs">${TOP_TABS.map(([d, k]) => `<button type="button" data-days="${d}" class="${d === topDays ? 'is-on' : ''}">${esc(window.t(k))}</button>`).join('')}</div>`)}
