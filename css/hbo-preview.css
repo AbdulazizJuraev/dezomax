@@ -70,6 +70,12 @@ html.hbo body #h5Rows .h5-top .h5-num { order: -1; font-size: clamp(9rem, 18vw, 
   html.hbo body #h5Rows .h5-top .h5-poster { width: 44vw !important; }
 }
 
+/* TOP 10 kartalari bir xil balandlikda (js/home5.js t10Poster) */
+html.hbo body #h5Rows :is(.h5-top .h5-item, .h5-cw) .h5-poster { aspect-ratio: 2 / 3 !important; height: auto !important; position: relative; overflow: hidden; }
+html.hbo body #h5Rows :is(.h5-top .h5-item, .h5-cw) .h5-poster img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover !important; }
+html.hbo body #h5Rows :is(.h5-top .h5-item, .h5-cw) .h5-poster.is-wide10 img:not(.h5-t10bg) { object-fit: contain !important; }
+html.hbo body #h5Rows :is(.h5-top .h5-item, .h5-cw) .h5-poster img.h5-t10bg { filter: blur(16px) brightness(.45); transform: scale(1.2); }
+
 /* 3-bosqich: HBO Max ilovasining bosh ekrani */
 .hbo-burger { display: none; }
 @media (max-width: 860px) {

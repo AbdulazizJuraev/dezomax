@@ -6,7 +6,8 @@
     const rows = document.getElementById('h5Rows'), top = document.getElementById('h5Top');
     const banner = document.querySelector('.ny-banner');
     if (rows && top && rows.children.length > 4) {
-      rows.insertBefore(top, rows.children[1]);
+      const kun = document.getElementById('dzxKunlik');   // TOP 10 ob-havo va valyutadan keyin (2026-12-29)
+      rows.insertBefore(top, kun ? kun.nextSibling : rows.children[1]);
       if (banner) { const w = banner.parentElement; w.classList.add('h5-sec'); rows.insertBefore(w, top.nextSibling); }
       clearInterval(timer);
     } else if (++tries > 60) clearInterval(timer);

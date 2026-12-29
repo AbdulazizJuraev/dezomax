@@ -427,7 +427,7 @@
     return `<section class="h5-sec h5-wrap" id="h5Cw">${headHTML(L('Ko‘rishni davom ettiring', 'Продолжить просмотр'), 'favorites.html')}
       <div class="h5-row is-sm">${list.map(({ x, m }) => {
         const pct = Math.min(100, Math.max(2, x.t / x.dur * 100));
-        const card = posterHTML(m, `<span class="h5-prog"><i style="width:${pct.toFixed(1)}%"></i></span>`).replace(`href="${movieHref(m)}"`, `href="${esc(x.path || `movie.html?id=${m.id}`)}"`);
+        const card = t10Poster(m, `<span class="h5-prog"><i style="width:${pct.toFixed(1)}%"></i></span>`).replace(`href="${movieHref(m)}"`, `href="${esc(x.path || `movie.html?id=${m.id}`)}"`);
         return `<div class="h5-cw">${card}<button class="h5-cw-x" type="button" data-cw-del="${m.id}" aria-label="${L('Olib tashlash', 'Убрать')}">×</button></div>`;
       }).join('')}</div></section>`;
   }
@@ -446,7 +446,12 @@
     topCache.set(days, ids);
     return ids;
   }
-  const t10Cards = list => list.filter(cardImg).slice(0, 10).map((m, i) => `<div class="h5-item"><span class="h5-num" aria-hidden="true">${i + 1}</span>${posterHTML(m)}</div>`).join('');
+  // TOP 10: hamma karta bir xil tik o'lchamda. Faqat yotiq rasmi bori kesilmaydi — orqasida xira fon (2026-12-29)
+  // rasmning haqiqiy shakli yuklangach aniqlanadi (h5Fit o'rniga): yotiq bo'lsa is-wide10
+  const t10Poster = (m, extra = '') => posterHTML(m, extra)
+    .replace(' onload="h5Fit(this)"', ' onload="this.naturalWidth>this.naturalHeight&&this.parentNode.classList.add(\'is-wide10\')"')
+    .replace(/<a [^>]*>/, a => `${a}<img class="h5-t10bg" src="${esc(cardImg(m))}" alt="" loading="lazy" aria-hidden="true">`);
+  const t10Cards = list => list.filter(cardImg).slice(0, 10).map((m, i) => `<div class="h5-item"><span class="h5-num" aria-hidden="true">${i + 1}</span>${t10Poster(m)}</div>`).join('');
   function top10HTML(t) {
     return `<section class="h5-sec h5-wrap h5-top" id="h5Top">${headHTML(t, null, '', `<div class="h5-tabs">${TOP_TABS.map(([d, k]) => `<button type="button" data-days="${d}" class="${d === topDays ? 'is-on' : ''}">${esc(window.t(k))}</button>`).join('')}</div>`)}
       <div class="h5-row" id="h5T10">${t10Cards(tallFirst(ROW_SOURCES.popular.list()))}</div></section>`;
@@ -1070,15 +1075,16 @@
     let shown = 0;
     const push = html => { if (!html) return; out.push(html); if (++shown % 3 === 0) out.push('<div class="ad-slot h5-wrap" data-ad-slot="home"></div>'); };
 
+    // eng tepada, banner ostida: «Ko'rishni davom ettiring», keyin ob-havo va valyuta (foydalanuvchi so'rovi, 2026-12-29)
+    out.push(continueHTML());
+    // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
+    out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
     out.push(nyHTML());   // Yangi yil «Maxsus taklif» — banner ostida, faqat mavsumda
     const hboUp = document.documentElement.classList.contains('hbo');   // yangi dizaynda ilova + Telegram bannerlari tepada (2026-12-20)
     if (hboUp) out.push(bannersHTML());
     out.push(marvelHTML());   // Marvel filmlari — Yangi yil kinolaridan keyin
     out.push(studioRowsHTML());
-    out.push(continueHTML());
     out.push('<div id="dzxShorts"></div>');   // Shorts — pastki menyudan shu yerga ko'chdi (2026-12-11), fillShorts() to'ldiradi
-    // «Kunlik» — ob-havo va dollar kursi (2026-11-24; ma'lumot js/kunlik.js orqali, sahifa ochilgach yuklanadi)
-    out.push(`<section class="kunlik h5-wrap" id="dzxKunlik" aria-label="${L('Kunlik', 'На сегодня')}"></section>`);
     if (!hboUp) out.push(bannersHTML());   // Android ilova → Google Play (2026-11-29) + Telegram bot (2026-12-04), bitta qatorda
     // «Yuqori sifatli filmlar» — aniq 4K filmlar (UHD_IDS, js/common.js); 1 ta bo'lsa ham ko'rsatiladi
     { const l = uniq(MOVIES.filter(isHQ).sort((a, b) => is4k(b) - is4k(a)).filter(cardImg)); if (l.length) push(rowSec(L('Yuqori sifatli filmlar', 'Фильмы в высоком качестве'), '', l)); }
