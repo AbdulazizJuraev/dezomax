@@ -107,6 +107,13 @@
       "permission": "2026-12-27: foydalanuvchi aytdi — kanal egasidan ruxsat bor",
       "nopage": true,
       "country": "ru"
+    },
+    {
+      "id": 34608299,
+      "name": "Мультач — лучшие мультфильмы",
+      "kind": "multfilm",
+      "rights": "review",
+      "country": "ru"
     }
   ]
 }
