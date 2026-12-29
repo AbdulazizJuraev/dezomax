@@ -7076,6 +7076,23 @@ body:has(#hero[hidden]) #homeRows { padding-top: calc(var(--header-h, 64px) + 8p
 .rt-msg { flex-basis: 100%; margin: 2px 0 0; padding: 8px 12px; border-radius: 8px; background: rgba(251, 191, 36, .1); border: 1px solid rgba(251, 191, 36, .3); color: #fcd34d; font-size: 13.5px; }
 .player-wrap.rt-box { position: relative; aspect-ratio: 16 / 9; height: auto; background: #000; }
 .rt-box .rt-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* RuTube ustidagi DezoMax tugmalari (js/rutube.js rtControls) */
+.rtc { position: absolute; inset: 0; z-index: 3; }
+.rtc[hidden] { display: none; }
+.rtc button { border: 0; background: none; color: #fff; cursor: pointer; padding: 0; }
+.rtc .rtc-hit { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; }
+.rtc-big { width: 62px; height: 62px; border-radius: 50%; background: #c6ff3d; color: #0f0f0f; display: none; place-items: center; }
+.rtc-big svg { width: 30px; height: 30px; }
+.rtc.is-paused .rtc-big { display: grid; }
+.rtc-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 48px 12px 10px; background: linear-gradient(to top, #000 0%, #000 78%, transparent); color: #fff; font-size: 12px; font-weight: 700; transition: opacity .25s; }
+.rtc-bar button { flex: none; width: 30px; height: 30px; display: grid; place-items: center; }
+.rtc-bar svg { width: 22px; height: 22px; }
+.rtc-t { flex: none; white-space: nowrap; }
+.rtc .rtc-seek { flex: 1; min-width: 0; height: 4px; border-radius: 4px; -webkit-appearance: none; appearance: none; cursor: pointer; background: linear-gradient(to right, #c6ff3d var(--p, 0%), rgba(255, 255, 255, .28) var(--p, 0%)); }
+.rtc .rtc-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #c6ff3d; }
+.rtc .rtc-seek::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #c6ff3d; }
+.rtc.is-idle { cursor: none; }
+.rtc.is-idle .rtc-bar { opacity: 0; }
 .rt-error { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; gap: 12px; padding: 20px; text-align: center; background: rgba(0, 0, 0, .96); color: var(--text); font-size: 15px; }
 .rt-error p { margin: 0; max-width: 420px; }
 .rt-error div { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }

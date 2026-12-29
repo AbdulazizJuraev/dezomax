@@ -49,7 +49,84 @@ function rtParse(input) {
 }
 // saqlangan ID'dan oddiy (ko'rish) havola — admin maydoni va «RuTube'da ochish» uchun
 const rtWatchUrl = v => v.p ? `https://rutube.ru/video/private/${v.rt}/?p=${encodeURIComponent(v.p)}` : `https://rutube.ru/video/${v.rt}/`;
-const rtEmbedUrl = v => `https://rutube.ru/play/embed/${v.rt}${v.p ? `?p=${encodeURIComponent(v.p)}` : ''}`;
+const rtEmbedUrl = v => `https://rutube.ru/play/embed/${v.rt}?skinColor=c6ff3d${v.p ? `&p=${encodeURIComponent(v.p)}` : ''}`;
+
+/* ---------- RuTube ustida DezoMax tugmalari (2026-12-29) ----------
+   Video RuTube'ning rasmiy pleyerida o'ynaydi; boshqaruv uning postMessage API'si orqali. Panel faqat kinoning o'zi
+   o'ynayotganda/pauzada ko'rinadi: reklama paytida yoki vaqt kelmay qolsa yashirinadi — RuTube tugmalari (o'tkazib
+   yuborish va h.k.) bosiladigan bo'lib qoladi. */
+const rtClock = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+function rtControls(box) {
+  const frame = box.querySelector('.rt-frame');
+  const send = (type, data = {}) => frame.contentWindow?.postMessage(JSON.stringify({ type, data }), 'https://rutube.ru');
+  const ic = typeof YT_ICONS !== 'undefined' ? YT_ICONS : { play: '▶', pause: '❚❚', vol: '🔊', mute: '🔇', fs: '⛶' };
+  const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+  const el = document.createElement('div');
+  el.className = 'rtc';
+  el.hidden = true;
+  el.innerHTML = `
+    <button type="button" class="rtc-hit" aria-label="${ru ? 'Пауза / смотреть' : 'Pauza / ko‘rish'}"><span class="rtc-big">${ic.play}</span></button>
+    <div class="rtc-bar">
+      <button type="button" data-rtc="play" aria-label="${ru ? 'Пауза / смотреть' : 'Pauza / ko‘rish'}">${ic.pause}</button>
+      <span class="rtc-t"><b data-rtc="now">0:00</b> / <span data-rtc="dur">0:00</span></span>
+      <input type="range" class="rtc-seek" min="0" max="1000" value="0" aria-label="${ru ? 'Перемотка' : 'O‘tkazish'}">
+      <button type="button" data-rtc="mute" aria-label="${ru ? 'Звук' : 'Ovoz'}">${ic.vol}</button>
+      <button type="button" data-rtc="fs" aria-label="${ru ? 'На весь экран' : 'To‘liq ekran'}">${ic.fs}</button>
+    </div>`;
+  box.appendChild(el);
+  const q = s => el.querySelector(s);
+  const seek = q('.rtc-seek');
+  let dur = 0, playing = false, muted = false, ad = false, seeking = false, last = 0, idle = null, autoT = null;
+  const wake = () => { el.classList.remove('is-idle'); clearTimeout(idle); if (playing) idle = setTimeout(() => el.classList.add('is-idle'), 3000); };
+  const paint = () => {
+    el.classList.toggle('is-paused', !playing);
+    q('[data-rtc="play"]').innerHTML = playing ? ic.pause : ic.play;
+    q('[data-rtc="mute"]').innerHTML = muted ? ic.mute : ic.vol;
+  };
+  const toggle = () => { send(playing ? 'player:pause' : 'player:play'); wake(); };
+  q('.rtc-hit').addEventListener('click', toggle);
+  q('[data-rtc="play"]').addEventListener('click', toggle);
+  q('[data-rtc="mute"]').addEventListener('click', () => { muted = !muted; send(muted ? 'player:mute' : 'player:unMute'); paint(); wake(); });
+  q('[data-rtc="fs"]').addEventListener('click', () => { if (typeof ytToggleFullscreen === 'function') ytToggleFullscreen(box); else box.requestFullscreen?.(); });
+  seek.addEventListener('input', () => { seeking = true; q('[data-rtc="now"]').textContent = rtClock(seek.value / 1000 * dur); seek.style.setProperty('--p', seek.value / 10 + '%'); wake(); });
+  seek.addEventListener('change', () => { send('player:setCurrentTime', { time: seek.value / 1000 * dur }); seeking = false; });
+  el.addEventListener('pointermove', wake);
+  // reklama yoki yuklanish: kino vaqti 2,5 s kelmasa panel yashirinadi
+  const watch = setInterval(() => {
+    if (!el.isConnected) return clearInterval(watch);
+    if (playing && Date.now() - last > 2500) el.hidden = true;
+  }, 500);
+
+  box._rtMsg = (type, data = {}) => {
+    if (type === 'player:ready') {            // bitta bosishda boshlanadi; ovozli avtoijro taqiqlansa — ovozsiz
+      send('player:play');
+      autoT = setTimeout(() => { if (!last) { send('player:mute'); send('player:play'); } }, 2500);
+    }
+    if (type === 'player:adStart' || (type === 'player:rollState' && data.state === 'play')) { ad = true; el.hidden = true; }
+    if (type === 'player:adEnd' || (type === 'player:rollState' && data.state === 'complete')) ad = false;
+    if (data.duration > 0) dur = data.duration;
+    q('[data-rtc="dur"]').textContent = rtClock(dur);
+    if (type === 'player:volumeChange') { muted = !!data.muted; paint(); }
+    if (type === 'player:changeState') {
+      const was = playing;
+      // RuTube pauzani «pause» deb yuboradi; o'tkazish/buferlashda isPlaying o'zgarmaydi
+      playing = typeof data.isPlaying === 'boolean' ? data.isPlaying : data.state === 'playing';
+      if (!playing) el.classList.remove('is-idle');
+      if (was !== playing) { paint(); wake(); }
+    }
+    if (type === 'player:currentTime' && !ad && data.time > 0) {
+      last = Date.now(); clearTimeout(autoT);
+      el.hidden = false;
+      if (!seeking && dur) {
+        q('[data-rtc="now"]').textContent = rtClock(data.time);
+        seek.value = Math.round(data.time / dur * 1000);
+        seek.style.setProperty('--p', seek.value / 10 + '%');
+      }
+    }
+    if (type === 'player:playComplete') el.hidden = true;
+  };
+  paint();
+}
 
 /* Filmning faol videolari { ru: {rt, p}, ... } — ma'lumot qayta tekshiriladi (fayl qo'lda buzilgan bo'lsa ham xavfsiz) */
 function rtVideos(key) {
@@ -116,6 +193,7 @@ function rtPlay(box, v, title = '') {
     box.querySelector('.rt-slow').hidden = true;
   };
   box.querySelectorAll('.rt-retry').forEach(b => b.addEventListener('click', () => rtPlay(box, v, title)));
+  rtControls(box);
   window.dzTrack?.open('rutube', (v && v.rt) || title);
   if (navigator.onLine === false) { fail(); return; }
   let ready = false;
@@ -133,6 +211,7 @@ window.addEventListener('message', e => {
   const type = String((d && d.type) || '');
   const box = [...document.querySelectorAll('.rt-box')].find(b => b.querySelector('iframe')?.contentWindow === e.source);
   if (!box) return;
+  box._rtMsg?.(type, (d && d.data) || {});
   // playOptionsLoaded + detail (masalan «default_does_not_exists_video») — video yo'q / yopiq / embed taqiqlangan
   const detail = type === 'player:playOptionsLoaded' && d.data && d.data.playOptions && d.data.playOptions.detail;
   // ko'rish voronkasi (js/common.js dzTrack)

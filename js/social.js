@@ -149,6 +149,17 @@ function socShareUrl(m, part) {
   return 'https://dezomax.uz/' + path + (part > 1 ? `?part=${part}` : '');
 }
 
+/* Tugmalar qatori yonga suriladi (overflow), shuning uchun ichidagi menyu kesilib ko'rinmay qolardi —
+   menyuni ekranga nisbatan joylaymiz; sahifa surilsa yopiladi (2026-12-29) */
+function socFloat(menu, btn) {
+  const r = btn.getBoundingClientRect();
+  Object.assign(menu.style, { position: 'fixed', right: 'auto', bottom: 'auto', zIndex: 3000 });
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+  menu.style.top = (r.bottom + h + 8 > window.innerHeight && r.top - h - 8 > 0 ? r.top - h - 8 : r.bottom + 8) + 'px';
+  addEventListener('scroll', () => { menu.hidden = true; }, { once: true, capture: true, passive: true });
+}
+
 function initSocial(m, part, opts = {}) {
   const bar = document.getElementById('mvSocial');
   const stats = document.getElementById('mvStats');
@@ -264,7 +275,7 @@ function initSocial(m, part, opts = {}) {
     const more = bar.querySelector('#socMoreMenu');
     // telefondagi alohida tugmalar — «⋯» menyusidagi amalning o'zi
     bar.querySelectorAll('[data-yt]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); more.querySelector(`[data-more="${b.dataset.yt}"]`).click(); }));
-    bar.querySelector('#socMore').addEventListener('click', e => { e.stopPropagation(); bar.querySelector('#socMenu').hidden = true; more.hidden = !more.hidden; });
+    bar.querySelector('#socMore').addEventListener('click', e => { e.stopPropagation(); bar.querySelector('#socMenu').hidden = true; more.hidden = !more.hidden; if (!more.hidden) socFloat(more, e.currentTarget); });
     more.addEventListener('click', e => {
       const b = e.target.closest('[data-more]');
       if (!b) return;
@@ -293,6 +304,7 @@ function initSocial(m, part, opts = {}) {
         try { await navigator.share({ title: shareText, url: shareUrl }); return; } catch (er) { if (er && er.name === 'AbortError') return; }
       }
       menu.hidden = !menu.hidden;
+      if (!menu.hidden) socFloat(menu, e.currentTarget);
     });
     bar.querySelector('#socCopy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(shareUrl); }
