@@ -79,6 +79,30 @@ html.hbo body #h5Rows :is(.h5-top .h5-item, .h5-cw) .h5-poster.is-wide10 img:not
 html.hbo body #h5Rows .h5-poster.is-wide10 .h5-t10name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; position: absolute; z-index: 2; left: 34px; right: 12px; top: 70%; font-size: clamp(1.1rem, 2.4vw, 1.7rem); line-height: 1.15; font-weight: 800; color: #fff; text-align: center; text-transform: uppercase; }
 html.hbo body #h5Rows :is(.h5-top .h5-item, .h5-cw) .h5-poster img.h5-t10bg { filter: blur(16px) brightness(.45); transform: scale(1.2); }
 
+/* studiya karusellari — taxlam: bitta poster oldinda, orqasidagilarning cheti ko'rinadi (js/home5.js initDecks, 2026-12-29) */
+html.hbo body #h5Rows .h5-row.is-stack { display: grid !important; justify-items: center; overflow: hidden !important; touch-action: pan-y; cursor: grab; user-select: none; padding-block: 8px; }
+html.hbo body #h5Rows .h5-row.is-stack.is-drag { cursor: grabbing; }
+html.hbo body #h5Rows .h5-row.is-stack.is-stack > .h5-poster.h5-poster.h5-poster { grid-area: 1 / 1; position: relative; width: calc(100% - 40px) !important; max-width: 300px !important; aspect-ratio: 2 / 3 !important; height: auto !important; margin: 0 !important; overflow: hidden !important; border-radius: 16px !important; box-shadow: 0 16px 36px rgba(0, 0, 0, .7) !important; touch-action: pan-y; transition: transform .35s cubic-bezier(.2, .8, .3, 1), opacity .3s; }
+html.hbo body #h5Rows .h5-row.is-stack.is-drag > .h5-poster[data-pos="0"] { transition: none; }
+html.hbo body #h5Rows .h5-row.is-stack > .h5-poster img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover !important; -webkit-user-drag: none; }
+html.hbo body #h5Rows .h5-row.is-stack > .h5-poster[data-pos="0"] { z-index: 3; }
+html.hbo body #h5Rows .h5-row.is-stack > .h5-poster[data-pos="1"] { z-index: 2; transform: translateX(13px) scale(.94); filter: brightness(.6); }
+html.hbo body #h5Rows .h5-row.is-stack > .h5-poster[data-pos="2"] { z-index: 1; transform: translateX(24px) scale(.88); filter: brightness(.4); }
+html.hbo body #h5Rows .h5-row.is-stack > .h5-poster[data-pos="prev"] { z-index: 4; transform: translateX(-120%) rotate(-10deg); opacity: 0; pointer-events: none; }
+html.hbo body #h5Rows .h5-row.is-stack > .h5-poster[data-pos="rest"] { visibility: hidden; transform: translateX(24px) scale(.88); }
+.h5-decks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+html.hbo body #h5Rows .h5-decks .h5-head h2 { font-size: clamp(1.05rem, 2.2vw, 1.8rem) !important; }
+.h5-decks .h5-head { flex-wrap: wrap; row-gap: 2px; min-height: 3.2rem; }
+html.hbo body #h5Rows .h5-decks .h5-head { justify-content: flex-start; align-items: center; column-gap: 8px; }
+html.hbo body #h5Rows .h5-decks .h5-head .h5-all { flex: none; margin: 0; padding: 3px 9px; border-radius: 999px; background: rgba(184, 236, 74, .14); font-size: .72rem !important; line-height: 1.4; white-space: nowrap; }
+.h5-deck-nav { display: flex; align-items: center; width: max-content; margin: 10px auto 0; padding: 4px; gap: 2px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+.h5-deck-nav button { width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: #fff; cursor: pointer; transition: background .18s, color .18s, transform .12s; }
+.h5-deck-nav button:hover, .h5-deck-nav button:focus-visible { background: #b8ec4a; color: #0d0d0d; }
+.h5-deck-nav button:active { transform: scale(.9); }
+.h5-deck-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.h5-deck-num { min-width: 58px; text-align: center; font-size: .78rem; color: rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h5-deck-num b { color: #fff; font-size: .92rem; }
+
 /* 3-bosqich: HBO Max ilovasining bosh ekrani */
 .hbo-burger { display: none; }
 @media (max-width: 860px) {

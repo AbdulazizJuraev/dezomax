@@ -17,6 +17,7 @@ const state = {
   lang:      LANG_ROWS[params.get('lang')] ? params.get('lang') : '',   // ru | en — shu tildagi to'liq kinolar
   ch:        params.get('ch') || '',               // YouTube kanali (js/data-channels.js CHANNELS[].key) — faqat shu kanaldagi videolar
   studio:    params.get('studio') || '',           // kinostudiya — faqat rasmiy kanaldan kelgan treylerlar (js/common.js STUDIOS)
+  ids:       (params.get('ids') || '').split(',').map(Number).filter(Boolean),   // tanlangan kinolar (bosh sahifadagi kino olami → «Barchasi»)
   year:      params.get('year') || '',             // filtr: '2020-' | '2010-2019' | '-1989'
   rating:    +params.get('rating') || 0,           // filtr: 6 | 7 | 8 (va yuqori)
   dur:       params.get('dur') || ''               // davomiyligi: 's' (<90 daq) | 'm' (90–120) | 'l' (>120)
@@ -185,6 +186,7 @@ function filtered() {
   const hit = q ? matcher(q) : null;
 
   let list = MOVIES.filter(m => {
+    if (state.ids.length && !state.ids.includes(m.id)) return false;
     if (state.type === 'multfilm' ? !isCartoon(m) : state.type !== 'all' && (m.type !== state.type || (state.type === 'film' && isCartoon(m)))) return false;
     if (state.genre !== 'all' && !state.genre.split(',').some(g => m.genres.includes(g))) return false;
     if (state.dur) {
@@ -438,6 +440,7 @@ function update(pushUrl = true, keep = 0) {
   else if (state.lang)              h.textContent = LANG_ROWS[state.lang][LANG === 'ru' ? 1 : 0];
   else if (state.watch !== 'all')   h.textContent = t(state.watch === 'uz' ? 'watch.filterUz' : 'watch.filterTrailer');
   else if (state.studio && typeof studioOf === 'function' && studioOf(state.studio)) h.textContent = studioOf(state.studio).name + (LANG === 'ru' ? ' — официальные трейлеры' : ' — rasmiy treylerlar');
+  else if (state.ids.length && params.get('title')) h.textContent = params.get('title').slice(0, 60);
   else if (state.franchise !== 'all') h.textContent = t('row.' + state.franchise);
   else if (state.type !== 'all')    h.textContent = typeName(state.type);
   else if (state.genre !== 'all')   h.textContent = state.genre.split(',').map(genreName).join(', ');
@@ -463,6 +466,7 @@ function update(pushUrl = true, keep = 0) {
     if (state.franchise !== 'all') p.set('franchise', state.franchise);
     if (state.ch) p.set('ch', state.ch);
     if (state.studio) p.set('studio', state.studio);
+    if (state.ids.length) { p.set('ids', state.ids.join(',')); if (params.get('title')) p.set('title', params.get('title')); }
     if (state.lang) p.set('lang', state.lang);
     if (state.watch !== 'all') p.set('watch', state.watch);
     if (state.sort && state.sort !== defSort()) p.set('sort', state.sort);

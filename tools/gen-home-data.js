@@ -71,7 +71,7 @@ for (const list of SOURCES) {
 }
 M.filter(m => m.featured).forEach(m => pick.add(m.id));
 // «Yuqori sifatli filmlar» (4K) — js/common.js UHD_IDS bilan bir xil bo'lsin
-[2982, 21652, 10949, 21483, 8529, 10367, 21059, 21082, 21658, 21653, 21690, 10467, 8462].forEach(id => ids.has(id) && pick.add(id));
+[4818, 4817, 10377, 10376, 10375, 10374, 10373, 10372, 2982, 21652, 10949, 21483, 8529, 10367, 21059, 21082, 21658, 21653, 21690, 10467, 8462].forEach(id => ids.has(id) && pick.add(id));
 // studiyalar: har bir kanal franshizasidan bittadan (v4.js studioReady)
 const chFr = new Set();
 for (const m of M) if (m.ch && m.franchise && !chFr.has(m.franchise)) { chFr.add(m.franchise); pick.add(m.id); }
@@ -109,7 +109,7 @@ const STUDIO_FILMS = {
   pixar: ['история игрушек|o[ʻ‘\'`]?yinchoqlar tarixi|toy story', 'рататуй|ratatuy|ratatouille', 'суперсемейка|super oila|incredibles', 'бао|bao', 'элио|elio',
     '(?<!аэро)тачки|cars', 'в поисках немо|finding nemo', 'головоломка|inside out', 'тайна коко|coco', 'валл-и|wall-e', 'корпорация монстров|monsters inc'],
   dreamworks: ['шрек|шрэк|shrek', 'мадагаскар|madagaskar|madagascar', 'кунг-?фу панда|kung-?fu panda', 'etik kiygan mushuk|кот в сапогах|puss in boots', 'турбо|turbo',
-    'как приручить дракона|how to train your dragon', 'тролли|trolls', 'босс-молокосос|boss baby', 'мегамозг|megamind', 'семейка крудс|croods'],
+    'как приручить дракона|how to train your dragon', '(?<!муми-|муми )тролли|trolls', 'босс-молокосос|boss baby', 'мегамозг|megamind', 'семейка крудс|croods'],
   illumination: ['гадкий я|despicable me', 'minionlar|миньоны|minions', 'лоракс|loraks|lorax', 'kuyla|зверопой', 'uy hayvonlarining sirli hayoti|тайная жизнь домашних животных|secret life of pets', 'гринч|grinch'],
   bluesky: ['muzlik davri|ледниковый период|ice age', 'рио|rio', 'хортон|horton', 'эпик|epic', 'фердинанд|ferdinand']
 };

@@ -110,7 +110,7 @@
     if (card.classList.contains('is-land') ? r < 1.2 : r > .9) card.classList.add('is-fit');
     // tik qatorda kartalarning yarmidan ko'pi albom rasm bo'lib chiqsa — butun qator gorizontal kartalarga o'tadi
     const row = card.parentElement.closest('.h5-row, .h5-grid');
-    if (!row || row.classList.contains('is-land') || row.closest('.h5-top')) return;
+    if (!row || row.classList.contains('is-land') || row.classList.contains('is-stack') || row.closest('.h5-top')) return;
     const cards = row.querySelectorAll('.h5-poster');
     // yuklangan rasmlarning 1/3 dan ko'pi albom bo'lsa — qator albom (masalan Konsertlar; qolganlari lazy, hali yuklanmagan)
     const loaded = [...cards].filter(c => { const i = c.querySelector('img'); return i && i.complete && i.naturalWidth; }).length;
@@ -118,6 +118,66 @@
     row.classList.add('is-land');
     cards.forEach(c => { c.classList.add('is-land'); c.classList.remove('is-fit'); const i = c.querySelector('img'); if (i && i.complete) window.h5Fit(i); });
   };
+  /* Studiya taxlami: bitta poster oldinda, surilsa (yoki strelka/orqadagi karta bosilsa) keyingisi chiqadi (2026-12-29) */
+  const DECK_PAIRS = [['marvel', 'potter'], ['tf', 'dc'], ['disney', 'pixar'], ['dreamworks', 'illumination'], ['hq', 'trend']];
+  // «Barchasi» — katalogda aynan shu olamning kinolari (js/catalog.js ?ids=)
+  const olamHref = (name, list) => `catalog.html?ids=${list.map(m => m.id).join(',')}&title=${encodeURIComponent(name)}`;
+  function initDecks(box) {
+    // yonma-yon ikki ustun — ikkita boshqa kino olami (bittasi yo'q bo'lsa, qolgani yolg'iz turadi)
+    DECK_PAIRS.forEach(([x, y]) => {
+      const sx = box.querySelector(`.h5-row.u-${x}`)?.closest('section'), sy = box.querySelector(`.h5-row.u-${y}`)?.closest('section');
+      if (!sx || !sy || sx.querySelector('.h5-decks')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'h5-decks';
+      [sx, sy].forEach(sec => { const col = document.createElement('div'); col.append(...sec.children); wrap.append(col); });
+      sx.append(wrap);
+      sy.remove();
+    });
+    box.querySelectorAll('.h5-row.is-stack').forEach(row => {
+      const cards = [...row.querySelectorAll(':scope > .h5-poster')], n = cards.length;
+      if (n < 2 || row.dataset.deck) return;
+      row.dataset.deck = '1';
+      let cur = 0, x0 = null, y0 = 0, dx = 0, dragged = false;
+      const paint = () => cards.forEach((c, i) => {
+        const p = (i - cur + n) % n;
+        c.dataset.pos = p < 3 ? p : p === n - 1 ? 'prev' : 'rest';
+        c.tabIndex = p ? -1 : 0;
+        c.style.transform = '';
+      });
+      const count = () => { nav.firstElementChild.nextElementSibling.innerHTML = `<b>${cur + 1}</b> / ${n}`; };
+      const step = d => { cur = (cur + d + n) % n; paint(); count(); };
+      const nav = document.createElement('div');
+      nav.className = 'h5-deck-nav';
+      nav.innerHTML = [[-1, 'M15 5l-7 7 7 7', L('Oldingi', 'Назад')], [1, 'M9 5l7 7-7 7', L('Keyingi', 'Вперёд')]]
+        .map(([d, p, t]) => `<button type="button" data-step="${d}" aria-label="${t}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></button>`).join('<span class="h5-deck-num" aria-live="polite"></span>');
+      row.after(nav);
+      nav.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) step(+b.dataset.step); });
+      row.addEventListener('dragstart', e => e.preventDefault());
+      row.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; dx = 0; dragged = false; });
+      row.addEventListener('pointermove', e => {
+        if (x0 === null) return;
+        dx = e.clientX - x0;
+        if (!dragged && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - y0))) return;
+        if (!dragged) { dragged = true; row.dataset.drag = '1'; row.classList.add('is-drag'); try { row.setPointerCapture(e.pointerId); } catch {} }
+        cards[cur].style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
+      });
+      const end = e => {
+        if (x0 === null) return;
+        x0 = null; row.classList.remove('is-drag'); setTimeout(() => delete row.dataset.drag, 0);
+        if (dragged && e.type === 'pointerup' && Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); else paint();
+      };
+      row.addEventListener('pointerup', end);
+      row.addEventListener('pointercancel', end);
+      // surishdan keyingi bosish va orqadagi kartani bosish — sahifaga o'tmaydi
+      row.addEventListener('click', e => {
+        const c = e.target.closest('.h5-poster');
+        if (dragged || (c && c.dataset.pos !== '0')) { e.preventDefault(); e.stopPropagation(); if (!dragged && c) step(cards.indexOf(c) - cur); dragged = false; }
+      }, true);
+      paint();
+      count();
+    });
+  }
+
   const landRow = list => list.filter(m => !tallOf(m)).length * 2 >= list.length;
   /* TEST ?kp=1: keng kadri yo'q kino — saytdagi shu kinoning boshqa nusxasidan (yil + nom bir xil) TMDB keng kadri.
      Faqat TMDB rasmi olinadi (YouTube muqovalarida yozuvlar bo'ladi — haqiqiy kadr emas) */
@@ -165,7 +225,7 @@
   }
   const seeAll = L('Barchasi', 'Все');
   const headHTML = (t, all, pre = '', post = '') => `<div class="h5-head">${pre}<h2>${esc(t)}</h2>${post}${all ? `<a class="h5-all" href="${all}">${seeAll} ›</a>` : ''}</div>`;
-  const rowSec = (t, all, list, cls = '') => { const land = KP_ON || landRow(list);
+  const rowSec = (t, all, list, cls = '') => { const land = !cls.includes('is-stack') && (KP_ON || landRow(list));
     return `<section class="h5-sec h5-wrap">${headHTML(t, all)}<div class="h5-row${cls}${land ? ' is-land' : ''}">${list.map(m => posterHTML(m, '', land)).join('')}</div></section>`; };
   const gridSec = (t, all, list) => { const land = landRow(list);
     return `<section class="h5-sec h5-wrap">${headHTML(t, all)}<div class="h5-grid${land ? ' is-land' : ''}">${list.map(m => posterHTML(m, '', land)).join('')}</div></section>`; };
@@ -953,7 +1013,7 @@
     const byId = new Map(MOVIES.map(m => [m.id, m]));
     const list = (window.DZX_MARVEL && window.DZX_MARVEL.length ? window.DZX_MARVEL : MARVEL_HOME).map(id => byId.get(id)).filter(m => m && hasFilm(m) && wideAny(m, 'w500'));
     if (list.length < 6) return '';
-    return rowSec(L('Marvel filmlari', 'Фильмы Marvel'), 'marvel.html', list);
+    return rowSec(L('Marvel filmlari', 'Фильмы Marvel'), 'marvel.html', list, ' is-stack u-marvel');
   }
   /* Boshqa studiyalar qatorlari — Marvel tagida (preview, 2026-12-20); ro'yxat window.DZX_STUDIOS, faqat to'liq filmlar */
   function studioRowsHTML() {
@@ -961,9 +1021,11 @@
     // Transformerlar — qismlar tartibida (2026-12-20)
     const byId = new Map(MOVIES.map(m => [m.id, m]));
     const tf = [2205, 2436, 2343, 2613, 2924, 10296].map(id => byId.get(id)).filter(m => m && hasFilm(m));
-    return (tf.length < 3 ? '' : rowSec(L('Transformerlar', 'Трансформеры'), '', tf)) + KS.filter(([k]) => k !== 'marvel').map(([k, n]) => {
+    // Garri Potter — Marvel yonidagi ustun (2026-12-29)
+    const hp = [4818, 4817, 10377, 10376, 10375, 10374, 10373, 10372].map(id => byId.get(id)).filter(m => m && hasFilm(m));
+    return (hp.length < 3 ? '' : rowSec(L('Garri Potter', 'Гарри Поттер'), olamHref(L('Garri Potter', 'Гарри Поттер'), hp), hp, ' is-stack u-potter')) + (tf.length < 3 ? '' : rowSec(L('Transformerlar', 'Трансформеры'), olamHref(L('Transformerlar', 'Трансформеры'), tf), tf, ' is-stack u-tf')) +KS.filter(([k]) => k !== 'marvel').map(([k, n]) => {
       const list = ksList(k).filter(hasFilm);
-      return list.length < 3 ? '' : rowSec(L(`${n} filmlari`, `Фильмы ${n}`), '', list);
+      return list.length < 3 ? '' : rowSec(L(`${n} filmlari`, `Фильмы ${n}`), k === 'dc' ? 'catalog.html?franchise=dc' : olamHref(L(`${n} filmlari`, `Фильмы ${n}`), list), list, ` is-stack u-${k}`);
     }).join('');
   }
   function nyHTML() {
@@ -1091,11 +1153,11 @@
     out.push('<div id="dzxShorts"></div>');   // Shorts — pastki menyudan shu yerga ko'chdi (2026-12-11), fillShorts() to'ldiradi
     if (!hboUp) out.push(bannersHTML());   // Android ilova → Google Play (2026-11-29) + Telegram bot (2026-12-04), bitta qatorda
     // «Yuqori sifatli filmlar» — aniq 4K filmlar (UHD_IDS, js/common.js); 1 ta bo'lsa ham ko'rsatiladi
-    { const l = uniq(MOVIES.filter(isHQ).sort((a, b) => is4k(b) - is4k(a)).filter(cardImg)); if (l.length) push(rowSec(L('Yuqori sifatli filmlar', 'Фильмы в высоком качестве'), '', l)); }
+    { const l = uniq(MOVIES.filter(isHQ).sort((a, b) => is4k(b) - is4k(a)).filter(cardImg)); const t = L('Yuqori sifatli filmlar', 'Фильмы в высоком качестве'); if (l.length) push(rowSec(t, l.length <= 150 ? olamHref(t, l) : '', l, ' is-stack u-hq')); }
     const trending = take('trending'), uzbek = take('uzbek'), popular = take('popular') || take('top'), fresh = take('new');
     const series = take('series'), cartoons = take('cartoons'), tahlil = take('tahlil'), studios = take('studios');
     take('top');
-    if (trending) { const l = listOf(trending); if (l.length >= 4) push(rowSec(L('Hozir trendda', 'Сейчас в тренде'), ROW_SOURCES.trending.all, l)); }
+    if (trending) { const l = listOf(trending); if (l.length >= 4) push(rowSec(L('Hozir trendda', 'Сейчас в тренде'), ROW_SOURCES.trending.all, l, ' is-stack u-trend')); }
     // «Siz uchun Qiziqarli» va «Janr bo'yicha» — bitta qatorda yonma-yon (telefonda 2 ustun; foydalanuvchi so'rovi, 2026-12-05).
     // Kompyuterda .h5-duo «display: contents» — bo'limlar avvalgidek alohida, keng ko'rinishda.
     { const f = funHTML(), g = genresHTML(); push(f && g ? `<div class="h5-duo">${f}${g}</div>` : f || g); }
@@ -1157,6 +1219,7 @@
     }
     if (typeof Ads !== 'undefined') Ads.fill(box);
     fanSpin(box);
+    initDecks(box);
     box.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => {
       topDays = +b.dataset.days;
       box.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('is-on', x === b));
@@ -1433,7 +1496,7 @@
   /* panel qayerga qo'yiladi: bir qatorli lentada — lentadan keyin; ko'p qatorli to'rda (Yangi kinolar) — shu qatordagi oxirgi kartadan keyin */
   const kpAnchor = card => {
     const g = card.closest('.h5-grid');
-    if (!g) return card.closest('.h5-row');
+    if (!g) return card.closest('.h5-decks') || card.closest('.h5-row');
     if (getComputedStyle(g).display !== 'grid') return g;   // telefonda to'r — gorizontal lenta: panel lentaning ostida
     let last = card;
     for (let n = card.nextElementSibling; n && !n.classList.contains('kp-x') && Math.abs(n.offsetTop - card.offsetTop) < 4; n = n.nextElementSibling) last = n;
@@ -1468,6 +1531,9 @@
     // barcha kino kartalari: asosiy qatorlar, Yangi kinolar, TOP 10, Kino studiyalar (treylerlar — o'z sahifasiga)
     const card = e.target.closest('#h5Rows .h5-row > .h5-poster[data-id], .h5-grid > .h5-poster[data-id], #h5T10 .h5-poster[data-id], #h5KsRow .h5-ks-c[href*="id="]');
     if (!card || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    // taxlamda: surishdan keyingi bosish va orqadagi karta panel ochmaydi
+    const deck = card.closest('.h5-row.is-stack');
+    if (deck && (deck.dataset.drag || card.dataset.pos !== '0')) return;
     const id = +card.dataset.id || +((card.getAttribute('href') || '').match(/[?&]id=(\d+)/) || [])[1];
     const m = MOVIES.find(x => x.id === id);
     if (!m) return;
