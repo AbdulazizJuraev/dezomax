@@ -106,8 +106,11 @@ function parseDesc(d) {
 }
 /* Qism: «Чемпионы – 24 серия – Глеболизация», «Енотки - 103 серия - Редко и часто - Союзмультфильм»,
    «Председатель. Серия 2», «Время выбрало нас, 1 серия» → { show, n, title } */
-function parseEpisode(raw) {
+function parseEpisode(raw, seasons) {
   const t = String(raw || '').split(/\s+\|\s+/)[0].replace(/^[^\p{L}\p{N}«"]+/u, '').replace(/\s*[–—-]\s*Союзмультфильм\s*$/i, '').replace(/\s*\([^()]*\)\s*$/, '').trim();
+  // «Геркулес 2 сезон 5 серия «Дело Прометея»» — mavsumlar bitta serialga (2026-12-29)
+  const se = t.match(/^(.+?)[.,]?\s+(\d{1,2})\s*сезон[.,]?\s+(\d{1,4})\s*серия\s*(?:[«"(].*)?$/i);
+  if (se && seasons) return { show: se[1].trim(), s: +se[2], n: +se[3], title: t };
   // «Чемпионы – 24 серия – …», «Ну, Погоди! – 96 выпуск – …», «Оранжевая корова - 207 серия. …»
   let m = t.match(/^(.+?)\s*[–—-]\s*(\d{1,4})\s*(?:серия|выпуск)(?![а-яё])\s*(?:[.–—-]\s*(.+))?$/i);
   if (m) return { show: m[1].trim(), n: +m[2], title: t };
@@ -117,6 +120,9 @@ function parseEpisode(raw) {
   // «Время выбрало нас, 1 серия»
   m = t.match(/^(.+?)[.,]?\s+(\d{1,3})(?:-я)?\s*серия\s*$/i);
   if (m) return { show: m[1].trim(), n: +m[2], title: t };
+  // «Байки Мэтра 10 серия «Мэтр в небе»»
+  m = t.match(/^(.+?)[.,]?\s+(\d{1,4})\s*серия\s*[«"].*$/i);
+  if (m && seasons) return { show: m[1].trim(), n: +m[2], title: t };
   // «Ну, погоди! Сборник серий 27-36», «Умка. Сборник серий 67-76»
   m = t.match(/^(.+?)[.,]?\s*Сборник\s+(?:серий|выпусков)\s*(\d{1,4})/i);
   if (m) return { show: m[1].trim(), n: +m[2] - 0.5, title: t };
@@ -201,6 +207,38 @@ if (typeof MOVIES !== 'undefined') for (var _j = 0; _j < MOVIES.length; _j++) { 
 `);
 }
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(P(f), 'utf8')); } catch { return d; } };
+
+// «N сезон M серия «…»» shakli faqat shu kanallarda guruhlanadi (boshqalarida egasi so'ramaguncha o'zgarmaydi)
+const SEASON_CHANNELS = new Set(['34608299']);   // Мультач
+function groupSerials(items) {
+  /* 3) Seriallar va multseriallar: bir shou qismlari bitta yozuvga (asosiy — eng kichik qism, parts — tartib bilan).
+     Har ishda butun ro'yxat qayta guruhlanadi — keyin chiqqan yangi qismlar ham o'z serialiga qo'shiladi. */
+  // qismning asl nomi: yangi qo'shilgani — rt.raw (RuTube nomi), avvalgi serial boshi — rt.epTitle, qolgani — o'z nomi
+  const groups = new Map();
+  for (const m of items) {
+    if (!m.rt) continue;
+    const own = m.rt.epTitle || m.title.ru;
+    const ch = (String(m.source?.url || '').match(/channel\/(\d+)/) || [])[1] || '';
+    const ep = parseEpisode(m.rt.raw || own, SEASON_CHANNELS.has(ch));
+    delete m.parts; delete m.rt.group; delete m.rt.showTitle; delete m.rt.epTitle;
+    if (!ep) continue;
+    if (m.rt.raw) m.title = { uz: ep.title, ru: ep.title };
+    else if (own !== m.title.ru) m.title = { uz: own, ru: own };
+    const g = `${ch}:${key(ep.show)}`;
+    (groups.get(g) || groups.set(g, []).get(g)).push({ m, ep });
+  }
+  for (const eps of groups.values()) {
+    if (eps.length < 2) continue;
+    const sn = e => e.ep.s ?? e.m.rt.season ?? 0, en = e => (e.ep.s != null ? e.ep.n : e.m.rt.ep || e.ep.n);
+    eps.sort((a, b) => sn(a) - sn(b) || en(a) - en(b));
+    const head = eps[0].m;
+    head.parts = eps.map(e => e.m.id);
+    head.rt.epTitle = head.title.ru;           // keyingi ishda qayta guruhlash uchun asl qism nomi
+    head.title = { uz: eps[0].ep.show, ru: eps[0].ep.show };
+    if (eps.some(e => e.m.rt.serial)) for (const e of eps) if (e.m.type === 'film') e.m.type = 'serial';
+  }
+  for (const m of items) if (m.rt) delete m.rt.raw;
+}
 
 async function main() {
   const t0 = Date.now();
@@ -347,32 +385,7 @@ async function main() {
     T.published++; src.published++; state.seen[v.id] = 'published'; usedRt.add(v.id);
   }
 
-  /* 3) Seriallar va multseriallar: bir shou qismlari bitta yozuvga (asosiy — eng kichik qism, parts — tartib bilan).
-     Har ishda butun ro'yxat qayta guruhlanadi — keyin chiqqan yangi qismlar ham o'z serialiga qo'shiladi. */
-  // qismning asl nomi: yangi qo'shilgani — rt.raw (RuTube nomi), avvalgi serial boshi — rt.epTitle, qolgani — o'z nomi
-  const groups = new Map();
-  for (const m of items) {
-    if (!m.rt) continue;
-    const own = m.rt.epTitle || m.title.ru;
-    const ep = parseEpisode(m.rt.raw || own);
-    delete m.parts; delete m.rt.group; delete m.rt.showTitle; delete m.rt.epTitle;
-    if (!ep) continue;
-    if (m.rt.raw) m.title = { uz: ep.title, ru: ep.title };
-    else if (own !== m.title.ru) m.title = { uz: own, ru: own };
-    const ch = (String(m.source?.url || '').match(/channel\/(\d+)/) || [])[1] || '';
-    const g = `${ch}:${key(ep.show)}`;
-    (groups.get(g) || groups.set(g, []).get(g)).push({ m, ep });
-  }
-  for (const eps of groups.values()) {
-    if (eps.length < 2) continue;
-    eps.sort((a, b) => (a.m.rt.season || 0) - (b.m.rt.season || 0) || (a.m.rt.ep || a.ep.n) - (b.m.rt.ep || b.ep.n));
-    const head = eps[0].m;
-    head.parts = eps.map(e => e.m.id);
-    head.rt.epTitle = head.title.ru;           // keyingi ishda qayta guruhlash uchun asl qism nomi
-    head.title = { uz: eps[0].ep.show, ru: eps[0].ep.show };
-    if (eps.some(e => e.m.rt.serial)) for (const e of eps) if (e.m.type === 'film') e.m.type = 'serial';
-  }
-  for (const m of items) if (m.rt) delete m.rt.raw;
+  groupSerials(items);
 
   /* 4) Saytdagilarni qayta tekshirish: eng eski tekshirilganlari; 2 marta ketma-ket ishlamasa — saytdan olinadi */
   const old = items.slice().sort((a, b) => String(a.rt?.checked || '').localeCompare(String(b.rt?.checked || ''))).filter(m => m.rt && m.rt.checked !== today).slice(0, RECHECK);
@@ -428,5 +441,5 @@ async function main() {
 }
 
 // tools/yt-studio-import.js ham shu fayl bilan ishlaydi
-module.exports = { check, pool, readRutubeFile, writeRutubeFile, loadSite, readJSON, key, slugOf };
+module.exports = { groupSerials, check, pool, readRutubeFile, writeRutubeFile, loadSite, readJSON, key, slugOf };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
