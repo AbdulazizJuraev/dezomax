@@ -7876,6 +7876,9 @@ body.dzx-mini #playerBox { visibility: visible; position: fixed !important; righ
   aspect-ratio: 16/9; margin: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 12px 34px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .12); }
 body.dzx-mini #playerBox > :not(.dzx-mini-bar) { width: 100% !important; height: 100% !important; }
 .dzx-mini-bar { position: absolute; top: 6px; right: 6px; z-index: 50; display: flex; gap: 6px; }
+/* kichik oyna suriladi (js/movie.js) */
+body.dzx-mini #playerBox { cursor: move; touch-action: none; user-select: none; }
+.dzx-mini-bar .dzx-mini-move { cursor: move; }
 .dzx-mini-bar button { width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .65); display: grid; place-items: center; cursor: pointer; }
 .dzx-mini-bar svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) {

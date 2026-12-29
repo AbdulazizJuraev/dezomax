@@ -1132,7 +1132,8 @@ if (window.dzxData && !dzxData.has(movieId)) {
     document.body.classList.add('dzx-mini');
     bar = document.createElement('div');
     bar.className = 'dzx-mini-bar';
-    bar.innerHTML = `<button type="button" data-mini="open" aria-label="${LANG === 'ru' ? 'Вернуться к фильму' : 'Kinoga qaytish'}"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`
+    bar.innerHTML = `<button type="button" class="dzx-mini-move" aria-label="${LANG === 'ru' ? 'Переместить' : 'Surish'}"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>`
+      + `<button type="button" data-mini="open" aria-label="${LANG === 'ru' ? 'Вернуться к фильму' : 'Kinoga qaytish'}"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`
       + `<button type="button" data-mini="close" aria-label="${LANG === 'ru' ? 'Закрыть' : 'Yopish'}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
     document.getElementById('playerBox').appendChild(bar);
     history.pushState({ dzxShell: 1 }, '', url);
@@ -1147,9 +1148,45 @@ if (window.dzxData && !dzxData.has(movieId)) {
     }
     shell.remove(); bar && bar.remove(); shell = bar = null;
     document.body.classList.remove('dzx-mini');
+    ['left', 'top', 'right', 'bottom'].forEach(k => document.getElementById('playerBox')?.style.removeProperty(k));
     history.replaceState(null, '', movieUrl);
     document.title = movieTitle;
   }
+  /* Kichik oynani sichqoncha (yoki barmoq) bilan ekran bo'ylab surish. YouTube/RuTube iframe'i hodisalarni
+     o'zi yutadi — ularda «surish» tugmasidan ushlanadi. Surilgandan keyingi bosish pleyerga o'tmaydi (pauza bo'lmaydi). */
+  let drag = null, dragged = false;
+  const place = (box, x, y) => {
+    const r = box.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight;
+    box.style.left = Math.max(0, Math.min(x, W - r.width)) + 'px';
+    box.style.top = Math.max(0, Math.min(y, H - r.height)) + 'px';
+    box.style.right = box.style.bottom = 'auto';
+  };
+  document.addEventListener('pointerdown', e => {
+    dragged = false;
+    const box = shell && e.target.closest('#playerBox');
+    if (!box || e.button || e.target.closest('[data-mini], input, [role="slider"]')) return;
+    const r = box.getBoundingClientRect();
+    drag = { box, id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    if (!dragged) { dragged = true; try { drag.box.setPointerCapture(e.pointerId); } catch {} }
+    e.preventDefault();
+    place(drag.box, e.clientX - drag.dx, e.clientY - drag.dy);
+  }, true);
+  const drop = () => { drag = null; };
+  document.addEventListener('pointerup', drop, true);
+  document.addEventListener('pointercancel', drop, true);
+  document.addEventListener('dragstart', e => { if (shell && e.target.closest?.('#playerBox')) e.preventDefault(); }, true);
+  window.addEventListener('click', e => {
+    if (dragged && e.target.closest?.('#playerBox')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    dragged = false;
+  }, true);
+  window.addEventListener('resize', () => {
+    const box = shell && document.getElementById('playerBox');
+    if (box && box.style.left) place(box, parseFloat(box.style.left), parseFloat(box.style.top));
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mini]');
     if (b) { e.preventDefault(); e.stopPropagation(); leave(b.dataset.mini); return; }
