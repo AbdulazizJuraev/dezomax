@@ -42,14 +42,21 @@ function matchesQ(hay, q) {
   return matchesQ.re.test(hay);
 }
 
+/* Chiziqcha, ikki nuqta, qo'shtirnoq farqi yo'qoladi: «mumi trolli» = «Муми-тролли» (2026-12-29) */
+const sNorm = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
 /* Qidiruv matni har kino uchun bir marta tayyorlanadi (20 000+ kinoda har harfda qayta hisoblash sekin) */
 const SEARCH_TEXT = new WeakMap();
 function searchTextOf(m) {
   let s = SEARCH_TEXT.get(m);
   if (!s) {
+    // serial kartasi ichidagi qismlar nomi bo'yicha ham topiladi (2026-12-29)
+    const ids = (m.parts || []).filter(id => id !== m.id);
+    const parts = typeof PART_MOVIES === 'undefined' ? [] : ids.map(id => PART_MOVIES.get(id)).filter(Boolean);
     s = {
-      titles: norm([m.title.uz, m.title.ru, ...(m.tags || [])].join(' ')),
-      rest: norm([
+      eps: sNorm(parts.map(p => p.title.uz + ' ' + p.title.ru).join(' | ')),
+      titles: sNorm([m.title.uz, m.title.ru, ...(m.tags || [])].join(' ')),
+      rest: sNorm([
         m.director || '', String(m.year || ''), m.franchise || '', m.source?.name || '',
         ...(m.cast || []),
         ...m.genres.map(g => { const x = GENRES.find(y => y.id === g); return x ? x.uz + ' ' + x.ru : g; }),
@@ -58,18 +65,19 @@ function searchTextOf(m) {
         m.franchise === 'hind' ? 'hind hindiston india bollywood' : ''
       ].join(' '))
     };
-    SEARCH_TEXT.set(m, s);
+    // qismlar hali yuklanmagan bo'lsa — keyingi qidiruvda qayta tayyorlanadi
+    if (parts.length === ids.length || (window.dzxData && window.dzxData.done)) SEARCH_TEXT.set(m, s);
   }
   return s;
 }
 
 function searchMovies(query) {
-  const q = norm(query);
+  const q = sNorm(query);
   if (!q) return [];
   // 12-23: kino tahlillari (kanal videolari) qidiruvda chiqmaydi — faqat o'z bo'limida («Kino tahlillari»)
   return MOVIES.filter(m => !isTrailerOnly(m) && !isExtraVideo(m)).map(m => {
-    const { titles, rest } = searchTextOf(m);
-    const score = matchesQ(titles, q) ? (titles.startsWith(q) ? 3 : 2) : matchesQ(rest, q) ? 1 : 0;
+    const { titles, rest, eps } = searchTextOf(m);
+    const score = matchesQ(titles, q) ? (titles.startsWith(q) ? 3 : 2) : matchesQ(rest, q) || (q.length > 3 && eps.includes(q)) ? 1 : 0;
     return { m, score };
   }).filter(x => x.score)
     // kinolar birinchi, kanal videolari (tahlillar) — ulardan keyin

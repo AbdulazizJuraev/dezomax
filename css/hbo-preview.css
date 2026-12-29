@@ -95,13 +95,22 @@ html.hbo body #h5Rows .h5-decks .h5-head h2 { font-size: clamp(1.05rem, 2.2vw, 1
 .h5-decks .h5-head { flex-wrap: wrap; row-gap: 2px; min-height: 3.2rem; }
 html.hbo body #h5Rows .h5-decks .h5-head { justify-content: flex-start; align-items: center; column-gap: 8px; }
 html.hbo body #h5Rows .h5-decks .h5-head .h5-all { flex: none; margin: 0; padding: 3px 9px; border-radius: 999px; background: rgba(184, 236, 74, .14); font-size: .72rem !important; line-height: 1.4; white-space: nowrap; }
-.h5-deck-nav { display: flex; align-items: center; width: max-content; margin: 10px auto 0; padding: 4px; gap: 2px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
-.h5-deck-nav button { width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: #fff; cursor: pointer; transition: background .18s, color .18s, transform .12s; }
+/* telefon: posterlar ustunni deyarli to'liq egallaydi */
+@media (max-width: 560px) {
+  .h5-decks { margin-inline: -9px; gap: 6px; }
+  .h5-decks .h5-head { padding-inline: 8px; }
+  html.hbo body #h5Rows .h5-decks .h5-row.is-stack.is-stack > .h5-poster.h5-poster.h5-poster { width: calc(100% - 16px) !important; border-radius: 14px !important; }
+  html.hbo body #h5Rows .h5-decks .h5-row.is-stack > .h5-poster[data-pos="1"] { transform: translateX(10px) scale(.94); }
+  html.hbo body #h5Rows .h5-decks .h5-row.is-stack > .h5-poster[data-pos="2"],
+  html.hbo body #h5Rows .h5-decks .h5-row.is-stack > .h5-poster[data-pos="rest"] { transform: translateX(16px) scale(.88); }
+}
+.h5-deck-nav { display: flex; align-items: center; width: max-content; margin: 6px auto 0; padding: 2px; gap: 0; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+.h5-deck-nav button { width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: #fff; cursor: pointer; transition: background .18s, color .18s, transform .12s; }
 .h5-deck-nav button:hover, .h5-deck-nav button:focus-visible { background: #b8ec4a; color: #0d0d0d; }
 .h5-deck-nav button:active { transform: scale(.9); }
-.h5-deck-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.h5-deck-num { min-width: 58px; text-align: center; font-size: .78rem; color: rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.h5-deck-num b { color: #fff; font-size: .92rem; }
+.h5-deck-nav svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.h5-deck-num { min-width: 42px; text-align: center; font-size: .66rem; color: rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h5-deck-num b { color: #fff; font-size: .74rem; }
 
 /* 3-bosqich: HBO Max ilovasining bosh ekrani */
 .hbo-burger { display: none; }
@@ -356,3 +365,134 @@ html.hbo body .h5-dots i.is-on { width: 34px; background: rgba(255, 255, 255, .2
 html.hbo body .h5-dots i.is-on::after { content: ''; position: absolute; inset: 0; background: #4BC90C; box-shadow: 0 0 8px rgba(75, 201, 12, .8); transform-origin: left; animation: dzFill var(--hd, 8s) linear forwards; }
 @keyframes dzFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { html.hbo body .h5-dots i.is-on::after { animation: none; } }
+
+/* telefon: bosh poster — yozuvlar ixcham, poster ostida qora bo'lak qolmaydi (2026-12-29) */
+@media (max-width: 560px) {
+  html.hbo body .h5-hero { background: #0f0f0f !important; }
+  html.hbo body .h5-hero::after { display: none; }
+  html.hbo body .h5-hero .h5-hero-body { padding-bottom: 8px; }
+  html.hbo body .h5-hero .h5-title { font-size: 1.65rem !important; line-height: 1.08; margin: 0 0 2px; }
+  html.hbo body .h5-hero .h5-title .hbo-thin.is-sub { font-size: .56em; line-height: 1.1; margin-top: 0; }
+  html.hbo body .h5-hero .h5-hero-body > * { margin-block: 0; }
+  html.hbo body .h5-hero .h5-hero-body { gap: 0; }
+  html.hbo body .h5-hero .h5-meta { font-size: .66rem; line-height: 1.3; gap: 0 8px; margin: 3px 0 7px; }
+  html.hbo body .h5-hero .h5-meta > * { font-size: inherit; }
+  html.hbo body .h5-hero .h5-acts { gap: 8px; }
+  html.hbo body .h5-hero .h5-btn { font-size: .78rem; min-height: 0; height: 36px; padding-block: 0; }
+  html.hbo body .h5-hero .h5-btn.is-ic { width: 36px; padding-inline: 0; justify-content: center; }
+  html.hbo body .h5-hero .h5-btn svg { width: 15px; height: 15px; }
+  html.hbo body .h5-hero .h5-dots { margin-top: 8px; }
+}
+
+/* telefon: ilova va bot bannerlari ixcham — belgi va sarlavha yonma-yon, ostida yupqa tugma (2026-12-29) */
+@media (max-width: 560px) {
+  html.hbo body .h5-gp-row > .h5-gplay.h5-gplay { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; text-align: left; gap: 8px 10px; padding: 10px 12px; border-radius: 16px; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-ic { width: 40px; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-copy { width: auto; justify-items: start; gap: 2px; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-eye { font-size: .56rem; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-copy strong { font-size: .92rem; line-height: 1.15; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-txt { display: none; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-btn { grid-column: 1 / -1; width: 100%; box-sizing: border-box; justify-content: center; gap: 8px; padding: 5px 12px; border-radius: 10px; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-btn svg { width: 17px; height: 17px; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-btn span { font-size: .8rem; }
+  html.hbo body .h5-gp-row .h5-gplay .h5-gplay-btn small { font-size: .5rem; }
+}
+
+/* juft taxlamlar: sarlavha ikki qatorga tushsa ham, ikkala ustun bir chiziqdan boshlanadi (2026-12-29) */
+.h5-decks { align-items: stretch; }
+.h5-decks > div { display: flex; flex-direction: column; min-width: 0; }
+html.hbo body #h5Rows .h5-decks > div > .h5-head { flex: 1 0 auto; align-content: flex-start; }
+
+/* «Cheksiz tomosha» — telefonda ixcham, markazlashgan, zamonaviy (2026-12-29) */
+@media (max-width: 560px) {
+  html.hbo body .h5-fan { min-height: 0; padding: 22px 16px 18px; border-radius: 22px; border: 1px solid rgba(139, 224, 78, .22); background: radial-gradient(120% 70% at 50% 0%, rgba(139, 224, 78, .22), transparent 70%), radial-gradient(90% 60% at 50% 100%, rgba(47, 191, 74, .16), transparent 70%), #101310 !important; }
+  html.hbo body .h5-fan h2 { font-size: .98rem !important; line-height: 1.4; margin: 0 0 8px; text-align: center; }
+  html.hbo body .h5-fan h2 b { font-size: 1.75rem; line-height: 1.1; margin-bottom: 6px; background: linear-gradient(100deg, #e4ff5c, #8be04e 55%, #2fbf4a); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  html.hbo body .h5-fan h2 em.h5-fan-more { display: inline; font-size: 1em; text-align: center; }
+  html.hbo body .h5-fan p { font-size: .76rem; line-height: 1.45; margin: 0 auto; max-width: 28ch; text-align: center; color: rgba(255, 255, 255, .62); }
+  html.hbo body .h5-fan .h5-fan-cards { height: 200px; margin: 4px -16px 0; }
+  html.hbo body .h5-fan .h5-fan-c { width: 102px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 10px 24px rgba(0, 0, 0, .55); }
+  html.hbo body .h5-fan .h5-fan-c span { top: 6px; left: 6px; font-size: .62rem; gap: 4px; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, .55); }
+  html.hbo body .h5-fan .h5-fan-c span svg { width: 11px; height: 11px; }
+  html.hbo body .h5-fan .h5-sq { align-self: center; margin-top: 4px; padding: 10px 30px; font-size: .84rem; border-radius: 999px; background: linear-gradient(135deg, #e4ff5c 0%, #8be04e 52%, #2fbf4a 100%); color: #08110a; box-shadow: 0 6px 18px rgba(75, 201, 12, .4); }
+}
+
+/* «Bitta sayt - barcha ekranlarda» — telefonda: qurilmalar tepada, matn o'rtada, ikki tugma yonma-yon (2026-12-29) */
+@media (max-width: 560px) {
+  html.hbo body .h5-ae.h5-ae { display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 0 16px 16px; gap: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, .1) !important; border-radius: 22px; background: linear-gradient(180deg, #16241a 0%, #0e130f 55%, #101010 100%) !important; box-shadow: none !important; text-align: center; }
+  html.hbo body .h5-ae.h5-ae::before, html.hbo body .h5-ae.h5-ae::after { display: none; }
+  html.hbo body .h5-ae .h5-ae-devs { order: -1; position: relative; inset: auto; align-self: stretch; width: auto; height: 150px; margin: 12px 0 10px; transform: none; }
+  html.hbo body .h5-ae .h5-ae-copy { display: block; width: auto; max-width: none; margin: 0; padding: 0; text-align: center; }
+  html.hbo body .h5-ae .h5-ae-eye { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 999px; background: rgba(139, 224, 78, .14); color: #a9ea6b; font-size: .6rem; font-weight: 700; letter-spacing: .1em; }
+  html.hbo body .h5-ae .h5-ae-copy h2 { margin: 0 0 6px; font-size: 1.25rem !important; line-height: 1.2; text-align: center; }
+  html.hbo body .h5-ae .h5-ae-copy p { margin: 0 auto 12px; max-width: 30ch; font-size: .74rem; line-height: 1.45; color: rgba(255, 255, 255, .6); text-align: center; }
+  html.hbo body .h5-ae .h5-ae-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-self: stretch; width: auto; margin: 0; padding: 0; }
+  html.hbo body .h5-ae .h5-ae-btns > a { display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; width: auto; min-width: 0; height: 38px; margin: 0; padding: 0 8px; border-radius: 999px; font-size: .76rem; line-height: 1.15; white-space: nowrap; }
+  html.hbo body .h5-ae .h5-ae-btns .h5-ae-go { background: linear-gradient(135deg, #e4ff5c 0%, #8be04e 52%, #2fbf4a 100%); color: #08110a; border: 0; }
+  html.hbo body .h5-ae .h5-ae-btns .h5-ae-go svg { width: 12px; height: 12px; }
+  html.hbo body .h5-ae .h5-ae-btns .h5-ae-tg { flex-direction: row; gap: 4px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: #fff; }
+  html.hbo body .h5-ae .h5-ae-btns .h5-ae-tg.h5-ae-tg { font-size: 0; gap: 0; }
+  html.hbo body .h5-ae .h5-ae-btns .h5-ae-tg b { display: inline; font-size: .76rem; }
+}
+
+/* sahifa oxiridagi havolalar ro'yxati — faqat «Batafsil» bosilganda ochiladi (2026-12-29) */
+html body .v4-about-in:not(:has(.v4-about-more[open])) > :is(.v4-about-nav, .v4-about-genres) { display: none !important; }
+
+/* telefon: sahifa oxiri ixcham — uzun tavsiflar yashirin (2026-12-29) */
+@media (max-width: 560px) {
+  html body .v4-about { margin-top: 18px; }
+  html body .v4-about-in .v4-about-tx h1, html body .v4-about-in .v4-about-tx h2 { font-size: 11px !important; font-weight: 600; line-height: 1.4; margin: 0; color: rgba(255, 255, 255, .45); }
+  html body .v4-about-in .v4-about-more summary { font-size: 11px; }
+  html body footer.v4-foot { padding-top: 14px; }
+  html body .v4-foot .v4-foot-top { gap: 12px; margin-bottom: 0; padding-bottom: 0; }
+  html body .v4-foot .v4-foot-top > div:first-child > p { display: none; }
+  html body .v4-foot .v4-socials { margin-top: 10px; }
+  html body .v4-foot .v4-foot-ads { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px !important; margin: 0; border-radius: 999px; }
+  html body .v4-foot .v4-foot-ads p { display: none; }
+  html body .v4-foot .v4-foot-ads h4 { margin: 0; font-size: .62rem; }
+  html body .v4-foot .v4-foot-ads .v4-foot-btn.v4-foot-btn { flex: none; width: auto; margin: 0 !important; min-height: 0 !important; height: 32px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 12px !important; font-size: .68rem !important; white-space: nowrap; }
+  html body .v4-foot .v4-foot-bot { gap: 8px; padding-top: 12px; margin-top: 12px; font-size: .66rem; }
+  html body .v4-foot .v4-foot-bot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+  html body .v4-foot .v4-foot-bot nav a { font-size: .68rem; min-height: 0; padding: 2px 0; }
+  html body .v4-foot .v4-foot-bot > span { font-size: .62rem; text-align: center; width: 100%; opacity: .7; }
+}
+
+/* «Tijorat takliflari» — orqasidagi yorug'lik (soya) kerak emas (2026-12-29) */
+html body #h5Rows .h5-cta.h5-cta { box-shadow: none !important; }
+
+/* «Janr bo'yicha» (kompyuter/planshet): uchta poster yelpig'ich, sichqoncha borsa ochiladi (2026-12-29) */
+@media (min-width: 761px) {
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre.h5-genre { height: clamp(200px, 17vw, 270px); border-radius: 22px; transition: transform .25s ease, box-shadow .25s ease, border-color .25s; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre.h5-genre:hover { transform: translateY(-6px); box-shadow: 0 18px 38px -14px hsl(var(--h) 90% 55% / .75); border-color: hsl(var(--h) 90% 68% / .9); }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre .h5-stack.h5-stack { position: absolute; left: 0; right: 0; top: 9%; width: auto; height: 60%; z-index: -2; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre .h5-stack.h5-stack img { display: block; position: absolute; left: 50%; right: auto; top: 0; height: 100%; width: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 8px 20px rgba(0, 0, 0, .5); transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.2, .8, .3, 1), filter .3s; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre .h5-stack.h5-stack img:nth-child(n+4) { display: none; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre .h5-stack.h5-stack img:nth-child(1) { z-index: 3; transform: translateX(-50%); filter: none; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre .h5-stack.h5-stack img:nth-child(2) { z-index: 2; transform: translateX(-86%) rotate(-9deg) scale(.9); filter: brightness(.75); }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre .h5-stack.h5-stack img:nth-child(3) { z-index: 2; transform: translateX(-14%) rotate(9deg) scale(.9); filter: brightness(.75); }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre:hover .h5-stack.h5-stack img:nth-child(1) { transform: translateX(-50%) translateY(-6px) scale(1.05); }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre:hover .h5-stack.h5-stack img:nth-child(2) { transform: translateX(-102%) rotate(-14deg) scale(.94); filter: brightness(.95); }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre:hover .h5-stack.h5-stack img:nth-child(3) { transform: translateX(2%) rotate(14deg) scale(.94); filter: brightness(.95); }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre b { white-space: nowrap; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre small { align-self: flex-start; margin-top: 6px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .38); color: #fff; font-size: .72rem; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre::after { content: '\203A'; position: absolute; right: 12px; bottom: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0d0d0d; font: 700 20px/1 Manrope, sans-serif; opacity: 0; transform: translateX(-6px); transition: opacity .25s, transform .25s; }
+  html body #h5Rows .h5-genres:not(.is-stack) .h5-genre:hover::after { opacity: 1; transform: none; }
+}
+
+/* kompyuterda taxlam strelkalari kattaroq va kartadan ajralib turadi (2026-12-29) */
+@media (min-width: 761px) {
+  .h5-deck-nav { margin-top: 16px; padding: 4px; gap: 6px; }
+  .h5-deck-nav button { width: 40px; height: 40px; }
+  .h5-deck-nav svg { width: 20px; height: 20px; }
+  .h5-deck-num { min-width: 76px; font-size: .9rem; }
+  .h5-deck-num b { font-size: 1.1rem; }
+}
+
+/* bosh poster sarlavhasi so'z o'rtasidan bo'linmasin («Transformer-s»), matnlar ekranga mos (2026-12-29) */
+html.hbo body .h5-hero .h5-title.h5-title, html.hbo body .h5-hero .h5-title.h5-title * { overflow-wrap: normal !important; word-break: keep-all !important; hyphens: manual !important; }
+@media (min-width: 561px) {
+  html.hbo body .h5-hero .h5-title.h5-title { font-size: clamp(2rem, 4.8vw, 4.6rem) !important; line-height: 1.06; }
+  html.hbo body .h5-hero .h5-title.h5-title .hbo-thin.is-sub { font-size: .55em; line-height: 1.2; }
+  html.hbo body .h5-hero .h5-meta { font-size: .9rem; }
+  html.hbo body .h5-hero .h5-desc { font-size: .85rem; line-height: 1.5; max-width: 52ch; }
+}

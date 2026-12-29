@@ -112,19 +112,22 @@
     if (!el || el.dataset.on) return;
     el.dataset.on = '1';
     const c = cityBy(savedCity() || 'toshkent');
-    el.innerHTML = `<a class="kn-tile" href="${cityUrl(c[0])}" id="knWx"><span class="kn-ic">${icon('fair_day')}</span><span><small>${esc(cityName(c))}</small><b>—</b></span></a>
-      <a class="kn-tile" href="valyuta.html" id="knFx"><span class="kn-ic kn-cur">$</span><span><small>${L('Dollar kursi', 'Курс доллара')}</small><b>—</b></span></a>`;
+    // katta qiymat + izoh; belgi o'ng tepada (2026-12-29)
+    el.innerHTML = `<a class="kn-tile is-wx" href="${cityUrl(c[0])}" id="knWx"><small>${esc(cityName(c))}</small><span class="kn-ic">${icon('fair_day')}</span><b>—</b><em>${L('Ob-havo', 'Погода')}</em></a>
+      <a class="kn-tile is-fx" href="valyuta.html" id="knFx"><small>${L('Dollar kursi', 'Курс доллара')}</small><span class="kn-ic kn-cur">$</span><b>—</b><em>${L('Valyuta kursi', 'Курсы валют')}</em></a>`;
+    const set = (id, q, v) => { el.querySelector(`#${id} ${q}`).textContent = v; };
     wxOf(c).then(w => {
-      const t = el.querySelector('#knWx');
-      t.querySelector('.kn-ic').innerHTML = icon(w.now.s);
-      t.querySelector('small').textContent = `${cityName(c)} · ${condText(w.now.s).toLowerCase()}`;
+      el.querySelector('#knWx .kn-ic').innerHTML = icon(w.now.s);
       const tm = w.days[1];
-      t.querySelector('b').textContent = deg(w.now.t) + (tm ? ` · ${L('ertaga', 'завтра')} ${deg(tm[2])}` : '');
-    }).catch(() => { el.querySelector('#knWx b').textContent = L('Ob-havo', 'Погода'); });
+      set('knWx', 'b', deg(w.now.t));
+      set('knWx', 'em', [condText(w.now.s), tm ? `${L('ertaga', 'завтра')} ${deg(tm[2])}` : ''].filter(Boolean).join(' · '));
+    }).catch(() => { set('knWx', 'b', L('Ob-havo', 'Погода')); set('knWx', 'em', L('Prognozni ko‘rish', 'Смотреть прогноз')); });
     fxAll().then(j => {
       const u = j.list.find(x => x.c === 'USD');
-      if (u) el.querySelector('#knFx b').textContent = `$1 = ${num(u.r)}`;
-    }).catch(() => { el.querySelector('#knFx b').textContent = L('Valyuta kursi', 'Курсы валют'); });
+      if (!u) return;
+      set('knFx', 'b', num(u.r, 0));
+      el.querySelector('#knFx em').innerHTML = u.d ? diffHtml(u.d) : L('so‘m · Markaziy bank', 'сум · Центробанк');
+    }).catch(() => { set('knFx', 'b', L('Kurslar', 'Курсы')); set('knFx', 'em', L('Valyuta kursi', 'Курсы валют')); });
   }
 
   /* ================= Ob-havo sahifasi ================= */

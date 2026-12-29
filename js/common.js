@@ -1323,10 +1323,13 @@ function mountNav5() {
   const fill = () => {
     const ids = new Set();
     const list = pool().sort((a, b) => b.addedAt - a.addedAt).filter(m => !ids.has(m.id) && ids.add(m.id)).slice(0, 8);
-    box.innerHTML = `<div class="h5-notif-h"><b>${L('Bildirishnomalar', 'Уведомления')}</b><small>${L('Yangi qo‘shilgan kinolar', 'Новые фильмы')}</small></div>
-      ${list.length ? list.map(m => { const img = m.hposter || (m.poster ? imgSmall(m.poster) : '');
-        return `<a class="h5-notif-it${m.addedAt > seen ? ' is-new' : ''}" href="${movieHref(m)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : '<span></span>'}
-        <span><b>${esc(title(m))}</b><small>${esc([m.year, typeName(m.type)].filter(Boolean).join(' · '))} · ${ago(m.addedAt)}</small></span></a>`; }).join('') : `<p>${L('Hozircha yangilik yo‘q', 'Пока ничего нового')}</p>`}
+    let day = '';
+    const fresh = list.filter(m => m.addedAt > seen).length;
+    box.innerHTML = `<div class="h5-notif-h"><span><b>${L('Bildirishnomalar', 'Уведомления')}</b><small>${L('Yangi qo‘shilgan kinolar', 'Новые фильмы')}</small></span>${fresh ? `<em class="h5-notif-n">${fresh} ${L('yangi', 'новых')}</em>` : ''}</div>
+      ${list.length ? list.map(m => { const img = m.hposter || (m.poster ? imgSmall(m.poster) : ''), d = ago(m.addedAt), sep = d !== day ? `<div class="h5-notif-day">${day = d}</div>` : '';
+          const meta = [typeName(m.type), m.year];
+          return `${sep}<a class="h5-notif-it${m.addedAt > seen ? ' is-new' : ''}" href="${movieHref(m)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : '<span></span>'}
+          <span><b>${esc(title(m))}</b><small>${meta.filter(Boolean).map(x => `<i>${esc(x)}</i>`).join('')}</small></span></a>`; }).join('') : `<p>${L('Hozircha yangilik yo‘q', 'Пока ничего нового')}</p>`}
       <a class="h5-notif-all" href="catalog.html?sort=new">${L('Barcha yangi kinolar', 'Все новинки')} ›</a>`;
   };
   const menu = hd.querySelector('#h5Menu'), ava = hd.querySelector('#h5Ava');

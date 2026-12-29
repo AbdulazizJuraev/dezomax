@@ -30,7 +30,10 @@
   const okBig = u => !!u && !/dezocloud\.uz|images\/custom\//.test(String(u));
   const tmSize = (u, size) => String(u).replace(/(image\.tmdb\.org\/t\/p\/)(w\d+|original)\//, `$1${window.DZX_SLOW ? ({ w1280: 'w780', original: 'w780', w780: 'w500', w500: 'w342', w342: 'w185' }[size] || size) : size}/`);   // sekin internet — bir pog'ona kichik
   const ytOf = m => (String(m.video || m.trailer || '').match(/(?:[?&]v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
+  // yozuvsiz/to'g'ri keng kadr: bazadagi «cover»/«hposter»da kino nomi yozilgan yoki keng kadr yo'q. Ro'yxatni tools/fetch-hero-art.js to'ldiradi
+  const WIDE_FIX = /*HERO*/{"2343":"h3js4rulxzKMOokM2oO5Kr0mBZU","4483":"iQFcwSGbZXMkeyKrxbPnwnRo5fl","4817":"zuYEvft5fuzBDOeq4ClYpiu9LlO","4818":"hziiv14OpD73u9gAak4XDDfBKa2","9296":"AdyJH8kDm8xT8IKTlgpEC15ny4u","10372":"eKUk4oN4ucwnLJml7wRnjuB9AQH","10373":"slW0M2G9txC0aUbftCTm1nYX1K8","10374":"mITJS77BV4TSqdFB5FPGBc7JKXj","10375":"9svsJni0pNROt53QBEj9JqZMuEK","10376":"8f9dnOtpArDrOMEylpSN9Sc6fuz","10377":"htmYEfH7TQgzsXHCnNXxmoYKQtL","10831":"cYQvXNPZLow73lhspVQ7CYlT3Mi","21606":"fj0hwDJEOOHllRim2BMt5L7tbjf","61837":"nk5gq5rNLBJiHvNGMRT6I9VRQX7","7406264":"iQFcwSGbZXMkeyKrxbPnwnRo5fl"}/*END*/;
   function wideOf(m, size) {
+    if (WIDE_FIX[m.id]) return tmSize('https://image.tmdb.org/t/p/w1280/' + WIDE_FIX[m.id] + '.jpg', size);
     if (okBig(m.hposter)) return tmSize(m.hposter, size);
     if (okBig(m.cover)) {
       if (/image\.tmdb\.org/.test(m.cover)) return tmSize(m.cover, size);
@@ -304,6 +307,7 @@
   // sinov dizayni (?yangi=1): matnsiz keng kadr («cover») va TMDB'ning eng katta o'lchami
   const HBO = document.documentElement.classList.contains('hbo');
   function hboArt(m) {
+    if (WIDE_FIX[m.id]) return wideOf(m, 'original');   // tuzatilgan kadr bazadagidan ustun
     const u = [m.cover, m.hposter].find(x => x && (/image\.tmdb\.org/.test(x) || /^images\/(?!custom\/|w\/)/.test(x)));
     return u ? tmSize(u, 'original') : null;
   }
@@ -540,13 +544,18 @@
   function genresHTML() {
     const watchable = MOVIES.filter(m => watchStatus(m) !== 'none' && !isExtraVideo(m));
     const usedPic = new Set();
+    // bitta filmning ikki nusxasi (ikki «Titanik», ikki «Qasoskorlar») yonma-yon chiqmasin: rasm va nom bo'yicha ham tekshiriladi (2026-12-29)
+    const picKeys = m => [String(tallOf(m, 'w342')).split('/').pop(), title(m).toLowerCase().replace(/\(.*?\)|\d+|[^\p{L}]+/gu, '').slice(0, 14)].filter(Boolean);
     const tiles = GENRE_TILES.map(([g, h]) => {
       const list = g === 'animation' ? watchable.filter(m => m.type === 'multfilm' || (m.genres || []).includes('animation')) : watchable.filter(m => (m.genres || []).includes(g));
       // 5 tagacha poster (2026-11-26): telefondagi kvadrat dastada yelpig'ich bo'lib chiqadi; kompyuterda 2 tasi ko'rinadi (style.css)
-      const pics = list.filter(m => hasTall(m) && rt(m) && !usedPic.has(m.id)).sort((a, b) => rt(b) - rt(a)).slice(0, 5);
+      const pics = [], own = new Set();
+      const add = (m, pass) => { if (pics.length >= 5 || !hasTall(m) || !pass(m)) return; const k = picKeys(m); if (k.some(x => own.has(x))) return; k.forEach(x => own.add(x)); pics.push(m); };
+      const best = list.filter(m => hasTall(m) && rt(m)).sort((a, b) => rt(b) - rt(a));
+      best.forEach(m => add(m, x => !picKeys(x).some(k => usedPic.has(k))));
       // kam bo'lsa (Tarixiy, Jinoyat…) — reytingsiz yoki boshqa janrda chiqqan posterlar bilan to'ldiriladi: har janrda kamida 4–5 ta
-      if (pics.length < 5) for (const pass of [m => !usedPic.has(m.id), () => true]) for (const m of list) { if (pics.length >= 5) break; if (hasTall(m) && !pics.includes(m) && pass(m)) pics.push(m); }
-      pics.forEach(m => usedPic.add(m.id));
+      if (pics.length < 5) for (const pass of [x => !picKeys(x).some(k => usedPic.has(k)), () => true]) for (const m of list) add(m, pass);
+      pics.slice(0, 3).forEach(m => picKeys(m).forEach(k => usedPic.add(k)));   // ko‘rinadigan uchtasi boshqa janrda qaytmaydi
       const href = g === 'animation' ? 'catalog.html?type=multfilm' : `catalog.html?genre=${g}`;
       return list.length < 3 ? '' : `<a class="h5-genre" href="${href}" style="--h:${h}"><b>${esc(g === 'animation' ? L('Multfilm', 'Мультфильмы') : genreName(g))}</b>
         <small>${fmtN(Math.max(list.length, (window.DZX_GENRE_N || {})[g] || 0))} ${L('ta kino', 'фильмов')}</small>
@@ -1181,8 +1190,7 @@
       const list = uniq(ROW_SOURCES[src].list().filter(cardImg)).slice(0, 18);
       if (list.length >= 4) push(rowSec(L(...LANG_ROWS[l]), ROW_SOURCES[src].all, list));
     }
-    push(marqueeHTML());
-    push(liveHTML());
+    // «Eng yaxshi kadrlar» (marqueeHTML) va «Telekanallar va sport» (liveHTML) bosh sahifadan olindi — foydalanuvchi so'rovi, 2026-12-29
     push(tourHTML());
     // qolgan admin qatorlari (o'zbek klassikasi, konsertlar, dorama, anime, hind, Marvel, DC, tanlanganlar…) — admin tartibida
     let extra = 0, appDone = false;
@@ -1336,10 +1344,13 @@
     const ago = t => { const d = Math.floor((Date.now() - t) / DAY); return d < 1 ? L('bugun', 'сегодня') : d === 1 ? L('kecha', 'вчера') : d < 30 ? L(`${d} kun oldin`, `${d} дн. назад`) : L(`${Math.floor(d / 30)} oy oldin`, `${Math.floor(d / 30)} мес. назад`); };
     const fill = () => {
       const list = uniq(MOVIES.filter(m => m.addedAt && hasFilm(m) && !isExtraVideo(m)).sort((a, b) => b.addedAt - a.addedAt)).slice(0, 8);
-      box.innerHTML = `<div class="h5-notif-h"><b>${L('Bildirishnomalar', 'Уведомления')}</b><small>${L('Yangi qo‘shilgan kinolar', 'Новые фильмы')}</small></div>
-        ${list.length ? list.map(m => { const img = wideOf(m, 'w300') || cardImg(m);
-          return `<a class="h5-notif-it${m.addedAt > seen ? ' is-new' : ''}" href="${movieHref(m)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : '<span></span>'}
-          <span><b>${esc(title(m))}</b><small>${esc(subOf(m))} · ${ago(m.addedAt)}</small></span></a>`; }).join('') : `<p>${L('Hozircha yangilik yo‘q', 'Пока ничего нового')}</p>`}
+      let day = '';
+      const fresh = list.filter(m => m.addedAt > seen).length;
+      box.innerHTML = `<div class="h5-notif-h"><span><b>${L('Bildirishnomalar', 'Уведомления')}</b><small>${L('Yangi qo‘shilgan kinolar', 'Новые фильмы')}</small></span>${fresh ? `<em class="h5-notif-n">${fresh} ${L('yangi', 'новых')}</em>` : ''}</div>
+        ${list.length ? list.map(m => { const img = wideOf(m, 'w300') || cardImg(m), d = ago(m.addedAt), sep = d !== day ? `<div class="h5-notif-day">${day = d}</div>` : '';
+          const meta = String(subOf(m)).split(' · ').reverse();
+          return `${sep}<a class="h5-notif-it${m.addedAt > seen ? ' is-new' : ''}" href="${movieHref(m)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : '<span></span>'}
+          <span><b>${esc(title(m))}</b><small>${meta.filter(Boolean).map(x => `<i>${esc(x)}</i>`).join('')}</small></span></a>`; }).join('') : `<p>${L('Hozircha yangilik yo‘q', 'Пока ничего нового')}</p>`}
         <a class="h5-notif-all" href="catalog.html?sort=new">${L('Barcha yangi kinolar', 'Все новинки')} ›</a>`;
     };
     bell.addEventListener('click', e => {
