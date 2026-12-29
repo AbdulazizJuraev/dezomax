@@ -7085,8 +7085,8 @@ async function renderServerView() {
   const here = (d.units || []).filter(u => SRV_HERE.includes(u.id));
   const units = here.map(u => {
     const ok = u.state === 'active';
-    return `<div class="srv-unit"><i class="srv-dot ${ok ? 'is-ok' : 'is-bad'}"></i><span>${esc(SRV_NAMES[u.id] || u.id)}</span>
-      <small>${ok ? 'ishlayapti' : esc({ failed: 'xato bilan to‘xtagan', inactive: 'o‘chiq', activating: 'ishga tushmoqda', deactivating: 'to‘xtamoqda' }[u.state] || u.state || 'noma’lum')}${u.mem ? ' · ' + srvGb(u.mem) + ' RAM' : ''}${u.since ? ' · ' + srvUp((d.at - u.since) / 1000) + ' dan beri' : ''}${u.restarts ? ` · ${u.restarts} marta qayta ishga tushgan` : ''}</small></div>`;
+    // ixcham: bitta qatorda nuqta + nom; ishlamasa — sababi ham (2026-12-29)
+    return `<span class="srv-unit" style="display:flex;gap:8px;padding:7px 12px"><i class="srv-dot ${ok ? 'is-ok' : 'is-bad'}"></i><span>${esc(SRV_NAMES[u.id] || u.id)}${ok ? '' : ' — ' + esc({ failed: 'xato bilan to‘xtagan', inactive: 'o‘chiq', activating: 'ishga tushmoqda', deactivating: 'to‘xtamoqda' }[u.state] || u.state || 'noma’lum')}${u.restarts ? ` (${u.restarts} marta qayta tushgan)` : ''}</span></span>`;
   }).join('');
   const down = here.filter(u => u.state !== 'active').length;
   $('#srvBody').innerHTML = `
@@ -7106,11 +7106,9 @@ async function renderServerView() {
       ${dk.limitGb ? srvBar('Video kesh (disk)', 100 * dk.gb / dk.limitGb, `${dk.gb} / ${dk.limitGb} GB · ${Number(dk.entries || 0).toLocaleString('ru-RU')} bo‘lak`) : ''}
       ${c.limitMb ? srvBar('Video kesh (RAM)', 100 * c.mb / c.limitMb, `${c.mb} / ${c.limitMb} MB`) : ''}
     </div>
-    <h4 class="srv-h">Servislar</h4>
-    <div class="srv-units">${units || '<p class="acc-muted">Ma’lumot yo‘q</p>'}</div>
-    <h4 class="srv-h">Kechki kesh to‘ldirish (har kuni 04:00)</h4>
-    <pre class="srv-log">${esc(d.warm || 'Hali ishga tushmagan.')}</pre>
-    <p class="acc-muted srv-foot">Server yoqilgandan beri: ${srvGb(d.net.txTotal)} yuborilgan, ${srvGb(d.net.rxTotal)} qabul qilingan · video server jarayoni ${srvGb(d.proc.rss)} RAM ishlatyapti, ${srvUp(d.proc.uptime)} dan beri ishlayapti</p>`;
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">${units}</div>
+    ${d.warm ? `<h4 class="srv-h">Kechki kesh to‘ldirish</h4><pre class="srv-log">${esc(d.warm)}</pre>` : ''}
+    <p class="acc-muted srv-foot">Trafik: ${srvGb(d.net.txTotal)} yuborilgan · ${srvGb(d.net.rxTotal)} qabul qilingan</p>`;
   $('#srvAt').textContent = 'yangilandi ' + new Date(d.at).toLocaleTimeString('ru-RU') + ' · har 5 soniyada';
   srvNext();
 }
