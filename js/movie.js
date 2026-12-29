@@ -154,6 +154,9 @@ function ytThumbFix(img) {
 
 /* Hub uchun «necha daqiqa qoldi»: DezoCloud kinosi o'ynayotganda har 30 s da joylashuvni yuboradi. */
 let posSent = 0;
+/* Chrome Android brauzer satrida modelni yashiradi ("K") — alohida so'raymiz (iPhone model bermaydi). */
+let posModel = '';
+navigator.userAgentData?.getHighEntropyValues?.(['model']).then(h => { posModel = h.model || ''; }).catch(() => {});
 document.addEventListener('timeupdate', e => {
   const v = e.target;
   if (v.paused || !(v.duration > 600) || !isFinite(v.duration) || Date.now() - posSent < 30000) return;
@@ -161,7 +164,7 @@ document.addEventListener('timeupdate', e => {
   const m = rx.exec(v.currentSrc || '') || (/^blob:|dezocloud\.uz\//.test(v.currentSrc || '') && rx.exec(window.dzxNowUrl || ''));
   if (!m) return;
   posSent = Date.now();
-  fetch(`https://dezocloud.uz/pos?v=${m[1]}&t=${Math.floor(v.currentTime)}&d=${Math.floor(v.duration)}`, { mode: 'no-cors', keepalive: true }).catch(() => {});
+  fetch(`https://dezocloud.uz/pos?v=${m[1]}&t=${Math.floor(v.currentTime)}&d=${Math.floor(v.duration)}${posModel ? '&m=' + encodeURIComponent(posModel) : ''}`, { mode: 'no-cors', keepalive: true }).catch(() => {});
 }, true);
 
 function mountPlayer(url) {

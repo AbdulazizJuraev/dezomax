@@ -7049,6 +7049,20 @@ function srvNext() {
 }
 // 2026-12-26: loyihalar ikki serverga bo'lingan — bu sahifa video serverni ko'rsatadi, unda faqat shu servislar ishlashi kerak
 const SRV_HERE = ['dezo-cloud', 'nginx'];
+// Kim nima ko'ryapti: telefon modeli, IP, kino va tugashiga qancha qolgani (serverdagi dezo-jonli xizmatidan)
+const srvClock = s => `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}`;
+// poster: saytdagi rasm yoki (bo'lmasa) DezoCloud'dagi kadr — "/t/..." manzillari video serverniki
+const srvImg = u => u && u.startsWith('/') ? DC_URL + u : u || '';
+function srvViewers(vw) {
+  const rows = (vw.list || []).filter(p => p.live).map(p => `<div class="srv-unit" style="grid-template-columns:12px 72px 1fr"><i class="srv-dot is-ok"></i>
+    <img src="${esc(srvImg(p.img || p.frame))}" data-frame="${esc(srvImg(p.frame))}" onerror="if(this.dataset.frame&&this.src!==this.dataset.frame){this.src=this.dataset.frame}else{this.style.visibility='hidden'}" alt="" loading="lazy" style="width:72px;height:104px;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.06)">
+    <div style="min-width:0"><span>${esc(p.t)}</span>
+    <small style="display:block">${esc([p.model, p.os, p.br].filter(Boolean).join(' · '))}<br>IP: ${esc(p.ip)}<br>
+    ${p.left == null ? 'qolgan vaqt noma’lum (pleyer signal yubormagan)' : `<b>${Math.floor(p.at / 60)}-daqiqada</b> (jami ${Math.round(p.dur / 60)} daqiqa) · ${p.left} daqiqa qoldi
+    <span class="srv-bar" style="display:block;margin:7px 0 3px"><i style="display:block;width:${Math.min(100, 100 * p.at / p.dur).toFixed(1)}%"></i></span>
+    <span style="display:flex;justify-content:space-between"><span>${srvClock(p.at)}</span><span>${Math.round(100 * p.at / p.dur)}%</span><span>${srvClock(p.dur)}</span></span>`}</small></div></div>`).join('');
+  return `<h4 class="srv-h">Hozir ko‘rayotganlar</h4><div class="srv-units" style="margin-bottom:12px">${rows || '<p class="acc-muted">Hozir hech kim ko‘rmayapti</p>'}</div>`;
+}
 async function renderServerView() {
   clearTimeout(srvTimer);
   const box = $('#admView');
@@ -7058,7 +7072,8 @@ async function renderServerView() {
       <div id="srvBody"><div class="mt-loading"><i></i><i></i><i></i></div></div>
     </section>`;
   let d;
-  try { d = await dc('/api/tg/server'); }
+  let vw = null;
+  try { [d, vw] = await Promise.all([dc('/api/tg/server'), dc('/api/tg/viewers').then(j => j.viewers, () => null)]); }
   catch (e) {
     if (view !== 'server' || !$('#srvBody')) return;
     $('#srvBody').innerHTML = `<p class="acc-error">${esc(e.status === 404 ? 'Serverda bu bo‘lim hali yoqilmagan (DezoCloud yangilanishi kerak).' : e.message)}</p>`;
@@ -7078,11 +7093,12 @@ async function renderServerView() {
     <div class="srv-hero ${down ? 'is-bad' : ''}"><b>${down ? `⚠ ${down} ta servis ishlamayapti` : '✓ Hammasi ishlayapti'}</b>
       <span>Server ${srvUp(d.host.uptime)} dan beri yoqiq · ${d.host.cores} yadro · video server, Montreal</span></div>
     <div class="srv-kpis">
-      <div class="srv-kpi"><b>${d.streams}</b><span>hozir video ko‘rilmoqda</span></div>
+      <div class="srv-kpi"><b>${vw ? vw.now : d.streams}</b><span>${vw ? `odam ko‘ryapti · ${vw.watching.length} ta kino` : 'hozir video ko‘rilmoqda'}</span></div>
       <div class="srv-kpi"><b>${srvMbit(d.net.txRate)}</b><span>chiquvchi trafik (chegara ~1000)</span></div>
       <div class="srv-kpi"><b>${srvMbit(d.net.rxRate)}</b><span>kiruvchi (Telegram’dan)</span></div>
       <div class="srv-kpi"><b>${d.host.load.map(x => x.toFixed(2)).join(' · ')}</b><span>yuklama (1 · 5 · 15 daq.)</span></div>
     </div>
+    ${vw ? srvViewers(vw) : ''}
     <div class="srv-grid">
       ${srvBar('Protsessor (CPU)', d.cpu, `${d.host.cores} yadro`)}
       ${srvBar('Operativ xotira (RAM)', 100 * d.mem.used / d.mem.total, `${srvGb(d.mem.used)} / ${srvGb(d.mem.total)} band${d.mem.swapTotal ? ` · swap ${srvGb(d.mem.swapUsed)}` : ''}`)}
