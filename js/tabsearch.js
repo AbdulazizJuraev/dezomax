@@ -54,13 +54,26 @@
   `;
   document.head.appendChild(css);
 
-  let bar, form, input, res, ov, vvFn, timer, isOpen = false, idx = null;
+  let bar, form, input, res, ov, vvFn, timer, isOpen = false, idx = null, idxN = 0, loading = false;
 
-  const nrm = s => (typeof norm === 'function' ? norm(s) : String(s || '').toLowerCase());
+  // tinish belgilari farqi yo'qoladi (search.js dagi kabi): «mumi trolli» = «Муми-тролли»
+  const nrm = s => (typeof norm === 'function' ? norm(s) : String(s || '').toLowerCase()).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+  /* To'liq ro'yxat (2026-12-30): bosh sahifada faqat data-home.js bor — RuTube kinolari va boshqalar unda yo'q.
+     Qidiruv ochilganda to'liq ro'yxat yuklanadi, kelgach natijalar yangilanadi */
+  const partial = () => !!(window.DZX_HOME_PART && window.dzxLoadFull) || !!(window.dzxData && !window.dzxData.done);
+  function loadFull() {
+    if (loading || !partial()) return;
+    loading = true;
+    const job = window.DZX_HOME_PART && window.dzxLoadFull ? window.dzxLoadFull()
+      : (window.dzxData.load(), window.dzxData.ready);
+    job.catch(() => {}).then(() => { loading = false; idx = null; if (isOpen) render(); });
+  }
   const esc2 = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
 
   function build() {
-    if (idx || typeof MOVIES === 'undefined') return;
+    if (typeof MOVIES === 'undefined' || (idx && idxN === MOVIES.length)) return;
+    idxN = MOVIES.length;
     idx = MOVIES.filter(m => !(typeof isExtraVideo === 'function' && isExtraVideo(m)) && !(typeof isTrailerOnly === 'function' && isTrailerOnly(m)) &&
       !(typeof watchStatus === 'function' && watchStatus(m) === 'none')).map(m => ({ m, t: nrm([m.title && m.title.uz, m.title && m.title.ru, ...(m.tags || [])].join(' ')) }));
   }
@@ -107,7 +120,8 @@
       const list = find(q);
       res.innerHTML = list.length
         ? list.slice(0, 8).map(rowHTML).join('') + `<a class="tb-all" href="search.html?q=${encodeURIComponent(q)}">${TX('Hammasini ko‘rish', 'Показать все')} (${list.length}${list.length >= 20 ? '+' : ''}) →</a>`
-        : `<div class="tb-empty">${TX('Hech narsa topilmadi', 'Ничего не найдено')}</div>`;
+        : `<div class="tb-empty">${loading ? TX('Qidirilmoqda…', 'Поиск…') : TX('Hech narsa topilmadi', 'Ничего не найдено')}</div>`
+          + (loading ? '' : `<a class="tb-all" href="search.html?q=${encodeURIComponent(q)}">${TX('Qidiruv sahifasida izlash', 'Искать на странице поиска')}</a>`);
     }
     res.scrollTop = 0;
     place();
@@ -116,7 +130,8 @@
   function open() {
     if (isOpen) { input && input.focus(); return; }
     bar = document.querySelector('nav.tabbar');
-    if (!bar) { location.href = 'search.html'; return; }
+    // ro'yxati yo'q sahifalar (sport, tv, efir …) — to'g'ridan-to'g'ri qidiruv sahifasiga
+    if (!bar || !(window.dzxData || window.DZX_HOME_PART)) { location.href = 'search.html'; return; }
     isOpen = true;
     bar.classList.add('is-search');
     form = document.createElement('form');
@@ -136,6 +151,7 @@
     document.addEventListener('keydown', onKey);
     vvFn = place;
     if (window.visualViewport) { visualViewport.addEventListener('resize', vvFn); visualViewport.addEventListener('scroll', vvFn); }
+    loadFull();
     render();
     input.focus();
   }
