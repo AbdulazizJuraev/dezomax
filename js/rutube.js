@@ -76,14 +76,25 @@ function rtControls(box) {
   box.appendChild(el);
   const q = s => el.querySelector(s);
   const seek = q('.rtc-seek');
-  let dur = 0, playing = false, muted = false, ad = false, seeking = false, last = 0, idle = null, autoT = null;
+  let dur = 0, playing = false, muted = false, ad = false, seeking = false, last = 0, idle = null, autoT = null, playT = null, handoff = false, autoMuted = false;
   const wake = () => { el.classList.remove('is-idle'); clearTimeout(idle); if (playing) idle = setTimeout(() => el.classList.add('is-idle'), 3000); };
   const paint = () => {
     el.classList.toggle('is-paused', !playing);
     q('[data-rtc="play"]').innerHTML = playing ? ic.pause : ic.play;
     q('[data-rtc="mute"]').innerHTML = muted ? ic.mute : ic.vol;
   };
-  const toggle = () => { send(playing ? 'player:pause' : 'player:play'); wake(); };
+  /* Telefon brauzeri xabar (postMessage) orqali ovozli boshlashga ruxsat bermasligi mumkin (2026-12-30): 1,5 soniyada
+     o'ynamasa, panel olib tashlanadi — bosish to'g'ridan-to'g'ri RuTube pleyeriga tushadi. Video ketgach panel qaytadi */
+  const toggle = () => {
+    clearTimeout(playT);
+    if (playing) send('player:pause');
+    else {
+      if (autoMuted) { autoMuted = muted = false; send('player:unMute'); paint(); }
+      send('player:play');
+      playT = setTimeout(() => { if (!playing) { handoff = true; el.hidden = true; } }, 1500);
+    }
+    wake();
+  };
   q('.rtc-hit').addEventListener('click', toggle);
   q('[data-rtc="play"]').addEventListener('click', toggle);
   q('[data-rtc="mute"]').addEventListener('click', () => { muted = !muted; send(muted ? 'player:mute' : 'player:unMute'); paint(); wake(); });
@@ -100,23 +111,24 @@ function rtControls(box) {
   box._rtMsg = (type, data = {}) => {
     if (type === 'player:ready') {            // bitta bosishda boshlanadi; ovozli avtoijro taqiqlansa — ovozsiz
       send('player:play');
-      autoT = setTimeout(() => { if (!last) { send('player:mute'); send('player:play'); } }, 2500);
+      autoT = setTimeout(() => { if (!last) { autoMuted = muted = true; send('player:mute'); send('player:play'); paint(); } }, 2500);
     }
     if (type === 'player:adStart' || (type === 'player:rollState' && data.state === 'play')) { ad = true; el.hidden = true; }
     if (type === 'player:adEnd' || (type === 'player:rollState' && data.state === 'complete')) ad = false;
     if (data.duration > 0) dur = data.duration;
     q('[data-rtc="dur"]').textContent = rtClock(dur);
-    if (type === 'player:volumeChange') { muted = !!data.muted; paint(); }
+    if (type === 'player:volumeChange') { muted = !!data.muted; if (!muted) autoMuted = false; paint(); }
     if (type === 'player:changeState') {
       const was = playing;
       // RuTube pauzani «pause» deb yuboradi; o'tkazish/buferlashda isPlaying o'zgarmaydi
       playing = typeof data.isPlaying === 'boolean' ? data.isPlaying : data.state === 'playing';
       if (!playing) el.classList.remove('is-idle');
+      if (playing) { handoff = false; clearTimeout(playT); }
       if (was !== playing) { paint(); wake(); }
     }
     if (type === 'player:currentTime' && !ad && data.time > 0) {
       last = Date.now(); clearTimeout(autoT);
-      el.hidden = false;
+      el.hidden = handoff;
       if (!seeking && dur) {
         q('[data-rtc="now"]').textContent = rtClock(data.time);
         seek.value = Math.round(data.time / dur * 1000);
