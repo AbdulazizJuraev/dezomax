@@ -39,7 +39,7 @@
   @keyframes tbDown { to { opacity: 0; transform: translateY(10px); } }
   .tb-it { display: flex; align-items: center; gap: 12px; padding: 7px; border-radius: 16px; color: #fff; text-decoration: none; }
   .tb-it:active { background: rgba(198, 255, 61, .14); }
-  .tb-it img, .tb-it i { flex: none; width: 38px; height: 68px; border-radius: 9px; object-fit: cover; background: #232624; }
+  .tb-it img, .tb-it i { flex: none; width: 112px; height: 63px; border-radius: 10px; object-fit: cover; background: #232624; }
   .tb-it span { flex: 1; min-width: 0; }
   .tb-it b { display: block; font: 700 14.5px/1.25 'Manrope', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tb-it small { display: block; margin-top: 4px; font: 500 12px 'Manrope', sans-serif; color: rgba(255, 255, 255, .55); }
@@ -103,7 +103,10 @@
   }
 
   function rowHTML(m) {
-    const img = typeof thumbOf === 'function' ? thumbOf(m) : (m.poster || '');
+    // 16:9 rasm: tik (2:3) posterli kinoda gorizontal rasm (bo'lsa), aks holda poster (RuTube/YouTube rasmi o'zi 16:9)
+    const wide = (m.hposter && !/dezocloud\.uz/.test(m.hposter) && m.hposter) || (typeof dzxArt === 'function' && dzxArt(m)) ||
+      (/image\.tmdb\.org/.test(m.cover || '') && m.cover);
+    const img = wide ? String(wide).replace(/(image\.tmdb\.org\/t\/p\/)(w\d+|original)/, '$1w300') : typeof thumbOf === 'function' ? thumbOf(m) : (m.poster || '');
     const ttl = typeof title === 'function' ? title(m) : (m.title && (m.title.uz || m.title.ru)) || '';
     let meta = '';
     try { meta = [m.year, (typeof genreName === 'function' && genreName(m.genres && m.genres[0])) || ''].filter(Boolean).map(esc2).join(' · '); } catch (e) {}
