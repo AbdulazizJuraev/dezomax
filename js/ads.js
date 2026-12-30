@@ -46,10 +46,10 @@ const ADS_CONFIG = {
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
   vastUrl: '',
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
-  prerollEveryMin: 3,     // ikki video reklama orasida kamida shuncha daqiqa (2026-12-30: 5 → 3, daromadni oshirish uchun; eCPM interstitialda eng yuqori)
+  prerollEveryMin: 0,     // 0 — har bir video oldidan (2026-12-30: egasi bir tomoshabinga kamida 5 ta reklama so'radi)
   // Film O'RTASIDA reklama (2026-12-30): faqat o'z videolarimizda (<video>), RuTube/YouTube pleyerlarida emas.
   // vastUrl — Yandex RSYa InStream blokining VAST havolasi; bo'sh bo'lsa — o'chiq.
-  midroll: { vastUrl: '', everyMin: 20, minMovieMin: 30, notLastMin: 5 },
+  midroll: { vastUrl: '', everyMin: 15, minMovieMin: 30, notLastMin: 5 },
   // Android ilova (AdMob): kino oldidan interstitial blok ID ('ca-app-pub-.../...')
   admob: { interstitial: '' },
   // Android ilova (Yandex Mobile Ads, ilova ID 20536005): AdMob'dan oldin ishlatiladi.

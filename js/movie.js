@@ -843,6 +843,8 @@ function renderMovie() {
       </div>
     </section>` : ''}
 
+    <div class="ad-slot" data-ad-slot="movie"></div>
+
     <section class="section mv-comments" id="comments"></section>
 
     <section class="section shorts" id="mvShorts" hidden>
@@ -850,6 +852,8 @@ function renderMovie() {
         <a class="row-all" href="shorts.html">${t('row.seeAll')}</a></div>
       <div class="row shorts-row"></div>
     </section>
+
+    <div class="ad-slot" data-ad-slot="movie"></div>
   </div>`;
 
   // «Fikrlar» kartasi bosilsa — izohlar shu karta ostida ochiladi
