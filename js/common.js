@@ -525,7 +525,9 @@ function tidyTitle(s) {
   tidyMemo.set(s, v);
   return v;
 }
-const title = m => { const t = tidyTitle(m.title[LANG] || m.title.uz); return LANG === 'ru' ? t : uzLatin(t); };
+// ruscha video (o'zbekcha nomi yo'q — RuTube va h.k.): nom lotinchaga o'girilmaydi, asl ruschasida chiqadi (2026-12-30)
+const ruOnly = m => !!m && m.lang === 'ru' && /[а-яё]/i.test((m.title && m.title.uz) || '');
+const title = m => { const t = tidyTitle(m.title[LANG] || m.title.uz); return LANG === 'ru' || ruOnly(m) ? t : uzLatin(t); };
 /* Tavsif: emoji/stikerlarsiz (Telegram'dan kelgan matnlarda ko'p bo'ladi), ortiqcha bo'sh joylarsiz */
 const stripEmoji = s => String(s || '')
   .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}]/gu, '')

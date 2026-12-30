@@ -639,7 +639,13 @@ const Ads = (() => {
         const r = box.getBoundingClientRect();
         if (!r.height || r.width < innerWidth / 2 || r.height > innerHeight / 2) continue;   // to'liq ekranli emas
         if (r.top <= 1) top = Math.max(top, r.bottom);
-        else if (r.top > innerHeight / 2) el.style.translate = lift ? `0 -${lift}px` : '';
+        else if (r.top > innerHeight / 2) {
+          el.style.translate = lift ? `0 -${lift}px` : '';
+          // pastki lenta ekran chetiga yopishmasin: qora fon va ostidan 10px joy (2026-12-29)
+          box.style.setProperty('background', '#000', 'important');
+          box.style.setProperty('box-sizing', 'content-box', 'important');
+          box.style.setProperty('border-bottom', '10px solid #000', 'important');
+        }
       }
       if (nav) nav.style.translate = top ? `0 ${Math.round(top) + 22}px` : '';        // 22px — yopish tugmasi
     }, 500);
@@ -663,7 +669,7 @@ const Ads = (() => {
       const platform = Ya.Context.AdvManager.getPlatform() === 'desktop' ? 'desktop' : 'touch';
       for (const type of ['floorAd', 'topAd']) {
         const blockId = Y[type] && Y[type][platform];
-        if (blockId) show({ blockId, type, platform });
+        if (blockId) show({ blockId, type, platform, darkTheme: true });   // sayt qora — reklama ham qora
       }
       const foot = document.querySelector('footer');
       if (!Y.feed || !foot || !['', 'index', 'movie'].includes(path) && !/^(film|kino)\//.test(path)) return;

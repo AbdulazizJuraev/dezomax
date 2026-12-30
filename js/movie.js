@@ -489,41 +489,79 @@ function syncOfficial(url) {
 /* ---------- Guruh qismlari: «1-qism, 2-qism…» tugmalari ---------- */
 // bo'limli seriallar (eps[i][2]: mavsum raqami yoki 'ep' | 'sb' | 'etc') — qism raqami bo'lim ichida sanaladi
 const PART_SECS = PARTS.some(p => p.sec != null);
-const secName = s => typeof s === 'number' ? (LANG === 'ru' ? `${s} сезон` : `${s}-mavsum`)
-  : ({ ep: LANG === 'ru' ? 'Серии' : 'Qismlar', sb: LANG === 'ru' ? 'Сборники' : 'To‘plamlar', etc: LANG === 'ru' ? 'Другие серии' : 'Boshqa qismlar' })[s] || String(s);
+// ruscha videoning qism yozuvlari ham ruscha
+const PART_RU = LANG === 'ru' || (typeof ruOnly === 'function' && ruOnly(PARTS[0]));
+const secName = s => typeof s === 'number' ? (PART_RU ? `${s} сезон` : `${s}-mavsum`)
+  : ({ ep: PART_RU ? 'Серии' : 'Qismlar', sb: PART_RU ? 'Сборники' : 'To‘plamlar', etc: PART_RU ? 'Другие серии' : 'Boshqa qismlar' })[s] || String(s);
 const secNo = n => { const s = PARTS[n - 1].sec; let k = 0; for (let i = 0; i < n; i++) if (PARTS[i].sec === s) k++; return k; };
 // Davomli filmlar (Temir Odam 1, 2, 3 — har biri alohida film): «N-qism» o'rniga filmning o'z nomi va posteri
 const FILM_SERIES = !PART_SECS && PARTS.length > 1 &&PARTS.every(p => p.poster && (p.type === 'film' || group._film)) && new Set(PARTS.map(p => title(p))).size === PARTS.length;
 const partLabel = n => {
   if (FILM_SERIES) return title(PARTS[n - 1]);
-  const k = PART_SECS ? secNo(n) : n, one = LANG === 'ru' ? `${k} серия` : `${k}-qism`;
+  const k = PART_SECS ? secNo(n) : n, one = PART_RU ? `${k} серия` : `${k}-qism`;
   return PART_SECS && PARTS[n - 1].sec != null ? `${secName(PARTS[n - 1].sec)}, ${one}` : one;
 };
 // qism tugmasida ixcham davomiylik: «1:55 soat» / «50 daq.» (matn tugmadan chiqib ketmasin)
-const partDur = d => (d >= 60 ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')} ${LANG === 'ru' ? 'ч' : 'soat'}` : `${d} ${t('movie.min')}`);
-const partBtn = (p, i, label) => `<a class="mv-part${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><b>${label}</b>${p.duration ? `<small>${partDur(p.duration)}</small>` : ''}</a>`;
+const partDur = d => (d >= 60 ? `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')} ${PART_RU ? 'ч' : 'soat'}` : `${d} ${PART_RU ? 'мин' : t('movie.min')}`);
+// qism rasmi: o'z keng kadri, bo'lmasa posteri (2026-12-30 — tugmalar rasmli kartaga aylandi)
+const partImg = p => {
+  const u = p.hposter || p.cover || p.poster || '';
+  if (!u) return '';
+  if (/ytimg\.com/.test(u)) return u.replace(/(maxresdefault|hq720|sddefault)\./, 'hqdefault.');
+  if (/image\.tmdb\.org/.test(u)) return u.replace(/\/t\/p\/(?:w\d+|original)\//, '/t/p/w300/');
+  if (/rtbcdn\.ru/.test(u)) return u.split('?')[0] + '?size=m';
+  return imgSmall(u);
+};
+const PART_THUMBS = PARTS.length > 1 && PARTS.filter(p => partImg(p)).length >= PARTS.length * .8;
+const partBtn = (p, i, label) => {
+  const on = i + 1 === partNo, img = PART_THUMBS ? partImg(p) : '';
+  return `<a class="mv-part${on ? ' is-on' : ''}" href="${partUrl(i + 1)}"${on ? ' aria-current="true"' : ''}>${PART_THUMBS ? `<span class="mv-part-im">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${p.duration ? `<em>${partDur(p.duration)}</em>` : ''}${on ? '<span class="mv-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : `<span class="mv-pl" aria-hidden="true">${ICONS.play}</span>`}<b>${label}</b></span>` : `<b>${label}</b>${p.duration ? `<small>${partDur(p.duration)}</small>` : ''}`}</a>`;
+};
+
+// rasmli qismlar — karusel: ostida yurish chizig'i va strelkalar, joriy qism o'rtaga keladi (2026-12-30)
+const partList = html => PART_THUMBS ? `<div class="mv-car"><div class="mv-parts-list">${html}</div><div class="mv-car-foot"><span class="mv-car-line"><i></i></span><button type="button" class="mv-car-btn is-prev" data-car="-1" aria-label="${LANG === 'ru' ? 'Назад' : 'Orqaga'}">${ICONS.right}</button><button type="button" class="mv-car-btn" data-car="1" aria-label="${LANG === 'ru' ? 'Вперёд' : 'Oldinga'}">${ICONS.right}</button></div></div>` : `<div class="mv-parts-list">${html}</div>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.mv-car-btn');
+  if (!b) return;
+  const l = b.closest('.mv-car').querySelector('.mv-parts-list');
+  l.scrollBy({ left: +b.dataset.car * Math.max(150, l.clientWidth * .8), behavior: 'smooth' });
+});
+function partLine(l) {
+  const car = l.closest('.mv-car'), max = l.scrollWidth - l.clientWidth, bar = car.querySelector('.mv-car-line i');
+  car.querySelector('.mv-car-foot').hidden = max < 4;   // hammasi sig'sa — strelka kerak emas
+  if (max < 4) return;
+  const w = l.clientWidth / l.scrollWidth * 100;
+  bar.style.width = w + '%';
+  bar.style.left = l.scrollLeft / max * (100 - w) + '%';
+  const [prev, next] = car.querySelectorAll('.mv-car-btn');
+  prev.disabled = l.scrollLeft < 2; next.disabled = l.scrollLeft > max - 2;
+}
+document.addEventListener('scroll', e => { if (e.target.matches?.('.mv-car .mv-parts-list')) partLine(e.target); }, true);
+function partCenter() {
+  document.querySelectorAll('.mv-car .mv-parts-list').forEach(l => {
+    const on = l.querySelector('.mv-part.is-on');
+    if (on) l.scrollLeft += on.getBoundingClientRect().left - l.getBoundingClientRect().left - (l.clientWidth - on.offsetWidth) / 2;
+    partLine(l);
+  });
+}
 
 function partsBarHTML() {
   if (!partNo) return '';
+  if (PART_THUMBS) setTimeout(partCenter, 0);
   if (FILM_SERIES) return `
     <div class="mv-parts is-films">
       <div class="mv-parts-head"><b>${LANG === 'ru' ? 'Все фильмы' : 'Barcha filmlar'}</b><span>${PARTS.length} ${LANG === 'ru' ? 'фильма' : 'ta film'}</span></div>
       <div class="mv-films">${PARTS.map((p, i) => { const tw = [p.hposter, p.cover, (typeof dzxPartKey === 'function' && dzxPartKey(title(p)) === dzxPartKey(title(group))) ? group.hposter : null, typeof dzxArt === 'function' ? dzxArt(p) : null, typeof dzxTwinWide === 'function' ? dzxTwinWide(p) : null].find(u => /image\.tmdb\.org/.test(u || '')); const img = tw ? String(tw).replace(/\/t\/p\/(?:w\d+|original)\//, '/t/p/w780/') : /^images\//.test(p.cover || '') ? p.cover : ''; return `<a class="mv-film${i + 1 === partNo ? ' is-on' : ''}" href="${partUrl(i + 1)}"${i + 1 === partNo ? ' aria-current="true"' : ''}><span class="mv-film-im">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<em>${+p.year > 1900 && +p.year < 2026 ? esc(p.year) : esc(title(p))}</em>`}</span><b>${esc(title(p))}</b>${p.year ? `<small>${esc(p.year)}${p.duration ? ` · ${durationText({ duration: p.duration })}` : ''}</small>` : ''}</a>`; }).join('')}</div>
     </div>`;
   return `
-    <div class="mv-parts">
+    <div class="mv-parts${PART_THUMBS ? ' is-thumbs' : ''}">
       <div class="mv-parts-head">
-        <b>${LANG === 'ru' ? 'Серии' : 'Qismlar'}</b>
-        <span>${esc(durationText(group))}</span>
+        <b>${PART_RU ? 'Серии' : 'Qismlar'}</b>
+        <span>${esc(PART_RU ? `${PARTS.length} ${PARTS.length % 10 === 1 && PARTS.length % 100 !== 11 ? 'серия' : [2, 3, 4].includes(PARTS.length % 10) && ![12, 13, 14].includes(PARTS.length % 100) ? 'серии' : 'серий'}` : durationText(group))}</span>
       </div>
       ${PART_SECS ? [...new Set(PARTS.map(p => p.sec))].map(s => `
       <div class="mv-parts-sec">${esc(secName(s))} <small>${PARTS.filter(p => p.sec === s).length}</small></div>
-      <div class="mv-parts-list">
-        ${PARTS.map((p, i) => [p, i]).filter(([p]) => p.sec === s).map(([p, i], k) => partBtn(p, i, LANG === 'ru' ? `${k + 1} серия` : `${k + 1}-qism`)).join('')}
-      </div>`).join('') : `
-      <div class="mv-parts-list">
-        ${PARTS.map((p, i) => partBtn(p, i, partLabel(i + 1))).join('')}
-      </div>`}
+      ${partList(PARTS.map((p, i) => [p, i]).filter(([p]) => p.sec === s).map(([p, i], k) => partBtn(p, i, PART_RU ? `${k + 1} серия` : `${k + 1}-qism`)).join(''))}`).join('') : partList(PARTS.map((p, i) => partBtn(p, i, partLabel(i + 1))).join(''))}
     </div>`;
 }
 
@@ -778,14 +816,15 @@ function renderMovie() {
         ${playerSectionHTML(movie)}
         <!-- Pleyer ostida (YouTube uslubi, 2026-11-30): nom → kichik statistika (ko'rishlar · layklar · sana) → chapda tugmalar (like/dislike, ulashish, ⋯) -->
         <div class="m5-info" style="--ic:${esc((movie.colors || ['#17402B'])[0])}">
-        <h2 class="m5-vt">${langTag(movie)}${FILM_SERIES ? esc(title(PARTS[partNo - 1])) : esc(title(movie))}${partNo && !FILM_SERIES ? ` <span><em class="vt-dot">· </em>${partLabel(partNo)}</span>` : ''}</h2>
+        <h2 class="m5-vt">${audioLang(movie) === 'ru' ? '' : langTag(movie)}${FILM_SERIES ? esc(title(PARTS[partNo - 1])) : esc(title(movie))}${partNo && !FILM_SERIES ? ` <span><em class="vt-dot">· </em>${partLabel(partNo)}</span>` : ''}</h2>
+        ${audioLang(movie) === 'ru' ? '<div class="m5-lang">На русском языке</div>' : ''}
         <div class="mv-stats" id="mvStats"></div>
         <!-- telefon, YouTube ko'rinishi (2026-12-11): tugmalar, «Fikrlar» kartasi -->
         <div class="m5-acts"><div class="mv-social" id="mvSocial"></div><div class="mv-dl" id="mvDl" hidden></div></div>
         <button type="button" class="yt-com" id="ytCom" aria-expanded="false"><b>${ru ? 'Комментарии' : 'Fikrlar'} <small></small></b><span>${ru ? 'Оставьте комментарий' : 'Fikr qoldiring'}</span></button>
         </div>
         ${typeof promoBannerHTML === 'function' ? promoBannerHTML() : ''}
-        ${partNo && partNo < PARTS.length ? `<div class="mv-next-wrap"><a class="btn btn-primary mv-next" href="${partUrl(partNo + 1)}"><span>${ru ? 'Следующая серия' : (typeof FILM_SERIES !== 'undefined' && FILM_SERIES ? 'Keyingi film' : 'Keyingi qism')}: ${partLabel(partNo + 1)}</span>${ICONS.right}</a></div>` : ''}
+        ${partNo && partNo < PARTS.length ? `<div class="mv-next-wrap"><a class="btn btn-primary mv-next" href="${partUrl(partNo + 1)}"><span>${ru || PART_RU ? 'Следующая серия' : (typeof FILM_SERIES !== 'undefined' && FILM_SERIES ? 'Keyingi film' : 'Keyingi qism')}: ${partLabel(partNo + 1)}</span>${ICONS.right}</a></div>` : ''}
         ${partsBarHTML()}
         <!-- tavsif sahifada ko'rsatilmaydi — «…yana» oynasida (2026-11-30) -->
       </div>

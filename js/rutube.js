@@ -218,7 +218,8 @@ window.addEventListener('message', e => {
   if (type === 'player:changeState') { const st = String(d.data && d.data.state || ''); if (st === 'playing' || st === 'paused' || st === 'stopped') window.dzTrack?.playing(st === 'playing'); }
   else if (type === 'player:playComplete') window.dzTrack?.ended();
   if (detail && detail.name) { box._rtReady?.(); box._rtFail?.(rtT('gone')); window.dzTrack?.error('rt-gone'); }
-  else if (/error/i.test(type)) box._rtFail?.();
+  // faqat pleyerning o'z xatosi: «player:adError» — reklama topilmagani, video baribir o'ynaydi (2026-12-30)
+  else if (/^player:error$/i.test(type)) box._rtFail?.();
   else if (/^player:(ready|init|changeState|playComplete|durationChange|currentTime)/.test(type)) box._rtReady?.();
 });
 
