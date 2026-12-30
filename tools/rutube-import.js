@@ -9,6 +9,7 @@
    Har bir video RuTube API orqali tekshiriladi: bor, o'chirilmagan, boshqa saytga joylash (embed) ruxsati bor,
    bepul, 18+ emas, O'zbekistonda ochiq, kanal rasmiy (is_official) yoki video litsenziyali (is_licensed).
    Soxta ma'lumot yo'q: nom, tavsif, rasm, yil, rejissyor — faqat RuTube qaytargani; video — faqat RuTube ID'si.
+   all: true — kanalning HAMMA videosi alohida chiqadi (davomiylik, treyler, takror nom cheklovisiz; 2026-12-29, Мультач).
    Takrorlar: shu RuTube ID saytda bo'lsa — o'tkaziladi; shu nom+yildagi film saytda bo'lsa — yangi kino yaratilmaydi,
    unga ruscha video sifatida biriktiriladi (js/lang-videos.js). Bitta film kanalda ikki marta bo'lsa — 4K/uzunrog'i.
    Ishlamay qolganlar: har safar eng eski tekshirilganlari qayta tekshiriladi, 2 marta ketma-ket ishlamasa — saytdan olinadi.
@@ -273,7 +274,8 @@ async function main() {
 
   /* 1) Kanallarni o'qish */
   const cands = [];
-  for (const s of cfg.sources) {
+  const only = arg('only', 0);   // --only=34608299 — faqat bitta kanal
+  for (const s of cfg.sources.filter(x => !only || x.id === only)) {
     const src = { id: s.id, name: s.name, rights: s.rights, kind: s.kind, listed: 0, candidates: 0, published: 0, attached: 0, queued: 0, skipped: {} };
     report.sources.push(src);
     let vids = [];
@@ -284,13 +286,15 @@ async function main() {
       if (!v || !/^[0-9a-f]{32}$/.test(v.id || '')) continue;
       // 'geo' — GitHub tekshirolmagan: u yerda o'tkaziladi, O'zbekistondan ishga tushirilganda qayta tekshiriladi
       const seen = state.seen[v.id];
-      if ((seen && (seen !== 'geo' || ABROAD)) || usedRt.has(v.id)) { skip(src, 'avval ko‘rilgan / saytda bor'); continue; }
+      // all: avval qisqa/parcha/takror deb o'tkazilganlar qayta olinadi
+      const again = s.all && /^skip:(short|clip|dup|exists|flags)$/.test(seen || '');
+      if ((seen && !again && (seen !== 'geo' || ABROAD)) || usedRt.has(v.id)) { skip(src, 'avval ko‘rilgan / saytda bor'); continue; }
       const d = durSec(v);
-      if (SKIP_TITLE.test(v.title)) { skip(src, 'parcha/treyler/maxsus versiya'); state.seen[v.id] = 'skip:clip'; continue; }
-      if (s.kind === 'film' ? d < 40 * 60 : d < 4 * 60) { skip(src, s.kind === 'film' ? '40 daqiqadan qisqa' : '4 daqiqadan qisqa'); state.seen[v.id] = 'skip:short'; continue; }
+      if (!s.all && SKIP_TITLE.test(v.title)) { skip(src, 'parcha/treyler/maxsus versiya'); state.seen[v.id] = 'skip:clip'; continue; }
+      if (!s.all && (s.kind === 'film' ? d < 40 * 60 : d < 4 * 60)) { skip(src, s.kind === 'film' ? '40 daqiqadan qisqa' : '4 daqiqadan qisqa'); state.seen[v.id] = 'skip:short'; continue; }
       if (v.is_paid || v.is_adult || v.is_hidden || v.is_deleted) { skip(src, 'pullik/18+/yopiq'); state.seen[v.id] = 'skip:flags'; continue; }
       const pt = parseTitle(v.title);
-      const k = `${key(pt.title)}|${pt.year || ''}`;
+      const k = s.all ? v.id : `${key(pt.title)}|${pt.year || ''}`;
       const prev = best.get(k);
       if (prev) {
         T.duplicates++; skip(src, 'kanalda takror');
@@ -345,7 +349,7 @@ async function main() {
     }
 
     // saytda shu nom va yildagi film bor — yangi kino emas, ruscha video sifatida biriktiriladi
-    const same = (byTitle.get(titleKey) || []).filter(m => year && m.year && Math.abs(m.year - year) <= 1);
+    const same = s.all ? [] : (byTitle.get(titleKey) || []).filter(m => year && m.year && Math.abs(m.year - year) <= 1);
     if (same.length) {
       const m = same[0], k = `movie:${m.id}`;
       if (!(lv[k] && lv[k].ru)) {
@@ -355,7 +359,7 @@ async function main() {
       usedRt.add(v.id);
       continue;
     }
-    if (rtTitle.has(`${titleKey}|${year || ''}`)) { T.duplicates++; skip(src, 'saytda bor'); state.seen[v.id] = 'skip:exists'; continue; }
+    if (!s.all && rtTitle.has(`${titleKey}|${year || ''}`)) { T.duplicates++; skip(src, 'saytda bor'); state.seen[v.id] = 'skip:exists'; continue; }
 
     let id = 93000000 + (parseInt(v.id.slice(0, 8), 16) % 6900000);
     while (usedIds.has(id)) id++;
@@ -377,7 +381,8 @@ async function main() {
       trailer: '', video: `https://rutube.ru/video/${v.id}/`,
       source: { name: s.name, url: `https://rutube.ru/channel/${s.id}/`, official: true, ...(s.nopage ? { nopage: true } : {}) },
       rt: { id: v.id, checked: today, ep: det.episode || 0, season: det.season || 0, serial: !!det.is_serial, raw: v.title },
-      addedAt: Date.now()
+      // all (eski arxiv) — RuTube'ga yuklangan sana: minglab eski video «Yangi» qatorini to'ldirib yubormasin
+      addedAt: (s.all && Date.parse(det.publication_ts || det.created_ts)) || Date.now()
     };
     if (!m.genres.length) m.genres = detectGenres({ ...m, genres: [] }).slice(0, 3);
     items.push(m);

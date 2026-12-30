@@ -115,7 +115,8 @@
       "rights": "owner",
       "permission": "2026-12-29: foydalanuvchi aytdi — RuTube'dagi videolarga ruxsati bor",
       "nopage": true,
-      "pages": 15,
+      "pages": 1500,
+      "all": true,
       "country": "ru"
     }
   ]
