@@ -677,10 +677,13 @@ const Ads = (() => {
       const show = opts => { try { Ya.Context.AdvManager.render(opts); } catch {} };
       makeRoomForSticky();
       const platform = Ya.Context.AdvManager.getPlatform() === 'desktop' ? 'desktop' : 'touch';
-      for (const type of ['floorAd', 'topAd']) {
-        const blockId = Y[type] && Y[type][platform];
-        if (blockId) show({ blockId, type, platform, darkTheme: true });   // sayt qora — reklama ham qora
-      }
+      // bosh sahifada kino taklifi (taklif.js) ochiq bo'lsa — yopishadigan reklama u yopilgandan keyin yuklanadi
+      Promise.resolve(window.dzxTaklif).then(() => {
+        for (const type of ['floorAd', 'topAd']) {
+          const blockId = Y[type] && Y[type][platform];
+          if (blockId) show({ blockId, type, platform, darkTheme: true });   // sayt qora — reklama ham qora
+        }
+      });
       const foot = document.querySelector('footer');
       if (!Y.feed || !foot || !['', 'index', 'movie'].includes(path) && !/^(film|kino)\//.test(path)) return;
       const box = document.createElement('div');
