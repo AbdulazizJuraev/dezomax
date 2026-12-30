@@ -77,10 +77,13 @@
       const o = slim(m);
       const d = descOf(m);
       delete o.desc;
+      // RuTube kinolari 38 mingdan ortiq: tekshiruv sanasi saytga kerak emas, hposter esa oddiy kadr —
+      // karusel tavsifi ham shart emas (katalog va qidiruv yuklamasi 11 → 6,6 MB, 2026-12-30)
+      if (o.rt) { o.rt = Object.assign({}, o.rt); delete o.rt.checked; }
       if (d) {
         desc[m.id] = d;
         // karusel tavsifi (js/app.js hv2-desc) — keng rasmlilar uchun qisqa holda
-        if (m.hposter || m.cover || m.featured) o.desc = d.ru ? { uz: short(d.uz), ru: short(d.ru) } : { uz: short(d.uz) };
+        if (m.featured || (!m.rt && (m.hposter || m.cover))) o.desc = d.ru ? { uz: short(d.uz), ru: short(d.ru) } : { uz: short(d.uz) };
       }
       // takror id — avvalgidek: o'rni birinchisiniki, yozuvi oxirgisiniki
       if (pos.has(o.id)) out[pos.get(o.id)] = o; else { pos.set(o.id, out.length); out.push(o); }

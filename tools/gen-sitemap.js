@@ -88,7 +88,7 @@ const picked = sitemapMovies(primaryMovies([...byId.values()]))   // takroriy nu
     .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")/g, (all, a, b) => a + esc(title) + b)
     .replace(/<!-- Har bir kino[\s\S]*?<\/script>\r?\n/, () => meta)
     .replace('<main id="page"></main>', () => `<main id="page">${body}</main>`)
-    .replace(/<script src="js\/(?:ytplayer|vplayer|social|offline|movie)\.js[^"]*"><\/script>\r?\n/g, '')
+    .replace(/<script src="js\/(?:ytplayer|vplayer|social|offline|movie|data-desc)\.js[^"]*"><\/script>\r?\n/g, '')
     .replace('</body>', '<script>initLayout();</script>\n</body>');
   if (!html.includes(meta)) throw new Error('kinolar.html: canonical qo‘yilmadi');
   fs.writeFileSync(path.join(root, 'kinolar.html'), html);
