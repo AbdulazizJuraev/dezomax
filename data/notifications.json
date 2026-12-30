@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T21:09:10.047Z",
+  "updated": "2026-12-30T20:40:03.021Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -145,46 +145,6 @@
       "created": "2026-12-26T08:55:37.884Z"
     },
     {
-      "id": "auto-20261228-09",
-      "title": "Xayrli tong! ☀️",
-      "body": "«Aviator» (2004) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-28T04:00:00.000Z",
-      "url": "movie.html?id=11586",
-      "image": "https://image.tmdb.org/t/p/w1280/smCxORGf5kKMeI2WI42PHJXrPWj.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/smCxORGf5kKMeI2WI42PHJXrPWj.jpg",
-      "created": "2026-12-26T23:33:42.978Z"
-    },
-    {
-      "id": "auto-20261228-13",
-      "title": "Tushlikka kino 🍿",
-      "body": "«Amaran» (2024) · ★ 7.4. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-28T08:00:00.000Z",
-      "url": "movie.html?id=21832",
-      "image": "https://image.tmdb.org/t/p/w1280/7cNE2qydew1c8fqnlhWjkE3DHc2.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/7cNE2qydew1c8fqnlhWjkE3DHc2.jpg",
-      "created": "2026-12-26T23:33:42.978Z"
-    },
-    {
-      "id": "auto-20261228-17",
-      "title": "Bugun nima ko‘ramiz? 🎬",
-      "body": "«Yangi kino: Messi» (2014) · ★ 7.5. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-28T12:00:00.000Z",
-      "url": "movie.html?id=23918",
-      "image": "https://image.tmdb.org/t/p/w1280/f8snY0RVua2uFd7RtytcdpFCTMX.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/f8snY0RVua2uFd7RtytcdpFCTMX.jpg",
-      "created": "2026-12-26T23:33:42.978Z"
-    },
-    {
-      "id": "auto-20261228-21",
-      "title": "Kechki kino vaqti 🌙",
-      "body": "«Galaktika himoyachilari» (2014) · ★ 7.9. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-28T16:00:00.000Z",
-      "url": "movie.html?id=9312",
-      "image": "https://image.tmdb.org/t/p/w1280/29GPA8PGPwiVVSxNmuk0oPiAXNz.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/29GPA8PGPwiVVSxNmuk0oPiAXNz.jpg",
-      "created": "2026-12-26T23:33:42.978Z"
-    },
-    {
       "id": "auto-20261229-09",
       "title": "Xayrli tong! ☀️",
       "body": "«Kapitan Amerika: Birinchi Qasoskor» (2011) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
@@ -263,30 +223,6 @@
       "image": "https://image.tmdb.org/t/p/w1280/1B7CXnNQbIqPMvYAZrvwEv9563R.jpg",
       "cover": "https://image.tmdb.org/t/p/w1280/1B7CXnNQbIqPMvYAZrvwEv9563R.jpg",
       "created": "2026-12-28T23:45:34.283Z"
-    },
-    {
-      "id": "sport-401879190",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Hull City — Leeds United · 00:30 · English Premier League",
-      "at": "2026-12-29T19:15:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-28T23:45:34.375Z"
-    },
-    {
-      "id": "sport-401879186",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Tottenham Hotspur — Brighton & Hove Albion · 00:30 · English Premier League",
-      "at": "2026-12-29T19:15:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-28T23:45:34.375Z"
-    },
-    {
-      "id": "sport-401879192",
-      "title": "⚽ Futbol boshlanyapti",
-      "body": "Everton — Manchester City · 01:15 · English Premier League",
-      "at": "2026-12-29T20:00:00.000Z",
-      "url": "sport.html",
-      "created": "2026-12-28T23:45:34.375Z"
     },
     {
       "id": "auto-20261231-09",
@@ -383,6 +319,46 @@
       "at": "2026-12-30T20:00:00.000Z",
       "url": "sport.html",
       "created": "2026-12-29T21:09:09.518Z"
+    },
+    {
+      "id": "auto-20270101-09",
+      "title": "Xayrli tong! ☀️",
+      "body": "«Balerina» (2025) · ★ 7.3. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-01T04:00:00.000Z",
+      "url": "movie.html?id=9490",
+      "image": "https://image.tmdb.org/t/p/w1280/1B7CXnNQbIqPMvYAZrvwEv9563R.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/1B7CXnNQbIqPMvYAZrvwEv9563R.jpg",
+      "created": "2026-12-30T20:40:02.482Z"
+    },
+    {
+      "id": "auto-20270101-13",
+      "title": "Tushlikka kino 🍿",
+      "body": "«1917» (2019) · ★ 8.0. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-01T08:00:00.000Z",
+      "url": "movie.html?id=12002",
+      "image": "https://image.tmdb.org/t/p/w1280/tJgmraUAmVlJPlq72yC76tKDyC4.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/tJgmraUAmVlJPlq72yC76tKDyC4.jpg",
+      "created": "2026-12-30T20:40:02.482Z"
+    },
+    {
+      "id": "auto-20270101-17",
+      "title": "Bugun nima ko‘ramiz? 🎬",
+      "body": "«Ratatuy» (2007) · ★ 7.8. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-01T12:00:00.000Z",
+      "url": "movie.html?id=9984",
+      "image": "https://image.tmdb.org/t/p/w1280/d2Dre7DZX2Z7ltz9XTCy2ElAQ8X.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/d2Dre7DZX2Z7ltz9XTCy2ElAQ8X.jpg",
+      "created": "2026-12-30T20:40:02.482Z"
+    },
+    {
+      "id": "auto-20270101-21",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Diablo» (2025) · ★ 7.3. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-01T16:00:00.000Z",
+      "url": "movie.html?id=8470",
+      "image": "https://image.tmdb.org/t/p/w1280/ngMm6a7DLbJ5c8deQZzNsvjq12P.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/ngMm6a7DLbJ5c8deQZzNsvjq12P.jpg",
+      "created": "2026-12-30T20:40:02.482Z"
     }
   ]
 }
