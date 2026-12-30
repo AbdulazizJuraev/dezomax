@@ -63,7 +63,7 @@ const ADS_CONFIG = {
     native: 'R-M-20536005-3',         // sahifa qatorlari orasida
     feed: 'R-M-20536005-5'            // bosh sahifa va kino sahifasi oxirida
   },
-  appOpenEveryMin: 20     // ilova ochilganda reklama — kamida shuncha daqiqada bir marta (2026-12-17: 30 → 20)
+  appOpenEveryMin: 5      // ilova ochilganda reklama — kamida shuncha daqiqada bir marta (2026-12-30: 20 → 5)
 };
 
 const Ads = (() => {
@@ -599,7 +599,7 @@ const Ads = (() => {
     const ok = await caps();
     slots.forEach(slot => {
       if (!slot.isConnected) return;
-      if (!ok || nativeN >= 2) return slot.remove();
+      if (!ok || nativeN >= 4) return slot.remove();   // bir sahifada nativ reklama (2026-12-30: 2 → 4)
       nativeN++;
       slot.innerHTML = MARK;
       whenNear(slot, () => whenLaidOut(slot, () => placeInline(slot, 'native')));
