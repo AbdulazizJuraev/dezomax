@@ -1,4 +1,4 @@
-# Telegram kanalga (@dezomaxuz) kuniga 50 ta avtomatik post (har soat): yangi kinolar, ular tugasa — saytdagi boshqalar (tools/tg-post.js).
+# Telegram kanalga (@dezomaxuz) kuniga 50 ta avtomatik post (Toshkent 09:00–21:00): yangi kinolar, ular tugasa — saytdagi boshqalar (tools/tg-post.js).
 # Kerak: repo secret TG_BOT_TOKEN (BotFather'dan), bot kanalda admin bo'lishi kerak. Secret bo'lmasa — hech narsa yubormaydi.
 name: tg-post
 
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
   schedule:
-    # Kuniga 50 ta post: har 20 daqiqada 09:17–23:57 (Toshkent), 45 marta (2026-12-06; avval har soat edi).
-    # tg-post.js --daily=50 har safar yetishmaganini chiqaradi. Soat boshi (:00) emas — GitHub o'sha paytda band, ishlarni kechiktiradi
-    - cron: '17,37,57 4-18 * * *'
+    # Postlar Toshkent 09:00–21:00 oralig'ida (2026-12-30). GitHub jadvalni kechiktiradi va ko'p ishni o'tkazib yuboradi,
+    # shuning uchun bitta ish ishga tushgach oraliq oxirigacha (yoki ~5,5 soat) o'zi har 20 daqiqada post qiladi.
+    - cron: '7,37 2-15 * * *'
 
 permissions:
   contents: write
@@ -65,7 +65,25 @@ jobs:
         env:
           TG_BOT_TOKEN: ${{ secrets.DEZOUSERS || secrets.TG_BOT_TOKEN }}
           COUNT: ${{ inputs.count }}
-        run: node tools/tg-post.js --daily=50 ${COUNT:+--count=$COUNT}
+        run: |
+          # qo'lda ishga tushirilsa — aytilgan sonda, bir marta
+          if [ -n "$COUNT" ]; then node tools/tg-post.js --daily=50 --count=$COUNT; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          stop=$(( $(date +%s) + 19800 ))
+          end=$(date -u -d '16:00' +%s)
+          while [ $(date +%s) -le $(( end + 59 )) ] && [ $(date +%s) -lt $stop ]; do
+            if [ $(date +%s) -ge $(date -u -d '04:00' +%s) ]; then
+              git pull -q --rebase || true
+              node tools/tg-post.js --daily=50 || echo "post xatosi"
+              git add data/tg-posted.json
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Telegram kanalga post"
+                for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+              fi
+            fi
+            sleep 1200
+          done
 
       - name: Eski postlarni yangilash
         if: inputs.refresh

@@ -19,19 +19,21 @@ const DRY = process.argv.includes('--dry') || !TOKEN;
 const STATE = path.join(root, 'data', 'tg-posted.json');
 const state = (() => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return { posted: {} }; } })();
 const ARG = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
-/* Kuniga N ta post (2026-12-03, foydalanuvchi so'rovi: 50 ta). tg-post.yml har 20 daqiqada ishga tushadi (2026-12-06):
-   Toshkent 09:17–23:57, 45 marta. Har ishda: «shu vaqtgacha chiqishi kerak bo'lgan» son − bugun chiqqanlari. GitHub ba'zi
-   ishlarni o'tkazib yuborsa ham, keyingisi yetishmaganini to'ldiradi (bir ishda ko'pi bilan 20 ta — kanal birdaniga to'lib ketmasin). */
+/* Kuniga N ta post. Faqat Toshkent vaqti bilan 09:00–21:00 (2026-12-30, egasi so'rovi: tunda post chiqmasin).
+   tg-post.yml shu oraliqda har 20 daqiqada chaqiradi; bir chaqiruvda ko'pi bilan 3 ta — to'da bo'lib chiqmaydi. */
 const DAILY = Number(ARG('daily')) || 0;
-const START = 4 * 60 + 17, STEP = 20, SLOTS = 45;   // UTC 04:17, 04:37 … 18:57 = Toshkent 09:17 … 23:57
+const START = 4 * 60, END = 16 * 60, STEP = 20;   // UTC 04:00–16:00 = Toshkent 09:00–21:00
+const SLOTS = (END - START) / STEP + 1;
+const nowMin = new Date().getUTCHours() * 60 + new Date().getUTCMinutes();
 const COUNT = Number(ARG('count')) || (DAILY ? (() => {
   const now = new Date(), today = now.toISOString().slice(0, 10);
   const done = Object.values(state.posted).filter(d => d === today).length;
-  const mins = now.getUTCHours() * 60 + now.getUTCMinutes() - START;
+  if (nowMin < START || nowMin > END) return 0;   // tunda post yo'q (GitHub ishni kechiktirsa ham)
+  const mins = nowMin - START;
   const slot = Math.min(SLOTS, Math.max(1, Math.floor(mins / STEP) + 1));
   const due = Math.ceil(DAILY * slot / SLOTS);
   console.log(`kunlik reja: ${DAILY} · bugun chiqqan: ${done} · shu vaqtgacha kerak: ${due}`);
-  return Math.max(0, Math.min(20, due - done));
+  return Math.max(0, Math.min(3, due - done));
 })() : 3);
 
 const ctx = { window: {}, localStorage: { getItem: () => null }, location: { pathname: '/', search: '' }, console };
