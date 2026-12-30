@@ -1966,6 +1966,23 @@ window.dzTrack = (function () {
     if (!cur) return;
     if (document.hidden) { flush(); cur.t0 = 0; } else if (cur.playing) cur.t0 = Date.now();
   });
+  /* video oxirigacha ko'rilgach Telegram kanalga taklif (2026-12-30) — haftada ko'pi bilan bir marta */
+  const tgInvite = () => {
+    const KEY = 'dzx_tg_taklif';
+    try { if (Date.now() - +(localStorage.getItem(KEY) || 0) < 7 * 864e5) return; localStorage.setItem(KEY, String(Date.now())); } catch (e) { return; }
+    const ru = typeof LANG !== 'undefined' && LANG === 'ru';
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(12px + var(--sab,0px));max-width:420px;margin:0 auto;z-index:2147482000;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:#1c1f1d;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff;font:600 13.5px/1.3 Manrope,system-ui,sans-serif';
+    box.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="#2AABEE" aria-hidden="true" style="flex:none"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.900-3.600-2.400 2.300c-.3.3-.5.5-1 .5l.3-5 9.100-8.200c.4-.4-.1-.5-.6-.2L6.200 13.100 1.400 11.600c-1-.3-1.100-1 .2-1.500l18.900-7.300c.9-.3 1.600.2 1.4 1.500z"/></svg>
+      <span style="flex:1;min-width:0">${ru ? 'Новые фильмы — в нашем Telegram' : 'Yangi kinolar Telegram kanalimizda'}</span>
+      <a href="https://t.me/dezomaxuz" target="_blank" rel="noopener" style="flex:none;background:#c6ff3d;color:#08110a;font-weight:800;padding:9px 14px;border-radius:99px;text-decoration:none">${ru ? 'Открыть' : 'O‘tish'}</a>
+      <button type="button" aria-label="${ru ? 'Закрыть' : 'Yopish'}" style="flex:none;background:none;border:0;color:#aaa;font-size:20px;padding:4px 6px;cursor:pointer">×</button>`;
+    box.querySelector('a').addEventListener('click', () => { send('tg_invite_click', {}); box.remove(); });
+    box.querySelector('button').addEventListener('click', () => box.remove());
+    (document.fullscreenElement || document.body).appendChild(box);
+    send('tg_invite_show', {});
+    setTimeout(() => box.remove(), 20000);
+  };
   return {
     // yangi video ochildi (src: yt | rutube | video)
     open(src, key) {
@@ -1980,7 +1997,7 @@ window.dzTrack = (function () {
       cur.t0 = on && !document.hidden ? Date.now() : 0;
       if (on) once('play_start');
     },
-    ended() { if (!cur) return; this.playing(false); check(); once('video_complete'); },
+    ended() { if (!cur) return; this.playing(false); check(); once('video_complete'); tgInvite(); },
     error(code) { once('player_error', { error_code: String(code || '') }); },
     event: send
   };
