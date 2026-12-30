@@ -44,7 +44,7 @@ const ADS_CONFIG = {
   // Banner uchun tarmoqlar tartibi: birinchi sozlangani ishlatiladi
   bannerOrder: ['yandex', 'adsterra', 'adsense'], // moderatsiya o'tgach: ['adsterra','yandex','adsense']
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
-  vastUrl: '',
+  vastUrl: 'https://faithfuloccasion.com/dIm.FrzidQG/NYvHZiG/Ux/Se/mT9zuNZIULl/kUPpTKcc4cMrDnU/x/NID/ECt/N-zpg/wtNZTTE/0pNHQl',   // HilltopAds; video kelmasa — Yandex to'liq ekranli
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
   prerollEveryMin: 0,     // 0 — har bir video oldidan (2026-12-30: egasi bir tomoshabinga kamida 5 ta reklama so'radi)
   // Film O'RTASIDA reklama (2026-12-30): faqat o'z videolarimizda (<video>), RuTube/YouTube pleyerlarida emas.
@@ -290,9 +290,9 @@ const Ads = (() => {
       return;
     }
     if (!C.vastUrl) { await yandexPreroll(); return; }
-    let ad;
-    try { ad = await withTimeout(loadVast(C.vastUrl), 4000); } catch { return; }
-    if (!ad) return;
+    let ad = null;
+    try { ad = await withTimeout(loadVast(C.vastUrl), 4000); } catch {}
+    if (!ad) { if (yandexPrerollOn()) await yandexPreroll(); return; }
     markShown();
     await playVast(box, ad);
   }
