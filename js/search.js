@@ -55,7 +55,7 @@ function searchTextOf(m) {
     const parts = typeof PART_MOVIES === 'undefined' ? [] : ids.map(id => PART_MOVIES.get(id)).filter(Boolean);
     s = {
       eps: sNorm(parts.map(p => p.title.uz + ' ' + p.title.ru).join(' | ')),
-      titles: sNorm([m.title.uz, m.title.ru, ...(m.tags || [])].join(' ')),
+      titles: sNorm([m.title.uz, m.title.ru, ...(m.tags || []), window.dzxUzAlias ? dzxUzAlias(m) : ''].join(' ')),
       rest: sNorm([
         m.director || '', String(m.year || ''), m.franchise || '', m.source?.name || '',
         ...(m.cast || []),

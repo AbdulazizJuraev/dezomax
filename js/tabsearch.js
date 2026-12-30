@@ -62,6 +62,14 @@
   /* To'liq ro'yxat (2026-12-30): bosh sahifada faqat data-home.js bor — RuTube kinolari va boshqalar unda yo'q.
      Qidiruv ochilganda to'liq ro'yxat yuklanadi, kelgach natijalar yangilanadi */
   const partial = () => !!(window.DZX_HOME_PART && window.dzxLoadFull) || !!(window.dzxData && !window.dzxData.done);
+  // o'zbekcha nomlar (js/uz-nomlar.js) — kelgach indeks qayta tuziladi
+  if (!window.dzxUzAlias) {
+    const s = document.createElement('script');
+    s.src = 'js/uz-nomlar.js?v=202612310300';
+    s.onload = () => { idx = null; if (isOpen) render(); };
+    document.head.appendChild(s);
+  }
+
   function loadFull() {
     if (loading || !partial()) return;
     loading = true;
@@ -75,7 +83,7 @@
     if (typeof MOVIES === 'undefined' || (idx && idxN === MOVIES.length)) return;
     idxN = MOVIES.length;
     idx = MOVIES.filter(m => !(typeof isExtraVideo === 'function' && isExtraVideo(m)) && !(typeof isTrailerOnly === 'function' && isTrailerOnly(m)) &&
-      !(typeof watchStatus === 'function' && watchStatus(m) === 'none')).map(m => ({ m, t: nrm([m.title && m.title.uz, m.title && m.title.ru, ...(m.tags || [])].join(' ')) }));
+      !(typeof watchStatus === 'function' && watchStatus(m) === 'none')).map(m => ({ m, t: nrm([m.title && m.title.uz, m.title && m.title.ru, ...(m.tags || []), window.dzxUzAlias ? dzxUzAlias(m) : ''].join(' ')) }));
   }
   function find(q) {
     build();
