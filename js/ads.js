@@ -294,7 +294,8 @@ const Ads = (() => {
     try { ad = await withTimeout(loadVast(C.vastUrl), 4000); } catch {}
     if (!ad) { if (yandexPrerollOn()) await yandexPreroll(); return; }
     markShown();
-    await playVast(box, ad);
+    // video ochilmadi (bloklangan, sekin internet) — Yandex to'liq ekranli
+    if (!(await playVast(box, ad)) && yandexPrerollOn()) await yandexPreroll();
   }
 
   /* DezoMax intro'si — har bir video (film, serial qismi) oldidan; treylerda yo'q (2026-12-10).
@@ -400,7 +401,7 @@ const Ads = (() => {
         if (ev) fire(ev);
         try { v.pause(); v.removeAttribute('src'); v.load(); } catch {}
         layer.remove();
-        resolve();
+        resolve(!!fired.start);   // video haqiqatan o'ynadimi
       };
 
       v.src = ad.src;
