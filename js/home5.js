@@ -1148,7 +1148,7 @@
     const listOf = (row, n = 18) => uniq((ROW_SOURCES[row.source] || ROW_SOURCES.custom).list(row).filter(cardImg)).slice(0, n);
     const out = [];
     let shown = 0;
-    const push = html => { if (!html) return; out.push(html); if (++shown % 3 === 0) out.push('<div class="ad-slot h5-wrap" data-ad-slot="home"></div>'); };
+    const push = html => { if (!html) return; out.push(html); if (++shown % 2 === 0) out.push('<div class="ad-slot h5-wrap" data-ad-slot="home"></div>'); };
 
     // eng tepada, banner ostida: «Ko'rishni davom ettiring», keyin ob-havo va valyuta (foydalanuvchi so'rovi, 2026-12-29)
     out.push(continueHTML());

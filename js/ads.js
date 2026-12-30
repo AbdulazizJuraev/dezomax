@@ -46,7 +46,10 @@ const ADS_CONFIG = {
   // Kino oldidan video reklama (saytda): VAST havola. Yo'q bo'lsa — reklamasiz boshlanadi
   vastUrl: '',
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
-  prerollEveryMin: 5,     // ikki video reklama orasida kamida shuncha daqiqa (2026-12-17: 10 → 5, daromadni oshirish uchun; eCPM interstitialda eng yuqori)
+  prerollEveryMin: 3,     // ikki video reklama orasida kamida shuncha daqiqa (2026-12-30: 5 → 3, daromadni oshirish uchun; eCPM interstitialda eng yuqori)
+  // Film O'RTASIDA reklama (2026-12-30): faqat o'z videolarimizda (<video>), RuTube/YouTube pleyerlarida emas.
+  // vastUrl — Yandex RSYa InStream blokining VAST havolasi; bo'sh bo'lsa — o'chiq.
+  midroll: { vastUrl: '', everyMin: 20, minMovieMin: 30, notLastMin: 5 },
   // Android ilova (AdMob): kino oldidan interstitial blok ID ('ca-app-pub-.../...')
   admob: { interstitial: '' },
   // Android ilova (Yandex Mobile Ads, ilova ID 20536005): AdMob'dan oldin ishlatiladi.
@@ -734,6 +737,35 @@ const Ads = (() => {
   if (document.readyState !== 'loading') { fill(); appOpen(); appDock(); floating(); }
   // obuna olinganda — sahifadagi reklamalar darhol yo'qoladi
   document.addEventListener('profilechange', () => { if (adFree()) document.querySelectorAll('.ad-slot').forEach(s => s.remove()); });
+
+  /* ---------- Film o'rtasida reklama ---------- */
+  // haqiqatan ko'rilgan vaqt sanaladi (o'tkazib yuborilgan joy hisobga kirmaydi)
+  const watched = new WeakMap();
+  let midBusy = false;
+  document.addEventListener('timeupdate', async e => {
+    const v = e.target, M = C.midroll;
+    if (!M || !M.vastUrl || midBusy || native() || v.tagName !== 'VIDEO' || v.closest('.ad-preroll')) return;
+    const box = v.closest('.player-wrap');
+    if (!box || !(v.duration >= M.minMovieMin * 60) || v.duration === Infinity) return;
+    let w = watched.get(v);
+    if (!w || w.src !== v.currentSrc) watched.set(v, w = { src: v.currentSrc, last: v.currentTime, sum: 0 });
+    const d = v.currentTime - w.last;
+    w.last = v.currentTime;
+    if (d > 0 && d < 2) w.sum += d;
+    if (w.sum < M.everyMin * 60 || v.duration - v.currentTime < M.notLastMin * 60 || adFree()) return;
+    try { if (kidsMode()) return; } catch {}
+    midBusy = true;
+    w.sum = 0;
+    try {
+      const ad = await withTimeout(loadVast(M.vastUrl), 4000);
+      if (ad && v.isConnected) {
+        v.pause();
+        try { await playVast(box, ad); markShown(); }
+        finally { if (v.isConnected) v.play().catch(() => {}); }
+      }
+    } catch {}
+    midBusy = false;
+  }, true);
 
   return { fill, preroll, wantsPreroll, adFree };
 })();

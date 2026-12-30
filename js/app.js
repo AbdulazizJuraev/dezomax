@@ -724,7 +724,7 @@ function renderRows() {
     const list = src.list(row);
     if (!list.length) return '';
     // har 3 qatordan keyin reklama joyi (js/ads.js; reklama ID'lari bo'lmasa — ko'rinmaydi)
-    const ad = ++shown % 3 === 0 ? `<div class="ad-slot" data-ad-slot="home"></div>` : '';
+    const ad = ++shown % 2 === 0 ? `<div class="ad-slot" data-ad-slot="home"></div>` : '';
     const title = (row.title && (row.title[LANG] || row.title.uz)) || (src.title ? t(src.title) : '');
     if (row.source === 'studios') return studiosHTML(title) + ad;
     if (row.source === 'popular' && !hasTop) {
