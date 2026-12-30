@@ -48,8 +48,8 @@ const ADS_CONFIG = {
   skipAfter: 5,           // shuncha soniyadan keyin "O'tkazib yuborish"
   prerollEveryMin: 0,     // 0 — har bir video oldidan (2026-12-30: egasi bir tomoshabinga kamida 5 ta reklama so'radi)
   // Film O'RTASIDA reklama (2026-12-30): faqat o'z videolarimizda (<video>), RuTube/YouTube pleyerlarida emas.
-  // vastUrl — Yandex RSYa InStream blokining VAST havolasi; bo'sh bo'lsa — o'chiq.
-  midroll: { vastUrl: '', everyMin: 15, minMovieMin: 30, notLastMin: 5 },
+  // vastUrl — HilltopAds «Video: VAST 3.0» zonasi (2026-12-30); bo'sh bo'lsa — o'chiq.
+  midroll: { vastUrl: 'https://faithfuloccasion.com/dIm.FrzidQG/NYvHZiG/Ux/Se/mT9zuNZIULl/kUPpTKcc4cMrDnU/x/NID/ECt/N-zpg/wtNZTTE/0pNHQl', everyMin: 15, minMovieMin: 30, notLastMin: 5 },
   // Android ilova (AdMob): kino oldidan interstitial blok ID ('ca-app-pub-.../...')
   admob: { interstitial: '' },
   // Android ilova (Yandex Mobile Ads, ilova ID 20536005): AdMob'dan oldin ishlatiladi.
