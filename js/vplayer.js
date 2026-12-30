@@ -132,12 +132,24 @@ function mountVideo(box, url, opts = {}) {
     if (ar > 1.9) box.style.setProperty('--vpar', Math.min(ar, 2.45));
   });
   // ko'rish voronkasi (js/common.js dzTrack)
-  window.dzTrack?.open('video', url.replace(/^https?:\/\/[^/]+/, '').slice(-80));
+  // play_click faqat tomoshabin bosganda (avval sahifa ochilishidayoq sanalar edi — GA'dagi play_start/play_click farqi shundan)
+  let tracked = false;
+  const track = () => {
+    if (tracked || !live()) return;
+    tracked = true;
+    window.dzTrack?.open('video', url.replace(/^https?:\/\/[^/]+/, '').slice(-80));
+  };
+  onV('play', track);
   onV('playing', () => window.dzTrack?.playing(true));
   onV('pause', () => window.dzTrack?.playing(false));
   onV('waiting', () => window.dzTrack?.playing(false));
   onV('ended', () => window.dzTrack?.ended());
-  onV('error', () => window.dzTrack?.error('video' + (video.error?.code || '')));
+  // bosilmasdan oldingi xato (fayl ochilmadi) ham yozilsin — play_click'siz
+  onV('error', () => {
+    const code = 'video' + (video.error?.code || '');
+    if (tracked) window.dzTrack?.error(code);
+    else window.dzTrack?.event('player_error', { error_code: code, video_src: 'video', page: location.pathname });
+  });
 
   // Sifatlar: .mp4 — asosiy havola + admin kiritgan qo'shimchalar
   const fileQualities = !isHls && extra.length
@@ -155,6 +167,7 @@ function mountVideo(box, url, opts = {}) {
 
   let adStarted = false, failed = false;
   const start = async () => {
+    track();
     $('#vpCover').classList.add('is-loading');   // bosilgan zahoti yuklanish aylanasi (reklama kutilayotganda ham)
     if (opts.preroll && typeof Ads !== 'undefined') {
       if (adStarted) return;
