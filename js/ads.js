@@ -284,6 +284,12 @@ const Ads = (() => {
   async function adPreroll(box) {
     if (!wantsPreroll()) return;
     if (native()) {
+      // ilovada ham avval video (2026-12-30, egasi so'radi); video bo'lmasa — ilovaning o'z to'liq ekranli reklamasi
+      if (C.vastUrl && !AD_TEST) {
+        let v = null;
+        try { v = await withTimeout(loadVast(C.vastUrl), 4000); } catch {}
+        if (v && await playVast(box, v)) { markShown(); return; }
+      }
       const plugin = window.Capacitor.Plugins.DezoAds;
       // yandexUnitId — yangi ilova (Yandex SDK); eski ilova uni bilmaydi va adUnitId (AdMob) ni ishlatadi
       try { await withTimeout(plugin.interstitial({ yandexUnitId: C.yandexApp.interstitial, adUnitId: C.admob.interstitial }), 20000); markShown(); } catch {}
@@ -745,7 +751,7 @@ const Ads = (() => {
   let midBusy = false;
   document.addEventListener('timeupdate', async e => {
     const v = e.target, M = C.midroll;
-    if (!M || !M.vastUrl || midBusy || native() || v.tagName !== 'VIDEO' || v.closest('.ad-preroll')) return;
+    if (!M || !M.vastUrl || midBusy || v.tagName !== 'VIDEO' || v.closest('.ad-preroll')) return;
     const box = v.closest('.player-wrap');
     if (!box || !(v.duration >= M.minMovieMin * 60) || v.duration === Infinity) return;
     let w = watched.get(v);
