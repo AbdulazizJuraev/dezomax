@@ -56,13 +56,19 @@
     box.querySelector('button').setAttribute('aria-label', ru ? 'Закрыть' : 'Yopish');
     document.body.appendChild(box);
 
-    /* pastki menyu (va ilovada uning tepasidagi Yandex banneri) ustida tursin */
+    /* pastki menyu va pastga yopishadigan reklama (Yandex floorAd, ads.js) ustida tursin — reklama joyida qoladi */
     const place = () => {
       const tab = document.querySelector('nav.tabbar');
       const r = tab && tab.getBoundingClientRect();
-      let b = r && r.height && r.top < innerHeight ? innerHeight - r.top + 8 : 12;
-      if (document.documentElement.classList.contains('has-float-banner')) b += 62;
-      box.style.bottom = Math.round(b) + 'px';
+      let top = r && r.height && r.top < innerHeight ? r.top : innerHeight - 4;
+      for (const el of document.body.children) {
+        if (el.tagName !== 'DIV' || +getComputedStyle(el).zIndex < 2147483000) continue;
+        const ad = [...el.querySelectorAll('div')].find(d => getComputedStyle(d).position === 'fixed') || el;
+        const a = ad.getBoundingClientRect();
+        if (a.height && a.width >= innerWidth / 2 && a.height <= innerHeight / 2 && a.top > innerHeight / 2) top = Math.min(top, a.top);
+      }
+      if (document.documentElement.classList.contains('has-float-banner')) top -= 62;   // ilovadagi banner yoqilsa
+      box.style.bottom = Math.round(innerHeight - top + 8) + 'px';
     };
     place();
     const timer = setInterval(place, 400);
