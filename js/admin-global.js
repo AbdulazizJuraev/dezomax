@@ -62,7 +62,7 @@ function renderGlobalView() {
   $('#admView').innerHTML = `
     <header class="pz-top">
       <div><h1>Dezo Global</h1><p class="a4-sub">Faqat ruxsatingiz bor yoki ochiq litsenziyali videolarni qo‘shing</p></div>
-      <div class="pz-top-r"><a class="a4-btn" href="global/" target="_blank" rel="noopener">Saytni ochish</a> <button type="button" class="a4-add" id="dgSave">Saqlash</button></div>
+      <div class="pz-top-r"><a class="a4-btn" href="global/" target="_blank" rel="noopener">Saytni ochish</a> <button type="button" class="a4-btn" id="dgSave" style="background:#c6ff3d;color:#08110a;border-color:#c6ff3d;font-weight:800">Saqlash</button></div>
     </header>
     <div id="dgBody"><div class="mt-loading"><i></i><i></i><i></i></div></div>`;
   const body = $('#dgBody');
