@@ -5,7 +5,7 @@
   const INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
   const MARK = '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>';
   const deck = $('h5Deck'), box = $('h5Rows'), q = $('q'), dlg = $('player');
-  let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer;
+  let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer, delay = 10000;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const thumb = (x, big) => `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'hqdefault'}.jpg`;
   const meta = x => [x.year, x.kind, x.note].filter(Boolean).join(' · ');
@@ -36,10 +36,10 @@
     cur = (i + picks.length) % picks.length;
     drawHero();
     clearTimeout(timer);
-    timer = setTimeout(() => go(cur + 1), 10000);
+    timer = setTimeout(() => go(cur + 1), delay);
   }
   function buildHero() {
-    picks = [...rows[0].items.slice(0, 4), ...rows[1].items.slice(0, 4)];
+    picks = rows.flatMap(r => r.items.slice(0, 4)).slice(0, 8);
     deck.innerHTML = picks.map(x => `<button type="button" class="h5-dk" data-info="${x.id}" aria-label="${esc(x.title)}" style="background:#111;opacity:0"><img src="${thumb(x, true)}" alt="" decoding="async" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"></button>`).join('');
     $('h5Dots').innerHTML = picks.map(() => '<i></i>').join('');
     go(0);
@@ -50,7 +50,7 @@
     $('h5Hero').hidden = !home;
     $('searchBox').hidden = home;
     let html = '';
-    if (home) html = topRow([...rows[1].items.slice(0, 6), ...rows[0].items]) + rows.map(r => section(r.name, r.items)).join('');
+    if (home) html = topRow(rows.flatMap(r => r.items.slice(0, 6))) + rows.map(r => section(r.name, r.items)).join('');
     else {
       const src = tab === 'saved' ? [{ name: 'Saved', items: saved().map(id => all.find(x => x.id === id)).filter(Boolean) }] : rows.filter(r => tab === 'search' || r.tab === tab);
       html = src.map(r => ({ ...r, items: r.items.filter(x => x.title.toLowerCase().includes(s)) })).filter(r => r.items.length).map(r => section(r.name, r.items)).join('');
@@ -91,7 +91,16 @@
   dlg.addEventListener('close', () => { $('frame').innerHTML = ''; });
   q.addEventListener('input', render);
 
-  fetch('films.json?v=202612310600').then(r => r.json()).then(d => {
+  // admin paneldan o'zgartiriladigan sozlamalar (settings.json) — yuklanmasa standart holat qoladi
+  function applySettings(s) {
+    if (s.slideSeconds >= 3) delay = s.slideSeconds * 1000;
+    if (s.footer) $('about2').textContent = s.footer;
+    if (s.notice) { $('notice').textContent = s.notice; $('notice').hidden = false; }
+    if (/^https:\/\//.test(s.telegram || '')) { $('tg').href = s.telegram; $('tg').hidden = false; }
+  }
+  const load = f => fetch(f, { cache: 'no-cache' }).then(r => r.json());
+  Promise.all([load('films.json'), load('settings.json').catch(() => ({}))]).then(([d, s]) => {
+    applySettings(s);
     rows = d;
     rows.forEach(r => r.items.forEach(x => { x.kind = r.tab === 'films' ? 'Short film' : 'Cartoon'; x.about = r.about; }));
     all = rows.flatMap(r => r.items);
