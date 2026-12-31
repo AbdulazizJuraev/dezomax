@@ -5,7 +5,7 @@
   const INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
   const MARK = '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>';
   const deck = $('h5Deck'), box = $('h5Rows'), q = $('q'), dlg = $('player');
-  let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer, delay = 10000;
+  let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer, delay = 10000, hero = {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const thumb = (x, big) => `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'hqdefault'}.jpg`;
   const meta = x => [x.year, x.kind, x.note].filter(Boolean).join(' · ');
@@ -39,7 +39,9 @@
     timer = setTimeout(() => go(cur + 1), delay);
   }
   function buildHero() {
-    picks = rows.flatMap(r => r.items.slice(0, 4)).slice(0, 8);
+    picks = (hero.ids || []).map(id => all.find(x => x.id === id)).filter(Boolean);
+    if (!picks.length) picks = rows.flatMap(r => r.items.slice(0, 4)).slice(0, 8);
+    if (hero.random) picks.sort(() => Math.random() - .5);
     deck.innerHTML = picks.map(x => `<button type="button" class="h5-dk" data-info="${x.id}" aria-label="${esc(x.title)}" style="background:#111;opacity:0"><img src="${thumb(x, true)}" alt="" decoding="async" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"></button>`).join('');
     $('h5Dots').innerHTML = picks.map(() => '<i></i>').join('');
     go(0);
@@ -93,7 +95,8 @@
 
   // admin paneldan o'zgartiriladigan sozlamalar (settings.json) — yuklanmasa standart holat qoladi
   function applySettings(s) {
-    if (s.slideSeconds >= 3) delay = s.slideSeconds * 1000;
+    if (s.hero && s.hero.delay >= 3) delay = s.hero.delay * 1000;
+    hero = s.hero || {};
     if (s.footer) $('about2').textContent = s.footer;
     if (s.notice) { $('notice').textContent = s.notice; $('notice').hidden = false; }
     if (/^https:\/\//.test(s.telegram || '')) { $('tg').href = s.telegram; $('tg').hidden = false; }
@@ -101,7 +104,7 @@
   const load = f => fetch(f, { cache: 'no-cache' }).then(r => r.json());
   Promise.all([load('films.json'), load('settings.json').catch(() => ({}))]).then(([d, s]) => {
     applySettings(s);
-    rows = d;
+    rows = d.filter(r => r.visible !== false && r.items.length);
     rows.forEach(r => r.items.forEach(x => { x.kind = r.tab === 'films' ? 'Short film' : 'Cartoon'; x.about = r.about; }));
     all = rows.flatMap(r => r.items);
     buildHero(); render();

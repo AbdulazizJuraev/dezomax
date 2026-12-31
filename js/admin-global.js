@@ -1,6 +1,7 @@
-/* DezoMax admin — «Dezo Global» (2026-12-31): global/settings.json va global/films.json.
-   Saqlash main'ga commit qiladi (getFile/putFile — admin.js), sayt 2–3 daqiqada yangilanadi. admin.js'dan keyin yuklanadi. */
+/* DezoMax admin — «Dezo Global» (2026-12-31): kirishdagi tanlovdan ochiladi. Sozlamalar DezoMax «Sayt» bo'limidagi kabi:
+   katta slayder, bosh sahifa qatorlari, umumiy. global/settings.json va global/films.json ga yozadi (main → sayt). */
 const dg = { rows: null, set: null, sha: {}, dirty: false };
+const DG_DELAYS = [5, 7, 10, 15, 20, 30, 45, 60];
 
 async function dgRead(name) {
   const f = await getFile('global/' + name);
@@ -9,39 +10,44 @@ async function dgRead(name) {
   return JSON.parse(b64decode(f.content));
 }
 const dgYtId = s => (String(s).trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || String(s).trim().match(/^([\w-]{11})$/) || [])[1];
+const dgAll = () => dg.rows.flatMap(r => r.items);
+const dgBtns = (i, n) => `<span class="adm-pick-btns"><button type="button" data-move="-1" ${i ? '' : 'disabled'} aria-label="Yuqoriga">↑</button><button type="button" data-move="1" ${i < n - 1 ? '' : 'disabled'} aria-label="Pastga">↓</button><button type="button" data-del class="adm-del" aria-label="O‘chirish">✕</button></span>`;
+const dgItem = (x, i, n) => `<article class="pz-c" data-item="${i}"><div class="pz-c-main"><b>${esc(x.title)}</b></div>${dgBtns(i, n)}</article>`;
+const dgList = html => `<div class="pz-clist" style="max-height:300px;overflow:auto;margin-bottom:12px">${html}</div>`;
+const dgFold = (key, title, note, body) => `<details class="adm-sec adm-fold" data-fold="${key}"${dg.open === key ? ' open' : ''}><summary class="adm-sec-head"><h3>${title}</h3><small>${note}</small></summary>${body}</details>`;
 
 function dgPaint() {
   const box = document.getElementById('dgBody');
   if (!box || !dg.rows) return;
-  const s = dg.set, field = (k, label, attrs = '') => `<label class="pz-note" style="display:block;margin-bottom:10px">${label}<input class="acc-input" data-set="${k}" value="${esc(String(s[k] ?? ''))}" ${attrs}></label>`;
-  box.innerHTML = `
-    <article class="pz-card" style="margin-bottom:16px"><header class="pz-ch"><h2>Sozlamalar</h2></header>
-      ${field('notice', 'E’lon (tepada chiqadi, bo‘sh bo‘lsa — yo‘q)', 'maxlength="160"')}
-      ${field('footer', 'Sahifa osti matni', 'maxlength="300"')}
-      ${field('telegram', 'Telegram kanal havolasi', 'type="url"')}
-      ${field('slideSeconds', 'Slayder almashish vaqti (soniya)', 'type="number" min="3" max="60"')}
-    </article>
-    ${dg.rows.map((r, i) => `<article class="pz-card" style="margin-bottom:16px" data-row="${i}">
-      <header class="pz-ch"><h2>${esc(r.name)} <small class="pz-mut">${r.items.length} ta</small></h2></header>
-      <label class="pz-note" style="display:block;margin-bottom:10px">Qator nomi (inglizcha)<input class="acc-input" data-name value="${esc(r.name)}"></label>
-      <form data-add style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px">
-        <input class="acc-input" name="url" placeholder="YouTube havolasi" required>
-        <input class="acc-input" name="title" placeholder="Inglizcha nomi" maxlength="80" required>
-        <button type="submit" class="a4-btn">Qo‘shish</button>
-      </form>
-      <div class="pz-clist" style="max-height:320px;overflow:auto">${r.items.map((x, j) => `<article class="pz-c" data-item="${j}">
-        <div class="pz-c-main"><b>${esc(x.title)}</b> <span class="pz-mut">· ${esc(x.id)}</span></div>
-        <div class="pz-c-act"><button type="button" class="a4-btn" data-up>Yuqoriga</button><button type="button" class="a4-btn" data-del>O‘chirish</button></div>
-      </article>`).join('')}</div>
-    </article>`).join('')}`;
+  const s = dg.set, h = s.hero, all = dgAll(), picked = h.ids.map(id => all.find(x => x.id === id)).filter(Boolean);
+  const field = (k, label, attrs = '') => `<div class="adm-field"><label class="adm-label">${label}</label><input class="acc-input" data-set="${k}" value="${esc(String(s[k] ?? ''))}" ${attrs}></div>`;
+  box.innerHTML = dgFold('hero', 'Katta slayder (karusel)', `${picked.length} ta video`, `
+      <div class="adm-field"><label class="adm-label">Har bir slayd necha soniya ko‘rinsin</label>
+        <div class="adm-seg">${DG_DELAYS.map(n => `<button type="button" data-sec="${n}" class="${h.delay === n ? 'is-active' : ''}">${n} s</button>`).join('')}</div></div>
+      <label class="adm-rights"><input type="checkbox" data-random${h.random ? ' checked' : ''}><span><b>Tasodifiy tartib</b></span></label>
+      <label class="adm-label">Slayderdagi videolar (bo‘sh bo‘lsa — har qatordan o‘zi oladi)</label>
+      <div data-hero>${dgList(picked.map((x, i) => dgItem(x, i, picked.length)).join(''))}</div>
+      <select class="acc-input" data-heroadd><option value="">Video qo‘shish…</option>${all.filter(x => !h.ids.includes(x.id)).map(x => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</select>`)
+    + dgFold('rows', 'Bosh sahifa qatorlari', `${dg.rows.filter(r => r.visible !== false).length} ta ko‘rinadi`, `
+      <div class="adm-rows">${dg.rows.map((r, i) => `<div class="adm-rowcard${r.visible === false ? ' is-off' : ''}" data-row="${i}">
+        <div class="adm-rowcard-head"><span class="adm-pick-n">${i + 1}</span><b>${esc(r.name || 'Yangi qator')}</b>${dgBtns(i, dg.rows.length).replace(/data-move/g, 'data-rowmove').replace('data-del', 'data-rowdel')}</div>
+        <div class="adm-field"><label class="adm-label">Nomi (inglizcha)</label><input class="acc-input" data-name value="${esc(r.name)}"></div>
+        <label class="acc-toggle"><span><b>Saytda ko‘rsatish</b></span><input type="checkbox" data-visible${r.visible !== false ? ' checked' : ''}><i></i></label>
+        <form data-add style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0"><input class="acc-input" name="url" placeholder="YouTube havolasi" required><input class="acc-input" name="title" placeholder="Inglizcha nomi" maxlength="80" required><button type="submit" class="btn btn-ghost">Video qo‘shish</button></form>
+        ${dgList(r.items.map((x, j) => dgItem(x, j, r.items.length)).join(''))}
+      </div>`).join('')}</div>
+      <button class="btn btn-ghost adm-addrow" type="button" data-addrow>Yangi qator qo‘shish</button>`)
+    + dgFold('common', 'Umumiy', 'e’lon, matn, Telegram', field('notice', 'E’lon (bo‘sh bo‘lsa — chiqmaydi)', 'maxlength="160"')
+      + field('footer', 'Sahifa osti matni', 'maxlength="300"') + field('telegram', 'Telegram kanal havolasi', 'type="url"'));
 }
 
 async function dgLoad() {
   try {
     [dg.set, dg.rows] = [await dgRead('settings.json'), await dgRead('films.json')];
+    dg.set.hero = { ids: [], delay: 10, random: true, ...(dg.set.hero || {}) };
     dg.dirty = false;
     dgPaint();
-  } catch (e) { const box = document.getElementById('dgBody'); if (box) box.innerHTML = `<p class="pz-note" style="color:#ff8a80">${esc(e.message)}</p>`; }
+  } catch (e) { const box = document.getElementById('dgBody'); if (box) box.innerHTML = `<p class="acc-error">${esc(e.message)}</p>`; }
 }
 
 async function dgSave(btn) {
@@ -58,37 +64,54 @@ async function dgSave(btn) {
   btn.disabled = false;
 }
 
-function renderGlobalView() {
-  $('#admView').innerHTML = `
-    <header class="pz-top">
-      <div><h1>Dezo Global</h1><p class="a4-sub">Faqat ruxsatingiz bor yoki ochiq litsenziyali videolarni qo‘shing</p></div>
-      <div class="pz-top-r"><a class="a4-btn" href="global/" target="_blank" rel="noopener">Saytni ochish</a> <button type="button" class="a4-btn" id="dgSave" style="background:#c6ff3d;color:#08110a;border-color:#c6ff3d;font-weight:800">Saqlash</button></div>
-    </header>
-    <div id="dgBody"><div class="mt-loading"><i></i><i></i><i></i></div></div>`;
+const dgMove = (list, i, step) => { const [x] = list.splice(i, 1); list.splice(i + step, 0, x); };
+
+function renderGlobalApp() {
+  $('#admin').innerHTML = `<div style="max-width:760px;margin:0 auto;padding:18px 14px 110px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <button type="button" class="btn btn-ghost" id="dgBack">← Tanlov</button><h1 style="font-size:22px;margin-right:auto">Dezo Global</h1>
+      <a class="btn btn-ghost" href="global/" target="_blank" rel="noopener">Saytni ochish</a></div>
+    <p class="acc-muted" style="margin-bottom:14px">Faqat ruxsatingiz bor yoki ochiq litsenziyali videolarni qo‘shing.</p>
+    <div id="dgBody"><div class="mt-loading"><i></i><i></i><i></i></div></div>
+    <div class="adm-actions" style="margin-top:14px"><button type="button" class="btn btn-primary" id="dgSave">Saytga saqlash</button></div></div>`;
   const body = $('#dgBody');
+  const rowOf = t => dg.rows[t.closest('[data-row]').dataset.row];
+  const change = () => { dg.dirty = true; dgPaint(); };
+  $('#dgBack').addEventListener('click', renderChooser);
+  $('#dgSave').addEventListener('click', e => dgSave(e.currentTarget));
+  body.addEventListener('toggle', e => { if (e.target.open) dg.open = e.target.dataset.fold; }, true);
   body.addEventListener('input', e => {
     const t = e.target;
-    if (t.dataset.set) dg.set[t.dataset.set] = t.type === 'number' ? +t.value || 10 : t.value;
-    else if (t.matches('[data-name]')) dg.rows[t.closest('[data-row]').dataset.row].name = t.value;
+    if (t.dataset.set) dg.set[t.dataset.set] = t.value;
+    else if (t.matches('[data-name]')) rowOf(t).name = t.value;
     else return;
     dg.dirty = true;
   });
+  body.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-random]')) { dg.set.hero.random = t.checked; dg.dirty = true; }
+    else if (t.matches('[data-visible]')) { rowOf(t).visible = t.checked; change(); }
+    else if (t.matches('[data-heroadd]') && t.value) { dg.set.hero.ids.push(t.value); change(); }
+  });
   body.addEventListener('submit', e => {
     e.preventDefault();
-    const row = dg.rows[e.target.closest('[data-row]').dataset.row], f = e.target.elements;
-    const id = dgYtId(f.url.value);
+    const f = e.target.elements, id = dgYtId(f.url.value);
     if (!id) return toast('YouTube havolasi noto‘g‘ri', true);
-    if (dg.rows.some(r => r.items.some(x => x.id === id))) return toast('Bu video allaqachon bor', true);
-    row.items.unshift({ id, title: f.title.value.trim(), year: '', note: '' });
-    dg.dirty = true; dgPaint(); toast('Qo‘shildi — «Saqlash»ni bosing');
+    if (dgAll().some(x => x.id === id)) return toast('Bu video allaqachon bor', true);
+    rowOf(e.target).items.unshift({ id, title: f.title.value.trim(), year: '', note: '' });
+    change(); toast('Qo‘shildi — «Saytga saqlash»ni bosing');
   });
   body.addEventListener('click', e => {
-    const b = e.target.closest('[data-up],[data-del]'); if (!b) return;
-    const items = dg.rows[b.closest('[data-row]').dataset.row].items, j = +b.closest('[data-item]').dataset.item;
-    if (b.matches('[data-del]')) items.splice(j, 1);
-    else if (j) items.splice(j - 1, 0, ...items.splice(j, 1));
-    dg.dirty = true; dgPaint();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sec) { dg.set.hero.delay = +b.dataset.sec; return change(); }
+    if (b.hasAttribute('data-addrow')) { dg.rows.unshift({ tab: 'films', name: 'New row', about: '', visible: true, items: [] }); return change(); }
+    const row = b.closest('[data-row]'), i = row && +row.dataset.row;
+    if (b.dataset.rowmove) { dgMove(dg.rows, i, +b.dataset.rowmove); return change(); }
+    if (b.hasAttribute('data-rowdel')) { if (confirm('Bu qator o‘chirilsinmi?')) { dg.rows.splice(i, 1); change(); } return; }
+    const item = b.closest('[data-item]'); if (!item) return;
+    const list = b.closest('[data-hero]') ? dg.set.hero.ids : dg.rows[i].items, j = +item.dataset.item;
+    if (b.dataset.move) dgMove(list, j, +b.dataset.move); else if (b.hasAttribute('data-del')) list.splice(j, 1); else return;
+    change();
   });
-  $('#dgSave').addEventListener('click', e => dgSave(e.currentTarget));
   if (dg.dirty) dgPaint(); else dgLoad();
 }

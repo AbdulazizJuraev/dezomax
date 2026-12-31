@@ -1119,7 +1119,7 @@ const A4_NAV = [
   ['Kontent', [['list', 'list', 'Kinolar', () => allMovies().length], ['form', 'plus', 'Kino qo‘shish'], ['groups', 'group', 'Guruhlar'], ['posters', 'film', 'Posterlar', () => posterBadCount(), 'w']]],
   ['Import', [['tg', 'tg', 'Telegram'], ['rutube', 'rutube', 'RuTube'], ['channels', 'yt', 'Kanallar'], ['langvid', 'lang', 'Til videolari']]],
   ['Auditoriya', [['comments', 'chat', 'Sharhlar', () => (typeof cm !== 'undefined' && cm.counts ? cm.counts.new : 0), 'n'], ['notify', 'bell', 'Bildirishnomalar'], ['promo', 'chat', 'Promokodlar'], ['contracts', 'shield', 'Shartnomalar']]],
-  ['Sayt', [['site', 'gear', 'Sozlamalar'], ['logo', 'film', 'Video belgisi'], ['global', 'lang', 'Dezo Global']]],
+  ['Sayt', [['site', 'gear', 'Sozlamalar'], ['logo', 'film', 'Video belgisi']]],
   ['Xizmat', [['dups', 'copy', 'Dublikatlar'], ['clean', 'broom', 'Tozalash', () => rawTitleItems().length, 'n'], ['broken', 'bolt', 'Ishlamaydiganlar', () => brokenBadCount(), 'w'], ['backup', 'shield', 'Zaxira'], ['odysee', 'server', 'Odysee'], ['server', 'server', 'Server']]]
 ];
 const a4Icon = k => A4_ICONS[k] || NAV_ICONS[k] || '';
@@ -1130,7 +1130,7 @@ const A4_SIDE = [
   ['Boshqaruv', [
     { v: 'tg', ic: 'tg', label: 'Import', views: [['tg', 'Telegram'], ['rutube', 'RuTube'], ['channels', 'Kanallar'], ['langvid', 'Til videolari']] },
     { v: 'comments', ic: 'chat', label: 'Auditoriya', views: [['comments', 'Sharhlar'], ['notify', 'Bildirishnomalar'], ['promo', 'Promokodlar'], ['contracts', 'Shartnomalar']] },
-    { v: 'site', ic: 'gear', label: 'Sayt', views: [['site', 'Sozlamalar'], ['logo', 'Video belgisi'], ['global', 'Dezo Global']] },
+    { v: 'site', ic: 'gear', label: 'Sayt', views: [['site', 'Sozlamalar'], ['logo', 'Video belgisi']] },
     { v: 'dups', ic: 'shield', label: 'Xizmat', views: [['dups', 'Dublikatlar'], ['clean', 'Tozalash'], ['broken', 'Ishlamaydiganlar'], ['backup', 'Zaxira'], ['odysee', 'Odysee'], ['finance', 'Moliya'], ['server', 'Server']] },
   ]],
 ];
@@ -1215,7 +1215,6 @@ function renderMain() {
   if (view === 'home') renderHome();
   else if (view === 'comments') renderCommentsView();
   else if (view === 'promo') renderPromoView();
-  else if (view === 'global') renderGlobalView();
   else if (view === 'contracts') renderContractsView();
   else if (view === 'list') renderListView();
   else if (view === 'site') renderSiteView();
@@ -5764,9 +5763,22 @@ async function checkAdminUpdate() {
   } catch {}
 }
 
+/* Kirishda tanlov (2026-12-31): DezoMax yoki Dezo Global (Global — js/admin-global.js) */
+function renderChooser() {
+  const btn = (mode, name, note) => `<button type="button" data-mode="${mode}" style="display:block;width:100%;padding:28px 22px;border:1px solid rgba(255,255,255,.14);border-radius:28px;background:${mode === 'max' ? '#c6ff3d' : '#f4f4f4'};color:#0d0f1e;text-align:left;cursor:pointer;font:inherit"><b style="display:block;font-size:24px;font-weight:800">${name}</b><span style="opacity:.65">${note}</span></button>`;
+  $('#admin').innerHTML = `<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:420px;margin:0 auto;padding:24px">
+    <h1 style="font-size:22px;text-align:center;margin-bottom:8px">Qaysi birini sozlaymiz?</h1>
+    ${btn('max', 'DezoMax', 'O‘zbekcha kinoteatr')}${btn('global', 'Dezo Global', 'Dunyo uchun sayt')}</div>`;
+  $('#admin').querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => b.dataset.mode === 'global' ? renderGlobalApp() : openDezoMax()));
+}
+
 async function boot() {
   checkAdminUpdate();
   if (!token()) return renderTokenScreen();
+  renderChooser();
+}
+
+async function openDezoMax() {
   $('#admin').innerHTML = '<div class="adm-boot adm-boot2"><div class="adm-bl"><img src="images/logo/dezomax-logo-2027.webp?v=2" alt="DezoMax" width="230" height="39"></div><div class="adm-bar"><i></i></div></div>';
   try {
     await loadCustom();
