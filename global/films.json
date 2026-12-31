@@ -1,0 +1,128 @@
+[
+ {
+  "name": "Open movies",
+  "about": "Short films by Blender Foundation, free to share (CC BY)",
+  "items": [
+   {
+    "id": "aqz-KE-bpKQ",
+    "title": "Big Buck Bunny",
+    "year": 2008,
+    "note": "10 min"
+   },
+   {
+    "id": "eRsGyueVLvQ",
+    "title": "Sintel",
+    "year": 2010,
+    "note": "15 min"
+   },
+   {
+    "id": "R6MlUcmOul8",
+    "title": "Tears of Steel",
+    "year": 2012,
+    "note": "12 min"
+   },
+   {
+    "id": "Y-rmzh0PI3c",
+    "title": "Cosmos Laundromat",
+    "year": 2015,
+    "note": "12 min"
+   }
+  ]
+ },
+ {
+  "name": "Booba: cartoons without words",
+  "about": "For every language. Played from the YouTube channel of the show",
+  "items": [
+   {
+    "id": "3US8T5pb7Ew",
+    "title": "Winter Town",
+    "year": "",
+    "note": "2 h"
+   },
+   {
+    "id": "tTr-lXiuTzI",
+    "title": "Santa’s Train",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "mISg5Sz-u1s",
+    "title": "Winter Without Brakes",
+    "year": "",
+    "note": "2 h"
+   },
+   {
+    "id": "8mxYJtmQj28",
+    "title": "Secret Code",
+    "year": "",
+    "note": "2 h"
+   },
+   {
+    "id": "0U7lSUnhZ80",
+    "title": "The Power of Kindness",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "dMmheuOH-ZY",
+    "title": "Forest of Wonders",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "lNrd_fXszzc",
+    "title": "World of Robots",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "XBj_Gjp1ysQ",
+    "title": "Trains and Cars",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "D1YON7cc5OE",
+    "title": "Breakfast for Everyone",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "D1MDRzLd1rc",
+    "title": "Magic Buttons",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "BBalmtWrZqE",
+    "title": "Noodle Monster",
+    "year": "",
+    "note": "2 h"
+   },
+   {
+    "id": "UPZ08Wiyww8",
+    "title": "Let’s Be Friends",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "gfx7omyRn-A",
+    "title": "Fix the Robot",
+    "year": "",
+    "note": "1 h"
+   },
+   {
+    "id": "esIgrj24Nxw",
+    "title": "Rescue Team",
+    "year": "",
+    "note": "1 h 30"
+   },
+   {
+    "id": "vLX9kFdBGUw",
+    "title": "Going Camping",
+    "year": "",
+    "note": "1 h"
+   }
+  ]
+ }
+]
