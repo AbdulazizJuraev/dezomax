@@ -1,5 +1,6 @@
 [
  {
+  "tab": "films",
   "name": "Open movies",
   "about": "Short films by Blender Foundation, free to share (CC BY)",
   "items": [
@@ -30,6 +31,7 @@
   ]
  },
  {
+  "tab": "cartoons",
   "name": "Booba: cartoons without words",
   "about": "For every language. Played from the YouTube channel of the show",
   "items": [

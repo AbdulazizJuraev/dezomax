@@ -8,9 +8,13 @@
 <meta name="theme-color" content="#0d0f0e">
 <style>
 *{box-sizing:border-box;margin:0}
-body{background:#0d0f0e;color:#fff;font:500 15px/1.4 Manrope,system-ui,sans-serif;padding-bottom:40px}
+body{background:#0d0f0e;color:#fff;font:500 15px/1.4 Manrope,system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
-h1{font-size:21px;font-weight:800;white-space:nowrap}h1 span{color:#c6ff3d}
+h1{display:flex;align-items:center;gap:7px;font-size:15px;white-space:nowrap}h1 img{display:block;width:auto;height:22px}h1 span{color:#c6ff3d;font-weight:800}
+nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;display:flex;gap:2px;padding:5px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:#171918;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);z-index:10}
+nav button{display:grid;place-items:center;width:54px;height:42px;border:0;border-radius:999px;background:none;color:#fff;cursor:pointer}
+nav button[aria-current]{background:linear-gradient(135deg,#e4ff5c 0%,#8be04e 52%,#2fbf4a 100%);color:#08110a;box-shadow:0 4px 16px rgba(75,201,12,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+nav svg{width:23px;height:23px}
 input{margin-left:auto;min-width:0;width:220px;padding:10px 16px;border-radius:99px;border:1px solid #2e3230;background:#1c1f1d;color:#fff;font:inherit;font-size:16px}
 h2{font-size:18px;padding:22px 16px 2px}
 h2+p{color:#9aa09c;font-size:13px;padding:0 16px 12px}
@@ -29,13 +33,19 @@ footer{padding:36px 16px 0;color:#777d79;font-size:12px}
 </style>
 </head>
 <body>
-<header><h1>Dezo <span>Global</span></h1><input type="search" id="q" placeholder="Search" aria-label="Search"></header>
+<header><h1><img src="../images/logo/dezomax-logo-2027-560.webp?v=2" alt="DezoMax" width="147" height="24"><span>Global</span></h1><input type="search" id="q" placeholder="Search" aria-label="Search"></header>
 <main id="list"></main>
 <dialog id="player">
   <div class="bar"><b id="name"></b><button type="button" id="close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#08110a" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="frame"></div>
 </dialog>
 <footer>Videos are played by the YouTube player and belong to their owners.</footer>
-<script src="app.js?v=202612310500"></script>
+<nav aria-label="Main menu">
+  <button type="button" data-tab="home" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6 1.6 11.9c-.4.4-.1 1 .4 1h2.3V21c0 .6.4 1 1 1h4.2v-6.3h5V22h4.2c.6 0 1-.4 1-1v-8.1h2.3c.5 0 .8-.6.4-1L19.4 9.2V3.6c0-.3-.3-.6-.6-.6h-2c-.3 0-.6.3-.6.6v2.7z"/></svg></button>
+  <button type="button" data-tab="films" aria-label="Films"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3.5" width="18" height="17"/><path d="M3 7.2h18M3 16.8h18"/><path d="M5.6 5.35h1.6M9.2 5.35h1.6M12.8 5.35h1.6M16.4 5.35h1.6M5.6 18.65h1.6M9.2 18.65h1.6M12.8 18.65h1.6M16.4 18.65h1.6" stroke-width="1.6"/><path d="M10.3 9.6v4.8l4.1-2.4z" fill="currentColor" stroke="none"/></svg></button>
+  <button type="button" data-tab="cartoons" aria-label="Cartoons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.8 12 6.6l4-3.8"/><rect x="2.5" y="6.6" width="19" height="14.4" rx="3"/><path d="M16.5 6.6V21"/><circle cx="19" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="13.8" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="16.6" r=".9" fill="currentColor" stroke="none"/></svg></button>
+  <button type="button" data-tab="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+</nav>
+<script src="app.js?v=202612310600"></script>
 </body>
 </html>
