@@ -13,3 +13,5 @@
 .g-bar button{flex:none;background:#c6ff3d;border:0;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
 #frame iframe,#frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:0}
 #about{padding:12px 14px 18px;color:#b9bfbb;font-size:14px}
+/* tepadagi menyu foni aylantirganda ham qora (DezoMax telefonidagidek) */
+html.hbo body header.h5.h5-nav,html.hbo body header.h5.h5-nav .h5-nav-in,html.hbo body header.h5.h5-nav .dzx-navsec{background:#000 !important}
