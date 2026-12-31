@@ -1,51 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="hbo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Dezo Global — free films and cartoons</title>
-<meta name="theme-color" content="#0d0f0e">
-<style>
-*{box-sizing:border-box;margin:0}
-body{background:#0d0f0e;color:#fff;font:500 15px/1.4 Manrope,system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
-h1{display:flex;align-items:center;gap:7px;font-size:15px;white-space:nowrap}h1 img{display:block;width:auto;height:22px}h1 span{color:#c6ff3d;font-weight:800}
-nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;display:flex;gap:2px;padding:5px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:#171918;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);z-index:10}
-nav button{display:grid;place-items:center;width:54px;height:42px;border:0;border-radius:999px;background:none;color:#fff;cursor:pointer}
-nav button[aria-current]{background:linear-gradient(135deg,#e4ff5c 0%,#8be04e 52%,#2fbf4a 100%);color:#08110a;box-shadow:0 4px 16px rgba(75,201,12,.45),inset 0 1px 0 rgba(255,255,255,.45)}
-nav svg{width:23px;height:23px}
-input{margin-left:auto;min-width:0;width:220px;padding:10px 16px;border-radius:99px;border:1px solid #2e3230;background:#1c1f1d;color:#fff;font:inherit;font-size:16px}
-h2{font-size:18px;padding:22px 16px 2px}
-h2+p{color:#9aa09c;font-size:13px;padding:0 16px 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px 12px;padding:0 16px}
-.card{background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
-.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#1c1f1d}
-.card b{display:block;margin-top:7px;font-size:14px}
-.card small{color:#9aa09c}
-dialog{width:min(960px,100%);max-width:100%;padding:0;border:0;background:#000;color:#fff;margin:auto}
-dialog::backdrop{background:rgba(0,0,0,.88)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
-.bar button{background:#c6ff3d;border:0;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
-iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
-.empty{padding:30px 16px;color:#9aa09c}
-footer{padding:36px 16px 0;color:#777d79;font-size:12px}
-</style>
+<meta name="theme-color" content="#000000">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Saira+Condensed:wght@500;700&family=Montserrat:wght@200..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=202612301730">
+<link rel="stylesheet" href="../css/v4.css?v=202612300808">
+<link rel="stylesheet" href="../css/home5.css?v=202612300808">
+<link rel="stylesheet" href="../css/hbo-preview.css?v=90">
+<link rel="stylesheet" href="global.css?v=202612310800">
 </head>
-<body>
-<header><h1><img src="../images/logo/dezomax-logo-2027-560.webp?v=2" alt="DezoMax" width="147" height="24"><span>Global</span></h1><input type="search" id="q" placeholder="Search" aria-label="Search"></header>
-<main id="list"></main>
-<dialog id="player">
-  <div class="bar"><b id="name"></b><button type="button" id="close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#08110a" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div id="frame"></div>
-</dialog>
-<footer>Videos are played by the YouTube player and belong to their owners.</footer>
-<nav aria-label="Main menu">
-  <button type="button" data-tab="home" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6 1.6 11.9c-.4.4-.1 1 .4 1h2.3V21c0 .6.4 1 1 1h4.2v-6.3h5V22h4.2c.6 0 1-.4 1-1v-8.1h2.3c.5 0 .8-.6.4-1L19.4 9.2V3.6c0-.3-.3-.6-.6-.6h-2c-.3 0-.6.3-.6.6v2.7z"/></svg></button>
-  <button type="button" data-tab="films" aria-label="Films"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3.5" width="18" height="17"/><path d="M3 7.2h18M3 16.8h18"/><path d="M5.6 5.35h1.6M9.2 5.35h1.6M12.8 5.35h1.6M16.4 5.35h1.6M5.6 18.65h1.6M9.2 18.65h1.6M12.8 18.65h1.6M16.4 18.65h1.6" stroke-width="1.6"/><path d="M10.3 9.6v4.8l4.1-2.4z" fill="currentColor" stroke="none"/></svg></button>
-  <button type="button" data-tab="cartoons" aria-label="Cartoons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.8 12 6.6l4-3.8"/><rect x="2.5" y="6.6" width="19" height="14.4" rx="3"/><path d="M16.5 6.6V21"/><circle cx="19" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="13.8" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="16.6" r=".9" fill="currentColor" stroke="none"/></svg></button>
-  <button type="button" data-tab="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+<body class="v4 d5">
+<header class="h5 h5-nav">
+  <div class="h5-nav-in">
+    <a class="h5-logo" href="./" aria-label="Dezo Global"><img class="hbo-logo" src="../images/yangi-logo/logo-menyu.svg" alt="DezoMax"><b class="g-word">Global</b></a>
+  </div>
+    <nav class="dzx-navsec" aria-label="Sections"><a href="#" data-tab="home" class="hbo-home" aria-current="page">Home</a><a href="#" data-tab="films">Films</a><a href="#" data-tab="cartoons">Cartoons</a><a href="#" data-tab="saved">Saved</a></nav>
+</header>
+<main class="h5">
+  <section class="h5-hero" id="h5Hero">
+    <div class="h5-deck" id="h5Deck"></div>
+    <div class="h5-hero-body h5-wrap">
+      <h2 class="h5-title" id="h5Title"></h2>
+      <div class="h5-meta" id="h5Meta"></div>
+      <div class="h5-acts" id="h5Acts"></div>
+      <div class="h5-dots" id="h5Dots" aria-hidden="true"></div>
+    </div>
+  </section>
+  <div class="h5-wrap g-search" id="searchBox" hidden><input type="search" id="q" placeholder="Search" aria-label="Search"></div>
+  <div class="h5-rows" id="h5Rows"></div>
+</main>
+<footer class="v4-foot"><div class="v4-foot-top"><div><a class="v4-logo" href="./"><img class="g-footlogo" src="../images/logo/dezomax-logo-2027-560.webp?v=2" alt="DezoMax" width="147" height="24"></a><p>Dezo Global: free and openly licensed films and cartoons. Videos are played by the YouTube player and belong to their owners.</p></div></div></footer>
+<nav class="tabbar" aria-label="Main menu">
+  <button type="button" class="tabbar-item is-active" data-tab="home" aria-label="Home"><span class="tabbar-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6 1.6 11.9c-.4.4-.1 1 .4 1h2.3V21c0 .6.4 1 1 1h4.2v-6.3h5V22h4.2c.6 0 1-.4 1-1v-8.1h2.3c.5 0 .8-.6.4-1L19.4 9.2V3.6c0-.3-.3-.6-.6-.6h-2c-.3 0-.6.3-.6.6v2.7z"/></svg></span></button>
+  <button type="button" class="tabbar-item" data-tab="films" aria-label="Films"><span class="tabbar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3.5" width="18" height="17"/><path d="M3 7.2h18M3 16.8h18"/><path d="M5.6 5.35h1.6M9.2 5.35h1.6M12.8 5.35h1.6M16.4 5.35h1.6M5.6 18.65h1.6M9.2 18.65h1.6M12.8 18.65h1.6M16.4 18.65h1.6" stroke-width="1.6"/><path d="M10.3 9.6v4.8l4.1-2.4z" fill="currentColor" stroke="none"/></svg></span></button>
+  <button type="button" class="tabbar-item" data-tab="cartoons" aria-label="Cartoons"><span class="tabbar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.8 12 6.6l4-3.8"/><rect x="2.5" y="6.6" width="19" height="14.4" rx="3"/><path d="M16.5 6.6V21"/><circle cx="19" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="13.8" r=".9" fill="currentColor" stroke="none"/><circle cx="19" cy="16.6" r=".9" fill="currentColor" stroke="none"/></svg></span></button>
+  <button type="button" class="tabbar-item" data-tab="search" aria-label="Search"><span class="tabbar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span></button>
 </nav>
-<script src="app.js?v=202612310600"></script>
+<dialog id="player">
+  <div class="g-bar"><b id="name"></b><button type="button" id="close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#08110a" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="frame"></div>
+  <p id="about"></p>
+</dialog>
+<script src="app.js?v=202612310800"></script>
 </body>
 </html>

@@ -1,0 +1,15 @@
+/* Dezo Global — DezoMax uslublari ustiga kichik qo'shimchalar */
+.h5-logo{display:flex;align-items:center;gap:6px}
+.g-word{color:#c6ff3d;font:800 15px Manrope,sans-serif}
+.g-footlogo{width:auto;height:24px}
+.g-search{padding-top:calc(130px + env(safe-area-inset-top))}
+.g-search input{width:100%;padding:12px 18px;border-radius:99px;border:1px solid #2e3230;background:#1c1f1d;color:#fff;font-size:16px}
+.tabbar-item{border:0;background:none;cursor:pointer;font:inherit}
+.h5-row .h5-poster{cursor:pointer}
+.g-empty{padding:40px 16px;color:#9aa09c;text-align:center}
+#player{width:min(960px,100%);max-width:100%;padding:0;border:0;background:#000;color:#fff;margin:auto}
+#player::backdrop{background:rgba(0,0,0,.9)}
+.g-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+.g-bar button{flex:none;background:#c6ff3d;border:0;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
+#frame iframe,#frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:0}
+#about{padding:12px 14px 18px;color:#b9bfbb;font-size:14px}

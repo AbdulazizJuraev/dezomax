@@ -1,44 +1,100 @@
-/* Dezo Global — dunyo uchun sinov sahifasi. Faqat rasmiy/ochiq litsenziyali videolar (films.json). */
+/* Dezo Global — DezoMax bosh sahifasi ko'rinishida. Faqat rasmiy/ochiq litsenziyali videolar (films.json). */
 (() => {
-  const list = document.getElementById('list'), q = document.getElementById('q'), dlg = document.getElementById('player'),
-    frame = document.getElementById('frame'), name = document.getElementById('name');
-  let rows = [], tab = 'home';
-  const tabs = document.querySelectorAll('nav button');
-  const select = t => tabs.forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === t));
-  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  const $ = id => document.getElementById(id);
+  const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#04160B"/></svg>';
+  const INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+  const MARK = '<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>';
+  const deck = $('h5Deck'), box = $('h5Rows'), q = $('q'), dlg = $('player');
+  let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const thumb = (x, big) => `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'hqdefault'}.jpg`;
+  const meta = x => [x.year, x.kind, x.note].filter(Boolean).join(' · ');
+  const saved = () => { try { return JSON.parse(localStorage.getItem('dzg_saved')) || []; } catch (e) { return []; } };
+  const isSaved = id => saved().includes(id);
+  function toggle(id) {
+    const s = saved();
+    try { localStorage.setItem('dzg_saved', JSON.stringify(s.includes(id) ? s.filter(x => x !== id) : [id, ...s])); } catch (e) {}
+    drawHero(); if (tab === 'saved') render();
+  }
+
+  const card = x => `<a class="h5-poster is-land" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async"><span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${esc(x.title)}</span><span class="h5-m">${esc(meta(x))}</span></span></a>`;
+  const section = (title, items) => `<section class="h5-sec h5-wrap"><div class="h5-head"><h2>${esc(title)}</h2></div><div class="h5-row is-land">${items.map(card).join('')}</div></section>`;
+  const topRow = items => `<section class="h5-sec h5-wrap h5-top" id="h5Top"><div class="h5-head"><h2>Top 10</h2></div><div class="h5-row" id="h5T10">${items.slice(0, 10).map((x, i) =>
+    `<div class="h5-item"><span class="h5-num" aria-hidden="true">${i + 1}</span><a class="h5-poster" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img class="h5-t10bg" src="${thumb(x)}" alt="" loading="lazy" aria-hidden="true"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async"><span class="h5-shade"></span><b class="h5-t10name">${esc(x.title)}</b></a></div>`).join('')}</div></section>`;
+
+  function drawHero() {
+    const x = picks[cur];
+    if (!x) return;
+    $('h5Title').textContent = x.title;
+    $('h5Title').classList.toggle('is-long', x.title.length > 16);
+    $('h5Meta').innerHTML = meta(x).split(' · ').map(t => `<span>${esc(t)}</span>`).join('');
+    $('h5Acts').innerHTML = `<a class="h5-btn is-green" href="#" data-play="${x.id}">${PLAY}Watch</a><a class="h5-btn is-soft" href="#" data-info="${x.id}">${INFO}Details</a><button class="h5-btn is-soft is-ic${isSaved(x.id) ? ' is-on' : ''}" type="button" data-save="${x.id}" aria-label="Save">${MARK}</button>`;
+    [...deck.children].forEach((d, i) => { d.style.opacity = i === cur ? 1 : 0; d.style.zIndex = i === cur ? 10 : 1; d.classList.toggle('is-on', i === cur); });
+    [...$('h5Dots').children].forEach((d, i) => d.classList.toggle('is-on', i === cur));
+  }
+  function go(i) {
+    cur = (i + picks.length) % picks.length;
+    drawHero();
+    clearTimeout(timer);
+    timer = setTimeout(() => go(cur + 1), 10000);
+  }
+  function buildHero() {
+    picks = [...rows[0].items.slice(0, 4), ...rows[1].items.slice(0, 4)];
+    deck.innerHTML = picks.map(x => `<button type="button" class="h5-dk" data-info="${x.id}" aria-label="${esc(x.title)}" style="background:#111;opacity:0"><img src="${thumb(x, true)}" alt="" decoding="async" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"></button>`).join('');
+    $('h5Dots').innerHTML = picks.map(() => '<i></i>').join('');
+    go(0);
+  }
+
   function render() {
-    const s = q.value.trim().toLowerCase();
-    list.textContent = '';
-    for (const r of rows) {
-      if (!s && tab !== 'home' && r.tab !== tab) continue;
-      const items = r.items.filter(x => (x.title + ' ' + r.name).toLowerCase().includes(s));
-      if (!items.length) continue;
-      const grid = el('div', { className: 'grid' });
-      for (const x of items) {
-        const card = el('button', { type: 'button', className: 'card' });
-        card.append(el('img', { src: `https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`, alt: '', loading: 'lazy' }),
-          el('b', { textContent: x.title }), el('small', { textContent: [x.year, x.note].filter(Boolean).join(' · ') }));
-        card.onclick = () => play(x);
-        grid.append(card);
-      }
-      list.append(el('h2', { textContent: r.name }), el('p', { textContent: r.about }), grid);
+    const s = q.value.trim().toLowerCase(), home = tab === 'home';
+    $('h5Hero').hidden = !home;
+    $('searchBox').hidden = home;
+    let html = '';
+    if (home) html = topRow([...rows[1].items.slice(0, 6), ...rows[0].items]) + rows.map(r => section(r.name, r.items)).join('');
+    else {
+      const src = tab === 'saved' ? [{ name: 'Saved', items: saved().map(id => all.find(x => x.id === id)).filter(Boolean) }] : rows.filter(r => tab === 'search' || r.tab === tab);
+      html = src.map(r => ({ ...r, items: r.items.filter(x => x.title.toLowerCase().includes(s)) })).filter(r => r.items.length).map(r => section(r.name, r.items)).join('');
+      if (!html) html = `<div class="g-empty">${tab === 'saved' && !s ? 'Nothing saved yet' : 'Nothing found'}</div>`;
     }
-    if (!list.childElementCount) list.append(el('div', { className: 'empty', textContent: 'Nothing found' }));
+    box.innerHTML = html;
   }
-  function play(x) {
-    name.textContent = x.title;
-    frame.replaceChildren(el('iframe', { src: `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`,
-      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowFullscreen: true, title: x.title }));
-    dlg.showModal();
+
+  function show(x, autoplay) {
+    $('name').textContent = x.title;
+    $('about').textContent = [meta(x), x.about].filter(Boolean).join('. ');
+    $('frame').innerHTML = autoplay
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
+      : `<a class="h5-btn is-green" href="#" data-play="${x.id}">${PLAY}Watch</a>`;
+    if (!dlg.open) dlg.showModal();
   }
-  document.getElementById('close').onclick = () => dlg.close();
-  dlg.addEventListener('close', () => frame.replaceChildren());
+  function open(t) {
+    tab = t; q.value = '';
+    document.querySelectorAll('.tabbar-item').forEach(b => b.classList.toggle('is-active', b.dataset.tab === t));
+    document.querySelectorAll('.dzx-navsec a').forEach(a => { a.classList.toggle('hbo-home', a.dataset.tab === t); a.toggleAttribute('aria-current', a.dataset.tab === t); });
+    render(); scrollTo(0, 0);
+    if (t === 'search') q.focus();
+  }
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-play],[data-info],[data-save],[data-tab]');
+    if (!el) return;
+    e.preventDefault();
+    if (el.dataset.tab) return open(el.dataset.tab);
+    if (el.dataset.save) return toggle(el.dataset.save);
+    const x = all.find(y => y.id === (el.dataset.play || el.dataset.info));
+    if (x) show(x, !!el.dataset.play);
+  });
+  let x0 = null;
+  $('h5Hero').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('h5Hero').addEventListener('touchend', e => { const d = x0 === null ? 0 : e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) go(cur + (d < 0 ? 1 : -1)); x0 = null; });
+  $('close').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { $('frame').innerHTML = ''; });
   q.addEventListener('input', render);
-  tabs.forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.tab === 'search') { select('search'); scrollTo(0, 0); q.focus(); return; }
-    tab = b.dataset.tab; q.value = ''; select(tab); render(); scrollTo(0, 0);
-  }));
-  q.addEventListener('blur', () => select(tab));
-  fetch('films.json?v=202612310600').then(r => r.json()).then(d => { rows = d; render(); })
-    .catch(() => list.append(el('div', { className: 'empty', textContent: 'Could not load the list. Please reload.' })));
+
+  fetch('films.json?v=202612310600').then(r => r.json()).then(d => {
+    rows = d;
+    rows.forEach(r => r.items.forEach(x => { x.kind = r.tab === 'films' ? 'Short film' : 'Cartoon'; x.about = r.about; }));
+    all = rows.flatMap(r => r.items);
+    buildHero(); render();
+  }).catch(() => { box.innerHTML = '<div class="g-empty">Could not load the list. Please reload.</div>'; });
 })();
