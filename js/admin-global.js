@@ -12,7 +12,7 @@ async function dgRead(name) {
 const dgYtId = s => (String(s).trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || String(s).trim().match(/^([\w-]{11})$/) || [])[1];
 const dgAll = () => dg.rows.flatMap(r => r.items);
 const dgBtns = (i, n) => `<span class="adm-pick-btns"><button type="button" data-move="-1" ${i ? '' : 'disabled'} aria-label="Yuqoriga">↑</button><button type="button" data-move="1" ${i < n - 1 ? '' : 'disabled'} aria-label="Pastga">↓</button><button type="button" data-del class="adm-del" aria-label="O‘chirish">✕</button></span>`;
-const dgItem = (x, i, n) => `<article class="pz-c" data-item="${i}"><div class="pz-c-main"><b>${esc(x.title)}</b></div>${dgBtns(i, n)}</article>`;
+const dgItem = (x, i, n) => `<article class="pz-c" data-item="${i}" style="display:flex;align-items:center;gap:10px"><div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b></div>${dgBtns(i, n)}</article>`;
 const dgList = html => `<div class="pz-clist" style="max-height:300px;overflow:auto;margin-bottom:12px">${html}</div>`;
 const dgFold = (key, title, note, body) => `<details class="adm-sec adm-fold" data-fold="${key}"${dg.open === key ? ' open' : ''}><summary class="adm-sec-head"><h3>${title}</h3><small>${note}</small></summary>${body}</details>`;
 
