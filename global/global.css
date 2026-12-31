@@ -17,3 +17,6 @@
 html.hbo body header.h5.h5-nav,html.hbo body header.h5.h5-nav .h5-nav-in,html.hbo body header.h5.h5-nav .dzx-navsec{background:#000 !important}
 .g-notice{margin-top:12px;padding:12px 16px;border-radius:14px;background:#1c2a12;color:#c6ff3d;font-weight:700}
 .g-tg{color:#c6ff3d;font-weight:800}
+/* 16:9 rasmlar tik joyni to'liq to'ldiradi (qora hoshiya qolmaydi) */
+html.hbo body .h5-hero .h5-deck .h5-dk img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center!important;transform:none!important}
+html.hbo body .h5-top .h5-poster img:not(.h5-t10bg){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}

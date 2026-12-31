@@ -7,7 +7,9 @@
   const deck = $('h5Deck'), box = $('h5Rows'), q = $('q'), dlg = $('player');
   let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer, delay = 10000, hero = {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const thumb = (x, big) => `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'hqdefault'}.jpg`;
+  const thumb = (x, big) => `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'mqdefault'}.jpg`;
+  // maxresdefault bo'lmasa — mqdefault (16:9, qora hoshiyasiz)
+  const big = (x, cls = '') => `<img${cls} src="${thumb(x, true)}" alt="" loading="lazy" decoding="async" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','mqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','mqdefault')">`;
   const meta = x => [x.year, x.kind, x.note].filter(Boolean).join(' · ');
   const saved = () => { try { return JSON.parse(localStorage.getItem('dzg_saved')) || []; } catch (e) { return []; } };
   const isSaved = id => saved().includes(id);
@@ -20,7 +22,7 @@
   const card = x => `<a class="h5-poster is-land" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async"><span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${esc(x.title)}</span><span class="h5-m">${esc(meta(x))}</span></span></a>`;
   const section = (title, items) => `<section class="h5-sec h5-wrap"><div class="h5-head"><h2>${esc(title)}</h2></div><div class="h5-row is-land">${items.map(card).join('')}</div></section>`;
   const topRow = items => `<section class="h5-sec h5-wrap h5-top" id="h5Top"><div class="h5-head"><h2>Top 10</h2></div><div class="h5-row" id="h5T10">${items.slice(0, 10).map((x, i) =>
-    `<div class="h5-item"><span class="h5-num" aria-hidden="true">${i + 1}</span><a class="h5-poster" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img class="h5-t10bg" src="${thumb(x)}" alt="" loading="lazy" aria-hidden="true"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async"><span class="h5-shade"></span><b class="h5-t10name">${esc(x.title)}</b></a></div>`).join('')}</div></section>`;
+    `<div class="h5-item"><span class="h5-num" aria-hidden="true">${i + 1}</span><a class="h5-poster" href="#" data-play="${x.id}" aria-label="${esc(x.title)}">${big(x, ' class="h5-t10bg"')}${big(x)}<span class="h5-shade"></span><b class="h5-t10name">${esc(x.title)}</b></a></div>`).join('')}</div></section>`;
 
   function drawHero() {
     const x = picks[cur];
@@ -42,7 +44,7 @@
     picks = (hero.ids || []).map(id => all.find(x => x.id === id)).filter(Boolean);
     if (!picks.length) picks = rows.flatMap(r => r.items.slice(0, 4)).slice(0, 8);
     if (hero.random) picks.sort(() => Math.random() - .5);
-    deck.innerHTML = picks.map(x => `<button type="button" class="h5-dk" data-info="${x.id}" aria-label="${esc(x.title)}" style="background:#111;opacity:0"><img src="${thumb(x, true)}" alt="" decoding="async" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"></button>`).join('');
+    deck.innerHTML = picks.map(x => `<button type="button" class="h5-dk" data-info="${x.id}" aria-label="${esc(x.title)}" style="background:#111;opacity:0">${big(x)}</button>`).join('');
     $('h5Dots').innerHTML = picks.map(() => '<i></i>').join('');
     go(0);
   }
