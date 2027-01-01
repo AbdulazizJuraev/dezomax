@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T07:57:02.378Z",
+ "at": "2027-01-01T08:13:14.516Z",
  "sources": [
   {
    "id": 25963146,
@@ -48,14 +48,14 @@
    "name": "Союзмультфильм",
    "rights": "owner",
    "kind": "multfilm",
-   "listed": 2578,
-   "candidates": 1,
-   "published": 1,
+   "listed": 2586,
+   "candidates": 3,
+   "published": 3,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "4 daqiqadan qisqa": 3,
-    "avval ko‘rilgan / saytda bor": 2574
+    "4 daqiqadan qisqa": 5,
+    "avval ko‘rilgan / saytda bor": 2578
    }
   },
   {
@@ -63,15 +63,13 @@
    "name": "Союзмультфильм – мультики для детей",
    "rights": "owner",
    "kind": "multfilm",
-   "listed": 959,
-   "candidates": 4,
+   "listed": 958,
+   "candidates": 0,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 954,
-    "kanalda takror": 1,
-    "chet eldan tekshirib bo‘lmadi": 4
+    "avval ko‘rilgan / saytda bor": 958
    }
   },
   {
@@ -121,14 +119,13 @@
    "name": "Star Media",
    "rights": "owner",
    "kind": "film",
-   "listed": 2850,
-   "candidates": 0,
-   "published": 0,
+   "listed": 2814,
+   "candidates": 1,
+   "published": 1,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "pullik/18+/yopiq": 4,
-    "avval ko‘rilgan / saytda bor": 2846
+    "avval ko‘rilgan / saytda bor": 2813
    }
   },
   {
@@ -136,13 +133,13 @@
    "name": "Марс Медиа",
    "rights": "owner",
    "kind": "film",
-   "listed": 1191,
+   "listed": 1192,
    "candidates": 1,
    "published": 1,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 1190
+    "avval ko‘rilgan / saytda bor": 1191
    }
   },
   {
@@ -165,13 +162,13 @@
    "rights": "review",
    "kind": "film",
    "listed": 4000,
-   "candidates": 2,
+   "candidates": 0,
    "published": 0,
    "attached": 0,
-   "queued": 2,
+   "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 21,
-    "avval ko‘rilgan / saytda bor": 3977
+    "40 daqiqadan qisqa": 5,
+    "avval ko‘rilgan / saytda bor": 3995
    }
   },
   {
@@ -179,14 +176,13 @@
    "name": "ПРИОРитетное кино",
    "rights": "review",
    "kind": "film",
-   "listed": 1023,
-   "candidates": 0,
+   "listed": 1024,
+   "candidates": 1,
    "published": 0,
    "attached": 0,
-   "queued": 0,
+   "queued": 1,
    "skipped": {
-    "pullik/18+/yopiq": 1,
-    "avval ko‘rilgan / saytda bor": 1022
+    "avval ko‘rilgan / saytda bor": 1023
    }
   },
   {
@@ -194,14 +190,14 @@
    "name": "Иви | Турция",
    "rights": "review",
    "kind": "film",
-   "listed": 2104,
+   "listed": 2106,
    "candidates": 0,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 3,
-    "avval ko‘rilgan / saytda bor": 2101
+    "40 daqiqadan qisqa": 2,
+    "avval ko‘rilgan / saytda bor": 2104
    }
   },
   {
@@ -210,14 +206,14 @@
    "rights": "owner",
    "kind": "film",
    "listed": 4000,
-   "candidates": 28,
+   "candidates": 5,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "40 daqiqadan qisqa": 112,
-    "avval ko‘rilgan / saytda bor": 3860,
-    "chet eldan tekshirib bo‘lmadi": 28
+    "avval ko‘rilgan / saytda bor": 3992,
+    "40 daqiqadan qisqa": 3,
+    "chet eldan tekshirib bo‘lmadi": 5
    }
   },
   {
@@ -225,39 +221,39 @@
    "name": "Мультач — лучшие мультфильмы",
    "rights": "owner",
    "kind": "multfilm",
-   "listed": 25627,
-   "candidates": 102,
+   "listed": 25628,
+   "candidates": 2,
    "published": 0,
    "attached": 0,
    "queued": 0,
    "skipped": {
-    "avval ko‘rilgan / saytda bor": 25520,
+    "avval ko‘rilgan / saytda bor": 25622,
     "pullik/18+/yopiq": 3,
-    "kanalda takror": 2,
-    "chet eldan tekshirib bo‘lmadi": 102
+    "kanalda takror": 1,
+    "chet eldan tekshirib bo‘lmadi": 2
    }
   }
  ],
  "totals": {
-  "found": 46639,
-  "candidates": 138,
-  "checked": 138,
-  "working": 4,
+  "found": 46615,
+  "candidates": 13,
+  "checked": 13,
+  "working": 6,
   "notWorking": 0,
-  "published": 2,
+  "published": 5,
   "attached": 0,
-  "queued": 2,
-  "duplicates": 3,
+  "queued": 1,
+  "duplicates": 1,
   "recheckOk": 0,
   "recheckFail": 0,
   "removedBroken": 0
  },
  "notes": [],
  "catalog": {
-  "total": 38472,
-  "film": 11323,
-  "multfilm": 26662,
+  "total": 38477,
+  "film": 11325,
+  "multfilm": 26665,
   "serial": 487
  },
- "seconds": 2049
+ "seconds": 1991
 }
