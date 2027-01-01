@@ -20,3 +20,24 @@ html.hbo body header.h5.h5-nav,html.hbo body header.h5.h5-nav .h5-nav-in,html.hb
 /* 16:9 rasmlar tik joyni to'liq to'ldiradi (qora hoshiya qolmaydi) */
 html.hbo body .h5-hero .h5-deck .h5-dk img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center!important;transform:none!important}
 html.hbo body .h5-top .h5-poster img:not(.h5-t10bg){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+/* Cinema dizayni */
+html.hbo body{background:#050505}
+.g-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.g-row::-webkit-scrollbar{display:none}
+.g-p{position:relative;flex:0 0 clamp(118px,31vw,190px);aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#151515;scroll-snap-align:start;transition:transform .2s}
+.g-p img{width:100%;height:100%;object-fit:cover;display:block}
+.g-p span{position:absolute;left:0;right:0;bottom:0;padding:24px 8px 8px;background:linear-gradient(transparent,#000);font:700 13px Montserrat,sans-serif;color:#fff}
+@media (hover:hover){.g-p:hover{transform:translateY(-4px)}}
+html.hbo body .h5-hero .h5-title{text-transform:uppercase;font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:0}
+html.hbo body .h5-hero .h5-btn.is-green{background:#c6ff3d!important;color:#0a0a0a!important}
+html.hbo body .h5-hero .h5-deck::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background:linear-gradient(0deg,#050505 0,transparent 55%)}
+@media (min-width:900px){html.hbo body .h5-hero .h5-deck::after{background:linear-gradient(0deg,#050505 0,transparent 45%),linear-gradient(90deg,#050505 0,#050505bb 30%,transparent 70%)}}
+/* kompyuter: hbo uslubida slayder rasmi va bo'lim menyusi yashiringan — Global'da ko'rinadi */
+@media (min-width:900px){
+html.hbo body .h5-hero{position:relative!important;min-height:660px}
+html.hbo body .h5-hero .h5-deck{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;transform:none!important}
+html.hbo body .h5-hero .h5-deck .h5-dk{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0;border-radius:0;padding:0;transform:none!important}
+html.hbo body .h5-hero .h5-deck .h5-dk img{object-position:center 25%!important}
+html.hbo body .h5-hero .h5-hero-body{position:relative;z-index:30}
+html.hbo body header.h5.h5-nav .dzx-navsec{display:flex!important;gap:28px;justify-content:center;padding:8px 0}
+}
