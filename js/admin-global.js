@@ -248,7 +248,7 @@ function dgBind(body) {
   });
 }
 
-/* ---------- Rasmiy kanallar (ro'yxatni tools/global-channels.py yasaydi) ---------- */
+/* ---------- RuTube kanallari (videolar ro'yxatini tools/global-channels.py yasaydi, .github/workflows/global-channels.yml) ---------- */
 
 async function dgChView(box) {
   box.innerHTML = '<div class="mt-loading"><i></i><i></i><i></i></div>';
@@ -260,29 +260,31 @@ function dgChPaint(box) {
   const on = dg.ch.filter(c => c.on);
   box.innerHTML = `<header class="pz-top"><div><h1>Kanallar</h1><p class="a4-sub">${on.length} ta ulangan · saytda ${on.reduce((n, c) => n + c.count, 0)} ta video</p></div></header>
     <article class="pz-card" style="margin-bottom:14px"><header class="pz-ch"><h2>Havola bilan qo‘shish</h2></header>
-      <p class="pz-note" style="margin-bottom:12px">Faqat quyidagi tekshirilgan rasmiy kanallar ulanadi. Yangi studiya kanali bo‘lsa, havolasini tekshirishga yuboring.</p>
-      <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="rutube.ru/channel/123456/" required><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
+      <p class="pz-note" style="margin-bottom:12px">Istalgan RuTube kanalini ulashingiz mumkin. Yangi kanal videolari 3–5 daqiqada chiqadi. O‘zingizniki yoki ruxsatingiz bor kanalni qo‘shing.</p>
+      <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="rutube.ru/channel/123456/" required><select class="acc-input" name="tab"><option value="films">Kinolar</option><option value="cartoons">Multfilmlar</option></select><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
     <div class="pz-clist">${dg.ch.map(c => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
-      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b><p class="pz-note">RuTube’da ${c.total} ta video · Global’ga ${c.count} tasi${c.on ? ' · ulangan' : ''}</p>
+      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b><p class="pz-note">${c.total == null ? 'Videolar olinmoqda — birozdan keyin qayta oching' : `RuTube’da ${c.total} ta video · Global’ga ${c.count} tasi`}${c.on ? ' · ulangan' : ''}</p>
         <a class="pz-note" href="https://rutube.ru/channel/${c.id}/" target="_blank" rel="noopener">Kanalni ko‘rish</a></div>
       <button type="button" class="a4-btn" data-ch="${c.id}">${c.on ? 'O‘chirish' : 'Qo‘shish'}</button></article>`).join('')}</div>`;
   const set = async (c, value, btn) => {
     btn.disabled = true;
     c.on = value;
+    const added = !dg.ch.includes(c);
+    if (added) dg.ch.push(c);
     try {
       const r = await putFile('global/channels.json', b64encode(JSON.stringify(dg.ch, null, 1) + '\n'), 'Admin: Dezo Global — channels.json', dg.sha['channels.json']);
       dg.sha['channels.json'] = r.content.sha;
       toast('Saqlandi. Sayt 2–3 daqiqada yangilanadi');
-    } catch (e) { c.on = !value; toast(e.message, true); }
+    } catch (e) { c.on = !value; if (added) dg.ch.pop(); toast(e.message, true); }
     dgChPaint(box);
   };
   box.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => { const c = dg.ch.find(x => String(x.id) === b.dataset.ch); set(c, !c.on, b); }));
   $('#dgCh').addEventListener('submit', e => {
     e.preventDefault();
-    const id = (e.target.elements.url.value.match(/channel\/(\d+)/) || [])[1];
+    const id = (e.target.elements.url.value.match(/rutube\.ru\/(?:channel|video\/person|metainfo\/tv)\/(\d+)/i) || [])[1];
     if (!id) return toast('Kanal havolasi rutube.ru/channel/123456/ ko‘rinishida bo‘lsin', true);
     const c = dg.ch.find(x => String(x.id) === id);
-    if (!c) return toast('Bu kanal tekshirilgan ro‘yxatda yo‘q', true);
+    if (!c) return set({ id: +id, name: `RuTube kanal ${id}`, tab: e.target.elements.tab.value, total: null, count: 0, on: false }, true, e.submitter);
     if (c.on) return toast('Bu kanal allaqachon ulangan');
     set(c, true, e.submitter);
   });

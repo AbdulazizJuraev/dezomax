@@ -1,0 +1,48 @@
+# Dezo Global: admin «Kanallar» da kanal qo'shilsa yoki har kuni — RuTube videolari ro'yxati yangilanadi.
+# GitHub token bilan qilingan push boshqa workflow'ni ishga tushirmaydi — shuning uchun cf-site qo'lda chaqiriladi.
+name: global-channels
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['global/channels.json', 'tools/global-channels.py']
+  schedule:
+    - cron: '41 2 * * *'   # har kuni 07:41 (Toshkent)
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: global-channels
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: RuTube'dan videolar ro'yxati
+        run: python3 tools/global-channels.py
+
+      - name: Saqlash va saytga chiqarish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add global/channels.json global/ch
+          if git diff --cached --quiet; then echo "o'zgarish yo'q"; exit 0; fi
+          git commit -q -m "Dezo Global: kanal videolari yangilandi"
+          ok=0
+          for i in 1 2 3; do
+            if git pull -q --rebase && git push -q; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true; sleep 5
+          done
+          [ "$ok" = 1 ] || { echo "::error::Natija GitHub'ga yuborilmadi"; exit 1; }
+          gh workflow run cf-site.yml --ref main

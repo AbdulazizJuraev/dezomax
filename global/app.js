@@ -110,7 +110,7 @@
   const load = f => fetch(f, { cache: 'no-cache' }).then(r => r.json());
   // admin'da yoqilgan rasmiy kanallar — har biri alohida qator
   const channels = () => load('channels.json').then(l => Promise.all(l.filter(c => c.on).map(c =>
-    load(`ch/${c.id}.json`).then(items => ({ tab: c.tab, name: c.name, about: `From the official RuTube channel “${c.name}”. In Russian.`, items })).catch(() => null)
+    load(`ch/${c.id}.json`).then(items => ({ tab: c.tab, name: c.name, about: `From the RuTube channel “${c.name}”. In Russian.`, items })).catch(() => null)
   ))).then(l => l.filter(Boolean)).catch(() => []);
   Promise.all([load('films.json'), load('settings.json').catch(() => ({})), channels()]).then(([d, s, ch]) => {
     applySettings(s);
