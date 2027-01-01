@@ -140,6 +140,442 @@
  },
  {
   "tab": "films",
+  "name": "Comedy",
+  "about": "A public domain classic in English, streamed from the Internet Archive.",
+  "items": [
+   {
+    "id": "ia:NothingSacred",
+    "title": "Nothing Sacred",
+    "year": "1937",
+    "note": ""
+   },
+   {
+    "id": "ia:the_inspector_general",
+    "title": "The Inspector General",
+    "year": "1949",
+    "note": ""
+   },
+   {
+    "id": "ia:fatherslittledividend",
+    "title": "Father's Little Dividend",
+    "year": "1951",
+    "note": ""
+   },
+   {
+    "id": "ia:TheFlyingDeuces",
+    "title": "The Flying Deuces",
+    "year": "1939",
+    "note": ""
+   },
+   {
+    "id": "ia:TheRoadToBali",
+    "title": "Road to Bali",
+    "year": "1952",
+    "note": ""
+   },
+   {
+    "id": "ia:royal_wedding",
+    "title": "Royal Wedding",
+    "year": "1951",
+    "note": ""
+   },
+   {
+    "id": "ia:LifeWithFather",
+    "title": "Life with Father",
+    "year": "1947",
+    "note": ""
+   },
+   {
+    "id": "ia:AtWarWithTheArmy",
+    "title": "At War with the Army",
+    "year": "1950",
+    "note": ""
+   },
+   {
+    "id": "ia:Topper_Returns_41",
+    "title": "Topper Returns",
+    "year": "1941",
+    "note": ""
+   },
+   {
+    "id": "ia:AfricaScreams",
+    "title": "Africa Screams",
+    "year": "1949",
+    "note": ""
+   },
+   {
+    "id": "ia:cco_jackandthebeanstalk",
+    "title": "Jack and the Beanstalk",
+    "year": "1952",
+    "note": ""
+   },
+   {
+    "id": "ia:Milky_Way_movie",
+    "title": "The Milky Way",
+    "year": "1936",
+    "note": ""
+   },
+   {
+    "id": "ia:second_chorus_1940",
+    "title": "Second Chorus",
+    "year": "1940",
+    "note": ""
+   },
+   {
+    "id": "ia:steamboat_bill_ipod",
+    "title": "Steamboat Bill, Jr.",
+    "year": "1928",
+    "note": ""
+   },
+   {
+    "id": "ia:my-movie_202208",
+    "title": "Seven Chances",
+    "year": "1925",
+    "note": ""
+   },
+   {
+    "id": "ia:MyMovie_201801",
+    "title": "Our Hospitality",
+    "year": "1923",
+    "note": ""
+   },
+   {
+    "id": "ia:ABucketofBlood",
+    "title": "A Bucket of Blood",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:BeatTheDevil1953",
+    "title": "Beat the Devil",
+    "year": "1953",
+    "note": ""
+   },
+   {
+    "id": "ia:heartbeat",
+    "title": "Heartbeat",
+    "year": "1946",
+    "note": ""
+   },
+   {
+    "id": "ia:made_for_each_other_film",
+    "title": "Made for Each Other",
+    "year": "1939",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "tab": "films",
+  "name": "Mystery and thriller",
+  "about": "A public domain classic in English, streamed from the Internet Archive.",
+  "items": [
+   {
+    "id": "ia:kansascityconfidencial",
+    "title": "Kansas City Confidential",
+    "year": "1952",
+    "note": ""
+   },
+   {
+    "id": "ia:Quicksand_clear",
+    "title": "Quicksand",
+    "year": "1950",
+    "note": ""
+   },
+   {
+    "id": "ia:TooLateForTears1949",
+    "title": "Too Late for Tears",
+    "year": "1949",
+    "note": ""
+   },
+   {
+    "id": "ia:impact",
+    "title": "Impact",
+    "year": "1949",
+    "note": ""
+   },
+   {
+    "id": "ia:TheBigComboCornellWilde1955BOO",
+    "title": "The Big Combo",
+    "year": "1955",
+    "note": ""
+   },
+   {
+    "id": "ia:dementia-13-1963-horror-full-movie-francis-ford-coppola",
+    "title": "Dementia 13",
+    "year": "1963",
+    "note": ""
+   },
+   {
+    "id": "ia:Inner_Sanctum_movie",
+    "title": "Inner Sanctum",
+    "year": "1948",
+    "note": ""
+   },
+   {
+    "id": "ia:TheRedHouse",
+    "title": "The Red House",
+    "year": "1947",
+    "note": ""
+   },
+   {
+    "id": "ia:Woman_on_the_Run",
+    "title": "Woman on the Run",
+    "year": "1950",
+    "note": ""
+   },
+   {
+    "id": "ia:Please_Murder_Me_movie",
+    "title": "Please Murder Me",
+    "year": "1956",
+    "note": ""
+   },
+   {
+    "id": "ia:Bluebeard",
+    "title": "Bluebeard",
+    "year": "1944",
+    "note": ""
+   },
+   {
+    "id": "ia:Fear_in_the_Night",
+    "title": "Fear in the Night",
+    "year": "1947",
+    "note": ""
+   },
+   {
+    "id": "ia:TheAmazingMr.X1948Avi",
+    "title": "The Amazing Mr. X",
+    "year": "1948",
+    "note": ""
+   },
+   {
+    "id": "ia:Port_of_New_York",
+    "title": "Port of New York",
+    "year": "1949",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "tab": "films",
+  "name": "Westerns",
+  "about": "A public domain classic in English, streamed from the Internet Archive.",
+  "items": [
+   {
+    "id": "ia:Santa_Fe_Trail_movie",
+    "title": "Santa Fe Trail",
+    "year": "1940",
+    "note": ""
+   },
+   {
+    "id": "ia:VengeanceValley",
+    "title": "Vengeance Valley",
+    "year": "1951",
+    "note": ""
+   },
+   {
+    "id": "ia:AbileneTown",
+    "title": "Abilene Town",
+    "year": "1946",
+    "note": ""
+   },
+   {
+    "id": "ia:oneeyedjacks1961",
+    "title": "One-Eyed Jacks",
+    "year": "1961",
+    "note": ""
+   },
+   {
+    "id": "ia:tdc1104552",
+    "title": "The Deadly Companions",
+    "year": "1961",
+    "note": ""
+   },
+   {
+    "id": "ia:BlueSteel",
+    "title": "Blue Steel",
+    "year": "1934",
+    "note": ""
+   },
+   {
+    "id": "ia:The_Star_Packer",
+    "title": "The Star Packer",
+    "year": "1934",
+    "note": ""
+   },
+   {
+    "id": "ia:RandyRidesAlone",
+    "title": "Randy Rides Alone",
+    "year": "1934",
+    "note": ""
+   },
+   {
+    "id": "ia:TheLuckyTexan",
+    "title": "The Lucky Texan",
+    "year": "1934",
+    "note": ""
+   },
+   {
+    "id": "ia:SagebrushTrail",
+    "title": "Sagebrush Trail",
+    "year": "1933",
+    "note": ""
+   },
+   {
+    "id": "ia:Winds_of_the_Wasteland",
+    "title": "Winds of the Wasteland",
+    "year": "1936",
+    "note": ""
+   },
+   {
+    "id": "ia:west_of_the_divide",
+    "title": "West of the Divide",
+    "year": "1934",
+    "note": ""
+   },
+   {
+    "id": "ia:TheTrailBeyond1934",
+    "title": "The Trail Beyond",
+    "year": "1934",
+    "note": ""
+   },
+   {
+    "id": "ia:ParadiseCanyon",
+    "title": "Paradise Canyon",
+    "year": "1935",
+    "note": ""
+   },
+   {
+    "id": "ia:TheDawnRider",
+    "title": "The Dawn Rider",
+    "year": "1935",
+    "note": ""
+   },
+   {
+    "id": "ia:RidersofDestiny_",
+    "title": "Riders of Destiny",
+    "year": "1933",
+    "note": ""
+   },
+   {
+    "id": "ia:TheDesertTrail",
+    "title": "The Desert Trail",
+    "year": "1935",
+    "note": ""
+   },
+   {
+    "id": "ia:TheManFromUtah",
+    "title": "The Man from Utah",
+    "year": "1934",
+    "note": ""
+   },
+   {
+    "id": "ia:texas_terror_1935",
+    "title": "Texas Terror",
+    "year": "1935",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "tab": "films",
+  "name": "Science fiction and horror",
+  "about": "A public domain classic in English, streamed from the Internet Archive.",
+  "items": [
+   {
+    "id": "ia:white_zombie",
+    "title": "White Zombie",
+    "year": "1932",
+    "note": ""
+   },
+   {
+    "id": "ia:ThePhantomoftheOpera",
+    "title": "The Phantom of the Opera",
+    "year": "1925",
+    "note": ""
+   },
+   {
+    "id": "ia:The_Bat_Vincent_Price",
+    "title": "The Bat",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:TheBrainThatWouldntDie_165",
+    "title": "The Brain That Wouldn't Die",
+    "year": "1962",
+    "note": ""
+   },
+   {
+    "id": "ia:teenagers_from_outerspace",
+    "title": "Teenagers from Outer Space",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:TheAmazingTransparentMan1960",
+    "title": "The Amazing Transparent Man",
+    "year": "1960",
+    "note": ""
+   },
+   {
+    "id": "ia:TheGiantGilaMonster",
+    "title": "The Giant Gila Monster",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:The_Killer_Shrews_1959",
+    "title": "The Killer Shrews",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:The_Wasp_Women",
+    "title": "The Wasp Woman",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:cco_attackofthegiantleeches",
+    "title": "Attack of the Giant Leeches",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:Phantom_From_Space",
+    "title": "Phantom from Space",
+    "year": "1953",
+    "note": ""
+   },
+   {
+    "id": "ia:TheTerror",
+    "title": "The Terror",
+    "year": "1963",
+    "note": ""
+   },
+   {
+    "id": "ia:VoyagetothePlanetofPrehistoricWomen",
+    "title": "Voyage to the Planet of Prehistoric Women",
+    "year": "1968",
+    "note": ""
+   },
+   {
+    "id": "ia:TheVampireBat",
+    "title": "The Vampire Bat",
+    "year": "1933",
+    "note": ""
+   },
+   {
+    "id": "ia:TheApeMan",
+    "title": "The Ape Man",
+    "year": "1943",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "tab": "films",
   "name": "Open movies",
   "about": "Short films by Blender Foundation, free to share (CC BY)",
   "items": [
