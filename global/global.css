@@ -2,7 +2,9 @@
 .h5-logo{display:flex;align-items:center;gap:6px}
 .g-word{color:#c6ff3d;font:800 15px Manrope,sans-serif}
 .g-footlogo{width:auto;height:24px}
-.g-search{padding-top:calc(130px + env(safe-area-inset-top))}
+/* telefonda menyu oqim ichida (sticky) — ortiqcha joy kerak emas; kompyuterda u slayder ustida turadi (fixed) */
+.g-search{padding-top:14px}
+@media (min-width:900px){.g-search{padding-top:104px}}
 .g-search input{width:100%;padding:12px 18px;border-radius:99px;border:1px solid #2e3230;background:#1c1f1d;color:#fff;font-size:16px}
 .tabbar-item{border:0;background:none;cursor:pointer;font:inherit}
 .h5-row .h5-poster{cursor:pointer}
@@ -40,6 +42,7 @@ html.hbo body .h5-hero .h5-deck .h5-dk{display:block!important;position:absolute
 html.hbo body .h5-hero .h5-deck .h5-dk img{object-position:center 25%!important}
 html.hbo body .h5-hero .h5-hero-body{position:relative;z-index:30}
 html.hbo body header.h5.h5-nav .dzx-navsec{display:flex!important;gap:28px;justify-content:center;padding:8px 0}
+html.hbo body header.h5.h5-nav :is(a,button){pointer-events:auto}
 }
 /* akkaunt */
 .g-acc{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));z-index:40;width:38px;height:38px;border-radius:50%;border:0;background:#1c1f1d;color:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;padding:0}
