@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Dezo Global: RuTube va YouTube kanallari → global/channels.json va global/ch/<id>.json.
 CHANNELS — tayyor studiya kanallari (100 tadan). Admin «Kanallar» qo'shgan kanallar channels.json dan olinadi —
-ularning HAMMA videosi. YouTube ro'yxati pay.dezomax.uz/api/yt/playlist orqali (API kalitisiz)."""
+ularning HAMMA videosi. YouTube ro'yxati pay.dezomax.uz/api/yt/playlist orqali (API kalitisiz).
+Telegram — DezoMax admin «Telegram» bilan bir xil yo'l (DezoCloud /api/tg/videos + /api/tg/import): video qayta
+yuklanmaydi, DezoCloud omboriga forward qilinadi. Kalit: DC_KEY yoki GH_TOKEN (/api/tg/key-gh). ONLY=tg — faqat Telegram."""
 import json, os, re, time, urllib.error, urllib.request
 from html import unescape
 
@@ -29,6 +31,47 @@ def fetch(url, timeout=30):
 def get(u):
     return json.loads(fetch('https://rutube.ru/api/' + u))
 
+DC = 'https://dezocloud.uz'
+dc_key = os.environ.get('DC_KEY', '')
+
+def dc(path, body=None):
+    global dc_key
+    def call(p, data, auth):
+        h = {**UA, 'Content-Type': 'application/json', **({'Authorization': 'Bearer ' + auth} if auth else {})}
+        req = urllib.request.Request(DC + p, data=None if data is None else json.dumps(data).encode(), headers=h)
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=300))
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f'DezoCloud {e.code}: {e.read().decode("utf-8", "replace")[:200]}')
+    if not dc_key:
+        dc_key = call('/api/tg/key-gh', {'token': os.environ.get('GH_TOKEN', '')}, None)['key']
+    return call(path, body, dc_key)
+
+def telegram(cid, done):
+    """cid: «tg<kanal id>»; done: oldingi ro'yxat. Bir ishda ko'pi bilan 100 ta yangi video nusxalanadi."""
+    chan, have = cid[2:], {x['m']: x for x in done}
+    videos, offset = [], 0
+    for _ in range(PAGES):
+        j = dc(f'/api/tg/videos?channel={chan}' + (f'&offset={offset}' if offset else ''))
+        videos += j['items']
+        offset = j.get('next')
+        if not offset: break
+    missing = [v for v in videos if v['msgId'] not in have]
+    new = [v for v in missing if not v.get('imported')][:100]
+    todo = [v for v in missing if v.get('imported')] + new
+    for i in range(0, len(todo), 25):
+        part = {v['msgId']: v for v in todo[i:i + 25]}
+        try:
+            res = dc('/api/tg/import', {'channel': chan, 'items': [{'msgId': m, 'title': v['title']} for m, v in part.items()]})['items']
+        except Exception as e:   # Telegram cheklovi — olinganlari saqlanadi, qolgani keyingi ishda
+            print('import to‘xtadi:', e); break
+        for r in res:
+            if r.get('ok'):
+                have[r['msgId']] = {'id': 'dc:' + r['url'].rsplit('/', 1)[1], 'title': part[r['msgId']]['title'][:90], 'img': r.get('thumb'), 'm': r['msgId']}
+        if any(not r.get('ok') for r in res): break
+    items = [have[v['msgId']] for v in videos if v['msgId'] in have]   # kanaldan o'chirilgani saytdan ham ketadi
+    return items, len(videos)
+
 def youtube(ref):
     """ref: «UC…» yoki «@nom» / «c/nom» / «user/nom» → (UC id, kanal nomi, videolar)"""
     html = fetch('https://www.youtube.com/' + ('channel/' + ref if ref.startswith('UC') else ref))
@@ -46,12 +89,20 @@ todo = [(cid, tab, shortest, LIMIT) for cid, tab, shortest in CHANNELS]
 known = {c[0] for c in CHANNELS}
 todo += [(cid, c['tab'], 0, None) for cid, c in old.items() if cid not in known]   # admin qo'shgan kanallar — hammasi
 
+ONLY = os.environ.get('ONLY', '')
 out, seen = [], set()
 for cid, tab, shortest, limit in todo:
     prev = old.get(cid, {})
     src = prev.get('src', 'rt')
+    if ONLY and src != ONLY:
+        if prev: out.append(prev)
+        continue
     try:
-        if src == 'yt':
+        if src == 'tg':
+            new_id, name = cid, prev.get('name', cid)
+            f = f'global/ch/{cid}.json'
+            items, total = telegram(cid, json.load(open(f, encoding='utf-8')) if os.path.exists(f) else [])
+        elif src == 'yt':
             new_id, name, items = youtube(cid)
             total = len(items)
         else:
@@ -77,7 +128,7 @@ for cid, tab, shortest, limit in todo:
     seen.add(new_id)
     json.dump(items, open(f'global/ch/{new_id}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     entry = {'id': new_id, 'name': name, 'tab': tab, 'total': total, 'count': len(items), 'on': prev.get('on', False)}
-    if src == 'yt': entry['src'] = 'yt'
+    if src != 'rt': entry['src'] = src
     out.append(entry)
     print(new_id, name, total, len(items))
 json.dump(out, open('global/channels.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

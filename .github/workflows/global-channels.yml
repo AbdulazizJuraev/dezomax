@@ -8,7 +8,8 @@ on:
     branches: [main]
     paths: ['global/channels.json', 'tools/global-channels.py']
   schedule:
-    - cron: '41 2 * * *'   # har kuni 07:41 (Toshkent)
+    - cron: '41 2 * * *'      # har kuni 07:41 (Toshkent) — hamma kanal
+    - cron: '12,42 * * * *'   # har 30 daqiqada — faqat Telegram
 
 permissions:
   contents: write
@@ -28,6 +29,10 @@ jobs:
           ref: main
 
       - name: Videolar ro'yxati
+        env:
+          ONLY: ${{ github.event.schedule == '12,42 * * * *' && 'tg' || '' }}
+          DC_KEY: ${{ secrets.DC_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: python3 tools/global-channels.py
 
       - name: Saqlash va saytga chiqarish

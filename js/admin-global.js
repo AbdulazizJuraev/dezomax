@@ -248,7 +248,7 @@ function dgBind(body) {
   });
 }
 
-/* ---------- RuTube va YouTube kanallari (videolar ro'yxatini tools/global-channels.py yasaydi, .github/workflows/global-channels.yml) ---------- */
+/* ---------- RuTube, YouTube va Telegram kanallari (videolar ro'yxatini tools/global-channels.py yasaydi, .github/workflows/global-channels.yml) ---------- */
 
 async function dgChView(box) {
   box.innerHTML = '<div class="mt-loading"><i></i><i></i><i></i></div>';
@@ -260,11 +260,11 @@ function dgChPaint(box) {
   const on = dg.ch.filter(c => c.on), src = dg.src || 'rt';
   box.innerHTML = `<header class="pz-top"><div><h1>Kanallar</h1><p class="a4-sub">${on.length} ta ulangan · saytda ${on.reduce((n, c) => n + c.count, 0)} ta video</p></div></header>
     <article class="pz-card" style="margin-bottom:14px"><header class="pz-ch"><h2>Kanal qo‘shish</h2></header>
-      <div class="adm-seg" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px">${[['rt', 'RuTube'], ['yt', 'YouTube']].map(([k, n]) => `<button type="button" data-src="${k}" class="${src === k ? 'is-active' : ''}">${n}</button>`).join('')}</div>
-      <p class="pz-note" style="margin-bottom:12px">Kanalning hamma videosi olinadi va 3–10 daqiqada chiqadi. O‘zingizniki yoki ruxsatingiz bor kanalni qo‘shing.</p>
-      <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="${src === 'yt' ? 'youtube.com/@kanal' : 'rutube.ru/channel/123456/'}" required><select class="acc-input" name="tab"><option value="films">Kinolar</option><option value="cartoons">Multfilmlar</option></select><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
+      <div class="adm-seg" style="display:grid;grid-template-columns:1fr 1fr 1fr;margin-bottom:10px">${[['rt', 'RuTube'], ['yt', 'YouTube'], ['tg', 'Telegram']].map(([k, n]) => `<button type="button" data-src="${k}" class="${src === k ? 'is-active' : ''}">${n}</button>`).join('')}</div>
+      <p class="pz-note" style="margin-bottom:12px">${src === 'tg' ? 'DezoCloud akkaunti egasi yoki admini bo‘lgan kanal. Yangi videolar har 30 daqiqada o‘zi tushadi.' : 'Kanalning hamma videosi olinadi va 3–10 daqiqada chiqadi.'} O‘zingizniki yoki ruxsatingiz bor kanalni qo‘shing.</p>
+      <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="${{ rt: 'rutube.ru/channel/123456/', yt: 'youtube.com/@kanal', tg: 't.me/kanal_nomi' }[src]}" required><select class="acc-input" name="tab"><option value="films">Kinolar</option><option value="cartoons">Multfilmlar</option></select><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
     <div class="pz-clist">${dg.ch.map(c => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
-      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b><p class="pz-note">${c.total != null ? `${c.src === 'yt' ? 'YouTube' : 'RuTube'}’da ${c.total} ta video · Global’ga ${c.count} tasi` : c.error ? 'Kanal o‘qilmadi — havolani tekshiring' : 'Videolar olinmoqda — birozdan keyin qayta oching'}${c.on ? ' · ulangan' : ''}</p>
+      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b><p class="pz-note">${c.total != null ? `${{ yt: 'YouTube', tg: 'Telegram' }[c.src] || 'RuTube'}’da ${c.total} ta video · Global’ga ${c.count} tasi` : c.error ? 'Kanal o‘qilmadi — havolani tekshiring' : 'Videolar olinmoqda — birozdan keyin qayta oching'}${c.on ? ' · ulangan' : ''}</p>
         <a class="pz-note" href="${esc(dgChUrl(c))}" target="_blank" rel="noopener">Kanalni ko‘rish</a></div>
       <button type="button" class="a4-btn" data-ch="${esc(String(c.id))}">${c.on ? 'O‘chirish' : 'Qo‘shish'}</button></article>`).join('')}</div>`;
   const set = async (c, value, btn) => {
@@ -281,9 +281,19 @@ function dgChPaint(box) {
   };
   box.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => { const c = dg.ch.find(x => String(x.id) === b.dataset.ch); set(c, !c.on, b); }));
   box.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => { dg.src = b.dataset.src; dgChPaint(box); }));
-  $('#dgCh').addEventListener('submit', e => {
+  $('#dgCh').addEventListener('submit', async e => {
     e.preventDefault();
-    const url = e.target.elements.url.value.trim(), tab = e.target.elements.tab.value;
+    const url = e.target.elements.url.value.trim(), tab = e.target.elements.tab.value, btn = e.submitter;
+    if (src === 'tg') {
+      btn.disabled = true;
+      try {
+        const t = await dc('/api/tg/resolve?link=' + encodeURIComponent(url));   // admin.js — DezoCloud
+        const old = dg.ch.find(x => x.id === 'tg' + t.id);
+        if (old?.on) { toast('Bu kanal allaqachon ulangan'); btn.disabled = false; return; }
+        await set(old || { id: 'tg' + t.id, name: t.title, tab, total: null, count: 0, on: false, src: 'tg' }, true, btn);
+      } catch (ex) { toast(ex.message, true); btn.disabled = false; }
+      return;
+    }
     const id = src === 'yt' ? dgYtRef(url) : +(url.match(/rutube\.ru\/(?:channel|video\/person|metainfo\/tv)\/(\d+)/i) || [])[1];
     if (!id) return toast(src === 'yt' ? 'Kanal havolasi youtube.com/@kanal ko‘rinishida bo‘lsin' : 'Kanal havolasi rutube.ru/channel/123456/ ko‘rinishida bo‘lsin', true);
     const c = dg.ch.find(x => String(x.id).toLowerCase() === String(id).toLowerCase());
@@ -292,7 +302,7 @@ function dgChPaint(box) {
     set(c, true, e.submitter);
   });
 }
-const dgChUrl = c => c.src !== 'yt' ? `https://rutube.ru/channel/${c.id}/` : `https://www.youtube.com/${String(c.id).startsWith('UC') ? 'channel/' : ''}${c.id}`;
+const dgChUrl = c => c.src === 'tg' ? 'https://web.telegram.org/' : c.src !== 'yt' ? `https://rutube.ru/channel/${c.id}/` : `https://www.youtube.com/${String(c.id).startsWith('UC') ? 'channel/' : ''}${c.id}`;
 // YouTube kanal havolasi → «UC…», «@nom», «c/nom» yoki «user/nom» (UC id ni tools/global-channels.py aniqlaydi)
 const dgYtRef = s => {
   if (/^@[^\s/?#]+$/.test(s)) return s;
