@@ -1,6 +1,145 @@
 [
  {
   "tab": "films",
+  "name": "Classic movies",
+  "about": "A public domain classic in English, streamed from the Internet Archive.",
+  "items": [
+   {
+    "id": "ia:his_girl_friday",
+    "title": "His Girl Friday",
+    "year": "1940",
+    "note": ""
+   },
+   {
+    "id": "ia:Night.Of.The.Living.Dead_1080p",
+    "title": "Night of the Living Dead",
+    "year": "1968",
+    "note": ""
+   },
+   {
+    "id": "ia:The_General_Buster_Keaton",
+    "title": "The General",
+    "year": "1926",
+    "note": ""
+   },
+   {
+    "id": "ia:house_on_haunted_hill_ipod",
+    "title": "House on Haunted Hill",
+    "year": "1959",
+    "note": ""
+   },
+   {
+    "id": "ia:the-last-man-on-earth-1964_20251031",
+    "title": "The Last Man on Earth",
+    "year": "1964",
+    "note": ""
+   },
+   {
+    "id": "ia:CarnivalofSouls",
+    "title": "Carnival of Souls",
+    "year": "1962",
+    "note": ""
+   },
+   {
+    "id": "ia:doa_1949",
+    "title": "D.O.A.",
+    "year": "1950",
+    "note": ""
+   },
+   {
+    "id": "ia:TheStranger_0",
+    "title": "The Stranger",
+    "year": "1946",
+    "note": ""
+   },
+   {
+    "id": "ia:Detour",
+    "title": "Detour",
+    "year": "1945",
+    "note": ""
+   },
+   {
+    "id": "ia:mclintok_widescreen",
+    "title": "McLintock!",
+    "year": "1963",
+    "note": ""
+   },
+   {
+    "id": "ia:angel_and_the_badman",
+    "title": "Angel and the Badman",
+    "year": "1947",
+    "note": ""
+   },
+   {
+    "id": "ia:MyManGodfrey1936",
+    "title": "My Man Godfrey",
+    "year": "1936",
+    "note": ""
+   },
+   {
+    "id": "ia:AStarIsBorn",
+    "title": "A Star Is Born",
+    "year": "1937",
+    "note": ""
+   },
+   {
+    "id": "ia:Little_ShopOf_Horrors.avi",
+    "title": "The Little Shop of Horrors",
+    "year": "1960",
+    "note": ""
+   },
+   {
+    "id": "ia:ScarletStreet",
+    "title": "Scarlet Street",
+    "year": "1945",
+    "note": ""
+   },
+   {
+    "id": "ia:meet_john_doe",
+    "title": "Meet John Doe",
+    "year": "1941",
+    "note": ""
+   },
+   {
+    "id": "ia:penny_serenade",
+    "title": "Penny Serenade",
+    "year": "1941",
+    "note": ""
+   },
+   {
+    "id": "ia:suddenly",
+    "title": "Suddenly",
+    "year": "1954",
+    "note": ""
+   },
+   {
+    "id": "ia:Hitch_Hiker",
+    "title": "The Hitch-Hiker",
+    "year": "1953",
+    "note": ""
+   },
+   {
+    "id": "ia:gullivers_travels1939",
+    "title": "Gulliver's Travels",
+    "year": "1939",
+    "note": ""
+   },
+   {
+    "id": "ia:MyMovie_20190318",
+    "title": "Sherlock Jr",
+    "year": "1924",
+    "note": ""
+   },
+   {
+    "id": "ia:Nosferatu_most_complete_version_93_mins.",
+    "title": "Nosferatu",
+    "year": "1922",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "tab": "films",
   "name": "Open movies",
   "about": "Short films by Blender Foundation, free to share (CC BY)",
   "items": [

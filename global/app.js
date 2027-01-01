@@ -7,7 +7,7 @@
   const deck = $('h5Deck'), box = $('h5Rows'), q = $('q'), dlg = $('player');
   let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer, delay = 10000, hero = {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const thumb = (x, big) => x.id.startsWith('rt:') ? `https://rutube.ru/api/video/${x.id.slice(3)}/thumbnail/?redirect=1` : `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'mqdefault'}.jpg`;
+  const thumb = (x, big) => x.id.startsWith('ia:') ? `https://archive.org/services/img/${x.id.slice(3)}` : x.id.startsWith('rt:') ? `https://rutube.ru/api/video/${x.id.slice(3)}/thumbnail/?redirect=1` : `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'mqdefault'}.jpg`;
   // maxresdefault bo'lmasa — mqdefault (16:9, qora hoshiyasiz)
   const big = (x, cls = '') => `<img${cls} src="${thumb(x, true)}" alt="" loading="lazy" decoding="async" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','mqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','mqdefault')">`;
   const meta = x => [x.year, x.kind, x.note].filter(Boolean).join(' · ');
@@ -67,7 +67,7 @@
     $('name').textContent = x.title;
     $('about').textContent = [meta(x), x.about].filter(Boolean).join('. ');
     $('frame').innerHTML = autoplay
-      ? `<iframe src="${x.id.startsWith('rt:') ? `https://rutube.ru/play/embed/${x.id.slice(3)}?skinColor=c6ff3d` : `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
+      ? `<iframe src="${x.id.startsWith('ia:') ? `https://archive.org/embed/${x.id.slice(3)}?autoplay=1` : x.id.startsWith('rt:') ? `https://rutube.ru/play/embed/${x.id.slice(3)}?skinColor=c6ff3d` : `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
       : `<a class="h5-btn is-green" href="#" data-play="${x.id}">${PLAY}Watch</a>`;
     if (!dlg.open) dlg.showModal();
   }
@@ -112,7 +112,7 @@
     applySettings(s);
     d = d.concat(ch);
     rows = d.filter(r => r.visible !== false && r.items.length);
-    rows.forEach(r => r.items.forEach(x => { x.kind = r.tab === 'films' ? 'Short film' : 'Cartoon'; x.about = r.about; }));
+    rows.forEach(r => r.items.forEach(x => { x.kind = x.id.startsWith('ia:') ? 'Movie' : r.tab === 'films' ? 'Short film' : 'Cartoon'; x.about = r.about; }));
     all = rows.flatMap(r => r.items);
     buildHero(); render();
   }).catch(() => { box.innerHTML = '<div class="g-empty">Could not load the list. Please reload.</div>'; });
