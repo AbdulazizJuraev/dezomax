@@ -9,7 +9,14 @@ async function dgRead(name) {
   dg.sha[name] = f.sha;
   return JSON.parse(b64decode(f.content));
 }
-const dgYtId = s => (String(s).trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || String(s).trim().match(/^([\w-]{11})$/) || [])[1];
+// video manzili: YouTube → 11 belgili id, RuTube → «rt:» + 32 belgili id
+const dgVid = s => {
+  s = String(s).trim();
+  const rt = s.match(/rutube\.ru\/(?:video|play\/embed|shorts)\/([0-9a-f]{32})/i);
+  if (rt) return 'rt:' + rt[1].toLowerCase();
+  return (s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/) || [])[1];
+};
+const dgThumb = id => id.startsWith('rt:') ? `https://rutube.ru/api/video/${id.slice(3)}/thumbnail/?redirect=1` : `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const dgAll = () => dg.rows.flatMap(r => r.items);
 const dgBtns = (i, n) => `<span class="adm-pick-btns"><button type="button" data-move="-1" ${i ? '' : 'disabled'} aria-label="Yuqoriga">↑</button><button type="button" data-move="1" ${i < n - 1 ? '' : 'disabled'} aria-label="Pastga">↓</button><button type="button" data-del class="adm-del" aria-label="O‘chirish">✕</button></span>`;
 const dgItem = (x, i, n) => `<article class="pz-c" data-item="${i}" style="display:flex;align-items:center;gap:10px"><div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b></div>${dgBtns(i, n)}</article>`;
@@ -34,7 +41,7 @@ function dgPaint() {
         <div class="adm-rowcard-head"><span class="adm-pick-n">${i + 1}</span><b>${esc(r.name || 'Yangi qator')}</b>${dgBtns(i, dg.rows.length).replace(/data-move/g, 'data-rowmove').replace('data-del', 'data-rowdel')}</div>
         <div class="adm-field"><label class="adm-label">Nomi (inglizcha)</label><input class="acc-input" data-name value="${esc(r.name)}"></div>
         <label class="acc-toggle"><span><b>Saytda ko‘rsatish</b></span><input type="checkbox" data-visible${r.visible !== false ? ' checked' : ''}><i></i></label>
-        <form data-add style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0"><input class="acc-input" name="url" placeholder="YouTube havolasi" required><input class="acc-input" name="title" placeholder="Inglizcha nomi" maxlength="80" required><button type="submit" class="btn btn-ghost">Video qo‘shish</button></form>
+        <form data-add style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0"><input class="acc-input" name="url" placeholder="YouTube yoki RuTube havolasi" required><input class="acc-input" name="title" placeholder="Inglizcha nomi" maxlength="80" required><button type="submit" class="btn btn-ghost">Video qo‘shish</button></form>
         ${dgList(r.items.map((x, j) => dgItem(x, j, r.items.length)).join(''))}
       </div>`).join('')}</div>
       <button class="btn btn-ghost adm-addrow" type="button" data-addrow>Yangi qator qo‘shish</button>`)
@@ -139,7 +146,7 @@ function dgHomeView(box) {
     </div>
     <div class="dz-ovals">
       <button type="button" data-go="list">${NAV_ICONS.list}Videolar</button>
-      <button type="button" data-go="add">${NAV_ICONS.plus}Qo‘shish</button>
+      <button type="button" data-go="add">${A4_ICONS.rutube}RuTube</button>
       <button type="button" data-go="site">${A4_ICONS.layout}Sayt</button>
     </div>
     <header class="pz-top"><div><h1>Panel</h1><p class="a4-sub">Dezo Global · ${uzDate(new Date())}</p></div></header>
@@ -158,7 +165,7 @@ function dgListView(box) {
   const list = dg.rows.flatMap((r, i) => r.items.map(x => ({ x, r, i }))).filter(o => o.x.title.toLowerCase().includes(q));
   box.innerHTML = `<header class="pz-top"><div><h1>Videolar</h1><p class="a4-sub">${list.length} ta${q ? ` · «${esc(dg.q)}»` : ''}</p></div></header>
     <div class="pz-clist">${list.map(({ x, r, i }) => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
-      <img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none">
+      <img src="${esc(dgThumb(x.id))}" alt="" loading="lazy" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none">
       <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b><p class="pz-note">${esc(r.name)}</p></div>
       <button type="button" class="a4-btn" data-remove="${esc(x.id)}">O‘chirish</button></article>`).join('') || '<p class="a4-sub">Hech narsa topilmadi</p>'}</div>`;
   box.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', async () => {
@@ -172,18 +179,18 @@ function dgListView(box) {
 
 function dgAddView(box) {
   box.innerHTML = `<header class="pz-top"><div><h1>Video qo‘shish</h1></div></header>
-    <article class="pz-card"><header class="pz-ch"><h2>Video qo‘shish</h2></header>
+    <article class="pz-card"><header class="pz-ch"><h2>RuTube yoki YouTube’dan</h2></header>
       <p class="pz-note" style="margin-bottom:12px">Faqat ruxsatingiz bor yoki ochiq litsenziyali videolarni qo‘shing.</p>
       <form id="dgAdd" style="display:grid;gap:10px">
-        <input class="acc-input" name="url" placeholder="YouTube havolasi" required>
+        <input class="acc-input" name="url" placeholder="YouTube yoki RuTube havolasi" required>
         <input class="acc-input" name="title" placeholder="Inglizcha nomi" maxlength="80" required>
         <select class="acc-input" name="row">${dg.rows.map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join('')}</select>
         <button type="submit" class="btn btn-primary">Saytga qo‘shish</button>
       </form></article>`;
   $('#dgAdd').addEventListener('submit', async e => {
     e.preventDefault();
-    const f = e.target.elements, id = dgYtId(f.url.value), row = dg.rows[f.row.value];
-    if (!id) return toast('YouTube havolasi noto‘g‘ri', true);
+    const f = e.target.elements, id = dgVid(f.url.value), row = dg.rows[f.row.value];
+    if (!id) return toast('Havola noto‘g‘ri: YouTube yoki RuTube video manzilini qo‘ying', true);
     if (dgAll().some(x => x.id === id)) return toast('Bu video allaqachon bor', true);
     if (!row) return toast('Avval «Sayt» bo‘limida qator yarating', true);
     row.items.unshift({ id, title: f.title.value.trim(), year: '', note: '' });
@@ -218,8 +225,8 @@ function dgBind(body) {
   });
   body.addEventListener('submit', e => {
     e.preventDefault();
-    const f = e.target.elements, id = dgYtId(f.url.value);
-    if (!id) return toast('YouTube havolasi noto‘g‘ri', true);
+    const f = e.target.elements, id = dgVid(f.url.value);
+    if (!id) return toast('Havola noto‘g‘ri: YouTube yoki RuTube video manzilini qo‘ying', true);
     if (dgAll().some(x => x.id === id)) return toast('Bu video allaqachon bor', true);
     rowOf(e.target).items.unshift({ id, title: f.title.value.trim(), year: '', note: '' });
     change(); toast('Qo‘shildi — «Saytga saqlash»ni bosing');
