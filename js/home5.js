@@ -1015,7 +1015,7 @@
 
   /* ---------- barcha bloklar ---------- */
   /* Yangi yil «Maxsus taklif» (2026-12-03): kinolar va multfilmlar — ro'yxat data/newyear.json → js/data-home.js (DZX_NY).
-     Faqat 1-dekabr – 14-yanvar (?ny=1 — sinov, ?ny=0 — o'chiq), js/newyear.js bilan bir xil. */
+     Faqat dekabr oyida (?ny=1 — sinov, ?ny=0 — o'chiq), js/newyear.js bilan bir xil. */
   /* «Marvel filmlari» — Yangi yil kinolaridan keyin (2026-12-12): katalogdagi to'liq filmlar, chiqqan yili bo'yicha. «Barchasi» → marvel.html */
   const MARVEL_HOME = [9320, 9318, 9319, 8109, 9322, 8216, 5347, 8116, 9313, 9312, 9310, 9309, 9308, 9304, 6318, 9311, 9305, 9303, 9306, 9301, 9302, 8581, 40, 9299, 9307, 9300, 9298, 4483, 9296, 8111, 9294, 9292, 9291, 9287, 9289, 9290, 147, 7482407];
   function marvelHTML() {
@@ -1039,7 +1039,7 @@
   }
   function nyHTML() {
     const q = new URLSearchParams(location.search).get('ny'), d = new Date();
-    const season = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14);
+    const season = d.getMonth() === 11;
     const NY = window.DZX_NY;
     if (!NY || q === '0' || (!season && q !== '1')) return '';
     const byId = new Map(MOVIES.map(m => [m.id, m]));

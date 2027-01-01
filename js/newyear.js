@@ -1,12 +1,12 @@
 /* ============================================================
    Yangi yil bezagi: qor, gulchambar, Qorbobo qalpoqchasi, bayram banneri.
-   Faqat 1-dekabrdan 14-yanvargacha ishlaydi (?ny=1 — sinov uchun har doim, ?ny=0 — o'chiq).
+   Faqat dekabr oyida ishlaydi (?ny=1 — sinov uchun har doim, ?ny=0 — o'chiq).
    Stillari: css/newyear.css. Rasmlar — shu yerda chizilgan SVG (tashqi fayl yuklanmaydi).
    ============================================================ */
 (function () {
   const q = new URLSearchParams(location.search).get('ny');
   const now = new Date(), m = now.getMonth(), d = now.getDate();
-  const season = m === 11 || (m === 0 && d <= 14);
+  const season = m === 11;
   if (q === '0' || (!season && q !== '1')) return;
   const root = document.documentElement;
   if (root.classList.contains('ny')) return;   // ikki marta ulansa ham bir marta ishlaydi
