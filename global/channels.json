@@ -5,7 +5,8 @@
   "tab": "films",
   "total": 901,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/2025-08-25/40/11/4011cf85c5c44fe3a9538c86ce21a3fd.jpg"
  },
  {
   "id": 48160110,
@@ -13,7 +14,8 @@
   "tab": "films",
   "total": 575,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/2026-09-29/56/53/56534de73c883392c8aadbc7ef0ffcef.jpg"
  },
  {
   "id": 12056,
@@ -21,7 +23,8 @@
   "tab": "cartoons",
   "total": 4036,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/userchannel/2027-01-01/b8/27/b827371e8659e16b51090238cc11ff0d.jpg"
  },
  {
   "id": 23501281,
@@ -29,7 +32,8 @@
   "tab": "cartoons",
   "total": 1999,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/46/09/46097f0f590719863ffc37984bcbe6b7.jpg"
  },
  {
   "id": 82562622,
@@ -37,7 +41,8 @@
   "tab": "cartoons",
   "total": 1387,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/2026-10-30/43/5a/435a16b394dcd83eac6728a8f4db6db7.jpg"
  },
  {
   "id": 82562551,
@@ -45,7 +50,8 @@
   "tab": "cartoons",
   "total": 1660,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/2026-11-02/56/e0/56e005ecabe60dd7c528961b96dfbf10.jpg"
  },
  {
   "id": 82562651,
@@ -53,7 +59,8 @@
   "tab": "cartoons",
   "total": 18,
   "count": 18,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/2026-10-30/18/37/18370abab25884e48d52335012f952f4.jpg"
  },
  {
   "id": 646001,
@@ -61,7 +68,8 @@
   "tab": "cartoons",
   "total": 233,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/df/cf/dfcfd4e83632cd2148172ae2f1155900.jpg"
  },
  {
   "id": 12070,
@@ -69,7 +77,8 @@
   "tab": "cartoons",
   "total": 1802,
   "count": 100,
-  "on": false
+  "on": false,
+  "logo": "https://pic.rtbcdn.ru/user/fe/06/fe06d3470fdae4952886840baaf3ce1b.jpg"
  },
  {
   "id": 77958230,
@@ -77,6 +86,7 @@
   "tab": "films",
   "total": 695,
   "count": 694,
-  "on": true
+  "on": true,
+  "logo": "https://pic.rtbcdn.ru/user/2026-05-18/f2/5f/f25f8eab6be95d9bdc15a239f786590f.jpg"
  }
 ]
