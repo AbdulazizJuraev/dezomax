@@ -11,12 +11,13 @@
 <link rel="stylesheet" href="../css/v4.css?v=202612300808">
 <link rel="stylesheet" href="../css/home5.css?v=202612300808">
 <link rel="stylesheet" href="../css/hbo-preview.css?v=90">
-<link rel="stylesheet" href="global.css?v=202701021000">
+<link rel="stylesheet" href="global.css?v=202701021200">
 </head>
 <body class="v4 d5">
 <header class="h5 h5-nav">
   <div class="h5-nav-in">
     <a class="h5-logo" href="./" aria-label="Dezo Global"><img class="hbo-logo" src="../images/yangi-logo/logo-menyu.svg" alt="DezoMax"><b class="g-word">Global</b></a>
+    <button type="button" class="g-acc" id="accBtn" aria-label="Sign in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5"/></svg></button>
   </div>
     <nav class="dzx-navsec" aria-label="Sections"><a href="#" data-tab="home" class="hbo-home" aria-current="page">Home</a><a href="#" data-tab="films">Films</a><a href="#" data-tab="cartoons">Cartoons</a><a href="#" data-tab="saved">Saved</a></nav>
 </header>
@@ -46,6 +47,12 @@
   <div id="frame"></div>
   <p id="about"></p>
 </dialog>
+<dialog id="account">
+  <button type="button" id="accClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="accBody"></div>
+</dialog>
+<script src="../js/firebase-config.js?v=202701021200"></script>
 <script src="app.js?v=202701021000"></script>
+<script src="account.js?v=202701021200"></script>
 </body>
 </html>

@@ -41,3 +41,14 @@ html.hbo body .h5-hero .h5-deck .h5-dk img{object-position:center 25%!important}
 html.hbo body .h5-hero .h5-hero-body{position:relative;z-index:30}
 html.hbo body header.h5.h5-nav .dzx-navsec{display:flex!important;gap:28px;justify-content:center;padding:8px 0}
 }
+/* akkaunt */
+.g-acc{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));z-index:40;width:38px;height:38px;border-radius:50%;border:0;background:#1c1f1d;color:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;padding:0}
+.g-acc img,.g-ava img{width:100%;height:100%;object-fit:cover}
+#account{width:min(360px,92%);margin:auto;border:1px solid #2a2e2c;border-radius:24px;background:#121413;color:#fff;padding:28px 22px;text-align:center}
+#account::backdrop{background:rgba(0,0,0,.8)}
+#account h3{font-size:22px;margin:10px 0}
+#account p{color:#aab0ac;font-size:14px;margin:0 0 14px}
+#accClose{position:absolute;right:12px;top:12px;background:none;border:0;color:#aab0ac;cursor:pointer}
+#gBtn{display:flex;justify-content:center;min-height:44px}
+.g-ava{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#c6ff3d;color:#0a0a0a;font-size:28px;margin:0 auto}
+#account .h5-btn{display:flex;justify-content:center;width:100%;margin-top:10px;border:0;cursor:pointer}
