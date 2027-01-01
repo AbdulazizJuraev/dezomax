@@ -40,3 +40,18 @@ Egasi o'zbekcha (lotin) yozadi: javoblar o'zbekcha.
 
 Android imzo kalitlari, server kalitlari va serverlarning o'ziga kirish faqat egasining kompyuterida.
 Server ustida ish, APK imzolash bulut sessiyasida bajarilmaydi.
+
+## Dezo Global (dezomax.uz/global/)
+
+Inglizcha, boshqa davlatlar uchun alohida sahifa (`global/`). Dizayni — «Cinema».
+
+| Nima | Qayerda |
+|---|---|
+| Sahifa | `global/index.html`, `app.js`, `global.css`, `account.js` (Google orqali kirish, ma'lumot qurilmada) |
+| Filmlar va qatorlar | `global/films.json` (public domain, Internet Archive; `poster`/`backdrop` — TMDB) |
+| Posterlarni qo'shish | `tools/global-posters.py` (kalit `TMDB_KEY` muhitdan, omborga yozilmaydi) |
+| Rasmiy studiya kanallari | `global/channels.json`, `global/ch/`, `tools/global-channels.py` |
+| Admin | `js/admin-global.js` (admin ochilganda «DezoMax / Dezo Global» tanlovi) |
+
+- Global'ga faqat public domain, ochiq litsenziyali yoki huquq egasining o'z kanalidagi videolar qo'shiladi.
+  Filmach kanali (RuTube 77958230) ruxsatsiz kontent sababli qo'shilmaydi.
