@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T20:52:53.998Z",
+  "updated": "2027-01-01T21:15:41.694Z",
   "items": [
     {
       "id": "nmug9is84",
@@ -145,46 +145,6 @@
       "created": "2026-12-26T08:55:37.884Z"
     },
     {
-      "id": "auto-20261230-09",
-      "title": "Xayrli tong! ☀️",
-      "body": "«Messi» (2014) · ★ 7.5. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-30T04:00:00.000Z",
-      "url": "movie.html?id=20083",
-      "image": "https://image.tmdb.org/t/p/w1280/f8snY0RVua2uFd7RtytcdpFCTMX.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/f8snY0RVua2uFd7RtytcdpFCTMX.jpg",
-      "created": "2026-12-28T23:45:34.283Z"
-    },
-    {
-      "id": "auto-20261230-13",
-      "title": "Tushlikka kino 🍿",
-      "body": "«Shazam!» (2019) · ★ 7.0. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-30T08:00:00.000Z",
-      "url": "movie.html?id=9742",
-      "image": "https://image.tmdb.org/t/p/w1280/xDLPOFk4sxKksOmoBDiYxHa3swa.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/xDLPOFk4sxKksOmoBDiYxHa3swa.jpg",
-      "created": "2026-12-28T23:45:34.283Z"
-    },
-    {
-      "id": "auto-20261230-17",
-      "title": "Bugun nima ko‘ramiz? 🎬",
-      "body": "«Transformers: Beastbotsning yuksalishi» (2023) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-30T12:00:00.000Z",
-      "url": "movie.html?id=10296",
-      "image": "https://image.tmdb.org/t/p/w1280/dRWSRBxtD10nFVxbqDNTz2VHIdB.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/dRWSRBxtD10nFVxbqDNTz2VHIdB.jpg",
-      "created": "2026-12-28T23:45:34.283Z"
-    },
-    {
-      "id": "auto-20261230-21",
-      "title": "Kechki kino vaqti 🌙",
-      "body": "«Ballerina 2025» (2025) · ★ 7.3. Hoziroq DezoMax’da tomosha qiling!",
-      "at": "2026-12-30T16:00:00.000Z",
-      "url": "movie.html?id=20028",
-      "image": "https://image.tmdb.org/t/p/w1280/1B7CXnNQbIqPMvYAZrvwEv9563R.jpg",
-      "cover": "https://image.tmdb.org/t/p/w1280/1B7CXnNQbIqPMvYAZrvwEv9563R.jpg",
-      "created": "2026-12-28T23:45:34.283Z"
-    },
-    {
       "id": "auto-20261231-09",
       "title": "Xayrli tong! ☀️",
       "body": "«Zootopiya 2» (2025) · ★ 7.7. Hoziroq DezoMax’da tomosha qiling!",
@@ -313,12 +273,52 @@
       "created": "2026-12-31T20:52:53.441Z"
     },
     {
+      "id": "auto-20270103-09",
+      "title": "Xayrli tong! ☀️",
+      "body": "«Graf Monte Kristo» (2024) · ★ 7.9. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-03T04:00:00.000Z",
+      "url": "movie.html?id=62302",
+      "image": "https://image.tmdb.org/t/p/w1280/8aCQqEcpbUnNngtaUyLtgsktYic.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/8aCQqEcpbUnNngtaUyLtgsktYic.jpg",
+      "created": "2027-01-01T21:15:41.060Z"
+    },
+    {
+      "id": "auto-20270103-13",
+      "title": "Tushlikka kino 🍿",
+      "body": "«Maskarad» (2012) · ★ 7.7. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-03T08:00:00.000Z",
+      "url": "movie.html?id=24047",
+      "image": "https://image.tmdb.org/t/p/w1280/dg4Si7ShYbeadFFZSPCbfRArgYn.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/dg4Si7ShYbeadFFZSPCbfRArgYn.jpg",
+      "created": "2027-01-01T21:15:41.060Z"
+    },
+    {
+      "id": "auto-20270103-17",
+      "title": "Bugun nima ko‘ramiz? 🎬",
+      "body": "«Finnik 2022» (2022) · ★ 7.4. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-03T12:00:00.000Z",
+      "url": "movie.html?id=10265",
+      "image": "https://image.tmdb.org/t/p/w1280/kH9zPCmmhANQt4XsDSt92iTYFls.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/kH9zPCmmhANQt4XsDSt92iTYFls.jpg",
+      "created": "2027-01-01T21:15:41.060Z"
+    },
+    {
+      "id": "auto-20270103-21",
+      "title": "Kechki kino vaqti 🌙",
+      "body": "«Ferdinand» (2017) · ★ 7.2. Hoziroq DezoMax’da tomosha qiling!",
+      "at": "2027-01-03T16:00:00.000Z",
+      "url": "movie.html?id=9678",
+      "image": "https://image.tmdb.org/t/p/w1280/5Jw9oj5QNKPhcvu9MDzuHu5MX1C.jpg",
+      "cover": "https://image.tmdb.org/t/p/w1280/5Jw9oj5QNKPhcvu9MDzuHu5MX1C.jpg",
+      "created": "2027-01-01T21:15:41.060Z"
+    },
+    {
       "id": "sport-401875057",
       "title": "⚽ Futbol boshlanyapti",
       "body": "Cagliari — Genoa · 16:30 · Serie A",
       "at": "2027-01-02T11:15:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401878728",
@@ -326,7 +326,7 @@
       "body": "Brighton & Hove Albion — Manchester United · 17:30 · English Premier League",
       "at": "2027-01-02T12:15:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401882750",
@@ -334,7 +334,7 @@
       "body": "Rayo Vallecano — Atlético Madrid · 18:00 · LALIGA",
       "at": "2027-01-02T12:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401875014",
@@ -342,7 +342,7 @@
       "body": "Fiorentina — Lazio · 19:00 · Serie A",
       "at": "2027-01-02T13:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401875042",
@@ -350,7 +350,7 @@
       "body": "Torino — Venezia · 19:00 · Serie A",
       "at": "2027-01-02T13:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401879185",
@@ -358,7 +358,7 @@
       "body": "Arsenal — Ipswich Town · 20:00 · English Premier League",
       "at": "2027-01-02T14:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401879184",
@@ -366,7 +366,7 @@
       "body": "Brentford — Crystal Palace · 20:00 · English Premier League",
       "at": "2027-01-02T14:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401879181",
@@ -374,7 +374,7 @@
       "body": "Liverpool — Coventry City · 20:00 · English Premier League",
       "at": "2027-01-02T14:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401879179",
@@ -382,7 +382,7 @@
       "body": "Nottingham Forest — Fulham · 20:00 · English Premier League",
       "at": "2027-01-02T14:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401879178",
@@ -390,7 +390,7 @@
       "body": "Sunderland — Hull City · 20:00 · English Premier League",
       "at": "2027-01-02T14:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401882753",
@@ -398,7 +398,7 @@
       "body": "Levante — Valencia · 20:15 · LALIGA",
       "at": "2027-01-02T15:00:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401876367",
@@ -406,7 +406,7 @@
       "body": "Brest — Marseille · 21:00 · Ligue 1",
       "at": "2027-01-02T15:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401875076",
@@ -414,7 +414,7 @@
       "body": "AS Roma — Frosinone · 22:00 · Serie A",
       "at": "2027-01-02T16:45:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401878729",
@@ -422,7 +422,7 @@
       "body": "AFC Bournemouth — Aston Villa · 22:30 · English Premier League",
       "at": "2027-01-02T17:15:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
     },
     {
       "id": "sport-401882748",
@@ -430,7 +430,159 @@
       "body": "Real Sociedad — Osasuna · 22:30 · LALIGA",
       "at": "2027-01-02T17:15:00.000Z",
       "url": "sport.html",
-      "created": "2026-12-31T20:52:53.441Z"
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401874986",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Monza — AC Milan · 00:45 · Serie A",
+      "at": "2027-01-02T19:30:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401882754",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Espanyol — Barcelona · 01:00 · LALIGA",
+      "at": "2027-01-02T19:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401876363",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "AS Monaco — Nice · 01:00 · Ligue 1",
+      "at": "2027-01-02T19:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401876364",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Lorient — AJ Auxerre · 01:00 · Ligue 1",
+      "at": "2027-01-02T19:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401876361",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Toulouse — Angers · 01:00 · Ligue 1",
+      "at": "2027-01-02T19:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401876360",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Troyes — Stade Rennais · 01:00 · Ligue 1",
+      "at": "2027-01-02T19:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401874793",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Internazionale — Sassuolo · 16:30 · Serie A",
+      "at": "2027-01-03T11:15:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401882747",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Villarreal — Sevilla · 18:00 · LALIGA",
+      "at": "2027-01-03T12:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401879183",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Chelsea — Newcastle United · 19:00 · English Premier League",
+      "at": "2027-01-03T13:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401874830",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Como — Lecce · 19:00 · Serie A",
+      "at": "2027-01-03T13:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401874770",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Udinese — Atalanta · 19:00 · Serie A",
+      "at": "2027-01-03T13:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401876366",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Le Mans — Lyon · 19:00 · Ligue 1",
+      "at": "2027-01-03T13:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401882749",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Real Madrid — Getafe · 20:15 · LALIGA",
+      "at": "2027-01-03T15:00:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401876365",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Lille — Strasbourg · 21:15 · Ligue 1",
+      "at": "2027-01-03T16:00:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401876362",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Paris FC — Le Havre AC · 21:15 · Ligue 1",
+      "at": "2027-01-03T16:00:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401879180",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Manchester City — Tottenham Hotspur · 21:30 · English Premier League",
+      "at": "2027-01-03T16:15:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401875020",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Parma — Napoli · 22:00 · Serie A",
+      "at": "2027-01-03T16:45:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401882752",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Málaga — Elche · 22:30 · LALIGA",
+      "at": "2027-01-03T17:15:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
+    },
+    {
+      "id": "sport-401882751",
+      "title": "⚽ Futbol boshlanyapti",
+      "body": "Racing Santander — Athletic Club · 22:30 · LALIGA",
+      "at": "2027-01-03T17:15:00.000Z",
+      "url": "sport.html",
+      "created": "2027-01-01T21:15:41.167Z"
     }
   ]
 }
