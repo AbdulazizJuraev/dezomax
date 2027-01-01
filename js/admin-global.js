@@ -77,7 +77,7 @@ const dgMove = (list, i, step) => { const [x] = list.splice(i, 1); list.splice(i
 
 /* ---------- Qobiq: DezoMax panelidek (a4 uslublari) ---------- */
 
-const DG_NAV = () => [['home', 'Panel', NAV_ICONS.home], ['list', 'Videolar', NAV_ICONS.list], ['add', 'Video qo‘shish', NAV_ICONS.plus], ['site', 'Sayt', A4_ICONS.layout]];
+const DG_NAV = () => [['home', 'Panel', NAV_ICONS.home], ['list', 'Videolar', NAV_ICONS.list], ['add', 'Video qo‘shish', NAV_ICONS.plus], ['ch', 'Kanallar', A4_ICONS.rutube], ['site', 'Sayt', A4_ICONS.layout]];
 
 function renderGlobalApp(view) {
   dg.view = view || 'home';
@@ -125,6 +125,7 @@ function dgView() {
   if (!box || !dg.rows) return;
   if (dg.view === 'site') return dgSiteView(box);
   if (dg.view === 'add') return dgAddView(box);
+  if (dg.view === 'ch') return dgChView(box);
   if (dg.view === 'list') return dgListView(box);
   dgHomeView(box);
 }
@@ -146,7 +147,7 @@ function dgHomeView(box) {
     </div>
     <div class="dz-ovals">
       <button type="button" data-go="list">${NAV_ICONS.list}Videolar</button>
-      <button type="button" data-go="add">${A4_ICONS.rutube}RuTube</button>
+      <button type="button" data-go="ch">${A4_ICONS.rutube}Kanallar</button>
       <button type="button" data-go="site">${A4_ICONS.layout}Sayt</button>
     </div>
     <header class="pz-top"><div><h1>Panel</h1><p class="a4-sub">Dezo Global · ${uzDate(new Date())}</p></div></header>
@@ -242,5 +243,45 @@ function dgBind(body) {
     const list = b.closest('[data-hero]') ? dg.set.hero.ids : dg.rows[i].items, j = +item.dataset.item;
     if (b.dataset.move) dgMove(list, j, +b.dataset.move); else if (b.hasAttribute('data-del')) list.splice(j, 1); else return;
     change();
+  });
+}
+
+/* ---------- Rasmiy kanallar (ro'yxatni tools/global-channels.py yasaydi) ---------- */
+
+async function dgChView(box) {
+  box.innerHTML = '<div class="mt-loading"><i></i><i></i><i></i></div>';
+  try { dg.ch = await dgRead('channels.json'); } catch (e) { box.innerHTML = `<p class="acc-error">${esc(e.message)}</p>`; return; }
+  if (dg.view === 'ch') dgChPaint(box);
+}
+
+function dgChPaint(box) {
+  const on = dg.ch.filter(c => c.on);
+  box.innerHTML = `<header class="pz-top"><div><h1>Kanallar</h1><p class="a4-sub">${on.length} ta ulangan · saytda ${on.reduce((n, c) => n + c.count, 0)} ta video</p></div></header>
+    <article class="pz-card" style="margin-bottom:14px"><header class="pz-ch"><h2>Havola bilan qo‘shish</h2></header>
+      <p class="pz-note" style="margin-bottom:12px">Faqat quyidagi tekshirilgan rasmiy kanallar ulanadi. Yangi studiya kanali bo‘lsa, havolasini tekshirishga yuboring.</p>
+      <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="rutube.ru/channel/123456/" required><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
+    <div class="pz-clist">${dg.ch.map(c => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
+      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b><p class="pz-note">RuTube’da ${c.total} ta video · Global’ga ${c.count} tasi${c.on ? ' · ulangan' : ''}</p>
+        <a class="pz-note" href="https://rutube.ru/channel/${c.id}/" target="_blank" rel="noopener">Kanalni ko‘rish</a></div>
+      <button type="button" class="a4-btn" data-ch="${c.id}">${c.on ? 'O‘chirish' : 'Qo‘shish'}</button></article>`).join('')}</div>`;
+  const set = async (c, value, btn) => {
+    btn.disabled = true;
+    c.on = value;
+    try {
+      const r = await putFile('global/channels.json', b64encode(JSON.stringify(dg.ch, null, 1) + '\n'), 'Admin: Dezo Global — channels.json', dg.sha['channels.json']);
+      dg.sha['channels.json'] = r.content.sha;
+      toast('Saqlandi. Sayt 2–3 daqiqada yangilanadi');
+    } catch (e) { c.on = !value; toast(e.message, true); }
+    dgChPaint(box);
+  };
+  box.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => { const c = dg.ch.find(x => String(x.id) === b.dataset.ch); set(c, !c.on, b); }));
+  $('#dgCh').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = (e.target.elements.url.value.match(/channel\/(\d+)/) || [])[1];
+    if (!id) return toast('Kanal havolasi rutube.ru/channel/123456/ ko‘rinishida bo‘lsin', true);
+    const c = dg.ch.find(x => String(x.id) === id);
+    if (!c) return toast('Bu kanal tekshirilgan ro‘yxatda yo‘q', true);
+    if (c.on) return toast('Bu kanal allaqachon ulangan');
+    set(c, true, e.submitter);
   });
 }

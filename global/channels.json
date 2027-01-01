@@ -1,0 +1,74 @@
+[
+ {
+  "id": 25963146,
+  "name": "Киноконцерн \"Мосфильм\"",
+  "tab": "films",
+  "total": 901,
+  "count": 100,
+  "on": false
+ },
+ {
+  "id": 48160110,
+  "name": "Киностудия Горького",
+  "tab": "films",
+  "total": 575,
+  "count": 100,
+  "on": false
+ },
+ {
+  "id": 12056,
+  "name": "Союзмультфильм",
+  "tab": "cartoons",
+  "total": 4036,
+  "count": 100,
+  "on": false
+ },
+ {
+  "id": 23501281,
+  "name": "Рики",
+  "tab": "cartoons",
+  "total": 1999,
+  "count": 100,
+  "on": false
+ },
+ {
+  "id": 82562622,
+  "name": "БАРБОСКИНЫ",
+  "tab": "cartoons",
+  "total": 1387,
+  "count": 100,
+  "on": false
+ },
+ {
+  "id": 82562551,
+  "name": "ЛУНТИК",
+  "tab": "cartoons",
+  "total": 1660,
+  "count": 100,
+  "on": false
+ },
+ {
+  "id": 82562651,
+  "name": "Три Богатыря",
+  "tab": "cartoons",
+  "total": 18,
+  "count": 18,
+  "on": false
+ },
+ {
+  "id": 646001,
+  "name": "Синий трактор - Песенки и мультики для детей",
+  "tab": "cartoons",
+  "total": 233,
+  "count": 100,
+  "on": false
+ },
+ {
+  "id": 12070,
+  "name": "Киножурнал Ералаш",
+  "tab": "cartoons",
+  "total": 1802,
+  "count": 100,
+  "on": false
+ }
+]
