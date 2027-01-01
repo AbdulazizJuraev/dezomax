@@ -264,7 +264,10 @@ function dgChPaint(box) {
       <p class="pz-note" style="margin-bottom:12px">${src === 'tg' ? 'DezoCloud akkaunti egasi yoki admini bo‘lgan kanal. Yangi videolar har 30 daqiqada o‘zi tushadi.' : 'Kanalning hamma videosi olinadi va 3–10 daqiqada chiqadi.'} O‘zingizniki yoki ruxsatingiz bor kanalni qo‘shing.</p>
       <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="${{ rt: 'rutube.ru/channel/123456/', yt: 'youtube.com/@kanal', tg: 't.me/kanal_nomi' }[src]}" required><select class="acc-input" name="tab"><option value="films">Kinolar</option><option value="cartoons">Multfilmlar</option></select><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
     <div class="pz-clist">${dg.ch.map(c => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
-      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b><p class="pz-note">${c.total != null ? `${{ yt: 'YouTube', tg: 'Telegram' }[c.src] || 'RuTube'}’da ${c.total} ta video · Global’ga ${c.count} tasi` : c.error ? 'Kanal o‘qilmadi — havolani tekshiring' : 'Videolar olinmoqda — birozdan keyin qayta oching'}${c.on ? ' · ulangan' : ''}</p>
+      ${dgLogo(c)}
+      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b>${c.total != null
+        ? `<p style="margin:2px 0;font-weight:700">${c.count} ta video olindi</p><p class="pz-note">${{ yt: 'YouTube', tg: 'Telegram' }[c.src] || 'RuTube'} kanalida ${c.total} ta${c.on ? ' · ulangan' : ''}</p>`
+        : `<p class="pz-note">${c.error ? 'Kanal o‘qilmadi — havolani tekshiring' : 'Videolar olinmoqda — birozdan keyin qayta oching'}${c.on ? ' · ulangan' : ''}</p>`}
         <a class="pz-note" href="${esc(dgChUrl(c))}" target="_blank" rel="noopener">Kanalni ko‘rish</a></div>
       <button type="button" class="a4-btn" data-ch="${esc(String(c.id))}">${c.on ? 'O‘chirish' : 'Qo‘shish'}</button></article>`).join('')}</div>`;
   const set = async (c, value, btn) => {
@@ -302,6 +305,8 @@ function dgChPaint(box) {
     set(c, true, e.submitter);
   });
 }
+// kanal surati; yo'q yoki ochilmasa (Telegram) — bosh harfi
+const dgLogo = c => `<span style="position:relative;flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a3142;font-weight:800;font-size:1.2rem">${esc([...String(c.name)][0] || '?')}${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}</span>`;
 const dgChUrl = c => c.src === 'tg' ? 'https://web.telegram.org/' : c.src !== 'yt' ? `https://rutube.ru/channel/${c.id}/` : `https://www.youtube.com/${String(c.id).startsWith('UC') ? 'channel/' : ''}${c.id}`;
 // YouTube kanal havolasi → «UC…», «@nom», «c/nom» yoki «user/nom» (UC id ni tools/global-channels.py aniqlaydi)
 const dgYtRef = s => {

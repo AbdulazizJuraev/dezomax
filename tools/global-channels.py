@@ -73,13 +73,14 @@ def telegram(cid, done):
     return items, len(videos)
 
 def youtube(ref):
-    """ref: «UC…» yoki «@nom» / «c/nom» / «user/nom» → (UC id, kanal nomi, videolar)"""
+    """ref: «UC…» yoki «@nom» / «c/nom» / «user/nom» → (UC id, kanal nomi, surati, videolar)"""
     html = fetch('https://www.youtube.com/' + ('channel/' + ref if ref.startswith('UC') else ref))
     cid = ref if ref.startswith('UC') else re.search(r'"externalId":"(UC[\w-]{22})"', html).group(1)
     m = re.search(r'<meta property="og:title" content="([^"]*)"', html)
     d = json.loads(fetch('https://pay.dezomax.uz/api/yt/playlist?all=1&list=UU' + cid[2:], 900))
     items = [{'id': v['id'], 'title': v['title'].strip()[:90]} for v in d['items']]
-    return cid, unescape(m.group(1)) if m else cid, items
+    img = re.search(r'<meta property="og:image" content="([^"]*)"', html)
+    return cid, unescape(m.group(1)) if m else cid, unescape(img.group(1)) if img else '', items
 
 os.makedirs('global/ch', exist_ok=True)
 old = {}
@@ -97,18 +98,20 @@ for cid, tab, shortest, limit in todo:
     if ONLY and src != ONLY:
         if prev: out.append(prev)
         continue
+    logo = prev.get('logo', '')
     try:
         if src == 'tg':
             new_id, name = cid, prev.get('name', cid)
             f = f'global/ch/{cid}.json'
             items, total = telegram(cid, json.load(open(f, encoding='utf-8')) if os.path.exists(f) else [])
         elif src == 'yt':
-            new_id, name, items = youtube(cid)
+            new_id, name, logo, items = youtube(cid)
             total = len(items)
         else:
             new_id = cid
             p = get(f'profile/user/{cid}/?format=json')
             name, items = p['name'], []
+            logo = p.get('avatar_url') or logo
             for page in range(1, PAGES + 1):
                 d = get(f'video/person/{cid}/?format=json&page={page}')
                 for v in d['results']:
@@ -129,6 +132,7 @@ for cid, tab, shortest, limit in todo:
     json.dump(items, open(f'global/ch/{new_id}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     entry = {'id': new_id, 'name': name, 'tab': tab, 'total': total, 'count': len(items), 'on': prev.get('on', False)}
     if src != 'rt': entry['src'] = src
+    if logo: entry['logo'] = logo
     out.append(entry)
     print(new_id, name, total, len(items))
 json.dump(out, open('global/channels.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
