@@ -1,4 +1,4 @@
-# Dezo Global: admin «Kanallar» da kanal qo'shilsa yoki har kuni — RuTube videolari ro'yxati yangilanadi.
+# Dezo Global: admin «Kanallar» da kanal qo'shilsa yoki har kuni — RuTube/YouTube videolari ro'yxati yangilanadi.
 # GitHub token bilan qilingan push boshqa workflow'ni ishga tushirmaydi — shuning uchun cf-site qo'lda chaqiriladi.
 name: global-channels
 
@@ -21,13 +21,13 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: RuTube'dan videolar ro'yxati
+      - name: Videolar ro'yxati
         run: python3 tools/global-channels.py
 
       - name: Saqlash va saytga chiqarish

@@ -23,9 +23,15 @@
   const card = x => `<a class="h5-poster is-land" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async"><span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${esc(x.title)}</span><span class="h5-m">${esc(meta(x))}</span></span></a>`;
   // posteri bor qator — tik posterlar (Cinema dizayni), qolganlari — 16:9
   const poster = x => `<a class="g-p" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async">${x.poster ? '' : `<span>${esc(x.title)}</span>`}</a>`;
+  // katta kanalda minglab video: qator avval 40 ta, «More» bosilganda yana 200 ta
+  const more = {};
+  const moreBtn = (title, n) => n > 0 ? `<button type="button" class="h5-btn is-soft" data-more="${esc(title)}" style="flex:none;align-self:center">More (${n})</button>` : '';
   const section = (title, items) => {
     const tall = items.some(x => x.poster);
-    return `<section class="h5-sec h5-wrap"><div class="h5-head"><h2>${esc(title)}</h2></div><div class="${tall ? 'g-row' : 'h5-row is-land'}">${items.map(tall ? poster : card).join('')}</div></section>`;
+    const rest = items.slice(40);
+    more[title] = { rest, draw: tall ? poster : card };
+    items = items.slice(0, 40);
+    return `<section class="h5-sec h5-wrap"><div class="h5-head"><h2>${esc(title)}</h2></div><div class="${tall ? 'g-row' : 'h5-row is-land'}">${items.map(tall ? poster : card).join('')}${moreBtn(title, rest.length)}</div></section>`;
   };
   function drawHero() {
     const x = picks[cur];
@@ -84,10 +90,17 @@
   }
 
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-play],[data-info],[data-save],[data-tab]');
+    const el = e.target.closest('[data-play],[data-info],[data-save],[data-tab],[data-more]');
     if (!el) return;
     e.preventDefault();
     if (el.dataset.tab) return open(el.dataset.tab);
+    if (el.dataset.more) {
+      const m = more[el.dataset.more], row = el.parentElement;
+      el.insertAdjacentHTML('beforebegin', m.rest.splice(0, 200).map(m.draw).join(''));
+      el.remove();
+      row.insertAdjacentHTML('beforeend', moreBtn(el.dataset.more, m.rest.length));
+      return;
+    }
     if (el.dataset.save) return toggle(el.dataset.save);
     const x = all.find(y => y.id === (el.dataset.play || el.dataset.info));
     if (x) show(x, !!el.dataset.play);
@@ -110,7 +123,7 @@
   const load = f => fetch(f, { cache: 'no-cache' }).then(r => r.json());
   // admin'da yoqilgan rasmiy kanallar — har biri alohida qator
   const channels = () => load('channels.json').then(l => Promise.all(l.filter(c => c.on).map(c =>
-    load(`ch/${c.id}.json`).then(items => ({ tab: c.tab, name: c.name, about: `From the RuTube channel “${c.name}”. In Russian.`, items })).catch(() => null)
+    load(`ch/${c.id}.json`).then(items => ({ tab: c.tab, name: c.name, about: c.src === 'yt' ? `From the YouTube channel “${c.name}”.` : `From the RuTube channel “${c.name}”. In Russian.`, items })).catch(() => null)
   ))).then(l => l.filter(Boolean)).catch(() => []);
   Promise.all([load('films.json'), load('settings.json').catch(() => ({})), channels()]).then(([d, s, ch]) => {
     applySettings(s);
