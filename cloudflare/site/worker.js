@@ -438,6 +438,16 @@ async function dcRedirect(token) {
   return new Response(null, { status: 302, headers });
 }
 
+// Begona saytga qo'yilgan pleyerga video berilmaydi. Manzilsiz so'rov (ilovadagi yuklab olish, eski TV) o'tadi
+const OUR_HOSTS = [HOST, 'www.' + HOST, 'abdulazizjuraev.github.io', 'localhost'];   // github.io — Android va kompyuter ilovasi
+function foreignSite(request) {
+  const ref = request.headers.get('referer');
+  if (ref) {
+    try { return !OUR_HOSTS.includes(new URL(ref).hostname); } catch (e) { return true; }
+  }
+  return request.headers.get('sec-fetch-site') === 'cross-site';
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -450,7 +460,7 @@ export default {
     // DezoCloud video: /dc/<token> → asosiy serverdagi faylning o'ziga (2027-01-02).
     // dezocloud.uz/v/ tomoshabinlarning bir qismini v2 serverga yuboradi, u esa ~0,77 MB/s bilan cheklangan — og'ir film qotadi
     const dc = url.pathname.match(/^\/dc\/([\w-]{10,64})$/);
-    if (dc) return dcRedirect(dc[1]);
+    if (dc) return foreignSite(request) ? new Response('Forbidden', { status: 403, headers: { 'cache-control': 'no-store' } }) : dcRedirect(dc[1]);
 
     // buzuq %-kodlangan manzil (masalan /video/%E0%A4%A) — 500 emas, 404
     try { decodeURIComponent(url.pathname); } catch (e) { return movieNotFound(request, env, url); }
