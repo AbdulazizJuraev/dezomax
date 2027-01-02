@@ -423,18 +423,19 @@ async function ytLive(url) {
   return new Response(JSON.stringify({ at: Date.now(), live }), { headers: { ...head, 'cache-control': 'public, max-age=120' } });
 }
 
-// /v/ har safar tasodifiy javob beradi: asosiy serverdagi /f/ manzili chiqquncha so'raymiz
+// DezoCloud faylining asosiy serverdagi manzili: ulashish sahifasida /f/<id>?s= yozilgan.
+// Topilmasa — eski /v/ manzili (video baribir ochiladi); x-dc sarlavhasi sababini ko'rsatadi
 async function dcRedirect(token) {
-  const via = `https://dezocloud.uz/v/${token}`;
-  let to = via;
-  for (let i = 0; i < 8; i++) {
-    let loc;
-    try { loc = (await fetch(via, { redirect: 'manual', headers: { range: 'bytes=0-1' } })).headers.get('location'); } catch (e) { break; }
-    if (!loc) break;
-    const u = new URL(loc, via);
-    if (u.hostname === 'dezocloud.uz' && u.pathname.startsWith('/f/')) { to = u.href; break; }
-  }
-  return new Response(null, { status: 302, headers: { location: to, 'cache-control': to === via ? 'no-store' : 'private, max-age=3600', 'access-control-allow-origin': '*' } });
+  let to = '', why = '';
+  try {
+    const page = await fetch(`https://dezocloud.uz/s/${token}?embed=1`, { redirect: 'follow' });
+    const m = (await page.text()).match(/\/f\/([\w-]+)\?s=/);
+    if (m) to = `https://dezocloud.uz/f/${m[1]}?s=${token}`;
+    else why = `sahifa ${page.status} ${new URL(page.url).host}`;
+  } catch (e) { why = String(e.message || e).slice(0, 80); }
+  const headers = { location: to || `https://dezocloud.uz/v/${token}`, 'cache-control': to ? 'private, max-age=3600' : 'no-store', 'access-control-allow-origin': '*' };
+  if (why) headers['x-dc'] = why;
+  return new Response(null, { status: 302, headers });
 }
 
 export default {
