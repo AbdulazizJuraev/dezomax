@@ -108,5 +108,15 @@
   "on": true,
   "src": "yt",
   "logo": "https://yt3.googleusercontent.com/Yx4v7gwomOd9VOKE07ZUj5SWdo15yt0Ev4gPD1gYQFvvBgOntKgYckKkVJEAYlWepjTQfPBi=s900-c-k-c0x00ffffff-no-rj"
+ },
+ {
+  "id": "webmyekj33c",
+  "name": "uzmovi.net",
+  "tab": "films",
+  "total": null,
+  "count": 0,
+  "on": true,
+  "src": "web",
+  "url": "https://uzmovi.net/?ysclid=myekidjifu286813081"
  }
 ]
