@@ -28,6 +28,34 @@ def fetch(url, timeout=30):
             if i == 4: raise
             time.sleep(5)
 
+def clock(sec):
+    """soniya → «1:32:05» / «7:04»; noma'lum bo'lsa bo'sh"""
+    sec = int(float(sec or 0))
+    if sec <= 0: return ''
+    h, m, s = sec // 3600, sec % 3600 // 60, sec % 60
+    return f'{h}:{m:02}:{s:02}' if h else f'{m}:{s:02}'
+
+def length(vid):
+    """films.json (qo'lda qo'shilgan) videoning davomiyligi; topilmasa bo'sh — keyingi ishda yana urinadi"""
+    try:
+        if vid.startswith('ia:'):
+            files = json.loads(fetch('https://archive.org/metadata/' + vid[3:]))['files']
+            secs = []
+            for f in files:
+                if f.get('length') and f['name'].lower().endswith(('.mp4', '.ogv', '.mkv', '.avi', '.mpeg', '.mpg')):
+                    v = 0
+                    for part in str(f['length']).split(':'): v = v * 60 + float(part)
+                    secs.append(v)
+            return clock(max(secs, default=0))
+        if vid.startswith('rt:'):
+            return clock(get(f'video/{vid[3:]}/?format=json').get('duration'))
+        if vid.startswith('dc:'): return ''
+        m = re.search(r'"lengthSeconds":"(\d+)"', fetch('https://www.youtube.com/watch?v=' + vid))
+        return clock(m.group(1)) if m else ''
+    except Exception as e:
+        print('davomiylik olinmadi:', vid, e)
+        return ''
+
 def get(u):
     return json.loads(fetch('https://rutube.ru/api/' + u))
 
@@ -69,7 +97,7 @@ def telegram(cid, done):
             if r.get('ok'):
                 have[r['msgId']] = {'id': 'dc:' + r['url'].rsplit('/', 1)[1], 'title': part[r['msgId']]['title'][:90], 'img': r.get('thumb'), 'm': r['msgId']}
         if any(not r.get('ok') for r in res): break
-    items = [have[v['msgId']] for v in videos if v['msgId'] in have]   # kanaldan o'chirilgani saytdan ham ketadi
+    items = [{**have[v['msgId']], 'd': clock(v.get('duration'))} for v in videos if v['msgId'] in have]   # kanaldan o'chirilgani saytdan ham ketadi
     return items, len(videos)
 
 def youtube(ref):
@@ -78,7 +106,7 @@ def youtube(ref):
     cid = ref if ref.startswith('UC') else re.search(r'"externalId":"(UC[\w-]{22})"', html).group(1)
     m = re.search(r'<meta property="og:title" content="([^"]*)"', html)
     d = json.loads(fetch('https://pay.dezomax.uz/api/yt/playlist?all=1&list=UU' + cid[2:], 900))
-    items = [{'id': v['id'], 'title': v['title'].strip()[:90]} for v in d['items']]
+    items = [{'id': v['id'], 'title': v['title'].strip()[:90], 'd': v.get('len', '')} for v in d['items']]
     img = re.search(r'<meta property="og:image" content="([^"]*)"', html)
     return cid, unescape(m.group(1)) if m else cid, unescape(img.group(1)) if img else '', items
 
@@ -118,7 +146,7 @@ for cid, tab, shortest, limit in todo:
                     if v.get('is_paid') or v.get('is_adult') or v.get('is_hidden') or v.get('is_deleted') or v.get('is_livestream'):
                         continue
                     if (v.get('duration') or 0) < shortest: continue
-                    items.append({'id': 'rt:' + v['id'], 'title': v['title'].strip()[:90]})
+                    items.append({'id': 'rt:' + v['id'], 'title': v['title'].strip()[:90], 'd': clock(v.get('duration'))})
                 if (limit and len(items) >= limit) or not d.get('has_next'): break
             items = items[:limit]
             total = p.get('video_count') or len(items)
@@ -136,3 +164,14 @@ for cid, tab, shortest, limit in todo:
     out.append(entry)
     print(new_id, name, total, len(items))
 json.dump(out, open('global/channels.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+# qo'lda qo'shilgan videolarga davomiylik (bir marta yoziladi)
+if not ONLY:
+    rows = json.load(open('global/films.json', encoding='utf-8'))
+    added = 0
+    for x in (x for r in rows for x in r['items'] if not x.get('d')):
+        d = length(x['id'])
+        if d: x['d'] = d; added += 1
+    if added:
+        open('global/films.json', 'w', encoding='utf-8').write(json.dumps(rows, ensure_ascii=False, indent=1) + '\n')
+    print('davomiylik qo‘shildi:', added)

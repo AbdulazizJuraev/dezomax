@@ -20,9 +20,10 @@
     drawHero(); if (tab === 'saved') render();
   }
 
-  const card = x => `<a class="h5-poster is-land" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async"><span class="h5-shade"></span><span class="h5-info"><span class="h5-t">${esc(x.title)}</span><span class="h5-m">${esc(meta(x))}</span></span></a>`;
+  const dur = x => x.d ? `<span class="g-d">${esc(x.d)}</span>` : '';
+  const card = x => `<a class="h5-poster is-land" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async"><span class="h5-shade"></span>${dur(x)}<span class="h5-info"><span class="h5-t">${esc(x.title)}</span><span class="h5-m">${esc(meta(x))}</span></span></a>`;
   // posteri bor qator — tik posterlar (Cinema dizayni), qolganlari — 16:9
-  const poster = x => `<a class="g-p" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async">${x.poster ? '' : `<span>${esc(x.title)}</span>`}</a>`;
+  const poster = x => `<a class="g-p" href="#" data-play="${x.id}" aria-label="${esc(x.title)}"><img src="${thumb(x)}" alt="" loading="lazy" decoding="async">${x.poster ? '' : `<span>${esc(x.title)}</span>`}${dur(x)}</a>`;
   // katta kanalda minglab video: qator avval 40 ta, «More» bosilganda yana 200 ta
   const more = {};
   const moreBtn = (title, n) => n > 0 ? `<button type="button" class="h5-btn is-soft" data-more="${esc(title)}" style="flex:none;align-self:center">More (${n})</button>` : '';
@@ -75,7 +76,7 @@
 
   function show(x, autoplay) {
     $('name').textContent = x.title;
-    $('about').textContent = [meta(x), x.about].filter(Boolean).join('. ');
+    $('about').textContent = [meta(x), x.d, x.about].filter(Boolean).join('. ');
     $('frame').innerHTML = autoplay
       ? x.id.startsWith('dc:') ? `<video src="https://dezocloud.uz/v/${x.id.slice(3)}" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>` : `<iframe src="${x.id.startsWith('ia:') ? `https://archive.org/embed/${x.id.slice(3)}?autoplay=1` : x.id.startsWith('rt:') ? `https://rutube.ru/play/embed/${x.id.slice(3)}?skinColor=c6ff3d` : `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
       : `<a class="h5-btn is-green" href="#" data-play="${x.id}">${PLAY}Watch</a>`;

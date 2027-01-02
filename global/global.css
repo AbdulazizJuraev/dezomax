@@ -55,3 +55,5 @@ html.hbo body header.h5.h5-nav :is(a,button){pointer-events:auto}
 #gBtn{display:flex;justify-content:center;min-height:44px}
 .g-ava{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#c6ff3d;color:#0a0a0a;font-size:28px;margin:0 auto}
 #account .h5-btn{display:flex;justify-content:center;width:100%;margin-top:10px;border:0;cursor:pointer}
+/* davomiylik — kartaning o'ng yuqori burchagida */
+html.hbo body .h5-poster .g-d,html.hbo body .g-p .g-d{position:absolute;left:auto;right:6px;top:6px;bottom:auto;z-index:5;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.78);color:#fff;font:700 12px Montserrat,sans-serif;line-height:1.3}
