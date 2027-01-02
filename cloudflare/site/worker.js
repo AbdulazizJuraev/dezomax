@@ -423,6 +423,20 @@ async function ytLive(url) {
   return new Response(JSON.stringify({ at: Date.now(), live }), { headers: { ...head, 'cache-control': 'public, max-age=120' } });
 }
 
+// /v/ har safar tasodifiy javob beradi: asosiy serverdagi /f/ manzili chiqquncha so'raymiz
+async function dcRedirect(token) {
+  const via = `https://dezocloud.uz/v/${token}`;
+  let to = via;
+  for (let i = 0; i < 8; i++) {
+    let loc;
+    try { loc = (await fetch(via, { redirect: 'manual', headers: { range: 'bytes=0-1' } })).headers.get('location'); } catch (e) { break; }
+    if (!loc) break;
+    const u = new URL(loc, via);
+    if (u.hostname === 'dezocloud.uz' && u.pathname.startsWith('/f/')) { to = u.href; break; }
+  }
+  return new Response(null, { status: 302, headers: { location: to, 'cache-control': to === via ? 'no-store' : 'private, max-age=3600', 'access-control-allow-origin': '*' } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -431,6 +445,11 @@ export default {
       url.hostname = HOST; url.protocol = 'https:'; url.port = '';
       return Response.redirect(url.toString(), 301);
     }
+
+    // DezoCloud video: /dc/<token> → asosiy serverdagi faylning o'ziga (2027-01-02).
+    // dezocloud.uz/v/ tomoshabinlarning bir qismini v2 serverga yuboradi, u esa ~0,77 MB/s bilan cheklangan — og'ir film qotadi
+    const dc = url.pathname.match(/^\/dc\/([\w-]{10,64})$/);
+    if (dc) return dcRedirect(dc[1]);
 
     // buzuq %-kodlangan manzil (masalan /video/%E0%A4%A) — 500 emas, 404
     try { decodeURIComponent(url.pathname); } catch (e) { return movieNotFound(request, env, url); }
