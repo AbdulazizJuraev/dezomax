@@ -270,8 +270,8 @@ function mountPlayer(url) {
     const isFilm = movie && url === movie.video;
     const wide = wideCover(movie);
     // qo'shimcha sifatlar (admin → «Boshqa sifatlar», m.videos): DezoCloud havolalari ham /v/ orqali; m.vq — asosiy videoning sifati
-    const dcFile = u => String(u || '').replace(/^https?:\/\/(?:www\.)?dezocloud\.uz\/s\/([\w-]+).*$/i, 'https://dezocloud.uz/v/$1');
-    mountVideo(box, `https://dezocloud.uz/v/${dcTok}`, {
+    const dcFile = u => String(u || '').replace(/^https?:\/\/(?:www\.)?dezocloud\.uz\/s\/([\w-]+).*$/i, 'https://dezomax.uz/dc/$1');
+    mountVideo(box, `https://dezomax.uz/dc/${dcTok}`, {
       qualities: isFilm ? (movie.videos || []).map(v => ({ label: v.label, url: dcFile(v.url) })) : [],
       mainLabel: isFilm ? movie.vq : '',
       recs: playerRecs(movie),

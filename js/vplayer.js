@@ -126,7 +126,7 @@ function mountVideo(box, url, opts = {}) {
   // keng (kinoformat) video — pleyer videoning o'z nisbatiga keladi, tepa-pastdagi qora joy qolmaydi (css: .vp-crop).
   // DZ_CROP — qora chiziq videoning o'ziga yozilgan fayllar (ffmpeg cropdetect bilan o'lchangan): token → haqiqiy kadr nisbati
   onV('loadedmetadata', () => {
-    const tok = (String(video.currentSrc || url).match(/dezocloud\.uz\/(?:s|v|f)\/([\w-]+)/) || [])[1];
+    const tok = (String(video.currentSrc || url).match(/(?:dezocloud\.uz\/(?:s|v|f)|dezomax\.uz\/dc)\/([\w-]+)/) || [])[1];
     const ar = DZ_CROP[tok] || video.videoWidth / video.videoHeight;
     box.classList.toggle('vp-crop', ar > 1.9);
     if (ar > 1.9) box.style.setProperty('--vpar', Math.min(ar, 2.45));
