@@ -90,21 +90,23 @@
   "logo": "https://pic.rtbcdn.ru/user/2026-05-18/f2/5f/f25f8eab6be95d9bdc15a239f786590f.jpg"
  },
  {
-  "id": "@blackmandalafims",
-  "name": "@blackmandalafims",
+  "id": "UCg_tNNs_45nZ2H9f5HQFsWg",
+  "name": "Black Mandala Films",
   "tab": "films",
-  "total": null,
-  "count": 0,
+  "total": 208,
+  "count": 208,
   "on": true,
-  "src": "yt"
+  "src": "yt",
+  "logo": "https://yt3.googleusercontent.com/ytc/AIdro_lncaKS3zw7MI09iiKpY47MFD5Ey47BOta42v54QRRvtg=s900-c-k-c0x00ffffff-no-rj"
  },
  {
-  "id": "@hollywood_action23",
-  "name": "@hollywood_action23",
+  "id": "UCSCyFNBoGoKdi3y5SI03OxQ",
+  "name": "Hollywood Action",
   "tab": "films",
-  "total": null,
-  "count": 0,
+  "total": 156,
+  "count": 156,
   "on": true,
-  "src": "yt"
+  "src": "yt",
+  "logo": "https://yt3.googleusercontent.com/Yx4v7gwomOd9VOKE07ZUj5SWdo15yt0Ev4gPD1gYQFvvBgOntKgYckKkVJEAYlWepjTQfPBi=s900-c-k-c0x00ffffff-no-rj"
  }
 ]
