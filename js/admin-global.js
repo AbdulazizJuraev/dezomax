@@ -182,7 +182,7 @@ function dgListView(box) {
       <img src="${esc(dgThumb(x.id))}" alt="" loading="lazy" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none">
       <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b><p class="pz-note">${esc(r.name)}</p></div>
       <button type="button" class="a4-btn" data-remove="${esc(x.id)}">O‘chirish</button></article>`).join('')}${shown.map(({ x, r }) => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
-      <img src="${esc(x.img || (x.id.startsWith('dc:') ? '' : dgThumb(x.id)))}" alt="" loading="lazy" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none">
+      <img src="${esc(x.img || (/^(dc|mp4):/.test(x.id) ? '' : dgThumb(x.id)))}" alt="" loading="lazy" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none">
       <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b><p class="pz-note">Kanal: ${esc(r.name)}</p></div></article>`).join('') || (list.length ? '' : '<p class="a4-sub">Hech narsa topilmadi</p>')}</div>
     ${found.length > shown.length ? `<p class="a4-sub">Yana ${found.length - shown.length} ta kanal videosi bor — nomi bo‘yicha qidiring.</p>` : ''}`;
   box.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', async () => {
@@ -274,15 +274,15 @@ function dgChPaint(box) {
   const on = dg.ch.filter(c => c.on), src = dg.src || 'rt';
   box.innerHTML = `<header class="pz-top"><div><h1>Kanallar</h1><p class="a4-sub">${on.length} ta ulangan · saytda ${on.reduce((n, c) => n + c.count, 0)} ta video</p></div></header>
     <article class="pz-card" style="margin-bottom:14px"><header class="pz-ch"><h2>Kanal qo‘shish</h2></header>
-      <div class="adm-seg" style="display:grid;grid-template-columns:1fr 1fr 1fr;margin-bottom:10px">${[['rt', 'RuTube'], ['yt', 'YouTube'], ['tg', 'Telegram']].map(([k, n]) => `<button type="button" data-src="${k}" class="${src === k ? 'is-active' : ''}">${n}</button>`).join('')}</div>
-      <p class="pz-note" style="margin-bottom:12px">${src === 'tg' ? 'DezoCloud akkaunti egasi yoki admini bo‘lgan kanal. Yangi videolar har 30 daqiqada o‘zi tushadi.' : 'Kanalning hamma videosi olinadi va 3–10 daqiqada chiqadi.'} O‘zingizniki yoki ruxsatingiz bor kanalni qo‘shing.</p>
-      <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="${{ rt: 'rutube.ru/channel/123456/', yt: 'youtube.com/@kanal', tg: 't.me/kanal_nomi' }[src]}" required><select class="acc-input" name="tab"><option value="films">Kinolar</option><option value="cartoons">Multfilmlar</option></select><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
+      <div class="adm-seg" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:10px">${[['rt', 'RuTube'], ['yt', 'YouTube'], ['tg', 'Telegram'], ['web', 'Sayt']].map(([k, n]) => `<button type="button" data-src="${k}" class="${src === k ? 'is-active' : ''}">${n}</button>`).join('')}</div>
+      <p class="pz-note" style="margin-bottom:12px">${src === 'web' ? 'Sahifa, RSS, archive.org to‘plami yoki mp4 havolasi. Ochiq turgan videolar topiladi, 3–10 daqiqada chiqadi.' : src === 'tg' ? 'DezoCloud akkaunti egasi yoki admini bo‘lgan kanal. Yangi videolar har 30 daqiqada o‘zi tushadi.' : 'Kanalning hamma videosi olinadi va 3–10 daqiqada chiqadi.'} O‘zingizniki yoki ruxsatingiz bor kanalni qo‘shing.</p>
+      <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="${{ rt: 'rutube.ru/channel/123456/', yt: 'youtube.com/@kanal', tg: 't.me/kanal_nomi', web: 'https://sayt.com/videolar' }[src]}" required><select class="acc-input" name="tab"><option value="films">Kinolar</option><option value="cartoons">Multfilmlar</option></select><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
     <div class="pz-clist">${dg.ch.map(c => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
       ${dgLogo(c)}
       <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b>${c.total != null
-        ? `<p style="margin:2px 0;font-weight:700">${c.count} ta video olindi</p><p class="pz-note">${{ yt: 'YouTube', tg: 'Telegram' }[c.src] || 'RuTube'} kanalida ${c.total} ta${c.on ? ' · ulangan' : ''}</p>`
-        : `<p class="pz-note">${c.error ? 'Kanal o‘qilmadi — havolani tekshiring' : 'Videolar olinmoqda — birozdan keyin qayta oching'}${c.on ? ' · ulangan' : ''}</p>`}
-        <a class="pz-note" href="${esc(dgChUrl(c))}" target="_blank" rel="noopener">Kanalni ko‘rish</a></div>
+        ? `<p style="margin:2px 0;font-weight:700">${c.count} ta video olindi</p><p class="pz-note">${{ yt: 'YouTube kanalida', tg: 'Telegram kanalida', web: 'Saytda topilgani' }[c.src] || 'RuTube kanalida'} ${c.total} ta${c.on ? ' · ulangan' : ''}</p>`
+        : `<p class="pz-note">${c.error ? 'O‘qilmadi — ' + esc(c.why || 'havolani tekshiring') : 'Videolar olinmoqda — birozdan keyin qayta oching'}${c.on ? ' · ulangan' : ''}</p>`}
+        <a class="pz-note" href="${esc(dgChUrl(c))}" target="_blank" rel="noopener">${c.src === 'web' ? 'Saytni ko‘rish' : 'Kanalni ko‘rish'}</a></div>
       <button type="button" class="a4-btn" data-ch="${esc(String(c.id))}">${c.on ? 'O‘chirish' : 'Qo‘shish'}</button></article>`).join('')}</div>`;
   const set = async (c, value, btn) => {
     btn.disabled = true;
@@ -312,6 +312,12 @@ function dgChPaint(box) {
       } catch (ex) { toast(ex.message, true); btn.disabled = false; }
       return;
     }
+    if (src === 'web') {
+      if (!/^https:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(url)) return toast('Havola https:// bilan boshlansin', true);
+      const old = dg.ch.find(x => x.url === url);
+      if (old?.on) return toast('Bu sayt allaqachon ulangan');
+      return set(old || { id: 'web' + Date.now().toString(36), name: new URL(url).hostname, tab, total: null, count: 0, on: false, src: 'web', url }, true, btn);
+    }
     const id = src === 'yt' ? dgYtRef(url) : +(url.match(/rutube\.ru\/(?:channel|video\/person|metainfo\/tv)\/(\d+)/i) || [])[1];
     if (!id) return toast(src === 'yt' ? 'Kanal havolasi youtube.com/@kanal ko‘rinishida bo‘lsin' : 'Kanal havolasi rutube.ru/channel/123456/ ko‘rinishida bo‘lsin', true);
     const c = dg.ch.find(x => String(x.id).toLowerCase() === String(id).toLowerCase());
@@ -322,7 +328,7 @@ function dgChPaint(box) {
 }
 // kanal surati; yo'q yoki ochilmasa (Telegram) — bosh harfi
 const dgLogo = c => `<span style="position:relative;flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2a3142;font-weight:800;font-size:1.2rem">${esc([...String(c.name)][0] || '?')}${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}</span>`;
-const dgChUrl = c => c.src === 'tg' ? 'https://web.telegram.org/' : c.src !== 'yt' ? `https://rutube.ru/channel/${c.id}/` : `https://www.youtube.com/${String(c.id).startsWith('UC') ? 'channel/' : ''}${c.id}`;
+const dgChUrl = c => c.src === 'web' ? c.url : c.src === 'tg' ? 'https://web.telegram.org/' : c.src !== 'yt' ? `https://rutube.ru/channel/${c.id}/` : `https://www.youtube.com/${String(c.id).startsWith('UC') ? 'channel/' : ''}${c.id}`;
 // YouTube kanal havolasi → «UC…», «@nom», «c/nom» yoki «user/nom» (UC id ni tools/global-channels.py aniqlaydi)
 const dgYtRef = s => {
   if (/^@[^\s/?#]+$/.test(s)) return s;

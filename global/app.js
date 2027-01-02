@@ -8,7 +8,7 @@
   let rows = [], all = [], picks = [], cur = 0, tab = 'home', timer, delay = 10000, hero = {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TM = 'https://image.tmdb.org/t/p/';
-  const thumb = (x, big) => x.img ? x.img : x.id.startsWith('dc:') ? 'data:image/gif;base64,R0lGODlhAQABAIAAABERESH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==' : x.poster ? TM + (big && x.backdrop ? 'w1280' + x.backdrop : 'w342' + x.poster) : x.id.startsWith('ia:') ? `https://archive.org/services/img/${x.id.slice(3)}` : x.id.startsWith('rt:') ? `https://rutube.ru/api/video/${x.id.slice(3)}/thumbnail/?redirect=1` : `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'mqdefault'}.jpg`;
+  const thumb = (x, big) => x.img ? x.img : /^(dc|mp4):/.test(x.id) ? 'data:image/gif;base64,R0lGODlhAQABAIAAABERESH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==' : x.poster ? TM + (big && x.backdrop ? 'w1280' + x.backdrop : 'w342' + x.poster) : x.id.startsWith('ia:') ? `https://archive.org/services/img/${x.id.slice(3)}` : x.id.startsWith('rt:') ? `https://rutube.ru/api/video/${x.id.slice(3)}/thumbnail/?redirect=1` : `https://i.ytimg.com/vi/${x.id}/${big ? 'maxresdefault' : 'mqdefault'}.jpg`;
   // maxresdefault bo'lmasa — mqdefault (16:9, qora hoshiyasiz)
   const big = (x, cls = '') => `<img${cls} src="${thumb(x, true)}" alt="" loading="lazy" decoding="async" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','mqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','mqdefault')">`;
   const meta = x => [x.year, x.kind, x.note].filter(Boolean).join(' · ');
@@ -78,7 +78,7 @@
     $('name').textContent = x.title;
     $('about').textContent = [meta(x), x.d, x.about].filter(Boolean).join('. ');
     $('frame').innerHTML = autoplay
-      ? x.id.startsWith('dc:') ? `<video src="https://dezomax.uz/dc/${x.id.slice(3)}" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>` : `<iframe src="${x.id.startsWith('ia:') ? `https://archive.org/embed/${x.id.slice(3)}?autoplay=1` : x.id.startsWith('rt:') ? `https://rutube.ru/play/embed/${x.id.slice(3)}?skinColor=c6ff3d` : `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
+      ? /^(dc|mp4):/.test(x.id) ? `<video src="${x.id.startsWith('dc:') ? 'https://dezomax.uz/dc/' + x.id.slice(3) : esc(x.id.slice(4))}" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>` : `<iframe src="${x.id.startsWith('ia:') ? `https://archive.org/embed/${x.id.slice(3)}?autoplay=1` : x.id.startsWith('rt:') ? `https://rutube.ru/play/embed/${x.id.slice(3)}?skinColor=c6ff3d` : `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
       : `<a class="h5-btn is-green" href="#" data-play="${x.id}">${PLAY}Watch</a>`;
     if (!dlg.open) dlg.showModal();
   }
@@ -124,7 +124,7 @@
   const load = f => fetch(f, { cache: 'no-cache' }).then(r => r.json());
   // admin'da yoqilgan rasmiy kanallar — har biri alohida qator
   const channels = () => load('channels.json').then(l => Promise.all(l.filter(c => c.on).map(c =>
-    load(`ch/${c.id}.json`).then(items => ({ tab: c.tab, name: c.name, about: c.src === 'tg' ? `From the Telegram channel “${c.name}”.` : c.src === 'yt' ? `From the YouTube channel “${c.name}”.` : `From the RuTube channel “${c.name}”. In Russian.`, items })).catch(() => null)
+    load(`ch/${c.id}.json`).then(items => ({ tab: c.tab, name: c.name, about: c.src === 'tg' ? `From the Telegram channel “${c.name}”.` : c.src === 'yt' ? `From the YouTube channel “${c.name}”.` : c.src === 'web' ? `From “${c.name}”.` : `From the RuTube channel “${c.name}”. In Russian.`, items })).catch(() => null)
   ))).then(l => l.filter(Boolean)).catch(() => []);
   Promise.all([load('films.json'), load('settings.json').catch(() => ({})), channels()]).then(([d, s, ch]) => {
     applySettings(s);

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['global/channels.json', 'tools/global-channels.py']
+    paths: ['global/channels.json', 'tools/global-channels.py', 'tools/global_web.py']
   schedule:
     - cron: '41 2 * * *'      # har kuni 07:41 (Toshkent) — hamma kanal
     - cron: '12,42 * * * *'   # har 30 daqiqada — faqat Telegram

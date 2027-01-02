@@ -2,10 +2,12 @@
 """Dezo Global: RuTube va YouTube kanallari → global/channels.json va global/ch/<id>.json.
 CHANNELS — tayyor studiya kanallari (100 tadan). Admin «Kanallar» qo'shgan kanallar channels.json dan olinadi —
 ularning HAMMA videosi. YouTube ro'yxati pay.dezomax.uz/api/yt/playlist orqali (API kalitisiz).
+«Sayt» (src web) — tools/global_web.py: saytdagi ochiq mp4/webm havolalari.
 Telegram — DezoMax admin «Telegram» bilan bir xil yo'l (DezoCloud /api/tg/videos + /api/tg/import): video qayta
 yuklanmaydi, DezoCloud omboriga forward qilinadi. Kalit: DC_KEY yoki GH_TOKEN (/api/tg/key-gh). ONLY=tg — faqat Telegram."""
 import json, os, re, time, urllib.error, urllib.request
 from html import unescape
+import global_web
 
 CHANNELS = [  # id, bo'lim, eng qisqa davomiylik (soniya)
     (25963146, 'films', 2400), (48160110, 'films', 2400),
@@ -132,6 +134,10 @@ for cid, tab, shortest, limit in todo:
             new_id, name = cid, prev.get('name', cid)
             f = f'global/ch/{cid}.json'
             items, total = telegram(cid, json.load(open(f, encoding='utf-8')) if os.path.exists(f) else [])
+        elif src == 'web':
+            new_id = cid
+            name, items = global_web.scan(prev['url'], clock)
+            total = len(items)
         elif src == 'yt':
             new_id, name, logo, items = youtube(cid)
             total = len(items)
@@ -153,7 +159,7 @@ for cid, tab, shortest, limit in todo:
         if not items and prev.get('count'): raise ValueError('ro‘yxat bo‘sh keldi')   # eski ro'yxat o'chib ketmasin
     except Exception as e:   # bitta kanal xatosi qolganlarini to'xtatmaydi
         print('olinmadi:', cid, e)
-        if prev: out.append({**prev, 'error': prev.get('total') is None})
+        if prev: out.append({**prev, 'error': prev.get('total') is None, **({'why': str(e)[:200]} if src == 'web' else {})})
         continue
     if new_id in seen: continue   # bitta kanal ikki xil havola bilan qo'shilgan
     seen.add(new_id)
@@ -161,6 +167,7 @@ for cid, tab, shortest, limit in todo:
     entry = {'id': new_id, 'name': name, 'tab': tab, 'total': total, 'count': len(items), 'on': prev.get('on', False)}
     if src != 'rt': entry['src'] = src
     if logo: entry['logo'] = logo
+    if src == 'web': entry['url'] = prev['url']
     out.append(entry)
     print(new_id, name, total, len(items))
 json.dump(out, open('global/channels.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
