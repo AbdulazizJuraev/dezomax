@@ -20,6 +20,12 @@ const dgVid = s => {
 };
 const dgThumb = id => id.startsWith('ia:') ? `https://archive.org/services/img/${id.slice(3)}` : id.startsWith('rt:') ? `https://rutube.ru/api/video/${id.slice(3)}/thumbnail/?redirect=1` : `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const dgAll = () => dg.rows.flatMap(r => r.items);
+// ulangan kanallar videolari — films.json da emas, global/ch/<id>.json da (saytda alohida qator)
+const dgChLoad = async () => {
+  dg.chv = await Promise.all((dg.ch || []).filter(c => c.on).map(async c => ({
+    name: c.name, items: await fetch(`global/ch/${c.id}.json`, { cache: 'no-cache' }).then(r => r.json()).catch(() => [])
+  })));
+};
 const dgBtns = (i, n) => `<span class="adm-pick-btns"><button type="button" data-move="-1" ${i ? '' : 'disabled'} aria-label="Yuqoriga">↑</button><button type="button" data-move="1" ${i < n - 1 ? '' : 'disabled'} aria-label="Pastga">↓</button><button type="button" data-del class="adm-del" aria-label="O‘chirish">✕</button></span>`;
 const dgItem = (x, i, n) => `<article class="pz-c" data-item="${i}" style="display:flex;align-items:center;gap:10px"><div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b></div>${dgBtns(i, n)}</article>`;
 const dgList = html => `<div class="pz-clist" style="max-height:300px;overflow:auto;margin-bottom:12px">${html}</div>`;
@@ -55,6 +61,8 @@ async function dgLoad() {
   try {
     [dg.set, dg.rows] = [await dgRead('settings.json'), await dgRead('films.json')];
     dg.set.hero = { ids: [], delay: 10, random: true, ...(dg.set.hero || {}) };
+    dg.ch = await dgRead('channels.json').catch(() => []);
+    await dgChLoad();
     dg.dirty = false;
     dgView();
   } catch (e) { const box = document.getElementById('admView'); if (box) box.innerHTML = `<p class="acc-error">${esc(e.message)}</p>`; }
@@ -135,6 +143,7 @@ function dgView() {
 function dgHomeView(box) {
   const all = dgAll(), hidden = dg.rows.filter(r => r.visible === false), hid = hidden.reduce((n, r) => n + r.items.length, 0);
   const empty = dg.rows.filter(r => !r.items.length);
+  const chv = dg.chv || [], chn = chv.reduce((n, r) => n + r.items.length, 0), total = all.length + chn;
   const att = [
     empty.length && ['o', 'Bo‘sh qatorlar', 'saytda ko‘rinmaydi', empty.length],
     hidden.length && ['b', 'Yashirilgan qatorlar', hidden.map(r => esc(r.name)).join(', '), hidden.length],
@@ -145,7 +154,7 @@ function dgHomeView(box) {
   box.innerHTML = `
     <div class="dz-hero">
       <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${todo ? `${todo} ta ish bor` : 'Hammasi joyida'}</h1>
-      <div class="dz-badges"><span><b>VIDEO</b>${all.length}</span><span><b>YASHIRIN</b>${hid}</span></div>
+      <div class="dz-badges"><span><b>VIDEO</b>${total}</span><span><b>YASHIRIN</b>${hid}</span></div>
     </div>
     <div class="dz-ovals">
       <button type="button" data-go="list">${NAV_ICONS.list}Videolar</button>
@@ -154,8 +163,8 @@ function dgHomeView(box) {
     </div>
     <header class="pz-top"><div><h1>Panel</h1><p class="a4-sub">Dezo Global · ${uzDate(new Date())}</p></div></header>
     <div class="pz-kpis">
-      ${kpi('list', '<span class="pz-live"></span>Saytda', all.length - hid, `${all.length} jami · ${hid} yashirilgan`)}
-      ${kpi('site', 'Qatorlar', dg.rows.length, `${dg.rows.length - hidden.length} ta ko‘rinadi`)}
+      ${kpi('list', '<span class="pz-live"></span>Saytda', total - hid, `${all.length} qo‘lda · ${chn} kanaldan${hid ? ` · ${hid} yashirilgan` : ''}`)}
+      ${kpi('site', 'Qatorlar', dg.rows.length + chv.length, `${dg.rows.length - hidden.length + chv.length} ta ko‘rinadi`)}
       ${kpi('site', 'Slayder', dg.set.hero.ids.length || 'Avto', `${dg.set.hero.delay} soniya`)}
       ${kpi('site', 'E’tibor talab', todo, todo ? 'ko‘rib chiqish →' : 'muammo yo‘q')}
     </div>
@@ -166,11 +175,16 @@ function dgHomeView(box) {
 function dgListView(box) {
   const q = dg.q.toLowerCase();
   const list = dg.rows.flatMap((r, i) => r.items.map(x => ({ x, r, i }))).filter(o => o.x.title.toLowerCase().includes(q));
-  box.innerHTML = `<header class="pz-top"><div><h1>Videolar</h1><p class="a4-sub">${list.length} ta${q ? ` · «${esc(dg.q)}»` : ''}</p></div></header>
+  const found = (dg.chv || []).flatMap(r => r.items.filter(x => x.title.toLowerCase().includes(q)).map(x => ({ x, r })));
+  const shown = found.slice(0, 100);   // minglab video — qolgani qidiruv orqali
+  box.innerHTML = `<header class="pz-top"><div><h1>Videolar</h1><p class="a4-sub">${list.length + found.length} ta${q ? ` · «${esc(dg.q)}»` : ''}</p></div></header>
     <div class="pz-clist">${list.map(({ x, r, i }) => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
       <img src="${esc(dgThumb(x.id))}" alt="" loading="lazy" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none">
       <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b><p class="pz-note">${esc(r.name)}</p></div>
-      <button type="button" class="a4-btn" data-remove="${esc(x.id)}">O‘chirish</button></article>`).join('') || '<p class="a4-sub">Hech narsa topilmadi</p>'}</div>`;
+      <button type="button" class="a4-btn" data-remove="${esc(x.id)}">O‘chirish</button></article>`).join('')}${shown.map(({ x, r }) => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
+      <img src="${esc(x.img || (x.id.startsWith('dc:') ? '' : dgThumb(x.id)))}" alt="" loading="lazy" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none">
+      <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(x.title)}</b><p class="pz-note">Kanal: ${esc(r.name)}</p></div></article>`).join('') || (list.length ? '' : '<p class="a4-sub">Hech narsa topilmadi</p>')}</div>
+    ${found.length > shown.length ? `<p class="a4-sub">Yana ${found.length - shown.length} ta kanal videosi bor — nomi bo‘yicha qidiring.</p>` : ''}`;
   box.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', async () => {
     if (!confirm('Bu video Dezo Global’dan o‘chirilsinmi?')) return;
     const id = b.dataset.remove;
@@ -278,6 +292,7 @@ function dgChPaint(box) {
     try {
       const r = await putFile('global/channels.json', b64encode(JSON.stringify(dg.ch, null, 1) + '\n'), 'Admin: Dezo Global — channels.json', dg.sha['channels.json']);
       dg.sha['channels.json'] = r.content.sha;
+      await dgChLoad();
       toast('Saqlandi. Sayt 2–3 daqiqada yangilanadi');
     } catch (e) { c.on = !value; if (added) dg.ch.pop(); toast(e.message, true); }
     dgChPaint(box);
