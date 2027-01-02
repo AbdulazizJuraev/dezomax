@@ -272,12 +272,13 @@ async function dgChView(box) {
 
 function dgChPaint(box) {
   const on = dg.ch.filter(c => c.on), src = dg.src || 'rt';
+  const of = k => dg.ch.filter(c => (c.src || 'rt') === k), list = of(src);   // ro'yxat — tanlangan manbaniki
   box.innerHTML = `<header class="pz-top"><div><h1>Kanallar</h1><p class="a4-sub">${on.length} ta ulangan · saytda ${on.reduce((n, c) => n + c.count, 0)} ta video</p></div></header>
     <article class="pz-card" style="margin-bottom:14px"><header class="pz-ch"><h2>Kanal qo‘shish</h2></header>
-      <div class="adm-seg" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:10px">${[['rt', 'RuTube'], ['yt', 'YouTube'], ['tg', 'Telegram'], ['web', 'Sayt']].map(([k, n]) => `<button type="button" data-src="${k}" class="${src === k ? 'is-active' : ''}">${n}</button>`).join('')}</div>
+      <div class="adm-seg" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:10px">${[['rt', 'RuTube'], ['yt', 'YouTube'], ['tg', 'Telegram'], ['web', 'Sayt']].map(([k, n]) => `<button type="button" data-src="${k}" class="${src === k ? 'is-active' : ''}">${n}<small style="display:block;opacity:.7">${of(k).length}</small></button>`).join('')}</div>
       <p class="pz-note" style="margin-bottom:12px">${src === 'web' ? 'Sahifa, RSS, archive.org to‘plami yoki mp4 havolasi. Ochiq turgan videolar topiladi, 3–10 daqiqada chiqadi.' : src === 'tg' ? 'DezoCloud akkaunti egasi yoki admini bo‘lgan kanal. Yangi videolar har 30 daqiqada o‘zi tushadi.' : 'Kanalning hamma videosi olinadi va 3–10 daqiqada chiqadi.'} O‘zingizniki yoki ruxsatingiz bor kanalni qo‘shing.</p>
       <form id="dgCh" style="display:grid;gap:10px"><input class="acc-input" name="url" placeholder="${{ rt: 'rutube.ru/channel/123456/', yt: 'youtube.com/@kanal', tg: 't.me/kanal_nomi', web: 'https://sayt.com/videolar' }[src]}" required><select class="acc-input" name="tab"><option value="films">Kinolar</option><option value="cartoons">Multfilmlar</option></select><button type="submit" class="btn btn-primary">Kanalni qo‘shish</button></form></article>
-    <div class="pz-clist">${dg.ch.map(c => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
+    <div class="pz-clist">${!list.length ? '<p class="pz-note">Bu bo‘limda hali qo‘shilgani yo‘q</p>' : list.map(c => `<article class="pz-c" style="display:flex;align-items:center;gap:12px">
       ${dgLogo(c)}
       <div class="pz-c-main" style="flex:1;min-width:0"><b>${esc(c.name)}</b>${c.total != null
         ? `<p style="margin:2px 0;font-weight:700">${c.count} ta video olindi</p><p class="pz-note">${{ yt: 'YouTube kanalida', tg: 'Telegram kanalida', web: 'Saytda topilgani' }[c.src] || 'RuTube kanalida'} ${c.total} ta${c.on ? ' · ulangan' : ''}</p>`
