@@ -65,7 +65,7 @@ const Offline = {
   srcOf(url) {
     const u = String(url || '');
     const dc = (u.match(/^https?:\/\/(?:www\.)?dezocloud\.uz\/s\/([\w-]+)/i) || [])[1];
-    if (dc) return `https://dezocloud.uz/v/${dc}`;
+    if (dc) return `https://dezomax.uz/dc/${dc}`;
     if (/^https?:\/\/[^?#]+\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(u)) return u;
     return null;
   },

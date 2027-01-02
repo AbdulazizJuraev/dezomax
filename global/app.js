@@ -78,7 +78,7 @@
     $('name').textContent = x.title;
     $('about').textContent = [meta(x), x.d, x.about].filter(Boolean).join('. ');
     $('frame').innerHTML = autoplay
-      ? x.id.startsWith('dc:') ? `<video src="https://dezocloud.uz/v/${x.id.slice(3)}" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>` : `<iframe src="${x.id.startsWith('ia:') ? `https://archive.org/embed/${x.id.slice(3)}?autoplay=1` : x.id.startsWith('rt:') ? `https://rutube.ru/play/embed/${x.id.slice(3)}?skinColor=c6ff3d` : `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
+      ? x.id.startsWith('dc:') ? `<video src="https://dezomax.uz/dc/${x.id.slice(3)}" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>` : `<iframe src="${x.id.startsWith('ia:') ? `https://archive.org/embed/${x.id.slice(3)}?autoplay=1` : x.id.startsWith('rt:') ? `https://rutube.ru/play/embed/${x.id.slice(3)}?skinColor=c6ff3d` : `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1`}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.title)}"></iframe>`
       : `<a class="h5-btn is-green" href="#" data-play="${x.id}">${PLAY}Watch</a>`;
     if (!dlg.open) dlg.showModal();
   }
